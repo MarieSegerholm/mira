@@ -8,9 +8,17 @@ import type { ChatMessage } from "@shared/schema";
 
 interface MiraChatProps {
   isWidget?: boolean;
+  greeting?: string;
+  mic?: boolean;
+  tts?: boolean;
 }
 
-export default function MiraChat({ isWidget = false }: MiraChatProps) {
+export default function MiraChat({ 
+  isWidget = false, 
+  greeting = "Hej! Vad vill du ha hjälp med just nu?",
+  mic = true,
+  tts = true 
+}: MiraChatProps) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isListening, setIsListening] = useState(false);
@@ -39,8 +47,8 @@ export default function MiraChat({ isWidget = false }: MiraChatProps) {
         return updated;
       });
 
-      // Text-to-speech for Mira's response
-      if ('speechSynthesis' in window) {
+      // Text-to-speech for Mira's response (only if enabled)
+      if (tts && 'speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(data.response);
         utterance.lang = 'sv-SE';
         speechSynthesis.speak(utterance);
@@ -68,15 +76,26 @@ export default function MiraChat({ isWidget = false }: MiraChatProps) {
 
   useEffect(() => {
     const savedHistory = loadChatHistory();
-    if (savedHistory) {
+    if (savedHistory && savedHistory.length > 0) {
       setMessages(savedHistory);
+    } else {
+      // Add initial greeting message if no chat history
+      const greetingMessage: ChatMessage = {
+        id: "greeting",
+        userId: "mira",
+        message: greeting,
+        isUser: false,
+        timestamp: new Date(),
+      };
+      setMessages([greetingMessage]);
+      saveChatHistory([greetingMessage]);
     }
 
     const stats = loadUserStats();
     if (stats) {
       setDailyChats(stats.dailyChats);
     }
-  }, []);
+  }, [greeting]);
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -229,18 +248,20 @@ export default function MiraChat({ isWidget = false }: MiraChatProps) {
 
         {/* Chat Input */}
         <div className="flex space-x-2" data-testid="chat-input-container">
-          <button
-            onClick={handleVoiceInput}
-            className={`glass-card p-3 rounded-lg hover:bg-white hover:bg-opacity-20 transition-all ${
-              isListening ? 'bg-red-500 text-white' : ''
-            }`}
-            aria-label={isListening ? 'Stoppa röstinspelning' : 'Börja röstinspelning'}
-            data-testid="button-voice"
-          >
-            <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
-            </svg>
-          </button>
+          {mic && (
+            <button
+              onClick={handleVoiceInput}
+              className={`glass-card p-3 rounded-lg hover:bg-white hover:bg-opacity-20 transition-all ${
+                isListening ? 'bg-red-500 text-white' : ''
+              }`}
+              aria-label={isListening ? 'Stoppa röstinspelning' : 'Börja röstinspelning'}
+              data-testid="button-voice"
+            >
+              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
+              </svg>
+            </button>
+          )}
           <input
             type="text"
             value={inputMessage}
