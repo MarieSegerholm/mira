@@ -24,6 +24,24 @@ export default function CycleCalendar() {
     const savedCycleData = loadCycleData();
     if (savedCycleData) {
       setCycleData(savedCycleData);
+    } else {
+      // Save default cycle data to localStorage so HormoneInsights can access it
+      const defaultData = {
+        id: 'default',
+        userId: 'default-user',
+        lastPeriodStart: '2024-08-15',
+        cycleLength: 28,
+        periodLength: 5,
+        moodTracking: {},
+        symptomTracking: {},
+        energyLevels: {},
+        adhdSymptoms: {},
+        customSymptoms: {},
+        predictions: {},
+        lastUpdated: null
+      };
+      setCycleData(defaultData);
+      saveCycleData(defaultData);
     }
   }, []);
 
@@ -53,6 +71,14 @@ export default function CycleCalendar() {
         <button 
           className="text-fokus-yellow hover:underline text-sm"
           data-testid="button-edit-cycle"
+          onClick={() => {
+            const newStartDate = prompt('Ange startdatum för senaste mensen (YYYY-MM-DD):', cycleData.lastPeriodStart);
+            if (newStartDate && newStartDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+              const updatedData = { ...cycleData, lastPeriodStart: newStartDate };
+              setCycleData(updatedData);
+              saveCycleData(updatedData);
+            }
+          }}
         >
           Redigera
         </button>
@@ -120,7 +146,16 @@ export default function CycleCalendar() {
       <div className="pt-6 border-t border-white border-opacity-20" data-testid="hormone-forecast">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">Hormoninsikter</h3>
-          <button className="text-fokus-yellow hover:underline text-sm" data-testid="view-detailed-insights">
+          <button 
+            className="text-fokus-yellow hover:underline text-sm" 
+            data-testid="view-detailed-insights"
+            onClick={() => {
+              const hormonInsightsElement = document.querySelector('[data-testid="hormone-insights"]');
+              if (hormonInsightsElement) {
+                hormonInsightsElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }
+            }}
+          >
             Visa detaljer →
           </button>
         </div>
