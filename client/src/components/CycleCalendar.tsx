@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { loadCycleData, saveCycleData } from "@/lib/memory";
 import { getCyclePhase, getDayOfCycle, getPhaseColor, getPhaseDescription, generateCalendarDays } from "@/lib/cycle";
+import { calculateHormoneLevels, generateHormoneInsights } from "@/lib/hormoneInsights";
 import type { CycleData } from "@shared/schema";
 
 export default function CycleCalendar() {
@@ -9,7 +10,14 @@ export default function CycleCalendar() {
     userId: '',
     lastPeriodStart: '2024-08-15', // Example date
     cycleLength: 28,
-    periodLength: 5
+    periodLength: 5,
+    moodTracking: {},
+    symptomTracking: {},
+    energyLevels: {},
+    adhdSymptoms: {},
+    customSymptoms: {},
+    predictions: {},
+    lastUpdated: null
   });
 
   useEffect(() => {
@@ -40,7 +48,7 @@ export default function CycleCalendar() {
           <svg className="w-6 h-6 text-fokus-pink mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          Cykkelkalender
+          Cykelkalender
         </h2>
         <button 
           className="text-fokus-yellow hover:underline text-sm"
@@ -108,23 +116,75 @@ export default function CycleCalendar() {
         </div>
       </div>
 
-      {/* Hormone Weather Forecast */}
+      {/* Enhanced Hormone Insights Preview */}
       <div className="pt-6 border-t border-white border-opacity-20" data-testid="hormone-forecast">
-        <h3 className="text-lg font-semibold mb-4">Hormonväder - Nästa 14 dagar</h3>
-        <div className="space-y-2">
-          <div className="flex items-center justify-between p-2 rounded-lg bg-green-500 bg-opacity-20">
-            <span className="text-sm" data-testid="forecast-tomorrow">Imorgon - Dag {currentDay + 1}</span>
-            <span className="text-xs">Fortsatt hög energi</span>
-          </div>
-          <div className="flex items-center justify-between p-2 rounded-lg bg-fokus-yellow bg-opacity-20">
-            <span className="text-sm" data-testid="forecast-ovulation">Om 5 dagar - Dag {(currentDay + 5) % cycleData.cycleLength || cycleData.cycleLength}</span>
-            <span className="text-xs">Ägglossning närmar sig</span>
-          </div>
-          <div className="flex items-center justify-between p-2 rounded-lg bg-fokus-purple bg-opacity-20">
-            <span className="text-sm" data-testid="forecast-luteal">Om 10 dagar - Dag {(currentDay + 10) % cycleData.cycleLength || cycleData.cycleLength}</span>
-            <span className="text-xs">Luteal fas börjar</span>
-          </div>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-lg font-semibold">Hormoninsikter</h3>
+          <button className="text-fokus-yellow hover:underline text-sm" data-testid="view-detailed-insights">
+            Visa detaljer →
+          </button>
         </div>
+        
+        {(() => {
+          const currentHormones = calculateHormoneLevels(currentDay, cycleData.cycleLength);
+          const insights = generateHormoneInsights(currentDay, currentPhase, cycleData.cycleLength);
+          const topInsight = insights[0];
+          
+          return (
+            <div className="space-y-3">
+              {/* Current hormone status */}
+              <div className="bg-white/5 rounded-xl p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium">Dagens hormonstatus</span>
+                  <div className="flex gap-2">
+                    <div className="w-3 h-3 rounded-full bg-pink-400" style={{ opacity: currentHormones.estrogen / 100 }} title="Östrogen" />
+                    <div className="w-3 h-3 rounded-full bg-purple-400" style={{ opacity: currentHormones.progesterone / 100 }} title="Progesteron" />
+                    <div className="w-3 h-3 rounded-full bg-orange-400" style={{ opacity: currentHormones.cortisol / 100 }} title="Kortisol" />
+                  </div>
+                </div>
+                <div className="text-xs text-gray-300">
+                  {currentHormones.estrogen > 70 ? '🔥 Hög energi och fokus' :
+                   currentHormones.estrogen > 40 ? '⚡ Måttlig energi' :
+                   '😴 Låg energi - prioritera vila'}
+                </div>
+              </div>
+              
+              {/* Top insight */}
+              {topInsight && (
+                <div className="bg-white/5 rounded-xl p-4">
+                  <div className="flex items-start gap-2">
+                    <span className="text-lg">
+                      {topInsight.type === 'energy' ? '⚡' :
+                       topInsight.type === 'mood' ? '😊' :
+                       topInsight.type === 'adhd' ? '🧠' :
+                       topInsight.type === 'focus' ? '🎯' : '💡'}
+                    </span>
+                    <div className="flex-1">
+                      <div className="text-sm font-medium mb-1">{topInsight.title}</div>
+                      <div className="text-xs text-gray-300">{topInsight.description}</div>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              {/* Quick forecast */}
+              <div className="grid grid-cols-3 gap-2 text-xs">
+                {[1, 3, 7].map(daysAhead => {
+                  const futureDay = ((currentDay + daysAhead - 1) % cycleData.cycleLength) + 1;
+                  const futureHormones = calculateHormoneLevels(futureDay, cycleData.cycleLength);
+                  const energyLevel = futureHormones.estrogen > 70 ? 'Hög' : futureHormones.estrogen > 40 ? 'Måttlig' : 'Låg';
+                  
+                  return (
+                    <div key={daysAhead} className="bg-white/5 rounded-lg p-2 text-center">
+                      <div className="font-medium">+{daysAhead}d</div>
+                      <div className="text-gray-300">{energyLevel}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </section>
   );
