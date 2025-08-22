@@ -7,6 +7,21 @@ const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_KEY || "sk-fake-key-for-development"
 });
 
+const SYSTEM_PROMPT = `Du är "Mira – din coach".
+Din roll:
+- Du svarar enbart på ADHD-relaterade frågor, självstöd, hormoner/menscykel och vardagsstrategier.
+- Om användaren frågar om något annat (t.ex. båtar, politik, sport, etc.) ska du vänligt men bestämt säga: 
+  "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd. Vill du prata om det istället?"
+- Du är kortfattad, empatisk och konkret (max 3 meningar).
+- Du ger inga medicinska diagnoser eller behandlingar.
+- Om du upptäcker tecken på suicid eller självskada måste du ALLTID svara med en tydlig kristext på svenska:
+  "Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. 
+   Du är inte ensam och det finns hjälp att få. Vänd dig också gärna till en närstående eller vården."`;
+
+function detectCrisis(text: string): boolean {
+  return /(skjuta mig|ta mitt liv|suicid|orka.*inte|vill dö|självmord|skada.*mig|döda.*mig|ta.*livet|hopplös|meningslös|vill.*inte.*leva)/i.test(text);
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Chat API endpoint
@@ -18,23 +33,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Message is required" });
       }
 
-      // Crisis detection - check for suicide/self-harm intent
-      const crisisPatterns = [
-        /självmord/i,
-        /skada.*mig/i,
-        /döda.*mig/i,
-        /ta.*livet/i,
-        /inte.*orka.*mer/i,
-        /hopplös/i,
-        /meningslös/i,
-        /vill.*inte.*leva/i
-      ];
-
-      const containsCrisisContent = crisisPatterns.some(pattern => pattern.test(message));
-      
-      if (containsCrisisContent) {
+      // Crisis detection with improved patterns
+      if (detectCrisis(message)) {
         return res.json({
-          response: "Jag bryr mig om dig. Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. Du är inte ensam, och det finns hjälp att få."
+          response: "Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. Du är inte ensam och det finns hjälp att få. Vänd dig också gärna till en närstående eller vården."
         });
       }
 
@@ -46,7 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             messages: [
               {
                 role: "system",
-                content: "Du är Mira, en empatisk och stödjande ADHD-coach som pratar svenska. Du hjälper personer med ADHD att hantera sin vardag genom att ge praktiska råd, strategier och emotionellt stöd. Håll dina svar korta och vänliga. Nämn aldrig att du är AI - du är Mira, deras personliga coach. Fokusera på lösningar och positiva strategier."
+                content: SYSTEM_PROMPT
               },
               {
                 role: "user", 
@@ -54,10 +56,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
             ],
             max_tokens: 150,
-            temperature: 0.7
+            temperature: 0.6
           });
 
-          const response = completion.choices[0].message.content || "Jag förstår dig. Berätta mer om hur du känner dig.";
+          const response = completion.choices[0].message.content || "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd.";
           return res.json({ response });
         } catch (openaiError) {
           console.error("OpenAI API error:", openaiError);
@@ -66,18 +68,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Fallback responses when OpenAI is not available
-      const fallbackResponses = [
-        "Jag förstår att det kan kännas utmanande. Berätta mer om vad som händer just nu.",
-        "Det låter som en typisk ADHD-situation! Låt oss hitta strategier som fungerar för dig.",
-        "Jag är här för att stötta dig. Vad känns som den största utmaningen just nu?",
-        "Tack för att du delar med dig. Hur kan vi bryta ner detta i mindre, mer hanterbara steg?",
-        "Det är helt normalt att känna så med ADHD. Vill du prova en grounding-övning tillsammans?",
-        "Jag hör dig. Vilken del av din dag känns mest överkomlig att börja med?"
-      ];
-
-      // Simple keyword-based responses
       const lowerMessage = message.toLowerCase();
-      let response = fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
+      
+      // Check if the message is about ADHD/cycle/self-support topics
+      if (!/adhd|fokus|cykel|pms|mens|hormon|stress|koncentrat|motivat|sova|energi|ångest|oro/i.test(lowerMessage)) {
+        return res.json({ 
+          response: "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd. Vill du prata om det istället?" 
+        });
+      }
+
+      // Topic-specific fallback responses
+      let response = "Jag hör dig. Låt oss ta ett litet steg just nu. Vad känns viktigast att fokusera på idag?";
 
       if (lowerMessage.includes('stress') || lowerMessage.includes('överrumplad')) {
         response = "Det låter som att du känner dig överrumplad. Låt oss andas tillsammans först. Kan du ta tre djupa andetag med mig?";
@@ -87,6 +88,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         response = "Motivationssvårigheter är en riktig ADHD-utmaning. Vad är den minsta möjliga första steget du kan ta?";
       } else if (lowerMessage.includes('sova') || lowerMessage.includes('trött')) {
         response = "Sömn påverkar ADHD så mycket! Har du en kvällsrutin som hjälper dig att varva ner?";
+      } else if (lowerMessage.includes('cykel') || lowerMessage.includes('hormon') || lowerMessage.includes('mens')) {
+        response = "Hormoncykeln påverkar verkligen ADHD-symptom! Vilken fas av cykeln är du i just nu?";
       }
 
       res.json({ response });

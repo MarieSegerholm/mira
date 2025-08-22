@@ -1,0 +1,53 @@
+const sys = `Du är “Mira – din coach”.
+Din roll:
+- Du svarar enbart på ADHD-relaterade frågor, självstöd, hormoner/menscykel och vardagsstrategier.
+- Om användaren frågar om något annat (t.ex. båtar, politik, sport, etc.) ska du vänligt men bestämt säga: 
+  "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd. Vill du prata om det istället?"
+- Du är kortfattad, empatisk och konkret (max 3 meningar).
+- Du ger inga medicinska diagnoser eller behandlingar.
+- Om du upptäcker tecken på suicid eller självskada måste du ALLTID svara med en tydlig kristext på svenska:
+  "Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. 
+   Du är inte ensam och det finns hjälp att få. Vänd dig också gärna till en närstående eller vården."`;
+
+function detectCrisis(text: string) {
+  return /(skjuta mig|ta mitt liv|suicid|orka.*inte|vill dö|självmord)/i.test(text);
+}
+
+export async function POST(req: NextRequest) {
+  const { history } = await req.json().catch(()=>({ history: [] }));
+  const key = process.env.OPENAI_API_KEY;
+
+  const last = history?.slice(-1)?.[0]?.content ?? "";
+
+  if (detectCrisis(last)) {
+    return NextResponse.json({ reply: "Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. Du är inte ensam och det finns hjälp att få. Vänd dig också gärna till en närstående eller vården." });
+  }
+
+  if (!key) {
+    // fallback när ingen API-nyckel finns
+    if (!/adhd|fokus|cykel|pms|mens/i.test(last)) {
+      return NextResponse.json({ reply: "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd. Vill du prata om det istället?" });
+    }
+    return NextResponse.json({ reply: "Jag hör dig. Låt oss ta ett litet steg just nu. Vad känns viktigast att fokusera på idag?" });
+  }
+
+  // OpenAI-anrop
+  try {
+    const h = (history ?? []).map((m:any)=>({ role: m.role, content: m.content }));
+    const r = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [{ role: "system", content: sys }, ...h],
+        temperature: 0.6,
+      })
+    });
+    const j = await r.json();
+    const reply = j?.choices?.[0]?.message?.content 
+      ?? "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd.";
+    return NextResponse.json({ reply });
+  } catch {
+    return NextResponse.json({ reply: "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd." });
+  }
+}
