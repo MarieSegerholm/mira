@@ -184,14 +184,30 @@ export default function Home() {
         />
       </main>
 
-      {/* Footer */}
-      <footer className="mt-16 py-12 text-center opacity-70 text-sm">
+      {/* Footer with Policy Links */}
+      <footer className="mt-16 py-12 text-center text-sm border-t border-white border-opacity-20">
         <div className="container mx-auto px-4">
-          <p className="mb-4">© 2024 FokusNu. Mira – din coach för ett bättre liv med ADHD.</p>
-          <div className="space-x-6">
+          {/* Copyright */}
+          <p className="mb-6 opacity-70">© 2024 FokusNu. Alla rättigheter förbehållna.</p>
+          
+          {/* Policy Links */}
+          <div className="mb-8 space-x-6 opacity-70">
             <a href="/privacy" className="hover:opacity-100 transition-opacity" data-testid="link-privacy">Integritetspolicy</a>
             <a href="/terms" className="hover:opacity-100 transition-opacity" data-testid="link-terms">Användarvillkor</a>
             <a href="#" className="hover:opacity-100 transition-opacity" data-testid="link-contact">Kontakt</a>
+          </div>
+          
+          {/* Important Disclaimer */}
+          <div className="glass-card p-4 rounded-xl max-w-3xl mx-auto text-left">
+            <div className="flex items-start gap-3">
+              <span className="text-yellow-400 text-lg flex-shrink-0" role="img" aria-label="Varning">⚠️</span>
+              <div>
+                <p className="font-semibold text-yellow-400 mb-2">Viktigt:</p>
+                <p className="text-sm opacity-80 leading-relaxed">
+                  FokusNu ersätter inte professionell vård eller medicinsk behandling. Vi erbjuder coaching och stödverktyg, men vid allvarlig psykisk ohälsa bör du söka professionell hjälp. Kontakta alltid läkarvård eller psykiatrisk vård befinnan.
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
