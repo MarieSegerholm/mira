@@ -231,16 +231,11 @@ export default function MiraChat({
     sendMessageMutation.mutate(message);
   };
 
-  // Start listening helper with mic guard
   const startListening = () => {
-    if (!micOn || listening || !recRef.current) return;
-    try {
-      setListening(true);
-      recRef.current.start();
-    } catch (e) {
-      setListening(false);
-      console.warn('STT start error:', e);
-    }
+    if (!micOn || !sttSupported || !recRef.current || listening) return;
+    setListening(true);
+    try { recRef.current.start(); }
+    catch { setListening(false); }
   };
 
   const formatTime = (timestamp: Date) => {
