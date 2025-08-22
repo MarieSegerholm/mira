@@ -83,13 +83,6 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
         <header className="sticky top-0 z-50 glass-card">
           <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 flex items-center justify-center">
-                <img 
-                  src={miraButterfly} 
-                  alt="Mira butterfly symbol" 
-                  className="w-8 h-8"
-                />
-              </div>
               <img 
                 src={fokusNuLogo} 
                 alt="FokusNu logo" 
