@@ -43,6 +43,85 @@
   --cycle-luteal: hsl(258, 84%, 67%);
 }
 
+/* Lugnt läge (Calm Theme) - ADHD-friendly with reduced saturation and WCAG AA contrast */
+.calm {
+  /* Base colors - softer backgrounds */
+  --background: hsl(210, 20%, 98%);
+  --foreground: hsl(222, 84%, 5%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(222, 84%, 5%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(222, 84%, 5%);
+  
+  /* Calm brand colors - reduced saturation */
+  --fokus-pink: hsl(328, 45%, 60%);
+  --fokus-purple: hsl(258, 45%, 55%);
+  --fokus-blue: hsl(217, 50%, 50%);
+  --fokus-yellow: hsl(48, 60%, 45%);
+  
+  /* Calm accent - teal instead of bright colors */
+  --accent: hsl(174, 62%, 47%);
+  --accent-foreground: hsl(180, 100%, 10%);
+  
+  /* Text colors for WCAG AA compliance */
+  --muted: hsl(210, 10%, 40%);
+  --muted-foreground: hsl(215, 15%, 30%);
+  --primary: hsl(174, 62%, 47%);
+  --primary-foreground: hsl(180, 100%, 10%);
+  
+  /* Focus ring for accessibility */
+  --ring: hsl(258, 60%, 65%);
+  
+  /* Calm cycle colors */
+  --cycle-mens: hsl(0, 60%, 50%);
+  --cycle-follikulär: hsl(142, 50%, 40%);
+  --cycle-ovulation: hsl(48, 70%, 50%);
+  --cycle-luteal: hsl(258, 50%, 55%);
+}
+
+/* Apply calm theme to gradients */
+.calm .gradient-bg {
+  background: linear-gradient(135deg, hsl(210, 25%, 97%) 0%, hsl(174, 25%, 95%) 100%);
+  color: hsl(222, 84%, 5%);
+}
+
+.calm .glass-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(174, 213, 229, 0.3);
+  color: hsl(222, 84%, 5%);
+}
+
+/* Ensure WCAG AA contrast for headings and important text */
+.calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
+  color: hsl(222, 84%, 5%);
+}
+
+.calm .text-fokus-pink { color: hsl(328, 45%, 40%); }
+.calm .text-fokus-purple { color: hsl(258, 45%, 35%); }
+.calm .text-fokus-blue { color: hsl(217, 50%, 35%); }
+.calm .text-fokus-yellow { color: hsl(48, 60%, 35%); }
+
+.calm .bg-fokus-pink { background-color: hsl(328, 45%, 60%); }
+.calm .bg-fokus-purple { background-color: hsl(258, 45%, 55%); }
+.calm .bg-fokus-blue { background-color: hsl(217, 50%, 50%); }
+.calm .bg-fokus-yellow { background-color: hsl(48, 60%, 45%); }
+
+/* Button styling for calm theme */
+.calm button {
+  color: hsl(222, 84%, 5%);
+}
+
+.calm .app-dialog-content {
+  background: rgba(255, 255, 255, 0.98);
+  border: 1px solid rgba(174, 213, 229, 0.4);
+}
+
+.calm .app-dialog-title,
+.calm .app-dialog-body {
+  color: hsl(222, 84%, 5%);
+}
+
 .dark {
   --background: hsl(222.2, 84%, 4.9%);
   --foreground: hsl(210, 40%, 98%);

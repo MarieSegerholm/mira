@@ -93,9 +93,14 @@ export default function CycleCalendar() {
             className="text-fokus-purple hover:underline text-sm"
             data-testid="button-export-cycle"
             onClick={async () => {
-              const syncConfig = loadCalendarSyncConfig();
-              const syncManager = new CalendarSyncManager(syncConfig);
-              await syncManager.exportCycleData(cycleData);
+              try {
+                const { CalendarSyncManager, loadCalendarSyncConfig } = await import("@/lib/calendarSync");
+                const syncConfig = loadCalendarSyncConfig();
+                const syncManager = new CalendarSyncManager(syncConfig);
+                await syncManager.exportCycleData(cycleData);
+              } catch (error) {
+                console.error('Calendar export error:', error);
+              }
             }}
           >
             📅 Export

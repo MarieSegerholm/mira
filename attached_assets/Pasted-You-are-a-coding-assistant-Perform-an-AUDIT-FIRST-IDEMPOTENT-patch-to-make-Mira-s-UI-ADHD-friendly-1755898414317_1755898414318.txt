@@ -1,0 +1,89 @@
+You are a coding assistant. Perform an AUDIT-FIRST, IDEMPOTENT patch to make Mira’s UI ADHD-friendly:
+
+Replace the single long homepage with a tabbed layout (client-side) for: Idag, Verktyg, Miras Cykelkalender, Chatta, Historik.
+
+Fix the header menu button (the icon in the top-right) so it opens a simple accessible drawer; ensure proper z-index and no overlay blocks clicks.
+
+Add a “Lugnt läge” (Calm theme) that reduces saturation and ensures WCAG AA contrast. Keep all UI text in Swedish. No animations. Do not remove unrelated code. Print a short Preflight Report BEFORE and a Summary of Changes AFTER.
+
+0) PREFLIGHT (PRINT)
+
+Report PASS/FAIL with file paths for:
+
+A header component with the menu button (hamburger).
+
+The current dashboard page and main sections (streak, cykelkalender, hormoner, chat).
+
+Global styles (app/globals.css) and a theme system.
+
+Any overlays or fixed elements that could cover the menu area.
+
+1) TABBED LAYOUT (IDEMPOTENT)
+
+Create components/ui/Tabs.tsx (client) with accessible tabs (keyboard arrows, aria-controls, role="tablist").
+
+On the main page, render 5 tabs: Idag, Verktyg, Miras Cykelkalender, Chatta, Historik.
+
+Move existing cards/sections into their tab:
+
+Idag: streak, dagens kort från hormoner, snabbövingar.
+
+Verktyg: övningar, export/kalender-synk, m.fl.
+
+Miras Cykelkalender: hela kalendern och hormoninsikter.
+
+Chatta: MiraChat-komponenten.
+
+Historik: listor/grafer för tidigare loggar.
+
+Persist selected tab in the URL (?tab=idag|verktyg|…) and in Memory so reload returns to the same place.
+
+2) FIX MENU BUTTON / DRAWER
+
+Ensure the button has type="button", aria-expanded, aria-controls="mira-drawer", and onClick toggling state.
+
+Create components/ui/Drawer.tsx (no animation; focus trap; ESC closes).
+
+Put quick links (Idag, Verktyg, Miras Cykelkalender, Chatta, Historik) in the drawer.
+
+Z-index: Drawer and header must sit above gradients; add z-index: 50.
+
+Remove any invisible overlays capturing clicks; check for pointer-events:none on safe layers only.
+
+3) LUGNT LÄGE (CALM THEME)
+
+Add CSS variables in :root and a .calm theme class (and persist in Memory):
+
+--bg: #F8FAFC; --panel: #FFFFFF; --ink: #0F172A; --muted: #475569;
+
+Brand accent (but softer): --accent: #21d2c4 and --accent-ink: #063c37
+
+Focus ring: --focus: #A78BFA
+
+Reduce gradient saturation for Calm mode or swap to flat --bg.
+
+Ensure WCAG AA: headings ≥ 4.5:1 against background; buttons use --ink on --panel or white on --accent.
+
+Add a small toggle in header: “Lugnt läge” (on/off). Respect prefers-reduced-motion (we already avoid animations).
+
+4) ACCESSIBILITY
+
+All labels/tooltips in Swedish; tab buttons have aria-selected.
+
+Drawer has role="dialog", aria-modal="true", returns focus to the opener on close.
+
+5) NO ANIMATIONS
+
+Ensure new components have no CSS animations; keep transitions off.
+
+6) OUTPUT: QUICK TESTS (PRINT)
+
+The top-right menu button opens a drawer; it’s clickable, focusable, ESC closes.
+
+Switching tabs changes content without scrolling a huge page; URL ?tab= updates and restores after reload.
+
+Toggle Lugnt läge: backgrounds soften; text contrast passes AA; no neon accents; brand accent remains.
+
+Keyboard: Arrow keys cycle tabs; Tab/Shift+Tab navigate drawer links.
+
+Nothing outside these features changed; build passes npm run dev.

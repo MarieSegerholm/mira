@@ -1,0 +1,133 @@
+You are a coding assistant. Apply an AUDIT-FIRST, IDEMPOTENT patch to make Mira meet WCAG 2.1 AA with a color-blind safe mode. Keep all UI text in Swedish. No animations. Do not remove unrelated code. Print a short Preflight Report BEFORE and a Summary of Changes AFTER.
+
+0) PREFLIGHT (PRINT)
+
+Report PASS/FAIL with file paths for:
+
+Global CSS (app/globals.css) and any theme tokens.
+
+Charting (Recharts) components used (hormoner/cykelkalender).
+
+Memory module (lib/memory.ts) for persisted prefs.
+
+Link, button, badge, tab, chip styles (where color conveys meaning).
+
+1) ACCESSIBLE TOKENS (ADD/PATCH)
+
+Create lib/a11y/colors.ts with WCAG helpers and tokens:
+
+Functions: luminance(rgb), contrastRatio(hex1, hex2), assertAA(fg,bg,large=false).
+
+Export a token set (default theme) and a calm variant, both meeting:
+
+Body text vs background ≥ 4.5:1.
+
+Large text (≥18.66px bold or 24px) ≥ 3:1.
+
+UI component borders/icons vs background ≥ 3:1.
+
+Provide color-blind safe categorical colors (avoid red/green collisions):
+blue #2463eb, orange #f97316, purple #7c3aed, teal #14b8a6, brown #92400e, slate #475569.
+
+Export A11Y_COLORS = { bg, panel, ink, muted, accent, success, info, warning, danger, chart: { c1..c6 } }.
+
+At module init, console.warn any token pairs that fail AA using assertAA.
+
+2) GLOBAL CSS VARIABLES
+
+In app/globals.css, define CSS variables for default and .calm themes using the tokens. Example:
+
+:root{
+  --bg:#0f1226; --panel:rgba(255,255,255,.10); --ink:#ffffff; --muted:#cbd5e1;
+  --accent:#21d2c4; --focus:#a78bfa;
+  --success:#2563eb; --info:#0ea5e9; --warning:#f59e0b; --danger:#b91c1c;
+}
+.calm{
+  --bg:#f8fafc; --panel:#ffffff; --ink:#0f172a; --muted:#475569;
+  --accent:#21d2c4; --focus:#7c3aed;
+}
+
+
+Ensure components use variables (background, text, borders).
+
+Add robust focus ring:
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+
+Links always underlined:
+
+a { text-decoration: underline; text-underline-offset: 2px; }
+
+3) COLOR-BLIND SAFE MODE (PERSISTED)
+
+Extend lib/memory.ts prefs (without changing key):
+theme?: { calm?: boolean; colorBlindSafe?: boolean }
+
+In a header/menu toggle, add “Färgblind-säkert läge” (on/off).
+
+When ON:
+
+Swap chart palette to A11Y_COLORS.chart.
+
+Force UI state colors to icon + text + border (never color-only).
+
+Add .cb-safe class on <body> for any extra CSS tweaks.
+
+4) NO COLOR-ONLY CUES
+
+Buttons/badges for status must include ikon + svensk text (“Lyckades”, “Varning”, “Fel”) and a border; not only color.
+
+Tabs/chips: selected state must include underline or thicker border in addition to color.
+
+5) RECHARTS: PATTERNS & LEGEND
+
+Update chart components (e.g., hormones/cycle):
+
+Add <defs> with patterns (diagonal hatch, dots, crosshatch) and dashed line styles; assign distinct pattern to each series when colorBlindSafe is ON.
+
+Increase stroke width to improve legibility.
+
+Provide visible legend with text labels in Swedish (not color-only): e.g., “Östrogen (streckad)”, “Progesteron (prickad)”.
+
+6) HIGH CONTRAST & REDUCED MOTION
+
+Respect @media (prefers-contrast: more) by switching to .calm palette automatically (but allow manual override).
+
+No animations; ensure gradients are muted in .calm.
+
+7) RUNTIME CONTRAST CHECK (DEV-ONLY)
+
+Add a small dev utility lib/a11y/check.ts that runs on mount in development:
+
+Checks common pairs (text on bg/panel, buttons on panel, badges) using assertAA.
+
+console.warn("[A11Y/AA] <token> vs <token> failed …") if any failures.
+
+8) ACCESSIBILITY COPY (SVENSKA)
+
+Tooltips/labels:
+
+Toggle: “Färgblind-säkert läge”, “Lugnt läge”.
+
+Badges: “Lyckades”, “Info”, “Varning”, “Fel”.
+
+9) QUICK FIX: MENU OVERLAY (if needed)
+
+Ensure header/drawer sits above content (z-index:50) and is not blocked by gradients; remove any full-width overlay with pointer-events:auto that covers the button area.
+
+10) OUTPUT — Quick Tests (PRINT)
+
+Kontrast: body-text mot bakgrund uppfyller ≥4.5:1 (no console AA warnings).
+
+Länkar: alltid understrukna, läsbara i båda teman.
+
+Färgblind-säkert läge: aktivera → diagram visar mönster/dash + legend med text; status-badges har ikon+text+border.
+
+Calm-läge: bakgrund ljus, text mörk, AA uppfyllt.
+
+Fokus: Tabba runt – tydlig violett fokusring syns överallt.
+
+Menyknapp: klickbar och synlig (ingen overlay ovanpå).
+
+Inga UI-ändringar utanför dessa områden; build passes npm run dev.
