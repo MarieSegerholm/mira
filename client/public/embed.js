@@ -65,7 +65,17 @@
   function createIframe() {
     iframe = document.createElement('iframe');
     iframe.id = 'mira-widget';
-    iframe.src = CONFIG.widgetUrl;
+    
+    // Build query parameters for widget configuration
+    const d = window.miraConfig || {};
+    const qs = new URLSearchParams({
+      theme: d.theme || "auto",
+      greeting: d.greeting || "Hej! Vad vill du ha hjälp med just nu?",
+      mic: d.mic || "on",
+      tts: d.tts || "on"   // <-- NYTT
+    }).toString();
+    
+    iframe.src = CONFIG.widgetUrl + '?' + qs;
     
     Object.assign(iframe.style, {
       position: 'fixed',
