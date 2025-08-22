@@ -128,6 +128,44 @@
     background-color: var(--cycle-luteal); 
     color: white; 
   }
+
+  /* Mira Composer Styles */
+  .mira-composer { position: relative; }
+  .mira-composer-actions { z-index: 30; }
+
+  /* Desktop: icons hidden until hover/focus */
+  @media (hover: hover) {
+    .mira-composer .mira-composer-actions { opacity: 0; pointer-events: none; }
+    .mira-composer:hover .mira-composer-actions,
+    .mira-composer:focus-within .mira-composer-actions { opacity: 1; pointer-events: auto; }
+  }
+
+  /* Touch devices: icons always visible; tooltips hidden */
+  @media (hover: none) {
+    .mira-composer .mira-composer-actions { opacity: 1; pointer-events: auto; }
+    .mira-tip .mira-tooltip { display: none; }
+  }
+
+  /* Tooltip bubble */
+  .mira-tip .mira-tooltip{
+    position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%);
+    background:rgba(17,24,39,0.92); color:#fff; font-size:12px; line-height:1;
+    padding:6px 8px; border-radius:9999px; border:1px solid rgba(255,255,255,.2);
+    white-space:nowrap; opacity:0; pointer-events:none; animation:none !important;
+  }
+  .mira-tip .mira-tooltip::after{
+    content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+    border-width:6px; border-style:solid;
+    border-color:rgba(17,24,39,0.92) transparent transparent transparent;
+  }
+  /* Show tooltip on hover or keyboard focus */
+  @media (hover: hover) {
+    .mira-tip:hover .mira-tooltip,
+    .mira-tip:focus-within .mira-tooltip { opacity:1; }
+  }
+
+  /* Disable any unintended animations */
+  .mira-composer, .mira-composer * { animation:none !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

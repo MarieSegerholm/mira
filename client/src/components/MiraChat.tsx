@@ -237,6 +237,12 @@ export default function MiraChat({
     }, "*");
   };
 
+  // Unified mic handler for all mic buttons
+  const handleMicClick = (e?: React.MouseEvent | React.PointerEvent) => {
+    try { e?.preventDefault(); e?.stopPropagation(); } catch {}
+    if (listening) { stopListening(); } else { startListening(); }
+  };
+
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
       const response = await apiRequest("POST", "/api/chat", { message });
@@ -581,7 +587,8 @@ export default function MiraChat({
         {/* Controls - Three pill buttons above input */}
         <div className="mb-4 flex flex-wrap gap-2 justify-center">
           <button
-            onClick={listening ? stopListening : toggleMic}
+            type="button"
+            onClick={handleMicClick}
             disabled={!sttSupported}
             className={`px-4 py-2 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
               !sttSupported ? 'bg-gray-400 text-gray-600 cursor-not-allowed' :
@@ -670,41 +677,55 @@ export default function MiraChat({
         )}
 
         {/* Chat Input */}
-        <div className="flex space-x-2" data-testid="chat-input-container">
-          {micOn && (
-            <button
-              onClick={startListening}
-              disabled={!micOn}
-              className={`glass-card p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
-                listening ? 'bg-red-500 text-white' : micOn ? '' : 'opacity-50 cursor-not-allowed'
-              }`}
-              aria-label={listening ? 'Stoppa röstinspelning' : 'Börja röstinspelning'}
-              title="Prata (tryck och håll)"
-              data-testid="button-voice"
-            >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
-              </svg>
-            </button>
-          )}
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-            placeholder="Skriv ditt meddelande här..."
-            className="flex-1 glass-card rounded-lg px-4 py-3 text-white placeholder-gray-300 border-0 focus:ring-2 focus:ring-fokus-yellow bg-transparent"
-            data-testid="input-message"
-          />
-          <button
-            onClick={handleSendMessage}
-            disabled={!input.trim() || sendMessageMutation.isPending}
-            className="bg-fokus-yellow text-gray-900 px-6 py-3 rounded-lg font-semibold disabled:opacity-50"
-            aria-label="Skicka meddelande"
-            data-testid="button-send"
-          >
-            Skicka
-          </button>
+        <div className="relative group mira-composer" data-testid="chat-input-container">
+          <form onSubmit={(e) => { e.preventDefault(); if ((input || "").trim()) handleSendMessage(); }}>
+            <textarea
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !(e as any).isComposing) {
+                  e.preventDefault();
+                  if ((input || "").trim()) handleSendMessage();
+                }
+              }}
+              placeholder="Skriv ditt meddelande här..."
+              className="flex-1 glass-card rounded-lg px-4 py-3 pr-20 text-white placeholder-gray-300 border-0 focus:ring-2 focus:ring-fokus-yellow bg-transparent w-full resize-none min-h-[3rem] max-h-32"
+              rows={1}
+              data-testid="input-message"
+            />
+            {/* Icons inside the input on the right */}
+            <div className="mira-composer-actions absolute right-2 top-1/2 -translate-y-1/2 flex gap-2 items-center z-30">
+              {/* 🎤 Diktera + tooltip */}
+              <div className="mira-tip relative">
+                <button
+                  type="button"
+                  onClick={handleMicClick}
+                  disabled={!micOn || !sttSupported}
+                  aria-label={listening ? "Stoppa lyssning" : "Diktera (mikrofon)"}
+                  title="Diktera"
+                  data-testid="composer-mic"
+                  className={`w-9 h-9 rounded-full border text-base ${(!micOn || !sttSupported) ? "opacity-60 cursor-not-allowed" : "cursor-pointer"} bg-white/10 border-white/25`}
+                >🎤</button>
+                <span className="mira-tooltip">Diktera</span>
+              </div>
+
+              {/* 📶 Röstläge + tooltip "Använd röstläge" */}
+              <div className="mira-tip relative">
+                <button
+                  type="button"
+                  onClick={() => setVoiceCmdOn(v => { const nv = !v; try { Memory?.setPrefs?.({ voiceCmd: nv }); } catch {} return nv; })}
+                  aria-pressed={!!voiceCmdOn}
+                  aria-label="Använd röstläge"
+                  title="Använd röstläge"
+                  data-testid="composer-voicemode"
+                  className={`w-9 h-9 rounded-full border text-base ${voiceCmdOn ? "bg-white/20" : "bg-white/10"} border-white/25 cursor-pointer`}
+                >📶</button>
+                <span className="mira-tooltip">Använd röstläge</span>
+              </div>
+            </div>
+            {/* Hidden submit button for form accessibility */}
+            <button type="submit" style={{display:'none'}} aria-hidden="true" tabIndex={-1}>Skicka</button>
+          </form>
         </div>
       </section>
 

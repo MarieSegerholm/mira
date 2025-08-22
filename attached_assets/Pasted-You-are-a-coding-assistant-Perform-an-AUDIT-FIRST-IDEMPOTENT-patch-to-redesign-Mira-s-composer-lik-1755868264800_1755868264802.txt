@@ -1,0 +1,155 @@
+You are a coding assistant. Perform an AUDIT-FIRST, IDEMPOTENT patch to redesign Mira’s composer like ChatGPT: remove the visible “Skicka” button, make Enter send (Shift+Enter inserts newline), and add two icons inside the input (right side): a microphone (“Diktera”) that toggles dictation using the SAME handler as the blue “Prata” button, and a “voice mode” icon that toggles Röstkommandon. Keep all UI text in Swedish, add accessible hover/focus tooltips: “Diktera” and “Använd röstläge”. No animations. Do not remove unrelated code. Print a short Preflight Report BEFORE changes and a Summary of Changes AFTER.
+
+0) PREFLIGHT (PRINT)
+
+Report PASS/FAIL for:
+
+components/MiraChat.tsx has send(), input state, mic startListening()/stopListening(), listening, and optional voiceCmdOn.
+
+A visible “Skicka” button exists (to be removed/hidden).
+
+A unified mic click handler exists (or will be added).
+
+The composer wrapper can get a class (e.g., mira-composer).
+
+app/globals.css exists.
+
+1) UNIFY MIC HANDLER (PATCH if needed)
+
+Add a single handler and reuse for all mic buttons:
+
+const handleMicClick = (e?: React.MouseEvent | React.PointerEvent) => {
+  try { e?.preventDefault(); e?.stopPropagation(); } catch {}
+  if (listening) { stopListening(); } else { startListening(); }
+};
+
+
+Ensure the blue “Prata” uses type="button" and onClick={handleMicClick}.
+
+2) ENTER-TO-SEND (PATCH)
+
+For the input/textarea:
+
+const handleComposerKeyDown: React.KeyboardEventHandler<HTMLTextAreaElement|HTMLInputElement> = (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+    e.preventDefault();
+    if ((input || "").trim()) send();
+  }
+};
+
+
+If inside a <form>, set onSubmit={(e)=>{e.preventDefault(); if((input||"").trim()) send();}}.
+Remove the visible “Skicka” button from JSX (or hide with style={{display:'none'}} if needed).
+
+3) MEMORY (ONLY if missing)
+
+In lib/memory.ts, ensure prefs include voiceCmd?: boolean. getPrefs()/setPrefs() must persist it (do not change the storage key).
+
+4) COMPOSER ICONS & TOOLTIP UI (PATCH MiraChat)
+
+Wrap the composer:
+
+<div className="relative group mira-composer">
+  {/* INPUT: add padding-right so text doesn’t collide with icons */}
+  <textarea /* or input */
+    onKeyDown={handleComposerKeyDown}
+    className="pr-20"
+  />
+  {/* Icons inside the input on the right */}
+  <div className="mira-composer-actions absolute right-2 top-1/2 -translate-y-1/2 flex gap-2 items-center z-30">
+    {/* 🎤 Diktera + tooltip */}
+    <div className="mira-tip relative">
+      <button
+        type="button"
+        onClick={handleMicClick}
+        disabled={!micOn || !sttSupported}
+        aria-label={listening ? "Stoppa lyssning" : "Diktera (mikrofon)"}
+        title="Diktera"
+        data-testid="composer-mic"
+        className={`w-9 h-9 rounded-full border text-base ${(!micOn || !sttSupported) ? "opacity-60 cursor-not-allowed" : "cursor-pointer"} bg-white/10 border-white/25`}
+      >🎤</button>
+      <span className="mira-tooltip">Diktera</span>
+    </div>
+
+    {/* 📶 Röstläge + tooltip “Använd röstläge” */}
+    <div className="mira-tip relative">
+      <button
+        type="button"
+        onClick={() => setVoiceCmdOn(v => { const nv = !v; try { Memory?.setPrefs?.({ voiceCmd: nv }); } catch {} return nv; })}
+        aria-pressed={!!voiceCmdOn}
+        aria-label="Använd röstläge"
+        title="Använd röstläge"
+        data-testid="composer-voicemode"
+        className={`w-9 h-9 rounded-full border text-base ${voiceCmdOn ? "bg-white/20" : "bg-white/10"} border-white/25 cursor-pointer`}
+      >📶</button>
+      <span className="mira-tooltip">Använd röstläge</span>
+    </div>
+  </div>
+</div>
+
+5) GLOBAL CSS (PATCH app/globals.css)
+
+Add no-animation styles, desktop hover/focus reveal, tooltips, and touch behavior:
+
+.mira-composer { position: relative; }
+.mira-composer-actions { z-index: 30; }
+
+/* Desktop: icons hidden until hover/focus */
+@media (hover: hover) {
+  .mira-composer .mira-composer-actions { opacity: 0; pointer-events: none; }
+  .mira-composer:hover .mira-composer-actions,
+  .mira-composer:focus-within .mira-composer-actions { opacity: 1; pointer-events: auto; }
+}
+
+/* Touch devices: icons always visible; tooltips hidden */
+@media (hover: none) {
+  .mira-composer .mira-composer-actions { opacity: 1; pointer-events: auto; }
+  .mira-tip .mira-tooltip { display: none; }
+}
+
+/* Tooltip bubble */
+.mira-tip .mira-tooltip{
+  position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%);
+  background:rgba(17,24,39,0.92); color:#fff; font-size:12px; line-height:1;
+  padding:6px 8px; border-radius:9999px; border:1px solid rgba(255,255,255,.2);
+  white-space:nowrap; opacity:0; pointer-events:none; animation:none !important;
+}
+.mira-tip .mira-tooltip::after{
+  content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);
+  border-width:6px; border-style:solid;
+  border-color:rgba(17,24,39,0.92) transparent transparent transparent;
+}
+/* Show tooltip on hover or keyboard focus */
+@media (hover: hover) {
+  .mira-tip:hover .mira-tooltip,
+  .mira-tip:focus-within .mira-tooltip { opacity:1; }
+}
+
+/* Disable any unintended animations */
+.mira-composer, .mira-composer * { animation:none !important; }
+
+6) ACCESSIBILITY & UX
+
+Buttons have aria-label/title; aria-pressed for röstläge.
+
+Input gets extra pr-20 so text doesn’t sit under the icons.
+
+ESC stops listening (if already implemented).
+
+No overlays block typing or clicks.
+
+7) OUTPUT
+
+Build with npm run dev.
+
+Summary of Changes + Quick Tests:
+
+Enter sends; Shift+Enter makes a newline.
+
+Desktop: hover/focus shows 🎤 and 📶 with tooltips “Diktera” / “Använd röstläge”.
+
+Mobile: icons are always visible; no tooltips.
+
+🎤 starts/stops dictation (blue “Prata” flips to Stoppa; status “Lyssnar …”).
+
+📶 toggles Röstkommandon and persists in Memory.
