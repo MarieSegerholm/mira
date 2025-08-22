@@ -122,7 +122,7 @@ export default function MiraDrawer({ open, onClose, children, title = "Meny" }: 
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-fokus-purple hover:bg-opacity-20 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+              className="p-2 rounded-lg hover:bg-white hover:bg-opacity-20 hover:text-white transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple"
               aria-label="Stäng meny"
               data-testid="drawer-close"
             >
