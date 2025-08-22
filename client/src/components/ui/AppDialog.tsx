@@ -126,15 +126,18 @@ export default function AppDialog({
         </div>
         
         <footer className="app-dialog-footer">
+          {cancelLabel && (
+            <button
+              ref={firstFocusableRef}
+              type="button"
+              onClick={onCancel}
+              className="app-dialog-button app-dialog-button-cancel"
+            >
+              {cancelLabel}
+            </button>
+          )}
           <button
-            ref={firstFocusableRef}
-            type="button"
-            onClick={onCancel}
-            className="app-dialog-button app-dialog-button-cancel"
-          >
-            {cancelLabel}
-          </button>
-          <button
+            ref={!cancelLabel ? firstFocusableRef : undefined}
             type="button"
             onClick={onOK}
             className="app-dialog-button app-dialog-button-ok"

@@ -40,7 +40,7 @@ export default function EmergencyKit() {
     const exercise = exercises.find(ex => ex.id === exerciseId);
     if (exercise) {
       await alertBox({
-        title: "Miras Cykelkalender",
+        title: "Mira – din coach",
         message: `Påbörjar: ${exercise.title}\n\n${exercise.description}\n\nFölj instruktionerna och andas lugnt.`,
         okLabel: "OK"
       });
