@@ -177,7 +177,7 @@ export default function HormoneInsights() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex gap-2 mb-6 overflow-x-auto">
+      <div className="flex gap-3 mb-6 overflow-x-auto pb-2">
         {[
           { id: 'today', label: 'Idag', icon: '📊' },
           { id: 'insights', label: 'Insikter', icon: '💡' },
@@ -187,14 +187,14 @@ export default function HormoneInsights() {
           <button
             key={tab.id}
             onClick={() => setSelectedTab(tab.id as any)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all whitespace-nowrap border-2 ${
               selectedTab === tab.id 
-                ? 'bg-fokus-purple text-white' 
-                : 'bg-white/10 hover:bg-white/20'
+                ? 'bg-fokus-purple border-fokus-purple text-white shadow-lg' 
+                : 'bg-white/5 border-white/20 text-gray-200 hover:bg-white/15 hover:border-white/40'
             }`}
             data-testid={`tab-${tab.id}`}
           >
-            <span>{tab.icon}</span>
+            <span className="text-lg">{tab.icon}</span>
             {tab.label}
           </button>
         ))}
