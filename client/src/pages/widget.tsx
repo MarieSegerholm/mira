@@ -15,7 +15,7 @@ export default function Widget() {
 
   return (
     <div style={{ background: "transparent" }} className="w-full h-dvh">
-      <MiraChat greeting={greeting} mic={mic} tts={tts} isWidget={true} /> {/* <-- NYTT */}
+      <MiraChat greeting={greeting} mic={mic} tts={tts} chrome={false} /> {/* <-- NYTT */}
     </div>
   );
 }

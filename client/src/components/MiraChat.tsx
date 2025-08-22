@@ -1,30 +1,35 @@
-import { useState, useEffect, useRef } from "react";
+import { Memory } from "@/lib/memory";
+import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { loadChatHistory, saveChatHistory, loadUserStats, saveUserStats } from "@/lib/memory";
+import { loadUserStats, saveUserStats } from "@/lib/memory";
 import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
-import type { ChatMessage } from "@shared/schema";
 
-interface MiraChatProps {
-  isWidget?: boolean;
-  greeting?: string;
-  mic?: boolean;
-  tts?: boolean;
-}
+type Msg = { role: "user"|"assistant"; content: string };
 
-export default function MiraChat({ 
-  isWidget = false, 
+export default function MiraChat({
   greeting = "Hej! Vad vill du ha hjälp med just nu?",
-  mic = true,
-  tts = true 
-}: MiraChatProps) {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [inputMessage, setInputMessage] = useState("");
-  const [isListening, setIsListening] = useState(false);
+  mic = true,        // init från widget/props
+  tts = true,        // init från widget/props
+  chrome = false
+}: { greeting?: string; mic?: boolean; tts?: boolean; chrome?: boolean; }) {
+
+  const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: greeting }]);
+  const [input, setInput] = useState("");
+  const [listening, setListening] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
   const [dailyChats, setDailyChats] = useState(0);
   const [quota] = useState(3); // Free tier quota
+
+  const [micOn, setMicOn] = useState<boolean>(() => {
+    const prefs = Memory.getPrefs(); return prefs.mic ?? mic ?? true;
+  });
+  const [ttsOn, setTtsOn] = useState<boolean>(() => {
+    const prefs = Memory.getPrefs(); return prefs.tts ?? tts ?? true;
+  });
+
+  const recRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   const sendMessageMutation = useMutation({
@@ -33,33 +38,18 @@ export default function MiraChat({
       return response.json();
     },
     onSuccess: (data) => {
-      const miraMessage: ChatMessage = {
-        id: Date.now().toString() + "_mira",
-        userId: "current-user",
-        message: data.response,
-        isUser: false,
-        timestamp: new Date(),
+      const assistantMessage: Msg = {
+        role: "assistant",
+        content: data.response
       };
       
-      setMessages(prev => {
-        const updated = [...prev, miraMessage];
-        saveChatHistory(updated);
-        return updated;
-      });
+      setMessages(prev => [...prev, assistantMessage]);
 
       // Text-to-speech for Mira's response (only if enabled)
-      if (tts && 'speechSynthesis' in window) {
+      if (ttsOn && 'speechSynthesis' in window) {
         const utterance = new SpeechSynthesisUtterance(data.response);
         utterance.lang = 'sv-SE';
         speechSynthesis.speak(utterance);
-      }
-
-      // Post message to parent if in widget mode
-      if (isWidget && window.parent) {
-        window.parent.postMessage({
-          type: "mira:message",
-          data: { message: data.response, isUser: false }
-        }, "*");
       }
 
       // Update XP and stats
@@ -75,27 +65,11 @@ export default function MiraChat({
   });
 
   useEffect(() => {
-    const savedHistory = loadChatHistory();
-    if (savedHistory && savedHistory.length > 0) {
-      setMessages(savedHistory);
-    } else {
-      // Add initial greeting message if no chat history
-      const greetingMessage: ChatMessage = {
-        id: "greeting",
-        userId: "mira",
-        message: greeting,
-        isUser: false,
-        timestamp: new Date(),
-      };
-      setMessages([greetingMessage]);
-      saveChatHistory([greetingMessage]);
-    }
-
     const stats = loadUserStats();
     if (stats) {
       setDailyChats(stats.dailyChats);
     }
-  }, [greeting]);
+  }, []);
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -105,7 +79,7 @@ export default function MiraChat({
   }, [messages]);
 
   const handleSendMessage = () => {
-    const message = inputMessage.trim();
+    const message = input.trim();
     if (!message) return;
 
     // Check entitlement and quota
@@ -115,38 +89,37 @@ export default function MiraChat({
       return;
     }
 
-    const userMessage: ChatMessage = {
-      id: Date.now().toString(),
-      userId: "current-user", 
-      message,
-      isUser: true,
-      timestamp: new Date(),
+    const userMessage: Msg = {
+      role: "user",
+      content: message
     };
 
-    setMessages(prev => {
-      const updated = [...prev, userMessage];
-      saveChatHistory(updated);
-      return updated;
-    });
-
-    setInputMessage("");
+    setMessages(prev => [...prev, userMessage]);
+    setInput("");
     
     // Update daily usage
     updateDailyUsage();
     setDailyChats(prev => prev + 1);
 
-    // Post message to parent if in widget mode
-    if (isWidget && window.parent) {
-      window.parent.postMessage({
-        type: "mira:message",
-        data: { message, isUser: true }
-      }, "*");
-    }
-
     sendMessageMutation.mutate(message);
   };
 
+  // Toggle functions for mic/tts with persistence
+  const toggleMic = () => {
+    const newMicState = !micOn;
+    setMicOn(newMicState);
+    Memory.setPrefs({ mic: newMicState });
+  };
+
+  const toggleTts = () => {
+    const newTtsState = !ttsOn;
+    setTtsOn(newTtsState);
+    Memory.setPrefs({ tts: newTtsState });
+  };
+
   const handleVoiceInput = () => {
+    if (!micOn) return;
+    
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
       alert('Röstinspelning stöds inte i din webbläsare');
       return;
@@ -154,18 +127,19 @@ export default function MiraChat({
 
     const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
     const recognition = new SpeechRecognition();
+    recRef.current = recognition;
 
     recognition.lang = 'sv-SE';
-    recognition.onstart = () => setIsListening(true);
-    recognition.onend = () => setIsListening(false);
+    recognition.onstart = () => setListening(true);
+    recognition.onend = () => setListening(false);
     
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
-      setInputMessage(transcript);
+      setInput(transcript);
     };
 
     recognition.onerror = () => {
-      setIsListening(false);
+      setListening(false);
       alert('Ett fel uppstod vid röstinspelning');
     };
 
@@ -209,18 +183,18 @@ export default function MiraChat({
             </div>
           )}
           
-          {messages.map((message) => (
+          {messages.map((message, index) => (
             <div 
-              key={message.id} 
-              className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
-              data-testid={`message-${message.isUser ? 'user' : 'mira'}-${message.id}`}
+              key={index} 
+              className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              data-testid={`message-${message.role}-${index}`}
             >
-              <div className={`${message.isUser ? 'chat-bubble-user' : 'chat-bubble-mira'} rounded-2xl px-4 py-3 max-w-xs`}>
-                <p className={`text-sm ${message.isUser ? 'text-white' : ''}`}>
-                  {message.message}
+              <div className={`${message.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-mira'} rounded-2xl px-4 py-3 max-w-xs`}>
+                <p className={`text-sm ${message.role === 'user' ? 'text-white' : ''}`}>
+                  {message.content}
                 </p>
                 <div className="text-xs text-gray-300 mt-1">
-                  {formatTime(message.timestamp)}
+                  {new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}
                 </div>
               </div>
             </div>
@@ -248,13 +222,13 @@ export default function MiraChat({
 
         {/* Chat Input */}
         <div className="flex space-x-2" data-testid="chat-input-container">
-          {mic && (
+          {micOn && (
             <button
               onClick={handleVoiceInput}
               className={`glass-card p-3 rounded-lg hover:bg-white hover:bg-opacity-20 transition-all ${
-                isListening ? 'bg-red-500 text-white' : ''
+                listening ? 'bg-red-500 text-white' : ''
               }`}
-              aria-label={isListening ? 'Stoppa röstinspelning' : 'Börja röstinspelning'}
+              aria-label={listening ? 'Stoppa röstinspelning' : 'Börja röstinspelning'}
               data-testid="button-voice"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -264,8 +238,8 @@ export default function MiraChat({
           )}
           <input
             type="text"
-            value={inputMessage}
-            onChange={(e) => setInputMessage(e.target.value)}
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
             onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
             placeholder="Skriv ditt meddelande här..."
             className="flex-1 glass-card rounded-lg px-4 py-3 text-white placeholder-gray-300 border-0 focus:ring-2 focus:ring-fokus-yellow bg-transparent"
@@ -273,7 +247,7 @@ export default function MiraChat({
           />
           <button
             onClick={handleSendMessage}
-            disabled={!inputMessage.trim() || sendMessageMutation.isPending}
+            disabled={!input.trim() || sendMessageMutation.isPending}
             className="bg-fokus-yellow text-gray-900 px-6 py-3 rounded-lg font-semibold hover:bg-yellow-300 transition-colors disabled:opacity-50"
             aria-label="Skicka meddelande"
             data-testid="button-send"
