@@ -79,6 +79,7 @@
   function createIframe() {
     iframe = document.createElement('iframe');
     iframe.id = 'mira-widget';
+    iframe.allow = 'microphone *; autoplay *; camera *; geolocation *; clipboard-read *; clipboard-write *';
     
     // Build query parameters for widget configuration
     const scriptConfig = getScriptConfig();

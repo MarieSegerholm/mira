@@ -43,18 +43,50 @@ export default function MiraChat({
   const recRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  // Speech synthesis helper with TTS guard
-  const speak = (text: string) => {
-    if (!ttsOn || !('speechSynthesis' in window)) return;
-    console.log('Speaking:', text, 'TTS enabled:', ttsOn);
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'sv-SE';
-    speechSynthesis.speak(utterance);
+  // Feature detection
+  const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+  const sttSupported = typeof window !== "undefined" && 
+    ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
+
+  // Robust TTS helper with voice loading and error handling
+  const speak = async (text: string) => {
+    if (!ttsOn || !ttsSupported || !text) return;
+    try {
+      const synth = window.speechSynthesis;
+
+      // Load voices (Chrome may need async wait)
+      const ensureVoices = () =>
+        new Promise<SpeechSynthesisVoice[]>((resolve) => {
+          const v = synth.getVoices();
+          if (v && v.length) return resolve(v);
+          const handler = () => {
+            const vs = synth.getVoices();
+            if (vs && vs.length) {
+              synth.onvoiceschanged = null as any;
+              resolve(vs);
+            }
+          };
+          synth.onvoiceschanged = handler;
+          // fallback safety: tick once
+          setTimeout(handler, 250);
+        });
+
+      const voices = await ensureVoices();
+      const sv = voices.find(v => v.lang?.toLowerCase().startsWith("sv"));
+      if (synth.speaking || synth.pending) synth.cancel();
+
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = sv?.lang || "sv-SE";
+      if (sv) u.voice = sv;
+
+      synth.speak(u);
+    } catch (e) {
+      console.warn("TTS error:", e);
+    }
   };
 
   // Toggle functions for mic/tts with persistence and postMessage
   const toggleMic = () => {
-    console.log('Toggling mic from:', micOn, 'to:', !micOn);
     const newMicState = !micOn;
     setMicOn(newMicState);
     const newPrefs = { mic: newMicState, tts: ttsOn };
@@ -67,7 +99,6 @@ export default function MiraChat({
   };
 
   const toggleTts = () => {
-    console.log('Toggling TTS from:', ttsOn, 'to:', !ttsOn);
     const newTtsState = !ttsOn;
     setTtsOn(newTtsState);
     const newPrefs = { mic: micOn, tts: newTtsState };
@@ -121,7 +152,6 @@ export default function MiraChat({
 
     // Keyboard shortcuts
     const handleKeyboard = (e: KeyboardEvent) => {
-      console.log('Keyboard event:', e.key, 'Alt:', e.altKey);
       if (e.altKey && e.key === 'm') {
         e.preventDefault();
         toggleMic();
@@ -176,33 +206,43 @@ export default function MiraChat({
   };
 
   const handleVoiceInput = () => {
-    // STT guard - only create/start if micOn === true
-    if (!micOn || listening) return;
+    // STT guard - only create/start if micOn === true and supported
+    if (!micOn || listening || !sttSupported) return;
     
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      alert('Röstinspelning stöds inte i din webbläsare');
-      return;
+    try {
+      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
+      const recognition = new SpeechRecognition();
+      recRef.current = recognition;
+
+      recognition.lang = 'sv-SE';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      
+      recognition.onstart = () => setListening(true);
+      recognition.onend = () => setListening(false);
+      
+      recognition.onresult = (event: any) => {
+        const transcript = event.results[0][0].transcript;
+        setInput(transcript);
+      };
+
+      recognition.onerror = (event: any) => {
+        setListening(false);
+        if (event.error === 'not-allowed') {
+          alert('Mikrofon-åtkomst nekad. Tillåt mikrofon i webbläsarinställningar.');
+        } else if (event.error === 'no-speech') {
+          // Ignore no-speech errors
+        } else {
+          console.warn('STT error:', event.error);
+        }
+      };
+
+      recognition.start();
+    } catch (e) {
+      console.warn('STT initialization error:', e);
+      alert('Röstinspelning kunde inte startas.');
     }
-
-    const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-    const recognition = new SpeechRecognition();
-    recRef.current = recognition;
-
-    recognition.lang = 'sv-SE';
-    recognition.onstart = () => setListening(true);
-    recognition.onend = () => setListening(false);
-    
-    recognition.onresult = (event: any) => {
-      const transcript = event.results[0][0].transcript;
-      setInput(transcript);
-    };
-
-    recognition.onerror = () => {
-      setListening(false);
-      alert('Ett fel uppstod vid röstinspelning');
-    };
-
-    recognition.start();
   };
 
   const formatTime = (timestamp: Date) => {
@@ -289,19 +329,29 @@ export default function MiraChat({
           </p>
         </div>
 
+        {/* Feature Support Status */}
+        {(!ttsSupported || !sttSupported) && (
+          <div className="mb-3 p-2 bg-yellow-100 border border-yellow-300 rounded-lg text-sm text-yellow-800">
+            {!ttsSupported && !sttSupported && "Röst-funktioner stöds inte i denna webbläsare."}
+            {!ttsSupported && sttSupported && "Uppläsning stöds inte i denna webbläsare."}
+            {ttsSupported && !sttSupported && "Röstinspelning stöds inte i denna webbläsare."}
+          </div>
+        )}
+
         {/* Controls - Two pill buttons above input */}
         <div className="mb-4 flex space-x-2 justify-center">
           <button
             onClick={toggleMic}
-            disabled={!micOn && listening}
+            disabled={!sttSupported || (!micOn && listening)}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+              !sttSupported ? 'bg-gray-400 text-gray-600 cursor-not-allowed' :
               micOn 
                 ? 'bg-fokus-blue text-white hover:bg-blue-600' 
                 : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
             } ${listening ? 'animate-pulse' : ''}`}
             aria-label="Slå på/av mikrofon"
             aria-pressed={micOn}
-            title="Tala (Alt+M)"
+            title={sttSupported ? "Tala (Alt+M)" : "Röstinspelning stöds ej"}
             data-testid="button-toggle-mic"
           >
             🎤 {listening ? 'Lyssnar…' : 'Tala'}
@@ -309,14 +359,16 @@ export default function MiraChat({
           
           <button
             onClick={toggleTts}
+            disabled={!ttsSupported}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+              !ttsSupported ? 'bg-gray-400 text-gray-600 cursor-not-allowed' :
               ttsOn 
                 ? 'bg-fokus-purple text-white hover:bg-purple-600' 
                 : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
             }`}
             aria-label="Slå på/av uppläsning"
             aria-pressed={ttsOn}
-            title="Läs upp (Alt+L)"
+            title={ttsSupported ? "Läs upp (Alt+L)" : "Uppläsning stöds ej"}
             data-testid="button-toggle-tts"
           >
             🔊 Läs upp
