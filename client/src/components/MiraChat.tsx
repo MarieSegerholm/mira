@@ -44,9 +44,12 @@ export default function MiraChat({
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Feature detection
+  type AnySR = any;
   const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
-  const sttSupported = typeof window !== "undefined" && 
-    ("webkitSpeechRecognition" in window || "SpeechRecognition" in window);
+  const sttSupported = typeof window !== "undefined" &&
+    (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
+
+  const SRCtor: any = sttSupported && (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
 
   // Robust TTS helper with voice loading and error handling
   const speak = async (text: string) => {
@@ -167,6 +170,35 @@ export default function MiraChat({
   }, []);
 
   useEffect(() => {
+    // (Re)create recognizer when mic toggles on
+    if (!micOn || !SRCtor) { recRef.current = null; return; }
+    const rec = new SRCtor();
+    rec.lang = "sv-SE";
+    rec.continuous = false;
+    rec.interimResults = false;
+    rec.onresult = (e: any) => {
+      try {
+        const t = e.results?.[0]?.[0]?.transcript || "";
+        if (t) setInput(t);
+      } finally {
+        setListening(false);
+      }
+    };
+    rec.onerror = (ev: any) => {
+      // Permission denied / network errors
+      setListening(false);
+      // optionally console.warn("STT error", ev?.error);
+    };
+    rec.onend = () => setListening(false);
+    recRef.current = rec as AnySR;
+
+    return () => {
+      try { (rec as AnySR).onresult = null; (rec as AnySR).onend = null; (rec as AnySR).onerror = null; (rec as AnySR).stop?.(); } catch {}
+      recRef.current = null;
+    };
+  }, [micOn, SRCtor]);
+
+  useEffect(() => {
     // Auto-scroll to bottom
     if (chatContainerRef.current) {
       chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
@@ -201,47 +233,13 @@ export default function MiraChat({
 
   // Start listening helper with mic guard
   const startListening = () => {
-    if (!micOn || listening) return;
-    handleVoiceInput();
-  };
-
-  const handleVoiceInput = () => {
-    // STT guard - only create/start if micOn === true and supported
-    if (!micOn || listening || !sttSupported) return;
-    
+    if (!micOn || listening || !recRef.current) return;
     try {
-      const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
-      const recognition = new SpeechRecognition();
-      recRef.current = recognition;
-
-      recognition.lang = 'sv-SE';
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-      
-      recognition.onstart = () => setListening(true);
-      recognition.onend = () => setListening(false);
-      
-      recognition.onresult = (event: any) => {
-        const transcript = event.results[0][0].transcript;
-        setInput(transcript);
-      };
-
-      recognition.onerror = (event: any) => {
-        setListening(false);
-        if (event.error === 'not-allowed') {
-          alert('Mikrofon-åtkomst nekad. Tillåt mikrofon i webbläsarinställningar.');
-        } else if (event.error === 'no-speech') {
-          // Ignore no-speech errors
-        } else {
-          console.warn('STT error:', event.error);
-        }
-      };
-
-      recognition.start();
+      setListening(true);
+      recRef.current.start();
     } catch (e) {
-      console.warn('STT initialization error:', e);
-      alert('Röstinspelning kunde inte startas.');
+      setListening(false);
+      console.warn('STT start error:', e);
     }
   };
 
