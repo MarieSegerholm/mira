@@ -146,7 +146,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
               key={item.id}
               type="button"
               onClick={() => navigateToTab(item.id)}
-              className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+              className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-fokus-purple hover:bg-opacity-20 hover:text-white transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
               data-testid={`nav-${item.id}`}
             >
               <span className="text-xl" role="img" aria-hidden="true">{item.icon}</span>
@@ -159,7 +159,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
           <button
             type="button"
             onClick={handleThemeToggle}
-            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-fokus-purple hover:bg-opacity-20 hover:text-white transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
             data-testid="nav-theme-toggle"
           >
             <span className="text-xl" role="img" aria-hidden="true">
@@ -173,7 +173,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
           <button
             type="button"
             onClick={handleColorBlindToggle}
-            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-fokus-purple hover:bg-opacity-20 hover:text-white transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
             data-testid="nav-colorblind-toggle"
             aria-label={colorBlindSafe ? 'Inaktivera färgblind-säkert läge' : 'Aktivera färgblind-säkert läge'}
           >
