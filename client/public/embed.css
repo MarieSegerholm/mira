@@ -1,0 +1,141 @@
+/* Mira Widget Styles */
+#mira-launcher {
+  position: fixed !important;
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 50% !important;
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b82f6 100%) !important;
+  border: none !important;
+  cursor: pointer !important;
+  z-index: 999999 !important;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: transform 0.2s ease !important;
+  bottom: 20px !important;
+  right: 20px !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+}
+
+#mira-launcher:hover {
+  transform: scale(1.1) !important;
+}
+
+#mira-launcher:active {
+  transform: scale(0.95) !important;
+}
+
+#mira-widget {
+  position: fixed !important;
+  bottom: 90px !important;
+  right: 20px !important;
+  width: 350px !important;
+  height: 500px !important;
+  border: none !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.3) !important;
+  z-index: 999998 !important;
+  display: none !important;
+  transition: all 0.3s ease !important;
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+/* Mobile responsive styles */
+@media (max-width: 767px) {
+  #mira-widget {
+    width: 100vw !important;
+    height: 100vh !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    border-radius: 0 !important;
+  }
+  
+  #mira-launcher {
+    bottom: 15px !important;
+    right: 15px !important;
+    width: 50px !important;
+    height: 50px !important;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  #mira-launcher {
+    border: 2px solid white !important;
+  }
+  
+  #mira-widget {
+    border: 1px solid white !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  #mira-launcher {
+    transition: none !important;
+  }
+  
+  #mira-widget {
+    transition: none !important;
+  }
+  
+  #mira-launcher:hover {
+    transform: none !important;
+  }
+}
+
+/* Focus styles for accessibility */
+#mira-launcher:focus {
+  outline: 2px solid #facc15 !important;
+  outline-offset: 2px !important;
+}
+
+/* Ensure the widget stays on top of most content */
+#mira-launcher,
+#mira-widget {
+  pointer-events: auto !important;
+}
+
+/* Animation for widget appearance */
+@keyframes miraSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#mira-widget[style*="display: block"] {
+  animation: miraSlideIn 0.3s ease-out !important;
+}
+
+/* Loading state for iframe */
+#mira-widget::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #facc15;
+  animation: miraSpin 1s ease-in-out infinite;
+  z-index: 1;
+}
+
+@keyframes miraSpin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
