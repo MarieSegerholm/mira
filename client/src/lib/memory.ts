@@ -1,11 +1,18 @@
 import type { ChatMessage, UserStats, CycleData } from "@shared/schema";
 
+export type UserPrefs = {
+  name?: string;
+  mic?: boolean;  // default true
+  tts?: boolean;  // default true
+};
+
 const STORAGE_KEYS = {
   CHAT_HISTORY: 'fokusnu_chat_history',
   USER_STATS: 'fokusnu_user_stats',
   CYCLE_DATA: 'fokusnu_cycle_data',
   ENTITLEMENTS: 'fokusnu_entitlements',
-  DAILY_USAGE: 'fokusnu_daily_usage'
+  DAILY_USAGE: 'fokusnu_daily_usage',
+  MEMORY: 'mira:memory:v2'
 };
 
 // Chat History
@@ -135,3 +142,39 @@ export function clearAllData(): void {
     localStorage.removeItem(key);
   });
 }
+
+// Memory object with user preferences helpers
+export const Memory = {
+  get() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORY) || "{}");
+    } catch (error) {
+      console.error('Failed to get memory:', error);
+      return {};
+    }
+  },
+
+  update(data: any) {
+    try {
+      const current = this.get();
+      const updated = { ...current, ...data };
+      localStorage.setItem(STORAGE_KEYS.MEMORY, JSON.stringify(updated));
+      return updated;
+    } catch (error) {
+      console.error('Failed to update memory:', error);
+      return {};
+    }
+  },
+
+  getPrefs(): UserPrefs {
+    const m = this.get?.() ?? (JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORY) || "{}"));
+    return (m.user ?? {}) as UserPrefs;
+  },
+
+  setPrefs(p: Partial<UserPrefs>): UserPrefs {
+    const cur = this.get?.() ?? (JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORY) || "{}"));
+    const user = { ...(cur.user || {}), ...p };
+    this.update ? this.update({ user }) : localStorage.setItem(STORAGE_KEYS.MEMORY, JSON.stringify({ ...cur, user }));
+    return user as UserPrefs;
+  }
+};
