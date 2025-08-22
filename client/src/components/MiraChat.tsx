@@ -43,6 +43,42 @@ export default function MiraChat({
   const recRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
+  // Speech synthesis helper with TTS guard
+  const speak = (text: string) => {
+    if (!ttsOn || !('speechSynthesis' in window)) return;
+    console.log('Speaking:', text, 'TTS enabled:', ttsOn);
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'sv-SE';
+    speechSynthesis.speak(utterance);
+  };
+
+  // Toggle functions for mic/tts with persistence and postMessage
+  const toggleMic = () => {
+    console.log('Toggling mic from:', micOn, 'to:', !micOn);
+    const newMicState = !micOn;
+    setMicOn(newMicState);
+    const newPrefs = { mic: newMicState, tts: ttsOn };
+    Memory.setPrefs(newPrefs);
+    // Post to parent window
+    window.parent?.postMessage({ 
+      type: "mira:prefs", 
+      payload: newPrefs 
+    }, "*");
+  };
+
+  const toggleTts = () => {
+    console.log('Toggling TTS from:', ttsOn, 'to:', !ttsOn);
+    const newTtsState = !ttsOn;
+    setTtsOn(newTtsState);
+    const newPrefs = { mic: micOn, tts: newTtsState };
+    Memory.setPrefs(newPrefs);
+    // Post to parent window
+    window.parent?.postMessage({ 
+      type: "mira:prefs", 
+      payload: newPrefs 
+    }, "*");
+  };
+
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
       const response = await apiRequest("POST", "/api/chat", { message });
@@ -85,6 +121,7 @@ export default function MiraChat({
 
     // Keyboard shortcuts
     const handleKeyboard = (e: KeyboardEvent) => {
+      console.log('Keyboard event:', e.key, 'Alt:', e.altKey);
       if (e.altKey && e.key === 'm') {
         e.preventDefault();
         toggleMic();
@@ -97,7 +134,7 @@ export default function MiraChat({
 
     window.addEventListener('keydown', handleKeyboard);
     return () => window.removeEventListener('keydown', handleKeyboard);
-  }, [micOn, ttsOn]);
+  }, []);
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -132,43 +169,10 @@ export default function MiraChat({
     sendMessageMutation.mutate(message);
   };
 
-  // Speech synthesis helper with TTS guard
-  const speak = (text: string) => {
-    if (!ttsOn || !('speechSynthesis' in window)) return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'sv-SE';
-    speechSynthesis.speak(utterance);
-  };
-
   // Start listening helper with mic guard
   const startListening = () => {
     if (!micOn || listening) return;
     handleVoiceInput();
-  };
-
-  // Toggle functions for mic/tts with persistence and postMessage
-  const toggleMic = () => {
-    const newMicState = !micOn;
-    setMicOn(newMicState);
-    const newPrefs = { mic: newMicState, tts: ttsOn };
-    Memory.setPrefs(newPrefs);
-    // Post to parent window
-    window.parent?.postMessage({ 
-      type: "mira:prefs", 
-      payload: newPrefs 
-    }, "*");
-  };
-
-  const toggleTts = () => {
-    const newTtsState = !ttsOn;
-    setTtsOn(newTtsState);
-    const newPrefs = { mic: micOn, tts: newTtsState };
-    Memory.setPrefs(newPrefs);
-    // Post to parent window
-    window.parent?.postMessage({ 
-      type: "mira:prefs", 
-      payload: newPrefs 
-    }, "*");
   };
 
   const handleVoiceInput = () => {
