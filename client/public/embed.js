@@ -61,13 +61,28 @@
     document.body.appendChild(launcher);
   }
 
+  // Get configuration from script tag data attributes
+  function getScriptConfig() {
+    const script = document.querySelector('script[src*="embed.js"]');
+    if (script) {
+      return {
+        theme: script.dataset.theme,
+        greeting: script.dataset.greeting,
+        mic: script.dataset.mic,
+        tts: script.dataset.tts
+      };
+    }
+    return {};
+  }
+
   // Create iframe
   function createIframe() {
     iframe = document.createElement('iframe');
     iframe.id = 'mira-widget';
     
     // Build query parameters for widget configuration
-    const d = window.miraConfig || {};
+    const scriptConfig = getScriptConfig();
+    const d = { ...scriptConfig, ...(window.miraConfig || {}) };
     const qs = new URLSearchParams({
       theme: d.theme || "auto",
       greeting: d.greeting || "Hej! Vad vill du ha hjälp med just nu?",
