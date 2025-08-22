@@ -3,6 +3,7 @@ import fokusNuLogo from "@/assets/fokusnu-logo.png";
 import miraButterfly from "@/assets/mira-butterfly.png";
 import MiraDrawer from "@/components/ui/MiraDrawer";
 import { loadTheme, saveTheme, applyTheme, type Theme } from "@/lib/themeManager";
+import { Memory } from "@/lib/memory";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,11 +13,22 @@ interface LayoutProps {
 export default function Layout({ children, showHeader = true }: LayoutProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('normal');
+  const [colorBlindSafe, setColorBlindSafe] = useState(false);
 
   useEffect(() => {
     const savedTheme = loadTheme();
     setTheme(savedTheme);
     applyTheme(savedTheme);
+    
+    // Load color-blind safe preference
+    const prefs = Memory.getPrefs();
+    const isColorBlindSafe = prefs.theme?.colorBlindSafe || false;
+    setColorBlindSafe(isColorBlindSafe);
+    
+    // Apply color-blind safe class
+    if (isColorBlindSafe) {
+      document.body.classList.add('cb-safe');
+    }
   }, []);
 
   const handleThemeToggle = () => {
@@ -24,6 +36,38 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     setTheme(newTheme);
     saveTheme(newTheme);
     applyTheme(newTheme);
+    
+    // Update memory preferences
+    const prefs = Memory.getPrefs();
+    Memory.setPrefs({
+      ...prefs,
+      theme: { 
+        ...prefs.theme, 
+        calm: newTheme === 'calm'
+      }
+    });
+  };
+  
+  const handleColorBlindToggle = () => {
+    const newColorBlindSafe = !colorBlindSafe;
+    setColorBlindSafe(newColorBlindSafe);
+    
+    // Apply/remove class
+    if (newColorBlindSafe) {
+      document.body.classList.add('cb-safe');
+    } else {
+      document.body.classList.remove('cb-safe');
+    }
+    
+    // Update memory preferences
+    const prefs = Memory.getPrefs();
+    Memory.setPrefs({
+      ...prefs,
+      theme: { 
+        ...prefs.theme, 
+        colorBlindSafe: newColorBlindSafe
+      }
+    });
   };
 
   const navigateToTab = (tab: string) => {
@@ -111,7 +155,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
           ))}
         </nav>
         
-        <div className="mt-8 pt-6 border-t border-white border-opacity-20">
+        <div className="mt-8 pt-6 border-t border-white border-opacity-20 space-y-2">
           <button
             type="button"
             onClick={handleThemeToggle}
@@ -123,6 +167,21 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
             </span>
             <span className="font-medium">
               {theme === 'calm' ? 'Normalt läge' : 'Lugnt läge'}
+            </span>
+          </button>
+          
+          <button
+            type="button"
+            onClick={handleColorBlindToggle}
+            className="w-full flex items-center gap-3 p-3 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+            data-testid="nav-colorblind-toggle"
+            aria-label={colorBlindSafe ? 'Inaktivera färgblind-säkert läge' : 'Aktivera färgblind-säkert läge'}
+          >
+            <span className="text-xl" role="img" aria-hidden="true">
+              {colorBlindSafe ? '👁️' : '🎨'}
+            </span>
+            <span className="font-medium">
+              {colorBlindSafe ? 'Normal färgvisning' : 'Färgblind-säkert läge'}
             </span>
           </button>
         </div>

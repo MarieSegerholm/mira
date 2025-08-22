@@ -88,10 +88,10 @@ export default function MiraTabs({ tabs, defaultTab, onTabChange, className = ""
             aria-controls={`tabpanel-${tab.id}`}
             data-tab-id={tab.id}
             tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`px-4 py-3 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple focus:ring-offset-2 focus:ring-offset-transparent ${
+            className={`px-4 py-3 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple focus:ring-offset-2 focus:ring-offset-transparent border-b-2 ${
               activeTab === tab.id
-                ? "bg-fokus-purple text-white"
-                : "text-gray-300 hover:text-white hover:bg-white hover:bg-opacity-10"
+                ? "bg-fokus-purple text-white border-white"
+                : "text-gray-300 hover:text-white hover:bg-white hover:bg-opacity-10 border-transparent"
             }`}
             onClick={() => handleTabChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, tab.id)}

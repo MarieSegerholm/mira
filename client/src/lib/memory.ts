@@ -9,6 +9,7 @@ export type UserPrefs = {
   convo?: { on?: boolean; windowSec?: number }; // NEW
   tips?: { voiceIntro?: boolean };
   lastCmdAt?: number;
+  theme?: { calm?: boolean; colorBlindSafe?: boolean }; // NEW: Accessibility theme settings
 };
 
 const STORAGE_KEYS = {

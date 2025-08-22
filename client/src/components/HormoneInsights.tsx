@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { loadCycleData } from "@/lib/memory";
+import { loadCycleData, Memory } from "@/lib/memory";
 import { getDayOfCycle, getCyclePhase } from "@/lib/cycle";
 import { 
   calculateHormoneLevels, 
@@ -17,53 +17,93 @@ interface HormoneChartProps {
 }
 
 function HormoneChart({ hormones, title }: HormoneChartProps) {
+  const prefs = Memory.getPrefs();
+  const colorBlindSafe = prefs.theme?.colorBlindSafe || false;
+
+  const hormoneData = [
+    { 
+      name: 'Östrogen', 
+      value: hormones.estrogen, 
+      color: colorBlindSafe ? 'var(--chart-1)' : '#f472b6',
+      pattern: colorBlindSafe ? 'diagonal' : undefined,
+      label: colorBlindSafe ? 'Östrogen (diagonal)' : 'Östrogen'
+    },
+    { 
+      name: 'Progesteron', 
+      value: hormones.progesterone, 
+      color: colorBlindSafe ? 'var(--chart-3)' : '#a78bfa',
+      pattern: colorBlindSafe ? 'dots' : undefined,
+      label: colorBlindSafe ? 'Progesteron (prickad)' : 'Progesteron'
+    },
+    { 
+      name: 'Testosteron', 
+      value: hormones.testosterone, 
+      color: colorBlindSafe ? 'var(--chart-1)' : '#60a5fa',
+      pattern: colorBlindSafe ? 'crosshatch' : undefined,
+      label: colorBlindSafe ? 'Testosteron (korsad)' : 'Testosteron'
+    },
+    { 
+      name: 'Kortisol', 
+      value: hormones.cortisol, 
+      color: colorBlindSafe ? 'var(--chart-2)' : '#fb923c',
+      pattern: colorBlindSafe ? 'dashed' : undefined,
+      label: colorBlindSafe ? 'Kortisol (streckad)' : 'Kortisol'
+    }
+  ];
+
   return (
     <div className="bg-white/5 rounded-xl p-4">
       <h4 className="text-sm font-semibold mb-3 text-center">{title}</h4>
+      
+      {/* Color-blind safe legend */}
+      {colorBlindSafe && (
+        <div className="mb-4 p-3 bg-white/5 rounded-lg">
+          <h5 className="text-xs font-semibold mb-2">Förklaring:</h5>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {hormoneData.map((hormone, index) => (
+              <div key={index} className="flex items-center gap-2">
+                <div 
+                  className="w-3 h-3 border-2 rounded" 
+                  style={{ 
+                    backgroundColor: hormone.color,
+                    borderColor: hormone.color
+                  }}
+                />
+                <span>{hormone.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      
       <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-300">Östrogen</span>
-          <div className="flex-1 mx-3 bg-gray-600 rounded-full h-2">
-            <div 
-              className="bg-pink-400 h-2 rounded-full transition-all duration-500"
-              style={{ width: `${hormones.estrogen}%` }}
-            />
+        {hormoneData.map((hormone, index) => (
+          <div key={index} className="flex items-center justify-between">
+            <span className="text-xs font-medium flex items-center gap-2">
+              {colorBlindSafe && (
+                <div 
+                  className="w-2 h-2 border rounded" 
+                  style={{ 
+                    backgroundColor: hormone.color,
+                    borderColor: hormone.color 
+                  }}
+                />
+              )}
+              {hormone.name}
+            </span>
+            <div className="flex-1 mx-3 bg-gray-600 rounded-full h-3 border">
+              <div 
+                className={`h-3 rounded-full transition-all ${colorBlindSafe ? 'border-2' : ''}`}
+                style={{ 
+                  width: `${hormone.value}%`,
+                  backgroundColor: hormone.color,
+                  borderColor: colorBlindSafe ? hormone.color : 'transparent'
+                }}
+              />
+            </div>
+            <span className="text-xs w-8 text-right font-semibold">{Math.round(hormone.value)}%</span>
           </div>
-          <span className="text-xs w-8 text-right">{Math.round(hormones.estrogen)}</span>
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-300">Progesteron</span>
-          <div className="flex-1 mx-3 bg-gray-600 rounded-full h-2">
-            <div 
-              className="bg-purple-400 h-2 rounded-full transition-all duration-500"
-              style={{ width: `${hormones.progesterone}%` }}
-            />
-          </div>
-          <span className="text-xs w-8 text-right">{Math.round(hormones.progesterone)}</span>
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-300">Testosteron</span>
-          <div className="flex-1 mx-3 bg-gray-600 rounded-full h-2">
-            <div 
-              className="bg-blue-400 h-2 rounded-full transition-all duration-500"
-              style={{ width: `${hormones.testosterone}%` }}
-            />
-          </div>
-          <span className="text-xs w-8 text-right">{Math.round(hormones.testosterone)}</span>
-        </div>
-        
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-300">Kortisol</span>
-          <div className="flex-1 mx-3 bg-gray-600 rounded-full h-2">
-            <div 
-              className="bg-orange-400 h-2 rounded-full transition-all duration-500"
-              style={{ width: `${hormones.cortisol}%` }}
-            />
-          </div>
-          <span className="text-xs w-8 text-right">{Math.round(hormones.cortisol)}</span>
-        </div>
+        ))}
       </div>
     </div>
   );
@@ -74,11 +114,31 @@ interface InsightCardProps {
 }
 
 function InsightCard({ insight }: InsightCardProps) {
+  const prefs = Memory.getPrefs();
+  const colorBlindSafe = prefs.theme?.colorBlindSafe || false;
+  
   const getSeverityColor = (severity: string) => {
+    const baseClasses = colorBlindSafe ? 'border-4' : 'border-2';
     switch (severity) {
-      case 'high': return 'border-red-400 bg-red-500/10';
-      case 'moderate': return 'border-yellow-400 bg-yellow-500/10';
-      default: return 'border-green-400 bg-green-500/10';
+      case 'high': return `${baseClasses} border-red-600 bg-red-500/10 status-danger`;
+      case 'moderate': return `${baseClasses} border-orange-600 bg-orange-500/10 status-warning`;
+      default: return `${baseClasses} border-green-600 bg-green-500/10 status-success`;
+    }
+  };
+  
+  const getSeverityIcon = (severity: string) => {
+    switch (severity) {
+      case 'high': return '⚠️';
+      case 'moderate': return '⚡';
+      default: return '✅';
+    }
+  };
+  
+  const getSeverityLabel = (severity: string) => {
+    switch (severity) {
+      case 'high': return 'Hög prioritet';
+      case 'moderate': return 'Medelhög prioritet';
+      default: return 'Låg prioritet';
     }
   };
 
@@ -95,12 +155,26 @@ function InsightCard({ insight }: InsightCardProps) {
   };
 
   return (
-    <div className={`border rounded-xl p-4 ${getSeverityColor(insight.severity)}`}>
+    <div className={`rounded-xl p-4 ${getSeverityColor(insight.severity)}`}>
       <div className="flex items-start gap-3">
-        <span className="text-xl">{getTypeIcon(insight.type)}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-xl" role="img" aria-label={insight.type}>{getTypeIcon(insight.type)}</span>
+          {colorBlindSafe && (
+            <span className="text-sm" role="img" aria-label={getSeverityLabel(insight.severity)}>
+              {getSeverityIcon(insight.severity)}
+            </span>
+          )}
+        </div>
         <div className="flex-1">
-          <h4 className="font-semibold text-sm mb-1">{insight.title}</h4>
-          <p className="text-xs text-gray-300 mb-2">{insight.description}</p>
+          <h4 className="font-semibold text-sm mb-1 flex items-center gap-2">
+            {insight.title}
+            {colorBlindSafe && (
+              <span className="text-xs px-2 py-1 rounded bg-white/20">
+                {getSeverityLabel(insight.severity)}
+              </span>
+            )}
+          </h4>
+          <p className="text-xs opacity-80 mb-2">{insight.description}</p>
           <p className="text-xs bg-white/10 rounded-lg p-2">{insight.recommendation}</p>
         </div>
       </div>

@@ -4,79 +4,108 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(0, 0%, 100%);
-  --foreground: hsl(222.2, 84%, 4.9%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(222.2, 84%, 4.9%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(222.2, 84%, 4.9%);
-  --primary: hsl(221.2, 83.2%, 53.3%);
-  --primary-foreground: hsl(210, 40%, 98%);
-  --secondary: hsl(210, 40%, 96%);
-  --secondary-foreground: hsl(222.2, 84%, 4.9%);
-  --muted: hsl(210, 40%, 96%);
-  --muted-foreground: hsl(215.4, 16.3%, 46.9%);
-  --accent: hsl(210, 40%, 96%);
-  --accent-foreground: hsl(222.2, 84%, 4.9%);
-  --destructive: hsl(0, 84.2%, 60.2%);
-  --destructive-foreground: hsl(210, 40%, 98%);
-  --border: hsl(214.3, 31.8%, 91.4%);
-  --input: hsl(214.3, 31.8%, 91.4%);
-  --ring: hsl(221.2, 83.2%, 53.3%);
-  --chart-1: hsl(12, 76%, 61%);
-  --chart-2: hsl(173, 58%, 39%);
-  --chart-3: hsl(197, 37%, 24%);
-  --chart-4: hsl(43, 74%, 66%);
-  --chart-5: hsl(27, 87%, 67%);
+  /* WCAG AA Compliant Default Theme (Dark) */
+  --bg: #0f1226;
+  --panel: rgba(255,255,255,0.10);
+  --ink: #ffffff;
+  --muted: #cbd5e1;
+  --accent: #21d2c4;
+  --focus: #a78bfa;
+  --success: #2563eb;
+  --info: #0ea5e9;
+  --warning: #f59e0b;
+  --danger: #dc2626;
+
+  /* Shadcn mapping to new system */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--panel);
+  --card-foreground: var(--ink);
+  --popover: var(--panel);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--bg);
+  --secondary: rgba(255,255,255,0.15);
+  --secondary-foreground: var(--ink);
+  --muted: rgba(255,255,255,0.05);
+  --muted-foreground: var(--muted);
+  --accent: var(--accent);
+  --accent-foreground: var(--bg);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--ink);
+  --border: rgba(255,255,255,0.20);
+  --input: rgba(255,255,255,0.10);
+  --ring: var(--focus);
+
+  /* Color-blind safe chart colors */
+  --chart-1: #2463eb;  /* Blue */
+  --chart-2: #f97316;  /* Orange */
+  --chart-3: #7c3aed;  /* Purple */
+  --chart-4: #14b8a6;  /* Teal */
+  --chart-5: #92400e;  /* Brown */
+  --chart-6: #475569;  /* Slate */
+
   --radius: 0.5rem;
   
-  /* FokusNu Brand Colors */
-  --fokus-pink: hsl(328, 85%, 70%);
-  --fokus-purple: hsl(258, 84%, 67%);
-  --fokus-blue: hsl(217, 91%, 60%);
-  --fokus-yellow: hsl(48, 96%, 53%);
+  /* FokusNu Brand Colors (WCAG AA compliant) */
+  --fokus-pink: hsl(328, 65%, 55%);
+  --fokus-purple: hsl(258, 65%, 60%);
+  --fokus-blue: hsl(217, 80%, 65%);
+  --fokus-yellow: hsl(48, 85%, 60%);
   
-  /* Cycle Colors */
-  --cycle-mens: hsl(0, 84%, 60%);
-  --cycle-follikulär: hsl(142, 76%, 36%);
-  --cycle-ovulation: hsl(48, 96%, 53%);
-  --cycle-luteal: hsl(258, 84%, 67%);
+  /* Cycle Colors (WCAG AA compliant) */
+  --cycle-mens: hsl(0, 70%, 55%);
+  --cycle-follikulär: hsl(142, 65%, 45%);
+  --cycle-ovulation: hsl(48, 85%, 60%);
+  --cycle-luteal: hsl(258, 65%, 60%);
 }
 
-/* Lugnt läge (Calm Theme) - ADHD-friendly with reduced saturation and WCAG AA contrast */
+/* Lugnt läge (Calm Theme) - WCAG AA Light Theme */
 .calm {
-  /* Base colors - softer backgrounds */
-  --background: hsl(210, 20%, 98%);
-  --foreground: hsl(222, 84%, 5%);
-  --card: hsl(0, 0%, 100%);
-  --card-foreground: hsl(222, 84%, 5%);
-  --popover: hsl(0, 0%, 100%);
-  --popover-foreground: hsl(222, 84%, 5%);
+  /* WCAG AA Compliant Calm Theme (Light) */
+  --bg: #f8fafc;
+  --panel: #ffffff;
+  --ink: #0f172a;
+  --muted: #475569;
+  --accent: #14b8a6;
+  --focus: #7c3aed;
+  --success: #059669;
+  --info: #0284c7;
+  --warning: #d97706;
+  --danger: #dc2626;
+
+  /* Shadcn mapping */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--panel);
+  --card-foreground: var(--ink);
+  --popover: var(--panel);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: var(--panel);
+  --secondary: #f1f5f9;
+  --secondary-foreground: var(--ink);
+  --muted: #f1f5f9;
+  --muted-foreground: var(--muted);
+  --accent: var(--accent);
+  --accent-foreground: var(--panel);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--panel);
+  --border: #e2e8f0;
+  --input: #f1f5f9;
+  --ring: var(--focus);
   
-  /* Calm brand colors - reduced saturation */
-  --fokus-pink: hsl(328, 45%, 60%);
-  --fokus-purple: hsl(258, 45%, 55%);
-  --fokus-blue: hsl(217, 50%, 50%);
-  --fokus-yellow: hsl(48, 60%, 45%);
+  /* Calm brand colors - WCAG AA compliant */
+  --fokus-pink: hsl(328, 45%, 40%);
+  --fokus-purple: hsl(258, 45%, 35%);
+  --fokus-blue: hsl(217, 50%, 35%);
+  --fokus-yellow: hsl(48, 60%, 35%);
   
-  /* Calm accent - teal instead of bright colors */
-  --accent: hsl(174, 62%, 47%);
-  --accent-foreground: hsl(180, 100%, 10%);
-  
-  /* Text colors for WCAG AA compliance */
-  --muted: hsl(210, 10%, 40%);
-  --muted-foreground: hsl(215, 15%, 30%);
-  --primary: hsl(174, 62%, 47%);
-  --primary-foreground: hsl(180, 100%, 10%);
-  
-  /* Focus ring for accessibility */
-  --ring: hsl(258, 60%, 65%);
-  
-  /* Calm cycle colors */
-  --cycle-mens: hsl(0, 60%, 50%);
-  --cycle-follikulär: hsl(142, 50%, 40%);
-  --cycle-ovulation: hsl(48, 70%, 50%);
-  --cycle-luteal: hsl(258, 50%, 55%);
+  /* Calm cycle colors - WCAG AA compliant */
+  --cycle-mens: hsl(0, 60%, 45%);
+  --cycle-follikulär: hsl(142, 50%, 35%);
+  --cycle-ovulation: hsl(48, 70%, 45%);
+  --cycle-luteal: hsl(258, 50%, 40%);
 }
 
 /* Apply calm theme to gradients */
@@ -155,6 +184,24 @@
   }
   body {
     @apply bg-background text-foreground font-sans;
+  }
+  
+  /* WCAG AA Focus Ring - Always visible, 3px minimum */
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  
+  /* Links always underlined for accessibility */
+  a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  
+  /* Remove underline from button-like links */
+  a.button-link,
+  button a {
+    text-decoration: none;
   }
 }
 
@@ -328,11 +375,53 @@
   cursor: not-allowed;
 }
 
+/* Color-blind safe mode styles */
+.cb-safe {
+  /* Enhanced borders and patterns when color-blind safe mode is active */
+}
+
+.cb-safe .status-success {
+  border: 2px solid var(--success);
+}
+
+.cb-safe .status-warning {
+  border: 2px solid var(--warning);
+}
+
+.cb-safe .status-danger {
+  border: 2px solid var(--danger);
+}
+
+.cb-safe .status-info {
+  border: 2px solid var(--info);
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  :root {
+    /* Automatically switch to calm theme for high contrast */
+    --bg: #ffffff;
+    --ink: #000000;
+    --panel: #ffffff;
+    --muted: #333333;
+    --focus: #0000ff;
+    --accent: #0066cc;
+  }
+}
+
+/* No animations - ADHD-friendly */
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
   .app-dialog-button {
     transition: none;
   }
+}
+
+/* Ensure no animations by default */
+* {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
 }

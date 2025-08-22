@@ -9,6 +9,11 @@ import Widget from "@/pages/widget";
 import Privacy from "@/pages/privacy";
 import Terms from "@/pages/terms";
 
+// Import accessibility check in development
+if (process.env.NODE_ENV === 'development') {
+  import('@/lib/a11y/check');
+}
+
 function Router() {
   return (
     <Switch>
