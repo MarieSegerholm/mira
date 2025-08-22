@@ -248,14 +248,14 @@ export default function MiraChat({
   // Unified mic handler for all mic buttons
   const handleMicClick = (e?: React.MouseEvent | React.PointerEvent) => {
     try { e?.preventDefault(); e?.stopPropagation(); } catch {}
-    // Barge-in: if TTS is speaking, cancel it first
-    if (window.speechSynthesis?.speaking) cancelSpeech();
+    // Barge-in: if TTS is speaking, cancel it first (local-only)
+    if (typeof window !== "undefined" && window.speechSynthesis?.speaking && localOnly) cancelSpeech();
     if (listening) { stopListening(); } else { startListening(); }
   };
 
   // Core conversational window functions
   const startConvoWindow = (sec = convoSec) => {
-    if (!sttSupported || !micOn) return;         // respect mic & capability
+    if (!sttSupported || !micOn || !localOnly) return;         // respect mic, capability & local-only
     setConvoWindow(true); 
     setConvoLeft(sec);
     beep();
@@ -290,10 +290,10 @@ export default function MiraChat({
   // Hook assistant reply → speak → auto-listen (local-only)
   const onAssistantReply = async (replyText: string) => {
     if (listening) stopListening();              // avoid echo
-    if (ttsOn && ttsSupported && replyText) {
+    if (ttsOn && ttsSupported && localOnly && replyText) {
       try {
         await speakAndRemember(replyText);
-        if (convoOn && micOn && sttSupported) startConvoWindow(convoSec);
+        if (convoOn && micOn && sttSupported && localOnly) startConvoWindow(convoSec);
       } catch (error) {
         console.error("TTS error:", error);
       }
