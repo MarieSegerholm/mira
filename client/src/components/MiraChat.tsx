@@ -324,7 +324,6 @@ export default function MiraChat({
 
         {/* Feature Support Status */}
         {!ttsSupported && <div className="text-xs opacity-70 px-3">🔊 Uppläsning stöds inte i denna webbläsare.</div>}
-        {!sttSupported && <div className="text-xs opacity-70 px-3">🎤 Diktering stöds inte i denna webbläsare.</div>}
 
         {/* Controls - Two pill buttons above input */}
         <div className="mb-4 flex space-x-2 justify-center">
