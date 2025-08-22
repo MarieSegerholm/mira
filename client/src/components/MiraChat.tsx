@@ -26,6 +26,8 @@ export default function MiraChat({
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: greeting }]);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
+  const [listeningStartTime, setListeningStartTime] = useState<number | null>(null);
+  const [elapsedTime, setElapsedTime] = useState(0);
   const [showPaywall, setShowPaywall] = useState(false);
   const [dailyChats, setDailyChats] = useState(0);
   const [quota] = useState(3); // Free tier quota
@@ -91,6 +93,10 @@ export default function MiraChat({
   // Toggle functions for mic/tts with persistence and postMessage
   const toggleMic = () => {
     const newMicState = !micOn;
+    // Stop listening immediately when turning mic off
+    if (!newMicState && listening) {
+      stopListening();
+    }
     setMicOn(newMicState);
     const newPrefs = { mic: newMicState, tts: ttsOn };
     Memory.setPrefs(newPrefs);
@@ -155,6 +161,10 @@ export default function MiraChat({
 
     // Keyboard shortcuts
     const handleKeyboard = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && listening) {
+        e.preventDefault();
+        stopListening();
+      }
       if (e.altKey && e.key === 'm') {
         e.preventDefault();
         toggleMic();
@@ -182,14 +192,21 @@ export default function MiraChat({
         if (t) setInput(t);
       } finally {
         setListening(false);
+        setListeningStartTime(null);
+        setElapsedTime(0);
       }
     };
     rec.onerror = (ev: any) => {
       // Permission denied / network errors
       setListening(false);
-      // optionally console.warn("STT error", ev?.error);
+      setListeningStartTime(null);
+      setElapsedTime(0);
     };
-    rec.onend = () => setListening(false);
+    rec.onend = () => {
+      setListening(false);
+      setListeningStartTime(null);
+      setElapsedTime(0);
+    };
     recRef.current = rec as AnySR;
 
     return () => {
@@ -197,6 +214,18 @@ export default function MiraChat({
       recRef.current = null;
     };
   }, [micOn, SRCtor]);
+
+  // Timer effect for elapsed time during listening
+  useEffect(() => {
+    if (!listening || !listeningStartTime) return;
+    
+    const interval = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - listeningStartTime) / 1000);
+      setElapsedTime(elapsed);
+    }, 1000);
+    
+    return () => clearInterval(interval);
+  }, [listening, listeningStartTime]);
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -231,11 +260,26 @@ export default function MiraChat({
     sendMessageMutation.mutate(message);
   };
 
+  const stopListening = () => {
+    if (!listening || !recRef.current) return;
+    try { recRef.current.stop(); }
+    catch {}
+    setListening(false);
+    setListeningStartTime(null);
+    setElapsedTime(0);
+  };
+
   const startListening = () => {
     if (!micOn || !sttSupported || !recRef.current || listening) return;
     setListening(true);
+    setListeningStartTime(Date.now());
+    setElapsedTime(0);
     try { recRef.current.start(); }
-    catch { setListening(false); }
+    catch { 
+      setListening(false);
+      setListeningStartTime(null);
+      setElapsedTime(0);
+    }
   };
 
   const formatTime = (timestamp: Date) => {
@@ -290,7 +334,7 @@ export default function MiraChat({
                   {message.role === 'assistant' && (
                     <button
                       onClick={() => speak(message.content)}
-                      className="ml-2 text-xs opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-fokus-yellow rounded"
+                      className="ml-2 text-xs opacity-70 focus:outline-none focus:ring-2 focus:ring-fokus-yellow rounded"
                       aria-label="Läs upp detta meddelande"
                       title="Läs upp detta meddelande"
                     >
@@ -325,33 +369,41 @@ export default function MiraChat({
         {/* Feature Support Status */}
         {!ttsSupported && <div className="text-xs opacity-70 px-3">🔊 Uppläsning stöds inte i denna webbläsare.</div>}
 
+        {/* Status line for listening timer */}
+        {listening && (
+          <div className="mb-3 text-center text-sm text-gray-600">
+            Lyssnar … {String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}
+          </div>
+        )}
+
         {/* Controls - Two pill buttons above input */}
         <div className="mb-4 flex space-x-2 justify-center">
           <button
-            onClick={toggleMic}
-            disabled={!sttSupported || (!micOn && listening)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+            onClick={listening ? stopListening : toggleMic}
+            disabled={!sttSupported}
+            className={`px-4 py-2 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
               !sttSupported ? 'bg-gray-400 text-gray-600 cursor-not-allowed' :
+              listening ? 'bg-red-600 text-white' :
               micOn 
-                ? 'bg-fokus-blue text-white hover:bg-blue-600' 
-                : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
-            } ${listening ? 'animate-pulse' : ''}`}
-            aria-label="Slå på/av mikrofon"
+                ? 'bg-fokus-blue text-white' 
+                : 'bg-gray-600 text-gray-300'
+            }`}
+            aria-label={listening ? "Stoppa röstinspelning" : "Slå på/av mikrofon"}
             aria-pressed={micOn}
-            title={sttSupported ? "Tala (Alt+M)" : "Röstinspelning stöds ej"}
+            title={!sttSupported ? "Röstinspelning stöds ej" : listening ? "Stoppa (ESC)" : "Tala (Alt+M)"}
             data-testid="button-toggle-mic"
           >
-            🎤 {listening ? 'Lyssnar…' : 'Tala'}
+            🎤 {listening ? 'Stoppa' : 'Prata'}
           </button>
           
           <button
             onClick={toggleTts}
             disabled={!ttsSupported}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+            className={`px-4 py-2 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
               !ttsSupported ? 'bg-gray-400 text-gray-600 cursor-not-allowed' :
               ttsOn 
-                ? 'bg-fokus-purple text-white hover:bg-purple-600' 
-                : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
+                ? 'bg-fokus-purple text-white' 
+                : 'bg-gray-600 text-gray-300'
             }`}
             aria-label="Slå på/av uppläsning"
             aria-pressed={ttsOn}
@@ -368,7 +420,7 @@ export default function MiraChat({
             <button
               onClick={startListening}
               disabled={!micOn}
-              className={`glass-card p-3 rounded-lg hover:bg-white hover:bg-opacity-20 transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+              className={`glass-card p-3 rounded-lg focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
                 listening ? 'bg-red-500 text-white' : micOn ? '' : 'opacity-50 cursor-not-allowed'
               }`}
               aria-label={listening ? 'Stoppa röstinspelning' : 'Börja röstinspelning'}
@@ -392,7 +444,7 @@ export default function MiraChat({
           <button
             onClick={handleSendMessage}
             disabled={!input.trim() || sendMessageMutation.isPending}
-            className="bg-fokus-yellow text-gray-900 px-6 py-3 rounded-lg font-semibold hover:bg-yellow-300 transition-colors disabled:opacity-50"
+            className="bg-fokus-yellow text-gray-900 px-6 py-3 rounded-lg font-semibold disabled:opacity-50"
             aria-label="Skicka meddelande"
             data-testid="button-send"
           >
