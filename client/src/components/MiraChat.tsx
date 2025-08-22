@@ -330,13 +330,7 @@ export default function MiraChat({
         </div>
 
         {/* Feature Support Status */}
-        {(!ttsSupported || !sttSupported) && (
-          <div className="mb-3 p-2 bg-yellow-100 border border-yellow-300 rounded-lg text-sm text-yellow-800">
-            {!ttsSupported && !sttSupported && "Röst-funktioner stöds inte i denna webbläsare."}
-            {!ttsSupported && sttSupported && "Uppläsning stöds inte i denna webbläsare."}
-            {ttsSupported && !sttSupported && "Röstinspelning stöds inte i denna webbläsare."}
-          </div>
-        )}
+        {!ttsSupported && <div className="text-xs opacity-70 px-3">🔊 Uppläsning stöds inte i denna webbläsare.</div>}
 
         {/* Controls - Two pill buttons above input */}
         <div className="mb-4 flex space-x-2 justify-center">
