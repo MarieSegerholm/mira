@@ -2,6 +2,7 @@ import Layout from "@/components/Layout";
 import StreakBar from "@/components/StreakBar";
 import CycleCalendar from "@/components/CycleCalendar";
 import HormoneInsights from "@/components/HormoneInsights";
+import CalendarSync from "@/components/CalendarSync";
 import MiraChat from "@/components/MiraChat";
 import EmergencyKit from "@/components/EmergencyKit";
 
@@ -38,6 +39,7 @@ export default function Home() {
         <StreakBar />
         <CycleCalendar />
         <HormoneInsights />
+        <CalendarSync />
         <MiraChat />
         <EmergencyKit />
 

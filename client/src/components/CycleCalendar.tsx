@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { loadCycleData, saveCycleData } from "@/lib/memory";
+import { CalendarSyncManager, loadCalendarSyncConfig } from "@/lib/calendarSync";
 import { getCyclePhase, getDayOfCycle, getPhaseColor, getPhaseDescription, generateCalendarDays } from "@/lib/cycle";
 import { calculateHormoneLevels, generateHormoneInsights } from "@/lib/hormoneInsights";
 import type { CycleData } from "@shared/schema";
@@ -68,20 +69,33 @@ export default function CycleCalendar() {
           </svg>
           Cykelkalender
         </h2>
-        <button 
-          className="text-fokus-yellow hover:underline text-sm"
-          data-testid="button-edit-cycle"
-          onClick={() => {
-            const newStartDate = prompt('Ange startdatum för senaste mensen (YYYY-MM-DD):', cycleData.lastPeriodStart);
-            if (newStartDate && newStartDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
-              const updatedData = { ...cycleData, lastPeriodStart: newStartDate };
-              setCycleData(updatedData);
-              saveCycleData(updatedData);
-            }
-          }}
-        >
-          Redigera
-        </button>
+        <div className="flex gap-2">
+          <button 
+            className="text-fokus-yellow hover:underline text-sm"
+            data-testid="button-edit-cycle"
+            onClick={() => {
+              const newStartDate = prompt('Ange startdatum för senaste mensen (YYYY-MM-DD):', cycleData.lastPeriodStart);
+              if (newStartDate && newStartDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                const updatedData = { ...cycleData, lastPeriodStart: newStartDate };
+                setCycleData(updatedData);
+                saveCycleData(updatedData);
+              }
+            }}
+          >
+            Redigera
+          </button>
+          <button
+            className="text-fokus-purple hover:underline text-sm"
+            data-testid="button-export-cycle"
+            onClick={async () => {
+              const syncConfig = loadCalendarSyncConfig();
+              const syncManager = new CalendarSyncManager(syncConfig);
+              await syncManager.exportCycleData(cycleData);
+            }}
+          >
+            📅 Export
+          </button>
+        </div>
       </div>
 
       {/* Current Phase Info */}
