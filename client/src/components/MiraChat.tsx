@@ -5,6 +5,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { loadUserStats, saveUserStats } from "@/lib/memory";
 import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
+import { ttsSupported as webTtsSupported, speakAndRemember as webSpeak, replayLast, cancelSpeech as webCancelSpeech, getLocalOnly } from "@/lib/ttsWeb";
 
 type Msg = { role: "user"|"assistant"; content: string };
 
@@ -66,40 +67,27 @@ export default function MiraChat({
   const cmdRecRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
-  // Feature detection
+  // Feature detection with local-only guards
   type AnySR = any;
-  const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
-  const sttSupported = typeof window !== "undefined" &&
+  const ttsSupported = webTtsSupported();
+  const sttSupported = typeof window !== "undefined" && 
     (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
+  const localOnly = getLocalOnly();
 
   const SRCtor: any = sttSupported && (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
 
-  // Enhanced TTS wrapper that resolves on end/error
+  // Local-only TTS functions (using ttsWeb adapter)
   const speakAndRemember = async (text: string): Promise<void> => {
-    if (!text || !ttsSupported || !ttsOn) return;
-    const synth = window.speechSynthesis;
-    try { synth.cancel(); } catch {}
-    
-    const ensureVoices = () => new Promise<SpeechSynthesisVoice[]>((res) => {
-      const got = synth.getVoices(); if (got && got.length) return res(got);
-      (synth as any).onvoiceschanged = () => res(synth.getVoices());
-      setTimeout(() => res(synth.getVoices()), 200);
-    });
-    
-    const voices = await ensureVoices();
-    const u = new SpeechSynthesisUtterance(text);
-    const sv = voices.find(v => v.lang?.toLowerCase().startsWith("sv"));
-    if (sv) u.voice = sv; u.lang = sv?.lang || "sv-SE"; u.rate = 1; u.pitch = 1;
-    
-    return new Promise<void>((resolve) => { 
-      u.onend = () => resolve(); 
-      u.onerror = () => resolve(); 
-      synth.speak(u); 
-    });
+    if (!localOnly || !ttsSupported || !ttsOn || !text.trim()) return;
+    try {
+      await webSpeak(text, { rate: 0.95, pitch: 1.03, pauseMs: 300, lang: "sv-SE" });
+    } catch (error) {
+      console.error("TTS Error:", error);
+    }
   };
 
   const cancelSpeech = () => { 
-    try { if (ttsSupported) window.speechSynthesis.cancel(); } catch {} 
+    if (typeof window !== "undefined" && localOnly) webCancelSpeech();
   };
 
   // Legacy speak function for compatibility
@@ -119,9 +107,13 @@ export default function MiraChat({
     } catch {}
   };
 
-  const replay = () => {
-    if (lastAssistantMessage) {
-      speak(lastAssistantMessage);
+  // Local-only replay using ttsWeb
+  const replay = async () => {
+    if (!localOnly || !ttsSupported) return;
+    try {
+      await replayLast();
+    } catch (error) {
+      console.error("Replay error:", error);
     }
   };
 
@@ -295,18 +287,24 @@ export default function MiraChat({
     setConvoLeft(0);
   };
 
-  // Hook assistant reply → speak → auto-listen
+  // Hook assistant reply → speak → auto-listen (local-only)
   const onAssistantReply = async (replyText: string) => {
     if (listening) stopListening();              // avoid echo
-    if (ttsOn && replyText) {
-      await speakAndRemember(replyText);         // resolves on end/error
-      if (convoOn && micOn) startConvoWindow(convoSec);
+    if (ttsOn && ttsSupported && replyText) {
+      try {
+        await speakAndRemember(replyText);
+        if (convoOn && micOn && sttSupported) startConvoWindow(convoSec);
+      } catch (error) {
+        console.error("TTS error:", error);
+      }
     }
   };
 
   // Persist & notify parent when convoOn/convoSec change
   useEffect(() => {
-    Memory.setPrefs?.({ convo: { on: convoOn, windowSec: convoSec } });
+    if (Memory.setPrefs) {
+      Memory.setPrefs({ convo: { on: convoOn, windowSec: convoSec } });
+    }
     try { 
       window.parent?.postMessage({ 
         type: "mira:convo", 
@@ -315,10 +313,13 @@ export default function MiraChat({
     } catch {}
   }, [convoOn, convoSec]);
 
-  // Cleanup & safety measures
-  useEffect(() => () => { stopConvoWindow(); }, []);
+  // Cleanup & safety measures (local-only)
+  useEffect(() => () => { 
+    stopConvoWindow(); 
+    if (typeof window !== "undefined") cancelSpeech();
+  }, []);
   useEffect(() => { if (!convoOn) stopConvoWindow(); }, [convoOn]);
-  useEffect(() => { if (!ttsOn) cancelSpeech(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
+  useEffect(() => { if (!ttsOn && typeof window !== "undefined") cancelSpeech(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
 
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
@@ -500,7 +501,7 @@ export default function MiraChat({
   };
 
   const startListening = () => {
-    if (!micOn || !sttSupported || !recRef.current || listening) return;
+    if (!micOn || !sttSupported || !recRef.current || listening || !localOnly) return;  // Block non-local STT
     setListening(true);
     setListeningStartTime(Date.now());
     setElapsedTime(0);

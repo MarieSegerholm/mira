@@ -3,6 +3,10 @@ interface PaywallModalProps {
 }
 
 export default function PaywallModal({ onClose }: PaywallModalProps) {
+  // Local-only mode: no paywall UI
+  if (typeof window !== "undefined" && import.meta.env.VITE_LOCAL_ONLY === "1") {
+    return null;
+  }
   const handleUpgrade = () => {
     // Redirect to Lovable checkout (would use REPLIT_DOMAINS in real implementation)
     window.open('https://checkout.lovable.dev/fokusnu-premium', '_blank');
@@ -42,7 +46,7 @@ export default function PaywallModal({ onClose }: PaywallModalProps) {
           </h3>
           
           <p className="text-gray-300 mb-6" data-testid="paywall-description">
-            Du har använt dina 3 gratis samtal för idag. Uppgradera för obegränsad tillgång till Mira.
+            Rösttjänsten är inte tillgänglig i denna miljö.
           </p>
           
           <div className="space-y-3 mb-6">

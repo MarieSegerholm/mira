@@ -1,0 +1,143 @@
+You are a coding assistant. Apply an AUDIT-FIRST, IDEMPOTENT patch to force Mira’s voice features to local-only (browser Web Speech), optimize the voice quality, and hide any plan indicators from end users. Keep all UI text in Swedish. No animations. Do not remove unrelated code. Print a short Preflight Report BEFORE and a Summary of Changes AFTER.
+
+0) PREFLIGHT (PRINT)
+
+Report PASS/FAIL for:
+
+components/MiraChat.tsx has TTS/STT hooks (speak()/replay(), startListening()/stopListening(), listening), per-message “▶ Läs upp”, and global TTS toggle.
+
+lib/memory.ts with getPrefs()/setPrefs() (do NOT change its storage key).
+
+Optional external TTS/STT adapters or API routes present under app/api/tts/* or app/api/stt/*.
+
+app/globals.css exists.
+
+Confirm no always-on/wake-word code.
+
+1) PLAN GATING (INTERNAL ONLY, NO UI)
+
+Add a silent local-only flag via public env (default to local-only if missing):
+
+NEXT_PUBLIC_LOCAL_ONLY="1" (string “1” means enabled).
+
+Implement getLocalOnly() helper (SSR-safe) returning true if env is "1".
+
+Do not render any “free” badge, “upgrade” CTA, or “plan” text anywhere.
+
+2) TTS WEB ADAPTER (CREATE lib/ttsWeb.ts, IDEMPOTENT)
+
+Implement an improved Web Speech TTS with Swedish voice selection, sentence chunking, and reliable completion.
+
+API:
+
+export type SpeakOpts = { rate?: number; pitch?: number; pauseMs?: number; lang?: string };
+export function ttsSupported(): boolean;
+export async function chooseSvVoice(): Promise<SpeechSynthesisVoice|null>;
+export function cancelSpeech(): void;
+export async function speakAndRemember(text: string, opts?: SpeakOpts): Promise<void>;
+export async function replayLast(): Promise<void>;
+
+
+Behavior:
+
+ttsSupported() → typeof window !== "undefined" && "speechSynthesis" in window.
+
+chooseSvVoice() waits for voices if needed; prefer lang starting with sv (e.g., sv-SE).
+
+prepareSv(text) (internal): trim; collapse spaces; replace %→procent; transform dates YYYY-MM-DD→den DD <månad> YYYY; split into ≤~220-char sentence chunks at [.!?;:].
+
+Chunked speak:
+
+Cancel any ongoing speech first.
+
+For each sentence: create SpeechSynthesisUtterance, set lang="sv-SE", chosen Swedish voice if available, rate = opts.rate ?? 0.95, pitch = opts.pitch ?? 1.03, volume=1.
+
+Chain utterances serially; after each chunk, wait pauseMs = opts.pauseMs ?? 300 ms before the next.
+
+Return a Promise resolving on final onend/onerror.
+
+Store last full text for replayLast().
+
+3) STT GUARDS (IDEMPOTENT)
+
+STT feature detection:
+
+const sttSupported = typeof window !== "undefined" && (("webkitSpeechRecognition" in (window as any)) || ("SpeechRecognition" in (window as any)));
+
+
+Ensure startListening()/stopListening() use Web Speech recognizer only (no external STT).
+
+Keep: continuous=false, interimResults=false, lang="sv-SE".
+
+ESC stops listening; toggling mic OFF stops immediately.
+
+4) INTEGRATE LOCAL-ONLY IN MiraChat
+
+Import from lib/ttsWeb: ttsSupported, speakAndRemember, replayLast, cancelSpeech.
+
+Add SSR-safe guards:
+
+If getLocalOnly() is true → force all TTS calls to use ttsWeb adapter; ignore/hide any “Naturlig röst”, provider or voice selectors for cloud; do not render those controls at all (remove from JSX or wrap with getLocalOnly() ? null : ...).
+
+If getLocalOnly() is true → ensure no external STT path is invoked.
+
+Where assistant reply text is finalized, replace TTS call with:
+
+if (ttsOn && ttsSupported()) {
+  try { stopListening?.(); } catch {}
+  await speakAndRemember(replyText, { rate: 0.95, pitch: 1.03, pauseMs: 300, lang: "sv-SE" });
+}
+
+
+Per-message “▶ Läs upp” → speakAndRemember(messageText, { rate:0.95, pitch:1.03 }).
+
+“🔁 Läs upp igen” → replayLast().
+
+Turning TTS OFF cancels speech: cancelSpeech().
+
+5) SERVER ROUTE GUARDS (IF PRESENT)
+
+For any app/api/tts/* or app/api/stt/*: if getLocalOnly() is true, return 403 JSON:
+{ error: "Rösttjänsten är inte tillgänglig i denna miljö." }
+
+Do not log or show plan names; keep this silent to end users.
+
+6) UI CLEANUP (NO PLAN TEXT)
+
+Do not show “Gratis”, “Uppgradera”, or “betalplan”-tooltips.
+
+If you previously had a “Naturlig röst (beta)” toggle, hide it entirely under local-only.
+
+Keep existing ADHD-vänliga kontroller: 🎤 Prata/Stoppa, ▶ Läs upp, 🔁 Läs upp igen, 🗣️ Röstläge (samtal), Enter-to-send, hover-ikoner.
+
+If Web Speech not supported, disable respective buttons with neutral Swedish tooltips:
+
+TTS: “Uppläsning stöds inte i denna webbläsare.”
+
+STT: “Röstinmatning stöds inte i denna webbläsare.”
+
+7) SSR & SAFETY
+
+Wrap all window.* in typeof window !== "undefined"; guard null refs.
+
+No animations; respect prefers-reduced-motion by default (we don’t animate).
+
+8) OUTPUT
+
+Ensure build passes npm run dev.
+
+Print Summary of Changes and Quick Tests:
+
+Quick Tests (Swedish)
+
+Skriv ett meddelande och klicka ▶ Läs upp → rösten är lugnare (tempo ~0.95, pitch +3 %), pauser mellan meningar.
+
+Klicka 🔁 Läs upp igen → samma svar spelas upp igen.
+
+Klicka 🎤 Prata → lyssning startar; ESC stoppar; toggla 🎤 av → stoppar direkt.
+
+Röstläge (samtal): efter ett uppläst svar öppnas en kort lyssningsperiod (t.ex. 6 s) och nästa replik skickas när du pratar.
+
+Kontrollera devtools nätverk: inga anrop till /api/tts/* eller externa TTS/STT-domäner när local-only är aktivt.
+
+I Safari iOS (utan STT): 🎤-knapparna är inaktiva och visar neutral tooltip (“Röstinmatning stöds inte …”).

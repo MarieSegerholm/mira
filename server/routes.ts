@@ -22,7 +22,27 @@ function detectCrisis(text: string): boolean {
   return /(skjuta mig|ta mitt liv|suicid|orka.*inte|vill dö|självmord|skada.*mig|döda.*mig|ta.*livet|hopplös|meningslös|vill.*inte.*leva)/i.test(text);
 }
 
+// Local-only environment check
+function getLocalOnly(): boolean {
+  return process.env.VITE_LOCAL_ONLY === "1" || process.env.NODE_ENV === "development";
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Block external TTS/STT in local-only mode
+  app.use("/api/tts*", (req, res, next) => {
+    if (getLocalOnly()) {
+      return res.status(403).json({ error: "Rösttjänsten är inte tillgänglig i denna miljö." });
+    }
+    next();
+  });
+  
+  app.use("/api/stt*", (req, res, next) => {
+    if (getLocalOnly()) {
+      return res.status(403).json({ error: "Rösttjänsten är inte tillgänglig i denna miljö." });
+    }
+    next();
+  });
   
   // Chat API endpoint
   app.post("/api/chat", async (req, res) => {
