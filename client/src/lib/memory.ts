@@ -4,6 +4,8 @@ export type UserPrefs = {
   name?: string;
   mic?: boolean;  // default true
   tts?: boolean;  // default true
+  voiceCmd?: boolean;  // default false
+  lastCmdAt?: number;
 };
 
 const STORAGE_KEYS = {

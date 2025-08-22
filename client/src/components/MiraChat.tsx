@@ -24,6 +24,11 @@ export default function MiraChat({
 }: { greeting?: string; mic?: boolean; tts?: boolean; chrome?: boolean; }) {
 
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: greeting }]);
+  
+  // Initialize last assistant message with greeting
+  useEffect(() => {
+    setLastAssistantMessage(greeting);
+  }, [greeting]);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [listeningStartTime, setListeningStartTime] = useState<number | null>(null);
@@ -41,8 +46,16 @@ export default function MiraChat({
     const prefs = Memory.getPrefs();
     return tts !== undefined ? tts : (prefs.tts ?? true);
   });
+  const [voiceCmdOn, setVoiceCmdOn] = useState<boolean>(() => {
+    const prefs = Memory.getPrefs();
+    return prefs.voiceCmd ?? false;
+  });
+  const [commandListening, setCommandListening] = useState(false);
+  const [lastAssistantMessage, setLastAssistantMessage] = useState<string>("");
+  const [commandStatus, setCommandStatus] = useState<string>("");
 
   const recRef = useRef<any>(null);
+  const cmdRecRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Feature detection
@@ -90,7 +103,96 @@ export default function MiraChat({
     }
   };
 
-  // Toggle functions for mic/tts with persistence and postMessage
+  const replay = () => {
+    if (lastAssistantMessage) {
+      speak(lastAssistantMessage);
+    }
+  };
+
+  // Swedish voice command parser
+  const parseVoiceCommand = (text: string): string | null => {
+    const normalized = text.toLowerCase().trim();
+    
+    // Mic controls
+    if (/(mikrofon.*på|börja lyssna|(^|\s)lyssna($|\s))/.test(normalized)) return "mic_on";
+    if (/(mikrofon.*av|sluta lyssna|(^|\s)stoppa($|\s))/.test(normalized)) return "mic_off";
+    
+    // TTS controls
+    if (/(läs upp igen|läs igen)/.test(normalized)) return "tts_replay";
+    if (/(läs upp\b|läs det|läs svaret)/.test(normalized)) return "tts_speak";
+    if (/(läs upp.*av|tysta|stoppa uppläsning)/.test(normalized)) return "tts_off";
+    if (/(läs upp.*på)/.test(normalized)) return "tts_on";
+    
+    // Chat actions
+    if (/^skicka\b/.test(normalized)) return "send";
+    if (/^rensa\b/.test(normalized)) return "clear";
+    
+    return null;
+  };
+
+  // Execute voice command
+  const execCommand = (action: string) => {
+    let statusMsg = "";
+    
+    switch (action) {
+      case "mic_on":
+        setMicOn(true);
+        if (!listening && recRef.current) startListening();
+        statusMsg = "🎤 Mikrofon på";
+        break;
+      case "mic_off":
+        setMicOn(false);
+        if (listening) stopListening();
+        statusMsg = "🎤 Mikrofon av";
+        break;
+      case "tts_on":
+        setTtsOn(true);
+        statusMsg = "🔊 Uppläsning på";
+        break;
+      case "tts_off":
+        setTtsOn(false);
+        if (ttsSupported) window.speechSynthesis.cancel();
+        statusMsg = "🔊 Uppläsning av";
+        break;
+      case "tts_speak":
+      case "tts_replay":
+        if (lastAssistantMessage) {
+          speak(lastAssistantMessage);
+          statusMsg = "🔊 Läser upp";
+        }
+        break;
+      case "send":
+        if (input.trim()) {
+          handleSendMessage();
+          statusMsg = "✉️ Skickat";
+        }
+        break;
+      case "clear":
+        setInput("");
+        statusMsg = "🗑️ Rensat";
+        break;
+      case "stop_all":
+        if (listening) stopListening();
+        if (ttsSupported) window.speechSynthesis.cancel();
+        statusMsg = "⏹️ Stoppad";
+        break;
+    }
+    
+    // Show status briefly
+    if (statusMsg) {
+      setCommandStatus(statusMsg);
+      setTimeout(() => setCommandStatus(""), 2000);
+    }
+    
+    // Post to parent and update memory
+    window.parent?.postMessage({ 
+      type: "mira:cmd", 
+      payload: { recognized: action, action } 
+    }, "*");
+    Memory.setPrefs({ lastCmdAt: Date.now() });
+  };
+
+  // Toggle functions for mic/tts/voiceCmd with persistence and postMessage
   const toggleMic = () => {
     const newMicState = !micOn;
     // Stop listening immediately when turning mic off
@@ -98,7 +200,7 @@ export default function MiraChat({
       stopListening();
     }
     setMicOn(newMicState);
-    const newPrefs = { mic: newMicState, tts: ttsOn };
+    const newPrefs = { mic: newMicState, tts: ttsOn, voiceCmd: voiceCmdOn };
     Memory.setPrefs(newPrefs);
     // Post to parent window
     window.parent?.postMessage({ 
@@ -109,8 +211,24 @@ export default function MiraChat({
 
   const toggleTts = () => {
     const newTtsState = !ttsOn;
+    // Cancel speaking immediately when turning TTS off
+    if (!newTtsState && ttsSupported) {
+      window.speechSynthesis.cancel();
+    }
     setTtsOn(newTtsState);
-    const newPrefs = { mic: micOn, tts: newTtsState };
+    const newPrefs = { mic: micOn, tts: newTtsState, voiceCmd: voiceCmdOn };
+    Memory.setPrefs(newPrefs);
+    // Post to parent window
+    window.parent?.postMessage({ 
+      type: "mira:prefs", 
+      payload: newPrefs 
+    }, "*");
+  };
+
+  const toggleVoiceCmd = () => {
+    const newVoiceCmdState = !voiceCmdOn;
+    setVoiceCmdOn(newVoiceCmdState);
+    const newPrefs = { mic: micOn, tts: ttsOn, voiceCmd: newVoiceCmdState };
     Memory.setPrefs(newPrefs);
     // Post to parent window
     window.parent?.postMessage({ 
@@ -131,6 +249,7 @@ export default function MiraChat({
       };
       
       setMessages(prev => [...prev, assistantMessage]);
+      setLastAssistantMessage(data.response);
 
       // Text-to-speech for Mira's response (only if enabled)
       speak(data.response);
@@ -156,14 +275,15 @@ export default function MiraChat({
     // Post initial preferences to parent
     window.parent?.postMessage({ 
       type: "mira:prefs", 
-      payload: { mic: micOn, tts: ttsOn } 
+      payload: { mic: micOn, tts: ttsOn, voiceCmd: voiceCmdOn } 
     }, "*");
 
     // Keyboard shortcuts
     const handleKeyboard = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && listening) {
+      if (e.key === 'Escape' && (listening || commandListening)) {
         e.preventDefault();
-        stopListening();
+        if (listening) stopListening();
+        if (commandListening) stopCommandListening();
       }
       if (e.altKey && e.key === 'm') {
         e.preventDefault();
@@ -172,6 +292,10 @@ export default function MiraChat({
       if (e.altKey && e.key === 'l') {
         e.preventDefault();
         toggleTts();
+      }
+      if (e.altKey && e.key === 'k') {
+        e.preventDefault();
+        toggleVoiceCmd();
       }
     };
 
@@ -188,8 +312,19 @@ export default function MiraChat({
     rec.interimResults = false;
     rec.onresult = (e: any) => {
       try {
-        const t = e.results?.[0]?.[0]?.transcript || "";
-        if (t) setInput(t);
+        const transcript = e.results?.[0]?.[0]?.transcript || "";
+        if (transcript) {
+          // Check for voice commands if enabled
+          if (voiceCmdOn) {
+            const command = parseVoiceCommand(transcript);
+            if (command) {
+              execCommand(command);
+              return; // Don't insert as text
+            }
+          }
+          // Normal dictation
+          setInput(transcript);
+        }
       } finally {
         setListening(false);
         setListeningStartTime(null);
@@ -282,6 +417,65 @@ export default function MiraChat({
     }
   };
 
+  // Command-only recognition for push-to-talk
+  const startCommandListening = () => {
+    if (!voiceCmdOn || !sttSupported || !SRCtor || commandListening) return;
+    
+    try {
+      const cmdRec = new SRCtor();
+      cmdRecRef.current = cmdRec;
+      cmdRec.lang = "sv-SE";
+      cmdRec.continuous = false;
+      cmdRec.interimResults = false;
+      
+      cmdRec.onstart = () => setCommandListening(true);
+      cmdRec.onend = () => {
+        setCommandListening(false);
+        cmdRecRef.current = null;
+      };
+      
+      cmdRec.onresult = (e: any) => {
+        try {
+          const transcript = e.results?.[0]?.[0]?.transcript || "";
+          if (transcript) {
+            const command = parseVoiceCommand(transcript);
+            if (command) {
+              execCommand(command);
+            }
+          }
+        } finally {
+          setCommandListening(false);
+          cmdRecRef.current = null;
+        }
+      };
+      
+      cmdRec.onerror = () => {
+        setCommandListening(false);
+        cmdRecRef.current = null;
+      };
+      
+      // 5 second timeout
+      setTimeout(() => {
+        if (cmdRecRef.current) {
+          try { cmdRecRef.current.stop(); } catch {}
+        }
+      }, 5000);
+      
+      cmdRec.start();
+    } catch (e) {
+      console.warn('Command recognition error:', e);
+      setCommandListening(false);
+    }
+  };
+
+  const stopCommandListening = () => {
+    if (cmdRecRef.current) {
+      try { cmdRecRef.current.stop(); } catch {}
+    }
+    setCommandListening(false);
+    cmdRecRef.current = null;
+  };
+
   const formatTime = (timestamp: Date) => {
     return new Date(timestamp).toLocaleTimeString('sv-SE', { 
       hour: '2-digit', 
@@ -369,15 +563,23 @@ export default function MiraChat({
         {/* Feature Support Status */}
         {!ttsSupported && <div className="text-xs opacity-70 px-3">🔊 Uppläsning stöds inte i denna webbläsare.</div>}
 
-        {/* Status line for listening timer */}
-        {listening && (
+        {/* Status line for listening timer or command status */}
+        {(listening && (
           <div className="mb-3 text-center text-sm text-gray-600">
             Lyssnar … {String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}
           </div>
-        )}
+        )) || (commandListening && (
+          <div className="mb-3 text-center text-sm text-blue-600">
+            Väntar på kommando…
+          </div>
+        )) || (commandStatus && (
+          <div className="mb-3 text-center text-sm text-green-600" aria-live="polite">
+            {commandStatus}
+          </div>
+        ))}
 
-        {/* Controls - Two pill buttons above input */}
-        <div className="mb-4 flex space-x-2 justify-center">
+        {/* Controls - Three pill buttons above input */}
+        <div className="mb-4 flex flex-wrap gap-2 justify-center">
           <button
             onClick={listening ? stopListening : toggleMic}
             disabled={!sttSupported}
@@ -412,7 +614,60 @@ export default function MiraChat({
           >
             🔊 Läs upp
           </button>
+          
+          <button
+            onClick={toggleVoiceCmd}
+            disabled={!sttSupported}
+            className={`px-4 py-2 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+              !sttSupported ? 'bg-gray-400 text-gray-600 cursor-not-allowed' :
+              voiceCmdOn 
+                ? 'bg-green-600 text-white' 
+                : 'bg-gray-600 text-gray-300'
+            }`}
+            aria-label="Slå på/av röstkommandon"
+            aria-pressed={voiceCmdOn}
+            title={sttSupported ? "Röstkommandon (växla)" : "Röstkommandon stöds ej"}
+            data-testid="button-toggle-voice-cmd"
+          >
+            🎙️ Röstkommandon
+          </button>
         </div>
+
+        {/* Push-to-talk command button for mobile */}
+        {voiceCmdOn && sttSupported && (
+          <div className="mb-4 flex justify-center">
+            <button
+              onPointerDown={(e) => {
+                e.preventDefault();
+                startCommandListening();
+              }}
+              onPointerUp={(e) => {
+                e.preventDefault();
+                stopCommandListening();
+              }}
+              onPointerLeave={() => stopCommandListening()}
+              onTouchStart={(e) => {
+                e.preventDefault();
+                startCommandListening();
+              }}
+              onTouchEnd={(e) => {
+                e.preventDefault();
+                stopCommandListening();
+              }}
+              disabled={commandListening}
+              className={`px-6 py-3 rounded-full text-sm font-medium focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+                commandListening 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-gray-700 text-white'
+              }`}
+              aria-label="Håll för kommando"
+              title="Håll för att ge röstkommando"
+              data-testid="button-hold-for-command"
+            >
+              {commandListening ? '🎙️ Lyssnar...' : '🎙️ Håll för kommando'}
+            </button>
+          </div>
+        )}
 
         {/* Chat Input */}
         <div className="flex space-x-2" data-testid="chat-input-container">
