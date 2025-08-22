@@ -188,8 +188,8 @@ export default function Home() {
       <footer className="mt-16 py-12 text-center text-sm border-t border-white border-opacity-20">
         <div className="container mx-auto px-4">
           {/* FokusNu Section */}
-          <div className="mb-12 max-w-md mx-auto">
-            <div className="flex items-center justify-center gap-3 mb-4">
+          <div className="mb-12 max-w-md mx-auto text-left">
+            <div className="flex items-center gap-3 mb-4">
               <img 
                 src="/attached_assets/FockusNu symbol_1755902377746.png" 
                 alt="FokusNu butterfly symbol" 
@@ -197,10 +197,10 @@ export default function Home() {
               />
               <h3 className="text-fokus-blue text-2xl font-semibold">FokusNu</h3>
             </div>
-            <p className="text-sm opacity-80 leading-relaxed">
+            <p className="text-sm opacity-80 leading-relaxed mb-3">
               ADHD-coaching och verktyg för kvinnor som vill blomstra, inte bara överleva.
             </p>
-            <div className="flex items-center justify-center gap-1 mt-3">
+            <div className="flex items-center gap-1">
               <span className="text-red-400">❤️</span>
               <span className="text-sm opacity-70">Byggt med kärlek för ADHD-hjärnan</span>
             </div>
