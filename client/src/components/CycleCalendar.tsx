@@ -3,6 +3,7 @@ import { loadCycleData, saveCycleData } from "@/lib/memory";
 import { CalendarSyncManager, loadCalendarSyncConfig } from "@/lib/calendarSync";
 import { getCyclePhase, getDayOfCycle, getPhaseColor, getPhaseDescription, generateCalendarDays } from "@/lib/cycle";
 import { calculateHormoneLevels, generateHormoneInsights } from "@/lib/hormoneInsights";
+import { promptDate } from "@/lib/uiPrompt";
 import type { CycleData } from "@shared/schema";
 
 export default function CycleCalendar() {
@@ -73,9 +74,13 @@ export default function CycleCalendar() {
           <button 
             className="text-fokus-yellow hover:underline text-sm"
             data-testid="button-edit-cycle"
-            onClick={() => {
-              const newStartDate = prompt('Ange startdatum för senaste mensen (YYYY-MM-DD):', cycleData.lastPeriodStart);
-              if (newStartDate && newStartDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            onClick={async () => {
+              const newStartDate = await promptDate({
+                title: "Miras Cykelkalender",
+                message: "Ange startdatum för senaste mensen:",
+                value: cycleData.lastPeriodStart
+              });
+              if (newStartDate) {
                 const updatedData = { ...cycleData, lastPeriodStart: newStartDate };
                 setCycleData(updatedData);
                 saveCycleData(updatedData);

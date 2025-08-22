@@ -1,0 +1,78 @@
+You are a coding assistant. Perform an AUDIT-FIRST, IDEMPOTENT patch to remove any usage of window.prompt, window.alert, and window.confirm and replace them with an accessible in-app modal dialog branded “Miras Cykelkalender”. Keep all UI text in Swedish. No animations. Do not remove unrelated code. Print a short Preflight Report BEFORE changes and a Summary of Changes AFTER.
+
+0) PREFLIGHT (PRINT)
+
+Search the repo for prompt(, alert(, confirm(. List file paths and line numbers (especially the hormone/cycle date input).
+
+Confirm the app can render client components and has app/globals.css.
+
+1) ADD DIALOG COMPONENT (components/ui/AppDialog.tsx)
+
+"use client". Accessible modal (no animation) using native <dialog> or a fixed div.
+
+Props:
+
+type AppDialogProps = {
+  open: boolean; title: string; onOK: ()=>void; onCancel: ()=>void;
+  okLabel?: string; cancelLabel?: string; children?: React.ReactNode;
+};
+
+
+Requirements: focus trap, aria-modal="true", role="dialog", ESC → cancel, Enter on focused input → OK.
+
+Swedish defaults: okLabel="OK", cancelLabel="Avbryt". Style to match current pill buttons & focus ring.
+
+2) ADD PROMPT HELPERS (lib/uiPrompt.ts)
+
+Promise-based wrappers that render the dialog component:
+
+export async function promptDate(opts:{title:string; message:string; value?:string}): Promise<string|null>;
+export async function confirmBox(opts:{title:string; message:string; okLabel?:string; cancelLabel?:string}): Promise<boolean>;
+export async function alertBox(opts:{title:string; message:string; okLabel?:string}): Promise<void>;
+
+
+promptDate shows: title (default “Miras Cykelkalender”), message (Swedish), and <input type="date" lang="sv-SE">.
+
+Validate date (YYYY-MM-DD). Invalid → inline feltext på svenska, block OK.
+
+3) REPLACE CALL SITES (IDEMPOTENT)
+
+For every window.prompt("Ange startdatum …"), replace with:
+
+const iso = await promptDate({
+  title: "Miras Cykelkalender",
+  message: "Ange startdatum för senaste mensen:",
+  value: presetIso // if any
+});
+if (iso) { /* save & recompute */ }
+
+
+Replace any confirm/alert with confirmBox / alertBox, Swedish titles/messages (e.g., “Miras Cykelkalender”).
+
+4) GLOBAL STYLES (app/globals.css)
+
+Add minimal styles for .app-dialog (overlay bg, card, buttons, focus outlines).
+
+Respect reduced motion (no animations).
+
+5) SSR SAFETY
+
+Ensure helpers only mount client-side (guards on typeof window !== "undefined").
+
+No remaining native prompt/alert/confirm calls.
+
+6) OUTPUT
+
+Build with npm run dev.
+
+Summary of Changes: list files edited/added, replaced sites count.
+
+Quick tests (print):
+
+Öppna “Redigera” i cykelfunktionen → modal med rubriken “Miras Cykelkalender” visas (ingen webbläsartext “på en inbäddad sida …”).
+
+Skriv datum → Enter = OK, Esc = Avbryt.
+
+Skärmläsare läser titel och innehåll; fokus är låst i dialogen tills stängning.
+
+Sök i koden → inga kvarvarande prompt/alert/confirm.

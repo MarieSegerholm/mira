@@ -1,3 +1,5 @@
+import { alertBox } from '@/lib/uiPrompt';
+
 export default function EmergencyKit() {
   const exercises = [
     {
@@ -30,14 +32,18 @@ export default function EmergencyKit() {
     }
   ];
 
-  const handleExerciseClick = (exerciseId: string) => {
+  const handleExerciseClick = async (exerciseId: string) => {
     // Here you would implement guided exercise functionality
     console.log(`Opening exercise: ${exerciseId}`);
     
-    // For now, we'll show a simple alert
+    // Show accessible alert dialog
     const exercise = exercises.find(ex => ex.id === exerciseId);
     if (exercise) {
-      alert(`Påbörjar: ${exercise.title}\n\n${exercise.description}\n\nFölj instruktionerna och andas lugnt.`);
+      await alertBox({
+        title: "Miras Cykelkalender",
+        message: `Påbörjar: ${exercise.title}\n\n${exercise.description}\n\nFölj instruktionerna och andas lugnt.`,
+        okLabel: "OK"
+      });
     }
   };
 
