@@ -54,6 +54,14 @@ export default function MiraChat({
   const [lastAssistantMessage, setLastAssistantMessage] = useState<string>("");
   const [commandStatus, setCommandStatus] = useState<string>("");
 
+  // Conversational mode state
+  const prefs = Memory.getPrefs?.() || {};
+  const [convoOn, setConvoOn] = useState<boolean>(!!prefs?.convo?.on);
+  const [convoSec, setConvoSec] = useState<number>(prefs?.convo?.windowSec ?? 6);
+  const [convoWindow, setConvoWindow] = useState(false);
+  const [convoLeft, setConvoLeft] = useState(0);
+  const convoTimerRef = useRef<number|undefined>(undefined);
+
   const recRef = useRef<any>(null);
   const cmdRecRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -66,41 +74,49 @@ export default function MiraChat({
 
   const SRCtor: any = sttSupported && (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
 
-  // Robust TTS helper with voice loading and error handling
+  // Enhanced TTS wrapper that resolves on end/error
+  const speakAndRemember = async (text: string): Promise<void> => {
+    if (!text || !ttsSupported || !ttsOn) return;
+    const synth = window.speechSynthesis;
+    try { synth.cancel(); } catch {}
+    
+    const ensureVoices = () => new Promise<SpeechSynthesisVoice[]>((res) => {
+      const got = synth.getVoices(); if (got && got.length) return res(got);
+      (synth as any).onvoiceschanged = () => res(synth.getVoices());
+      setTimeout(() => res(synth.getVoices()), 200);
+    });
+    
+    const voices = await ensureVoices();
+    const u = new SpeechSynthesisUtterance(text);
+    const sv = voices.find(v => v.lang?.toLowerCase().startsWith("sv"));
+    if (sv) u.voice = sv; u.lang = sv?.lang || "sv-SE"; u.rate = 1; u.pitch = 1;
+    
+    return new Promise<void>((resolve) => { 
+      u.onend = () => resolve(); 
+      u.onerror = () => resolve(); 
+      synth.speak(u); 
+    });
+  };
+
+  const cancelSpeech = () => { 
+    try { if (ttsSupported) window.speechSynthesis.cancel(); } catch {} 
+  };
+
+  // Legacy speak function for compatibility
   const speak = async (text: string) => {
-    if (!ttsOn || !ttsSupported || !text) return;
+    await speakAndRemember(text);
+  };
+
+  // SSR-safe beep function
+  const beep = (ms = 120) => {
     try {
-      const synth = window.speechSynthesis;
-
-      // Load voices (Chrome may need async wait)
-      const ensureVoices = () =>
-        new Promise<SpeechSynthesisVoice[]>((resolve) => {
-          const v = synth.getVoices();
-          if (v && v.length) return resolve(v);
-          const handler = () => {
-            const vs = synth.getVoices();
-            if (vs && vs.length) {
-              synth.onvoiceschanged = null as any;
-              resolve(vs);
-            }
-          };
-          synth.onvoiceschanged = handler;
-          // fallback safety: tick once
-          setTimeout(handler, 250);
-        });
-
-      const voices = await ensureVoices();
-      const sv = voices.find(v => v.lang?.toLowerCase().startsWith("sv"));
-      if (synth.speaking || synth.pending) synth.cancel();
-
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = sv?.lang || "sv-SE";
-      if (sv) u.voice = sv;
-
-      synth.speak(u);
-    } catch (e) {
-      console.warn("TTS error:", e);
-    }
+      const C = (window as any).AudioContext || (window as any).webkitAudioContext;
+      if (!C) return;
+      const ctx = new C(); const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = "sine"; o.frequency.value = 880; g.gain.value = 0.03;
+      o.connect(g); g.connect(ctx.destination); o.start();
+      setTimeout(() => { try { o.stop(); ctx.close(); } catch {} }, ms);
+    } catch {}
   };
 
   const replay = () => {
@@ -240,8 +256,69 @@ export default function MiraChat({
   // Unified mic handler for all mic buttons
   const handleMicClick = (e?: React.MouseEvent | React.PointerEvent) => {
     try { e?.preventDefault(); e?.stopPropagation(); } catch {}
+    // Barge-in: if TTS is speaking, cancel it first
+    if (window.speechSynthesis?.speaking) cancelSpeech();
     if (listening) { stopListening(); } else { startListening(); }
   };
+
+  // Core conversational window functions
+  const startConvoWindow = (sec = convoSec) => {
+    if (!sttSupported || !micOn) return;         // respect mic & capability
+    setConvoWindow(true); 
+    setConvoLeft(sec);
+    beep();
+    if (!listening) startListening();
+    if (convoTimerRef.current) clearInterval(convoTimerRef.current);
+    convoTimerRef.current = window.setInterval(() => {
+      setConvoLeft(prev => {
+        const n = (prev ?? 0) - 1;
+        if (n <= 0) {
+          stopListening();
+          setConvoWindow(false);
+          if (convoTimerRef.current) { 
+            clearInterval(convoTimerRef.current); 
+            convoTimerRef.current = undefined; 
+          }
+          return 0;
+        }
+        return n;
+      });
+    }, 1000);
+  };
+
+  const stopConvoWindow = () => {
+    if (convoTimerRef.current) { 
+      clearInterval(convoTimerRef.current); 
+      convoTimerRef.current = undefined; 
+    }
+    setConvoWindow(false); 
+    setConvoLeft(0);
+  };
+
+  // Hook assistant reply → speak → auto-listen
+  const onAssistantReply = async (replyText: string) => {
+    if (listening) stopListening();              // avoid echo
+    if (ttsOn && replyText) {
+      await speakAndRemember(replyText);         // resolves on end/error
+      if (convoOn && micOn) startConvoWindow(convoSec);
+    }
+  };
+
+  // Persist & notify parent when convoOn/convoSec change
+  useEffect(() => {
+    Memory.setPrefs?.({ convo: { on: convoOn, windowSec: convoSec } });
+    try { 
+      window.parent?.postMessage({ 
+        type: "mira:convo", 
+        payload: { on: convoOn, windowSec: convoSec } 
+      }, "*"); 
+    } catch {}
+  }, [convoOn, convoSec]);
+
+  // Cleanup & safety measures
+  useEffect(() => () => { stopConvoWindow(); }, []);
+  useEffect(() => { if (!convoOn) stopConvoWindow(); }, [convoOn]);
+  useEffect(() => { if (!ttsOn) cancelSpeech(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
 
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
@@ -257,8 +334,8 @@ export default function MiraChat({
       setMessages(prev => [...prev, assistantMessage]);
       setLastAssistantMessage(data.response);
 
-      // Text-to-speech for Mira's response (only if enabled)
-      speak(data.response);
+      // Use conversational reply handler instead
+      onAssistantReply(data.response);
 
       // Update XP and stats
       const stats = loadUserStats();
@@ -316,10 +393,22 @@ export default function MiraChat({
     rec.lang = "sv-SE";
     rec.continuous = false;
     rec.interimResults = false;
+
     rec.onresult = (e: any) => {
       try {
         const transcript = e.results?.[0]?.[0]?.transcript || "";
         if (transcript) {
+          // Auto-send during conversation window
+          if (convoOn && convoWindow) {
+            const text = transcript.trim();
+            if (text) {
+              setInput(text);
+              stopConvoWindow();
+              handleSendMessage();
+              return;
+            }
+          }
+          
           // Check for voice commands if enabled
           if (voiceCmdOn) {
             const command = parseVoiceCommand(transcript);
@@ -584,6 +673,27 @@ export default function MiraChat({
           </div>
         ))}
 
+        {/* Conversational Voice Mode Toggle & Status */}
+        <div className="mb-4 text-center">
+          <button
+            type="button"
+            onClick={() => setConvoOn(v => !v)}
+            aria-pressed={convoOn}
+            aria-label="Röstläge (samtal)"
+            title="Röstläge (samtal)"
+            className={`px-3 py-1.5 rounded-full border ${convoOn ? "bg-white/20" : "bg-white/10"} border-white/25 text-sm`}
+            data-testid="button-convo-mode"
+          >
+            🗣️ Röstläge
+          </button>
+        </div>
+
+        {/* Status line */}
+        <div className="px-3 pt-1 text-[12px] opacity-75 text-center mb-4" aria-live="polite">
+          {ttsOn ? "🔊 Uppläsning på" : "🔇 Uppläsning av"} · {micOn ? "🎤 Mikrofon på" : "🎤 Mikrofon av"} · {convoOn
+            ? (convoWindow ? `🗣️ Röstläge: Lyssnar i ${String(convoLeft).padStart(2,"0")} s…` : "🗣️ Röstläge: aktivt")
+            : "🗣️ Röstläge: av"}
+        </div>
 
         {/* Chat Input */}
         <div className="relative group mira-composer" data-testid="chat-input-container">

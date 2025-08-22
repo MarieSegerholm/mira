@@ -5,6 +5,9 @@ export type UserPrefs = {
   mic?: boolean;  // default true
   tts?: boolean;  // default true
   voiceCmd?: boolean;  // default false
+  mode?: "tyst"|"skriv_lyssna"|"tala_in"|"full_rost";
+  convo?: { on?: boolean; windowSec?: number }; // NEW
+  tips?: { voiceIntro?: boolean };
   lastCmdAt?: number;
 };
 
@@ -170,7 +173,12 @@ export const Memory = {
 
   getPrefs(): UserPrefs {
     const m = this.get?.() ?? (JSON.parse(localStorage.getItem(STORAGE_KEYS.MEMORY) || "{}"));
-    return (m.user ?? {}) as UserPrefs;
+    const prefs = (m.user ?? {}) as UserPrefs;
+    // Default convo settings if missing
+    if (!prefs.convo) {
+      prefs.convo = { on: false, windowSec: 6 };
+    }
+    return prefs;
   },
 
   setPrefs(p: Partial<UserPrefs>): UserPrefs {

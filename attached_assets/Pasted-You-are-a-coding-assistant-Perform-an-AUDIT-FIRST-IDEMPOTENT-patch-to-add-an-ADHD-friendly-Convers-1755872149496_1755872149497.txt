@@ -1,0 +1,221 @@
+You are a coding assistant. Perform an AUDIT-FIRST, IDEMPOTENT patch to add an ADHD-friendly Conversational Voice Mode to the Mira Next.js app so users can “talk with Mira” turn-by-turn without any always-on wake word. Keep all UI text in Swedish. Do not remove unrelated code. No animations. Print a short Preflight Report BEFORE changes and a Summary of Changes AFTER.
+
+0) PREFLIGHT (PRINT)
+
+Report PASS/FAIL for:
+
+components/MiraChat.tsx exists and has: mic/tts toggles, startListening()/stopListening(), listening state, a robust speak() (or wrapper) + replay(), and a send/reply flow.
+
+lib/memory.ts has getPrefs()/setPrefs() using the existing storage key.
+
+Web Speech feature detection present (both SpeechSynthesis and (webkit)SpeechRecognition) or will be added.
+
+There is no wake-word / always-on background listening.
+
+1) MEMORY (PATCH) — keep the same key
+
+Extend prefs in lib/memory.ts (do not change the key):
+
+type UserPrefs = {
+  name?: string;
+  mic?: boolean;
+  tts?: boolean;
+  voiceCmd?: boolean;
+  mode?: "tyst"|"skriv_lyssna"|"tala_in"|"full_rost";
+  convo?: { on?: boolean; windowSec?: number }; // NEW
+  tips?: { voiceIntro?: boolean };
+  lastCmdAt?: number;
+}
+
+
+getPrefs() must default convo to { on:false, windowSec:6 } if missing.
+
+setPrefs(p) shallow-merges and persists.
+
+2) HELPERS (PATCH or ADD inside MiraChat or small libs)
+
+Add SSR-safe feature detection:
+
+const ttsSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+const sttSupported = typeof window !== "undefined" && (("webkitSpeechRecognition" in (window as any)) || ("SpeechRecognition" in (window as any)));
+
+
+TTS wrapper must cancel before speaking, prefer sv-*, and resolve on onend/onerror:
+
+async function speakAndRemember(text: string): Promise<void> {
+  if (!text) return;
+  if (!ttsSupported || !ttsOn) return;
+  const synth = window.speechSynthesis;
+  try { synth.cancel(); } catch {}
+  const ensureVoices = () => new Promise<SpeechSynthesisVoice[]>((res)=>{
+    const got = synth.getVoices(); if (got && got.length) return res(got);
+    (synth as any).onvoiceschanged = () => res(synth.getVoices());
+    setTimeout(()=>res(synth.getVoices()), 200);
+  });
+  const voices = await ensureVoices();
+  const u = new SpeechSynthesisUtterance(text);
+  const sv = voices.find(v => v.lang?.toLowerCase().startsWith("sv"));
+  if (sv) u.voice = sv; u.lang = sv?.lang || "sv-SE"; u.rate = 1; u.pitch = 1;
+  return new Promise<void>((resolve)=>{ u.onend = ()=>resolve(); u.onerror = ()=>resolve(); synth.speak(u); });
+}
+function cancelSpeech(){ try { if (ttsSupported) window.speechSynthesis.cancel(); } catch {} }
+
+
+STT must be safe to start/stop repeatedly:
+
+Use lang="sv-SE", continuous=false, interimResults=false.
+
+onstart → set listening=true; onend/onerror → set listening=false.
+
+Beep (optional, SSR-safe; ignore autoplay errors):
+
+function beep(ms=120){
+  try {
+    const C = (window as any).AudioContext || (window as any).webkitAudioContext;
+    if (!C) return;
+    const ctx = new C(); const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type="sine"; o.frequency.value=880; g.gain.value=0.03;
+    o.connect(g); g.connect(ctx.destination); o.start();
+    setTimeout(()=>{ try{o.stop(); ctx.close();}catch{} }, ms);
+  } catch {}
+}
+
+3) STATE (PATCH components/MiraChat.tsx)
+
+Add Conversational mode state & timers:
+
+const prefs = Memory.getPrefs?.() || {};
+const [convoOn, setConvoOn] = useState<boolean>(!!prefs?.convo?.on);
+const [convoSec, setConvoSec] = useState<number>(prefs?.convo?.windowSec ?? 6);
+const [convoWindow, setConvoWindow] = useState(false);
+const [convoLeft, setConvoLeft] = useState(0);
+const convoTimerRef = useRef<number|undefined>(undefined);
+
+
+Persist & notify parent when convoOn/convoSec change:
+
+useEffect(()=> {
+  Memory.setPrefs?.({ convo:{ on:convoOn, windowSec:convoSec }});
+  try { window.parent?.postMessage({ type:"mira:convo", payload:{ on:convoOn, windowSec:convoSec } }, "*"); } catch {}
+}, [convoOn, convoSec]);
+
+4) CORE LOGIC (PATCH)
+
+A) Start/stop conversational window (guard for double timers; respect toggles; SSR-safe)
+
+function startConvoWindow(sec = convoSec) {
+  if (!sttSupported || !micOn) return;         // respect mic & capability
+  setConvoWindow(true); setConvoLeft(sec);
+  beep();
+  if (!listening) startListening();
+  if (convoTimerRef.current) clearInterval(convoTimerRef.current);
+  convoTimerRef.current = window.setInterval(() => {
+    setConvoLeft(prev => {
+      const n = (prev ?? 0) - 1;
+      if (n <= 0) {
+        stopListening();
+        setConvoWindow(false);
+        if (convoTimerRef.current){ clearInterval(convoTimerRef.current); convoTimerRef.current = undefined; }
+        return 0;
+      }
+      return n;
+    });
+  }, 1000);
+}
+function stopConvoWindow() {
+  if (convoTimerRef.current){ clearInterval(convoTimerRef.current); convoTimerRef.current = undefined; }
+  setConvoWindow(false); setConvoLeft(0);
+}
+
+
+B) Barge-in
+If the user triggers mic (🎤 or push-to-talk) during TTS: cancelSpeech() → startListening() (no errors if nothing was speaking).
+
+C) Hook assistant reply → speak → auto-listen
+Call this exactly where you finalize each assistant reply (after text is known and you render/append it):
+
+async function onAssistantReply(replyText: string){
+  if (listening) stopListening();              // avoid echo
+  if (ttsOn && replyText) {
+    await speakAndRemember(replyText);         // resolves on end/error
+    if (convoOn && micOn) startConvoWindow(convoSec);
+  }
+}
+
+
+(If TTS is OFF, do not open the window.)
+
+D) Auto-send during conversation window (in your STT onresult)
+
+if (convoOn && convoWindow) {
+  const text = (transcript || "").trim();
+  if (text) {
+    setInput(text);
+    stopConvoWindow();                         // close window & stop STT
+    send();                                    // will trigger assistant → TTS → next window
+    return;
+  }
+}
+// else fall back to normal dictation (fill input)
+
+
+E) Cleanup
+
+useEffect(()=> () => { stopConvoWindow(); }, []);
+useEffect(()=> { if (!convoOn) stopConvoWindow(); }, [convoOn]);
+useEffect(()=> { if (!ttsOn) cancelSpeech(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
+
+5) UI (PATCH)
+
+Add a calm toggle near existing controls:
+
+<button
+  type="button"
+  onClick={()=> setConvoOn(v=>!v)}
+  aria-pressed={convoOn}
+  aria-label="Röstläge (samtal)"
+  title="Röstläge (samtal)"
+  className={`px-3 py-1.5 rounded-pill border ${convoOn ? "bg-white/20" : "bg-white/10"} border-white/25`}
+>🗣️ Röstläge</button>
+
+
+Status line (no motion):
+
+<div className="px-3 pt-1 text-[12px] opacity-75" aria-live="polite">
+  {ttsOn ? "🔊 Uppläsning på" : "🔇 Uppläsning av"} · {micOn ? "🎤 Mikrofon på" : "🎤 Mikrofon av"} · {convoOn
+    ? (convoWindow ? `🗣️ Röstläge: Lyssnar i ${String(convoLeft).padStart(2,"0")} s…` : "🗣️ Röstläge: aktivt")
+    : "🗣️ Röstläge: av"}
+</div>
+
+
+(Valfritt: liten select för convoSec 4/6/8/10 s, persistera via setConvoSec.)
+
+6) INTEROP & SAFETY
+
+Ingen wake-word eller bakgrundslyssning; allt kräver användargest.
+
+Om 🔊 TTS OFF → ingen auto-öppning av fönster och avbryt ev. aktiv uppläsning.
+
+Om 🎤 Mic OFF → ingen auto-öppning och stoppa STT omgående.
+
+Iframe permissions hanteras i embed (ska vara: microphone; autoplay; clipboard-read; clipboard-write).
+
+7) OUTPUT
+
+Build passes: npm run dev.
+
+Print Summary of Changes (files updated; new state & helpers; hooks) and Quick Tests:
+
+Slå på 🗣️ Röstläge + se till att 🔊 & 🎤 är ON.
+
+Skicka en fråga → svaret läses upp → fönster öppnas: “Lyssnar i 06 s …” → säg nästa fråga → skickas automatiskt.
+
+Säg inget → efter 6 s stängs lyssning.
+
+Under uppläsning, klicka 🎤 → TTS avbryts och STT startar (barge-in).
+
+Stäng av 🔊 → inga auto-fönster öppnas; slå på igen → funktionen åter.
+
+Stäng av 🗣️ Röstläge → ingen auto-lyssning efter nästa svar.
+
+Ladda om → convo (på/av & sekunder) ligger kvar i Memory.
