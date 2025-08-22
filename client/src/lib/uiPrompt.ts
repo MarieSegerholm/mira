@@ -198,7 +198,7 @@ export async function alertBox(opts: AlertBoxOptions): Promise<void> {
         onOK: handleOK,
         onCancel: handleOK,
         okLabel: opts.okLabel || "OK",
-        cancelLabel: ""
+        cancelLabel: "Avbryt"
       },
         React.createElement("div", { style: { minWidth: "300px" } },
           React.createElement("p", { 
