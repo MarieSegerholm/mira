@@ -8,6 +8,14 @@ import PaywallModal from "@/components/PaywallModal";
 
 type Msg = { role: "user"|"assistant"; content: string };
 
+/*
+TESTING SCENARIOS:
+A) ?mic=off&tts=on → typing works, replies are read aloud; "Tala" is disabled.
+B) ?mic=on&tts=off → voice input works, replies are not auto-read; "▶ Läs upp" plays a single reply.
+C) Toggle via Alt+M and Alt+L; reload → preferences persist.
+D) <script data-mic="on" data-tts="off"> → same effect as query params.
+*/
+
 export default function MiraChat({
   greeting = "Hej! Vad vill du ha hjälp med just nu?",
   mic = true,        // init från widget/props
@@ -22,11 +30,14 @@ export default function MiraChat({
   const [dailyChats, setDailyChats] = useState(0);
   const [quota] = useState(3); // Free tier quota
 
+  // Initialize state with priority: URL/widget props → Memory.getPrefs() → defaults
   const [micOn, setMicOn] = useState<boolean>(() => {
-    const prefs = Memory.getPrefs(); return prefs.mic ?? mic ?? true;
+    const prefs = Memory.getPrefs();
+    return mic !== undefined ? mic : (prefs.mic ?? true);
   });
   const [ttsOn, setTtsOn] = useState<boolean>(() => {
-    const prefs = Memory.getPrefs(); return prefs.tts ?? tts ?? true;
+    const prefs = Memory.getPrefs();
+    return tts !== undefined ? tts : (prefs.tts ?? true);
   });
 
   const recRef = useRef<any>(null);
@@ -46,11 +57,7 @@ export default function MiraChat({
       setMessages(prev => [...prev, assistantMessage]);
 
       // Text-to-speech for Mira's response (only if enabled)
-      if (ttsOn && 'speechSynthesis' in window) {
-        const utterance = new SpeechSynthesisUtterance(data.response);
-        utterance.lang = 'sv-SE';
-        speechSynthesis.speak(utterance);
-      }
+      speak(data.response);
 
       // Update XP and stats
       const stats = loadUserStats();
@@ -69,7 +76,28 @@ export default function MiraChat({
     if (stats) {
       setDailyChats(stats.dailyChats);
     }
-  }, []);
+
+    // Post initial preferences to parent
+    window.parent?.postMessage({ 
+      type: "mira:prefs", 
+      payload: { mic: micOn, tts: ttsOn } 
+    }, "*");
+
+    // Keyboard shortcuts
+    const handleKeyboard = (e: KeyboardEvent) => {
+      if (e.altKey && e.key === 'm') {
+        e.preventDefault();
+        toggleMic();
+      }
+      if (e.altKey && e.key === 'l') {
+        e.preventDefault();
+        toggleTts();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyboard);
+    return () => window.removeEventListener('keydown', handleKeyboard);
+  }, [micOn, ttsOn]);
 
   useEffect(() => {
     // Auto-scroll to bottom
@@ -104,21 +132,48 @@ export default function MiraChat({
     sendMessageMutation.mutate(message);
   };
 
-  // Toggle functions for mic/tts with persistence
+  // Speech synthesis helper with TTS guard
+  const speak = (text: string) => {
+    if (!ttsOn || !('speechSynthesis' in window)) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'sv-SE';
+    speechSynthesis.speak(utterance);
+  };
+
+  // Start listening helper with mic guard
+  const startListening = () => {
+    if (!micOn || listening) return;
+    handleVoiceInput();
+  };
+
+  // Toggle functions for mic/tts with persistence and postMessage
   const toggleMic = () => {
     const newMicState = !micOn;
     setMicOn(newMicState);
-    Memory.setPrefs({ mic: newMicState });
+    const newPrefs = { mic: newMicState, tts: ttsOn };
+    Memory.setPrefs(newPrefs);
+    // Post to parent window
+    window.parent?.postMessage({ 
+      type: "mira:prefs", 
+      payload: newPrefs 
+    }, "*");
   };
 
   const toggleTts = () => {
     const newTtsState = !ttsOn;
     setTtsOn(newTtsState);
-    Memory.setPrefs({ tts: newTtsState });
+    const newPrefs = { mic: micOn, tts: newTtsState };
+    Memory.setPrefs(newPrefs);
+    // Post to parent window
+    window.parent?.postMessage({ 
+      type: "mira:prefs", 
+      payload: newPrefs 
+    }, "*");
   };
 
   const handleVoiceInput = () => {
-    if (!micOn) return;
+    // STT guard - only create/start if micOn === true
+    if (!micOn || listening) return;
     
     if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
       alert('Röstinspelning stöds inte i din webbläsare');
@@ -189,12 +244,22 @@ export default function MiraChat({
               className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
               data-testid={`message-${message.role}-${index}`}
             >
-              <div className={`${message.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-mira'} rounded-2xl px-4 py-3 max-w-xs`}>
+              <div className={`${message.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-mira'} rounded-2xl px-4 py-3 max-w-xs relative group`}>
                 <p className={`text-sm ${message.role === 'user' ? 'text-white' : ''}`}>
                   {message.content}
                 </p>
-                <div className="text-xs text-gray-300 mt-1">
-                  {new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}
+                <div className="text-xs text-gray-300 mt-1 flex items-center justify-between">
+                  <span>{new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}</span>
+                  {message.role === 'assistant' && (
+                    <button
+                      onClick={() => speak(message.content)}
+                      className="ml-2 text-xs opacity-70 hover:opacity-100 transition-opacity focus:outline-none focus:ring-2 focus:ring-fokus-yellow rounded"
+                      aria-label="Läs upp detta meddelande"
+                      title="Läs upp detta meddelande"
+                    >
+                      ▶ Läs upp
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -220,15 +285,51 @@ export default function MiraChat({
           </p>
         </div>
 
+        {/* Controls - Two pill buttons above input */}
+        <div className="mb-4 flex space-x-2 justify-center">
+          <button
+            onClick={toggleMic}
+            disabled={!micOn && listening}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+              micOn 
+                ? 'bg-fokus-blue text-white hover:bg-blue-600' 
+                : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
+            } ${listening ? 'animate-pulse' : ''}`}
+            aria-label="Slå på/av mikrofon"
+            aria-pressed={micOn}
+            title="Tala (Alt+M)"
+            data-testid="button-toggle-mic"
+          >
+            🎤 {listening ? 'Lyssnar…' : 'Tala'}
+          </button>
+          
+          <button
+            onClick={toggleTts}
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+              ttsOn 
+                ? 'bg-fokus-purple text-white hover:bg-purple-600' 
+                : 'bg-gray-600 text-gray-300 hover:bg-gray-500'
+            }`}
+            aria-label="Slå på/av uppläsning"
+            aria-pressed={ttsOn}
+            title="Läs upp (Alt+L)"
+            data-testid="button-toggle-tts"
+          >
+            🔊 Läs upp
+          </button>
+        </div>
+
         {/* Chat Input */}
         <div className="flex space-x-2" data-testid="chat-input-container">
           {micOn && (
             <button
-              onClick={handleVoiceInput}
-              className={`glass-card p-3 rounded-lg hover:bg-white hover:bg-opacity-20 transition-all ${
-                listening ? 'bg-red-500 text-white' : ''
+              onClick={startListening}
+              disabled={!micOn}
+              className={`glass-card p-3 rounded-lg hover:bg-white hover:bg-opacity-20 transition-all focus:outline-none focus:ring-2 focus:ring-fokus-yellow ${
+                listening ? 'bg-red-500 text-white' : micOn ? '' : 'opacity-50 cursor-not-allowed'
               }`}
               aria-label={listening ? 'Stoppa röstinspelning' : 'Börja röstinspelning'}
+              title="Prata (tryck och håll)"
               data-testid="button-voice"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">

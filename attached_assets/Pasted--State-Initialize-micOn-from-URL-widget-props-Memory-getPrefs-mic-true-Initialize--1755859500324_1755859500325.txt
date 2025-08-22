@@ -1,0 +1,48 @@
+- State:
+- Initialize `micOn` from: URL/widget props → Memory.getPrefs().mic → true.
+- Initialize `ttsOn` from: URL/widget props → Memory.getPrefs().tts → true.
+- Controls (above the input):
+- Two pill buttons with high contrast and focus rings:
+  - 🎤 “Tala” toggle (`aria-label="Slå på/av mikrofon"`, `aria-pressed` reflects state)
+  - 🔊 “Läs upp” toggle (`aria-label="Slå på/av uppläsning"`, `aria-pressed` reflects state)
+- Keyboard shortcuts:
+  - Alt+M → toggle micOn
+  - Alt+L → toggle ttsOn
+- Persistence & events:
+- On any change, call `Memory.setPrefs({ mic: micOn, tts: ttsOn })`
+- Post to parent:
+  ```
+  window.parent?.postMessage({ type:"mira:prefs", payload:{ mic: micOn, tts: ttsOn } }, "*");
+  ```
+- STT guard:
+- Only create/start SpeechRecognition if `micOn === true`.
+- `startListening()` should no-op when mic is off or already listening.
+- Disable/gray out the “Prata” button when micOff; show “Lyssnar…” when active.
+- TTS guard:
+- `speak(text)` must return immediately when `ttsOn === false`.
+- Add a small "▶ Läs upp" button on assistant messages to manually read a single reply even if global TTS is off (use SpeechSynthesisUtterance with `lang="sv-SE"`).
+- Keep existing `send()` logic; after receiving a reply, call `speak(reply)` (which will no-op if ttsOff).
+
+### 4) ACCESSIBILITY & UX (PATCH)
+- Buttons must have `aria-label` and `aria-pressed`.
+- Visible focus styles; add `title` tooltips: "Tala (Alt+M)" and "Läs upp (Alt+L)".
+- Respect `prefers-reduced-motion` (no forced animations).
+
+### 5) PERSISTENCE PRIORITY (DOCUMENT & ENFORCE)
+- Initial state priority: URL query (widget) > Memory prefs > component default.
+- No live sync needed beyond initial mount.
+
+### 6) POSTMESSAGE (PATCH)
+- On mount and whenever the user toggles, post:
+`{ type:"mira:prefs", payload:{ mic: micOn, tts: ttsOn } }` to `window.parent`.
+
+### 7) TESTING COMMENTS (add near MiraChat)
+Add code comments with scenarios:
+- A) `?mic=off&tts=on` → typing works, replies are read aloud; “Prata” is disabled.
+- B) `?mic=on&tts=off` → voice input works, replies are not auto-read; "▶ Läs upp" plays a single reply.
+- C) Toggle via Alt+M and Alt+L; reload → preferences persist.
+- D) `<script data-mic="on" data-tts="off">` → same effect as query params.
+
+### 8) OUTPUT
+- After making changes, ensure the project builds with `npm run dev`.
+- Print a Summary of Changes (files patched/created, snippets added) and short next steps (e.g., “Reload /widget?mic=off&tts=on to verify, test Alt+M/Alt+L”).
