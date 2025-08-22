@@ -91,7 +91,7 @@ export default function MiraTabs({ tabs, defaultTab, onTabChange, className = ""
             className={`px-4 py-3 rounded-lg font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple focus:ring-offset-2 focus:ring-offset-transparent border-b-2 ${
               activeTab === tab.id
                 ? "bg-fokus-purple text-white border-white"
-                : "text-gray-300 hover:text-white hover:bg-white hover:bg-opacity-10 border-transparent"
+                : "text-gray-300 hover:text-white hover:bg-gray-800 hover:bg-opacity-50 border-transparent"
             }`}
             onClick={() => handleTabChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, tab.id)}
