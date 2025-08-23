@@ -8,6 +8,7 @@ import CalendarSync from "@/components/CalendarSync";
 import MiraChat from "@/components/MiraChat";
 import EmergencyKit from "@/components/EmergencyKit";
 import { loadActiveTab, saveActiveTab } from "@/lib/themeManager";
+import miraButterfly from "@/assets/mira-butterfly.png";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('idag');
@@ -191,7 +192,7 @@ export default function Home() {
           <div className="mb-12 max-w-md mx-auto text-left">
             <div className="flex items-center gap-2 mb-4">
               <img 
-                src="/attached_assets/FockusNu symbol_1755902377746.png" 
+                src={miraButterfly} 
                 alt="FokusNu" 
                 className="w-8 h-8"
               />
