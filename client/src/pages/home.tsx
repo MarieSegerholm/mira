@@ -26,7 +26,7 @@ export default function Home() {
   const HeroSection = () => (
     <section className="text-center py-12" data-testid="section-hero">
       <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-        Din personliga<br />
+        Mira din personliga<br />
         <span className="text-fokus-yellow">ADHD-coach</span><br />
         som förstår dig
       </h1>
