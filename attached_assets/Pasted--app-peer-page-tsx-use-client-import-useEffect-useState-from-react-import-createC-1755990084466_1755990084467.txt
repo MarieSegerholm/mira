@@ -1,0 +1,91 @@
+// /app/peer/page.tsx
+'use client';
+import { useEffect, useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+
+export default function PeerPage(){
+  const supa = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  const [tags, setTags] = useState<string>('');
+  const [safety, setSafety] = useState(false);
+  const [matchId, setMatchId] = useState<string|null>(null);
+  const [messages, setMessages] = useState<any[]>([]);
+  const [body, setBody] = useState('');
+
+  useEffect(()=>{ (async()=>{
+    const { data: sess } = await supa.auth.getSession();
+    const res = await fetch('/app/api/peer/profile', { headers: { Authorization: `Bearer ${sess.session?.access_token}` }});
+    const json = await res.json();
+    if (json?.profile) {
+      setTags((json.profile.tags||[]).join(','));
+      setSafety(!!json.profile.safety_ack);
+    }
+  })(); },[]);
+
+  async function saveProfile(){
+    const { data: sess } = await supa.auth.getSession();
+    const t = tags.split(',').map(s=>s.trim()).filter(Boolean);
+    const res = await fetch('/app/api/peer/profile', {
+      method:'PUT',
+      headers: { 'Content-Type':'application/json', Authorization: `Bearer ${sess.session?.access_token}` },
+      body: JSON.stringify({ tags: t, safety_ack: safety })
+    });
+    if (res.ok) alert('Sparat'); else alert('Något gick fel.');
+  }
+
+  async function findMatch(){
+    const { data: sess } = await supa.auth.getSession();
+    const res = await fetch('/app/api/peer/match', { method: 'POST', headers: { Authorization: `Bearer ${sess.session?.access_token}` } });
+    const j = await res.json();
+    if (j?.match_id) { setMatchId(j.match_id); loadDM(j.match_id); alert('Klart! Match hittad.'); }
+    else alert('Ingen match ännu. Försök igen senare.');
+  }
+
+  async function loadDM(id: string){
+    const { data: sess } = await supa.auth.getSession();
+    const res = await fetch(`/app/api/peer/dm/${id}`, { headers: { Authorization: `Bearer ${sess.session?.access_token}` }});
+    const j = await res.json();
+    if (j?.ok) setMessages(j.messages);
+  }
+
+  async function sendDM(){
+    if (!matchId || !body) return;
+    const { data: sess } = await supa.auth.getSession();
+    const res = await fetch(`/app/api/peer/dm/${matchId}`, {
+      method:'POST',
+      headers: { 'Content-Type':'application/json', Authorization: `Bearer ${sess.session?.access_token}` },
+      body: JSON.stringify({ body })
+    });
+    if (res.ok) { setBody(''); loadDM(matchId); }
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="border rounded-2xl p-4 space-y-3">
+        <div className="font-semibold">Min profil</div>
+        <input className="border rounded px-3 py-2 w-full" value={tags} onChange={e=>setTags(e.target.value)} placeholder="Taggar, kommaseparerat (t.ex. studier, morgon, planering)"/>
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={safety} onChange={e=>setSafety(e.target.checked)} />
+          <span>Jag följer trygghetsreglerna</span>
+        </label>
+        <div className="flex gap-2">
+          <button onClick={saveProfile} className="rounded px-4 py-2 bg-black text-white">Spara</button>
+          <button onClick={findMatch} className="rounded px-4 py-2 bg-black text-white">Hitta ADHD‑vän</button>
+        </div>
+        <p className="text-xs text-muted-foreground">Frivilligt stödläge. Dela inte känsliga uppgifter.</p>
+      </div>
+
+      {matchId && (
+        <div className="border rounded-2xl p-4 space-y-3">
+          <div className="font-semibold">Direktmeddelanden</div>
+          <div className="max-h-64 overflow-auto border rounded p-2 bg-white">
+            {messages.map(m => <div key={m.id} className="py-1 text-sm">{m.body}</div>)}
+          </div>
+          <div className="flex gap-2">
+            <input className="border rounded px-3 py-2 flex-1" value={body} onChange={e=>setBody(e.target.value)} placeholder="Skriv ett meddelande…" />
+            <button onClick={sendDM} className="rounded px-4 py-2 bg-black text-white">Skicka</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

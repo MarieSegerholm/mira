@@ -1,0 +1,47 @@
+// /components/knowledge/QuizBlock.tsx
+'use client';
+import { useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+
+type Q = { q: string; options: string[]; answerIndex: number };
+
+export default function QuizBlock({ articleId, quiz }: { articleId: string; quiz: Q[] }) {
+  const [answers, setAnswers] = useState<number[]>(Array(quiz.length).fill(-1));
+  const [result, setResult] = useState<{score:number; total:number} | null>(null);
+
+  function setAns(i:number, val:number){ const a=[...answers]; a[i]=val; setAnswers(a); }
+
+  async function submit() {
+    const supa = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+    const { data: sess } = await supa.auth.getSession();
+    const res = await fetch('/app/api/knowledge/quiz/submit', {
+      method:'POST',
+      headers: { 'Content-Type':'application/json', Authorization: `Bearer ${sess.session?.access_token}` },
+      body: JSON.stringify({ article_id: articleId, answers })
+    });
+    const json = await res.json();
+    if (res.ok) setResult({ score: json.score, total: json.total });
+    else alert('Något gick fel. Försök igen.');
+  }
+
+  return (
+    <div className="border rounded-2xl p-4 space-y-4">
+      <div className="font-semibold">Quiz</div>
+      {quiz.map((q, i)=>(
+        <div key={i} className="space-y-2">
+          <div className="font-medium">{q.q}</div>
+          <div className="grid gap-2">
+            {q.options.map((opt, idx)=>(
+              <label key={idx} className="flex items-center gap-2">
+                <input type="radio" name={`q${i}`} checked={answers[i]===idx} onChange={()=>setAns(i, idx)} />
+                <span>{opt}</span>
+              </label>
+            ))}
+          </div>
+        </div>
+      ))}
+      <button onClick={submit} className="rounded px-4 py-2 bg-black text-white">Skicka svar</button>
+      {result && <div className="text-sm">Sparat. Poäng: {result.score}/{result.total}</div>}
+    </div>
+  );
+}
