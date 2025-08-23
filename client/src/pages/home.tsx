@@ -8,7 +8,7 @@ import CalendarSync from "@/components/CalendarSync";
 import MiraChat from "@/components/MiraChat";
 import EmergencyKit from "@/components/EmergencyKit";
 import { loadActiveTab, saveActiveTab } from "@/lib/themeManager";
-import miraButterfly from "@/assets/mira-butterfly.png";
+import fokusNuLogo from "@/assets/fokusnu-logo.png";
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('idag');
@@ -190,13 +190,12 @@ export default function Home() {
         <div className="container mx-auto px-4">
           {/* FokusNu Section */}
           <div className="mb-12 max-w-md mx-auto text-left">
-            <div className="flex items-center gap-2 mb-4">
+            <div className="mb-4">
               <img 
-                src={miraButterfly} 
+                src={fokusNuLogo} 
                 alt="FokusNu" 
-                className="w-8 h-8"
+                className="h-8"
               />
-              <h3 className="text-fokus-blue text-xl font-bold tracking-tight">FokusNu</h3>
             </div>
             <p className="text-sm opacity-80 leading-relaxed mb-3">
               ADHD-coaching och verktyg för kvinnor som vill blomstra, inte bara överleva.
