@@ -239,7 +239,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/focus/sessions", async (req, res) => {
     try {
       const userId = getCurrentUserId(req);
-      const validatedData = insertFocusSessionSchema.parse(req.body);
+      // Parse and transform the data
+      const rawData = req.body;
+      const processedData = {
+        ...rawData,
+        startTime: rawData.startTime ? new Date(rawData.startTime) : new Date(),
+        endTime: rawData.endTime ? new Date(rawData.endTime) : undefined,
+      };
+      const validatedData = insertFocusSessionSchema.parse(processedData);
       const session = await storage.createFocusSession(userId, validatedData);
       res.json(session);
     } catch (error) {

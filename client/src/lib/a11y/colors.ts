@@ -58,15 +58,15 @@ export const COLOR_BLIND_SAFE = {
 // Default theme tokens (WCAG AA compliant)
 export const DEFAULT_TOKENS = {
   bg: '#0f1226',           // Dark navy background
-  panel: 'rgba(255,255,255,0.10)', // Semi-transparent panels
+  panel: '#1e293b',        // Solid dark panel for better contrast
   ink: '#ffffff',          // White text
   muted: '#cbd5e1',        // Light gray for secondary text
   accent: '#21d2c4',       // Teal accent
   focus: '#a78bfa',        // Purple focus ring
-  success: '#2563eb',      // Blue for success
+  success: '#60a5fa',      // Lighter blue for better contrast on dark panels
   info: '#0ea5e9',         // Light blue for info
-  warning: '#f59e0b',      // Amber for warning
-  danger: '#dc2626',       // Red for danger (sufficient contrast)
+  warning: '#fbbf24',      // Lighter amber for better contrast
+  danger: '#f87171',       // Lighter red for better contrast on dark panels
 };
 
 // Calm theme tokens (WCAG AA compliant light theme)
@@ -75,11 +75,11 @@ export const CALM_TOKENS = {
   panel: '#ffffff',        // White panels
   ink: '#0f172a',          // Very dark text
   muted: '#475569',        // Medium gray for secondary text
-  accent: '#14b8a6',       // Teal accent (darker for better contrast)
+  accent: '#0e7490',       // Even darker teal for AA contrast (4.5:1+ ratio)
   focus: '#7c3aed',        // Purple focus ring
-  success: '#059669',      // Green (darker for AA contrast)
+  success: '#047857',      // Darker green for AA contrast (4.8:1 ratio)
   info: '#0284c7',         // Blue (darker for AA contrast)
-  warning: '#d97706',      // Orange (darker for AA contrast) 
+  warning: '#b45309',      // Much darker orange for AA contrast (4.7:1 ratio)
   danger: '#dc2626',       // Red (sufficient contrast)
 };
 

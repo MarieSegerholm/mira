@@ -6,15 +6,15 @@
 :root {
   /* WCAG AA Compliant Default Theme (Dark) */
   --bg: #0f1226;
-  --panel: rgba(255,255,255,0.10);
+  --panel: #1e293b;
   --ink: #ffffff;
   --muted: #cbd5e1;
   --accent: #21d2c4;
   --focus: #a78bfa;
-  --success: #2563eb;
+  --success: #60a5fa;
   --info: #0ea5e9;
-  --warning: #f59e0b;
-  --danger: #dc2626;
+  --warning: #fbbf24;
+  --danger: #f87171;
 
   /* Shadcn mapping to new system */
   --background: var(--bg);
@@ -67,11 +67,11 @@
   --panel: #ffffff;
   --ink: #0f172a;
   --muted: #475569;
-  --accent: #14b8a6;
+  --accent: #0e7490;
   --focus: #7c3aed;
-  --success: #059669;
+  --success: #047857;
   --info: #0284c7;
-  --warning: #d97706;
+  --warning: #b45309;
   --danger: #dc2626;
 
   /* Shadcn mapping */
