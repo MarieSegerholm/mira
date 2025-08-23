@@ -693,6 +693,7 @@ export default function Home() {
           {/* Policy Links */}
           <div className="mb-8 space-x-6 opacity-70">
             <a href="/privacy" className="hover:opacity-100 transition-opacity" data-testid="link-privacy">Integritetspolicy</a>
+            <a href="/cookie-policy" className="hover:opacity-100 transition-opacity" data-testid="link-cookie-policy">Cookie Policy</a>
             <a href="/terms" className="hover:opacity-100 transition-opacity" data-testid="link-terms">Användarvillkor</a>
             <a href="#" className="hover:opacity-100 transition-opacity" data-testid="link-contact">Kontakt</a>
           </div>

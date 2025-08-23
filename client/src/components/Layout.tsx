@@ -4,6 +4,8 @@ import miraButterfly from "@/assets/mira-butterfly.png";
 import MiraDrawer from "@/components/ui/MiraDrawer";
 import { loadTheme, saveTheme, applyTheme, type Theme } from "@/lib/themeManager";
 import { Memory } from "@/lib/memory";
+import { CookieSettings } from "@/components/CookieSettings";
+import type { ConsentPreferences } from "@/components/CookieBanner";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -14,6 +16,15 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('normal');
   const [colorBlindSafe, setColorBlindSafe] = useState(false);
+  const [showCookieSettings, setShowCookieSettings] = useState(false);
+  const [currentConsent, setCurrentConsent] = useState<ConsentPreferences>({
+    necessary: true,
+    functional: false,
+    analytics: false,
+    marketing: false,
+    timestamp: Date.now(),
+    version: '1.0'
+  });
 
   useEffect(() => {
     const savedTheme = loadTheme();
@@ -28,6 +39,17 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     // Apply color-blind safe class
     if (isColorBlindSafe) {
       document.body.classList.add('cb-safe');
+    }
+
+    // Load current consent preferences
+    const storedConsent = localStorage.getItem('mira_cookie_consent');
+    if (storedConsent) {
+      try {
+        const parsed = JSON.parse(storedConsent);
+        setCurrentConsent(parsed);
+      } catch {
+        // Invalid stored consent, use defaults
+      }
     }
   }, []);
 
@@ -75,6 +97,52 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     url.searchParams.set('tab', tab);
     window.location.href = url.toString();
     setIsDrawerOpen(false);
+  };
+
+  const handleCookieSettingsOpen = () => {
+    setShowCookieSettings(true);
+    setIsDrawerOpen(false);
+  };
+
+  const handleCookieSettingsSave = (preferences: ConsentPreferences) => {
+    setCurrentConsent(preferences);
+    localStorage.setItem('mira_cookie_consent', JSON.stringify(preferences));
+    setShowCookieSettings(false);
+    
+    // Save to backend as well
+    saveConsentToBackend(preferences);
+  };
+
+  const saveConsentToBackend = async (preferences: ConsentPreferences) => {
+    try {
+      const userSession = localStorage.getItem('user_session');
+      let userId = 'anonymous-user';
+      
+      if (userSession) {
+        try {
+          const session = JSON.parse(userSession);
+          userId = session.userId || 'anonymous-user';
+        } catch {
+          // Invalid session, keep anonymous
+        }
+      }
+
+      await fetch('/api/user/consents', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-user-id': userId
+        },
+        body: JSON.stringify({
+          consentType: 'cookies',
+          consentVersion: preferences.version,
+          isGranted: true,
+          metadata: JSON.stringify(preferences)
+        })
+      });
+    } catch (error) {
+      console.warn('Failed to save consent to backend:', error);
+    }
   };
 
   return (
@@ -181,8 +249,56 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
               {colorBlindSafe ? 'Normal färgvisning' : 'Färgblind-säkert läge'}
             </span>
           </button>
+
+          <button
+            type="button"
+            onClick={handleCookieSettingsOpen}
+            className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-gray-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+            data-testid="nav-cookie-settings"
+          >
+            <span className="text-xl" role="img" aria-hidden="true">🍪</span>
+            <span className="font-medium">Cookie-inställningar</span>
+          </button>
+
+          <div className="pt-4 border-t border-white border-opacity-20">
+            <div className="flex gap-2 text-xs text-gray-400">
+              <a 
+                href="/privacy" 
+                className="hover:text-white transition-colors"
+                onClick={() => setIsDrawerOpen(false)}
+              >
+                Integritet
+              </a>
+              <span>•</span>
+              <a 
+                href="/cookie-policy" 
+                className="hover:text-white transition-colors"
+                onClick={() => setIsDrawerOpen(false)}
+              >
+                Cookies
+              </a>
+              <span>•</span>
+              <a 
+                href="/terms" 
+                className="hover:text-white transition-colors"
+                onClick={() => setIsDrawerOpen(false)}
+              >
+                Villkor
+              </a>
+            </div>
+          </div>
         </div>
       </MiraDrawer>
+
+      {/* Cookie Settings Modal */}
+      {showCookieSettings && (
+        <CookieSettings
+          isOpen={showCookieSettings}
+          onClose={() => setShowCookieSettings(false)}
+          currentConsent={currentConsent}
+          onSave={handleCookieSettingsSave}
+        />
+      )}
 
       {children}
     </div>
