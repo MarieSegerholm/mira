@@ -489,7 +489,7 @@ export default function Home() {
           <h3 className="text-xl font-semibold mb-4 text-fokus-pink">📊 Veckans översikt</h3>
           <div className="grid grid-cols-7 gap-1 mb-4">
             {['M', 'T', 'O', 'T', 'F', 'L', 'S'].map((day, i) => (
-              <div key={day} className="text-center text-xs font-semibold p-2">
+              <div key={`day-${i}`} className="text-center text-xs font-semibold p-2">
                 {day}
               </div>
             ))}
