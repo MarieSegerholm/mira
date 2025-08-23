@@ -130,9 +130,13 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
         <nav className="space-y-2" data-testid="drawer-nav">
           {[
             { id: 'idag', label: 'Idag', icon: '🏠' },
-            { id: 'verktyg', label: 'Verktyg', icon: '🛠️' },
-            { id: 'cykelkalender', label: 'Miras Cykelkalender', icon: '📅' },
+            { id: 'fokus', label: 'Fokussessioner', icon: '🎯' },
+            { id: 'quiz', label: 'Kunskapsquiz', icon: '🧠' },
+            { id: 'community', label: 'Community', icon: '👥' },
+            { id: 'medicin', label: 'Medicinspårning', icon: '💊' },
+            { id: 'cykelkalender', label: 'Cykelkalender', icon: '📅' },
             { id: 'chatta', label: 'Chatta', icon: '💬' },
+            { id: 'verktyg', label: 'Verktyg', icon: '🛠️' },
             { id: 'historik', label: 'Historik', icon: '📊' }
           ].map((item) => (
             <button

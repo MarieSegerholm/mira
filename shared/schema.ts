@@ -106,3 +106,284 @@ export type InsertUserStats = z.infer<typeof insertUserStatsSchema>;
 export type InsertCycleData = z.infer<typeof insertCycleDataSchema>;
 export type DailyCycleEntry = typeof dailyCycleEntries.$inferSelect;
 export type InsertDailyCycleEntry = z.infer<typeof insertDailyCycleEntrySchema>;
+
+// Focus Sessions
+export const focusSessions = pgTable("focus_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  name: text("name").notNull(),
+  duration: integer("duration").notNull(), // in minutes
+  category: text("category").notNull(), // work, study, creative, etc.
+  startTime: timestamp("start_time").notNull(),
+  endTime: timestamp("end_time"),
+  actualDuration: integer("actual_duration"), // actual time focused
+  breaksTaken: integer("breaks_taken").default(0),
+  distractions: integer("distractions").default(0),
+  mood: integer("mood"), // 1-10 scale
+  productivity: integer("productivity"), // 1-10 scale
+  notes: text("notes"),
+  completed: boolean("completed").default(false),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Knowledge Quiz System
+export const quizCategories = pgTable("quiz_categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull().unique(),
+  description: text("description"),
+  color: text("color").default("#6366f1"),
+  icon: text("icon").default("brain"),
+  difficulty: text("difficulty").notNull(), // beginner, intermediate, advanced
+  isActive: boolean("is_active").default(true),
+});
+
+export const quizQuestions = pgTable("quiz_questions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  categoryId: varchar("category_id").notNull(),
+  question: text("question").notNull(),
+  options: jsonb("options").notNull(), // Array of answer options
+  correctAnswer: integer("correct_answer").notNull(), // Index of correct option
+  explanation: text("explanation"),
+  difficulty: text("difficulty").notNull(),
+  points: integer("points").default(10),
+  isActive: boolean("is_active").default(true),
+});
+
+export const userQuizProgress = pgTable("user_quiz_progress", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  questionId: varchar("question_id").notNull(),
+  selectedAnswer: integer("selected_answer").notNull(),
+  isCorrect: boolean("is_correct").notNull(),
+  pointsEarned: integer("points_earned").default(0),
+  timeSpent: integer("time_spent"), // seconds
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Community System
+export const communityPosts = pgTable("community_posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  category: text("category").notNull(), // tips, support, celebration, question
+  tags: jsonb("tags").default(sql`'[]'::jsonb`), // Array of tags
+  isAnonymous: boolean("is_anonymous").default(false),
+  upvotes: integer("upvotes").default(0),
+  downvotes: integer("downvotes").default(0),
+  replyCount: integer("reply_count").default(0),
+  isModerated: boolean("is_moderated").default(false),
+  moderatorNotes: text("moderator_notes"),
+  isHidden: boolean("is_hidden").default(false),
+  isPinned: boolean("is_pinned").default(false),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const communityReplies = pgTable("community_replies", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  content: text("content").notNull(),
+  isAnonymous: boolean("is_anonymous").default(false),
+  upvotes: integer("upvotes").default(0),
+  downvotes: integer("downvotes").default(0),
+  isModerated: boolean("is_moderated").default(false),
+  moderatorNotes: text("moderator_notes"),
+  isHidden: boolean("is_hidden").default(false),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const communityVotes = pgTable("community_votes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  targetId: varchar("target_id").notNull(), // post or reply ID
+  targetType: text("target_type").notNull(), // post or reply
+  voteType: text("vote_type").notNull(), // upvote or downvote
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Medication Tracking
+export const medications = pgTable("medications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  name: text("name").notNull(),
+  dosage: text("dosage").notNull(),
+  frequency: text("frequency").notNull(), // daily, twice_daily, etc.
+  timeSchedule: jsonb("time_schedule").notNull(), // Array of times like ["08:00", "20:00"]
+  startDate: text("start_date").notNull(),
+  endDate: text("end_date"),
+  prescribedBy: text("prescribed_by"),
+  notes: text("notes"),
+  isActive: boolean("is_active").default(true),
+  reminderEnabled: boolean("reminder_enabled").default(true),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const medicationLogs = pgTable("medication_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  medicationId: varchar("medication_id").notNull(),
+  userId: varchar("user_id").notNull(),
+  scheduledTime: text("scheduled_time").notNull(), // HH:MM format
+  actualTime: text("actual_time"), // When actually taken
+  date: text("date").notNull(), // YYYY-MM-DD
+  status: text("status").notNull(), // taken, missed, skipped
+  sideEffects: jsonb("side_effects").default(sql`'[]'::jsonb`), // Array of side effects
+  effectiveness: integer("effectiveness"), // 1-10 scale
+  mood: integer("mood"), // 1-10 scale
+  notes: text("notes"),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+// Consent Management
+export const userConsents = pgTable("user_consents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  consentType: text("consent_type").notNull(), // privacy, data_processing, marketing, etc.
+  consentVersion: text("consent_version").notNull(),
+  isGranted: boolean("is_granted").notNull(),
+  grantedAt: timestamp("granted_at").defaultNow(),
+  revokedAt: timestamp("revoked_at"),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  metadata: jsonb("metadata").default(sql`'{}'::jsonb`),
+});
+
+export const consentVersions = pgTable("consent_versions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  type: text("type").notNull(),
+  version: text("version").notNull(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  isRequired: boolean("is_required").default(true),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Moderation System
+export const moderationReports = pgTable("moderation_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  reporterId: varchar("reporter_id").notNull(),
+  targetId: varchar("target_id").notNull(), // post or reply ID
+  targetType: text("target_type").notNull(), // post or reply
+  reason: text("reason").notNull(),
+  description: text("description"),
+  status: text("status").default("pending"), // pending, reviewed, resolved, dismissed
+  moderatorId: varchar("moderator_id"),
+  moderatorAction: text("moderator_action"),
+  moderatorNotes: text("moderator_notes"),
+  timestamp: timestamp("timestamp").defaultNow(),
+  resolvedAt: timestamp("resolved_at"),
+});
+
+export const userRoles = pgTable("user_roles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  role: text("role").notNull(), // user, moderator, admin
+  grantedBy: varchar("granted_by"),
+  grantedAt: timestamp("granted_at").defaultNow(),
+  revokedAt: timestamp("revoked_at"),
+});
+
+// Insert schemas for new tables
+export const insertFocusSessionSchema = createInsertSchema(focusSessions).omit({
+  id: true,
+  userId: true,
+  timestamp: true,
+});
+
+export const insertQuizCategorySchema = createInsertSchema(quizCategories).omit({
+  id: true,
+});
+
+export const insertQuizQuestionSchema = createInsertSchema(quizQuestions).omit({
+  id: true,
+});
+
+export const insertUserQuizProgressSchema = createInsertSchema(userQuizProgress).omit({
+  id: true,
+  userId: true,
+  timestamp: true,
+});
+
+export const insertCommunityPostSchema = createInsertSchema(communityPosts).omit({
+  id: true,
+  userId: true,
+  upvotes: true,
+  downvotes: true,
+  replyCount: true,
+  isModerated: true,
+  moderatorNotes: true,
+  isHidden: true,
+  isPinned: true,
+  timestamp: true,
+});
+
+export const insertCommunityReplySchema = createInsertSchema(communityReplies).omit({
+  id: true,
+  userId: true,
+  upvotes: true,
+  downvotes: true,
+  isModerated: true,
+  moderatorNotes: true,
+  isHidden: true,
+  timestamp: true,
+});
+
+export const insertMedicationSchema = createInsertSchema(medications).omit({
+  id: true,
+  userId: true,
+  timestamp: true,
+});
+
+export const insertMedicationLogSchema = createInsertSchema(medicationLogs).omit({
+  id: true,
+  userId: true,
+  timestamp: true,
+});
+
+export const insertUserConsentSchema = createInsertSchema(userConsents).omit({
+  id: true,
+  userId: true,
+  grantedAt: true,
+});
+
+export const insertConsentVersionSchema = createInsertSchema(consentVersions).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Type exports for new tables
+export type FocusSession = typeof focusSessions.$inferSelect;
+export type InsertFocusSession = z.infer<typeof insertFocusSessionSchema>;
+
+export type QuizCategory = typeof quizCategories.$inferSelect;
+export type InsertQuizCategory = z.infer<typeof insertQuizCategorySchema>;
+
+export type QuizQuestion = typeof quizQuestions.$inferSelect;
+export type InsertQuizQuestion = z.infer<typeof insertQuizQuestionSchema>;
+
+export type UserQuizProgress = typeof userQuizProgress.$inferSelect;
+export type InsertUserQuizProgress = z.infer<typeof insertUserQuizProgressSchema>;
+
+export type CommunityPost = typeof communityPosts.$inferSelect;
+export type InsertCommunityPost = z.infer<typeof insertCommunityPostSchema>;
+
+export type CommunityReply = typeof communityReplies.$inferSelect;
+export type InsertCommunityReply = z.infer<typeof insertCommunityReplySchema>;
+
+export type CommunityVote = typeof communityVotes.$inferSelect;
+
+export type Medication = typeof medications.$inferSelect;
+export type InsertMedication = z.infer<typeof insertMedicationSchema>;
+
+export type MedicationLog = typeof medicationLogs.$inferSelect;
+export type InsertMedicationLog = z.infer<typeof insertMedicationLogSchema>;
+
+export type UserConsent = typeof userConsents.$inferSelect;
+export type InsertUserConsent = z.infer<typeof insertUserConsentSchema>;
+
+export type ConsentVersion = typeof consentVersions.$inferSelect;
+export type InsertConsentVersion = z.infer<typeof insertConsentVersionSchema>;
+
+export type ModerationReport = typeof moderationReports.$inferSelect;
+export type UserRole = typeof userRoles.$inferSelect;

@@ -1,38 +1,507 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import {
+  type User,
+  type InsertUser,
+  type ChatMessage,
+  type InsertChatMessage,
+  type UserStats,
+  type InsertUserStats,
+  type CycleData,
+  type InsertCycleData,
+  type DailyCycleEntry,
+  type InsertDailyCycleEntry,
+  type FocusSession,
+  type InsertFocusSession,
+  type QuizCategory,
+  type InsertQuizCategory,
+  type QuizQuestion,
+  type InsertQuizQuestion,
+  type UserQuizProgress,
+  type InsertUserQuizProgress,
+  type CommunityPost,
+  type InsertCommunityPost,
+  type CommunityReply,
+  type InsertCommunityReply,
+  type CommunityVote,
+  type Medication,
+  type InsertMedication,
+  type MedicationLog,
+  type InsertMedicationLog,
+  type UserConsent,
+  type InsertUserConsent,
+  type ConsentVersion,
+  type InsertConsentVersion,
+  type ModerationReport,
+  type UserRole,
+  users,
+  chatMessages,
+  userStats,
+  cycleData,
+  dailyCycleEntries,
+  focusSessions,
+  quizCategories,
+  quizQuestions,
+  userQuizProgress,
+  communityPosts,
+  communityReplies,
+  communityVotes,
+  medications,
+  medicationLogs,
+  userConsents,
+  consentVersions,
+  moderationReports,
+  userRoles,
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, and, desc, sql, asc } from "drizzle-orm";
 
 export interface IStorage {
+  // User management
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+
+  // Chat messages
+  getChatMessages(userId: string, limit?: number): Promise<ChatMessage[]>;
+  createChatMessage(userId: string, message: InsertChatMessage): Promise<ChatMessage>;
+
+  // User stats
+  getUserStats(userId: string): Promise<UserStats | undefined>;
+  upsertUserStats(userId: string, stats: Partial<InsertUserStats>): Promise<UserStats>;
+
+  // Cycle tracking
+  getCycleData(userId: string): Promise<CycleData | undefined>;
+  upsertCycleData(userId: string, cycleData: InsertCycleData): Promise<CycleData>;
+  getDailyCycleEntries(userId: string, startDate?: string, endDate?: string): Promise<DailyCycleEntry[]>;
+  upsertDailyCycleEntry(userId: string, entry: InsertDailyCycleEntry): Promise<DailyCycleEntry>;
+
+  // Focus sessions
+  getFocusSessions(userId: string, limit?: number): Promise<FocusSession[]>;
+  createFocusSession(userId: string, session: InsertFocusSession): Promise<FocusSession>;
+  updateFocusSession(sessionId: string, userId: string, updates: Partial<InsertFocusSession>): Promise<FocusSession | undefined>;
+
+  // Quiz system
+  getQuizCategories(): Promise<QuizCategory[]>;
+  createQuizCategory(category: InsertQuizCategory): Promise<QuizCategory>;
+  getQuizQuestions(categoryId: string): Promise<QuizQuestion[]>;
+  createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion>;
+  getUserQuizProgress(userId: string, categoryId?: string): Promise<UserQuizProgress[]>;
+  createUserQuizProgress(userId: string, progress: InsertUserQuizProgress): Promise<UserQuizProgress>;
+
+  // Community system
+  getCommunityPosts(category?: string, limit?: number): Promise<CommunityPost[]>;
+  createCommunityPost(userId: string, post: InsertCommunityPost): Promise<CommunityPost>;
+  getCommunityReplies(postId: string): Promise<CommunityReply[]>;
+  createCommunityReply(userId: string, reply: InsertCommunityReply): Promise<CommunityReply>;
+  createCommunityVote(userId: string, targetId: string, targetType: string, voteType: string): Promise<CommunityVote>;
+  removeCommunityVote(userId: string, targetId: string): Promise<void>;
+
+  // Medication tracking
+  getMedications(userId: string): Promise<Medication[]>;
+  createMedication(userId: string, medication: InsertMedication): Promise<Medication>;
+  updateMedication(medicationId: string, userId: string, updates: Partial<InsertMedication>): Promise<Medication | undefined>;
+  getMedicationLogs(userId: string, date?: string): Promise<MedicationLog[]>;
+  createMedicationLog(userId: string, log: InsertMedicationLog): Promise<MedicationLog>;
+
+  // Consent management
+  getUserConsents(userId: string): Promise<UserConsent[]>;
+  createUserConsent(userId: string, consent: InsertUserConsent): Promise<UserConsent>;
+  getConsentVersions(type?: string): Promise<ConsentVersion[]>;
+  createConsentVersion(version: InsertConsentVersion): Promise<ConsentVersion>;
+
+  // Moderation
+  getModerationReports(status?: string): Promise<ModerationReport[]>;
+  createModerationReport(reporterId: string, targetId: string, targetType: string, reason: string, description?: string): Promise<ModerationReport>;
+  getUserRoles(userId: string): Promise<UserRole[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
+  // User management
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  // Chat messages
+  async getChatMessages(userId: string, limit = 50): Promise<ChatMessage[]> {
+    return await db
+      .select()
+      .from(chatMessages)
+      .where(eq(chatMessages.userId, userId))
+      .orderBy(desc(chatMessages.timestamp))
+      .limit(limit);
+  }
+
+  async createChatMessage(userId: string, message: InsertChatMessage): Promise<ChatMessage> {
+    const [chatMessage] = await db
+      .insert(chatMessages)
+      .values({ ...message, userId })
+      .returning();
+    return chatMessage;
+  }
+
+  // User stats
+  async getUserStats(userId: string): Promise<UserStats | undefined> {
+    const [stats] = await db.select().from(userStats).where(eq(userStats.userId, userId));
+    return stats || undefined;
+  }
+
+  async upsertUserStats(userId: string, stats: Partial<InsertUserStats>): Promise<UserStats> {
+    const [userStat] = await db
+      .insert(userStats)
+      .values({ ...stats, userId })
+      .onConflictDoUpdate({
+        target: userStats.userId,
+        set: stats,
+      })
+      .returning();
+    return userStat;
+  }
+
+  // Cycle tracking
+  async getCycleData(userId: string): Promise<CycleData | undefined> {
+    const [cycle] = await db.select().from(cycleData).where(eq(cycleData.userId, userId));
+    return cycle || undefined;
+  }
+
+  async upsertCycleData(userId: string, insertCycleData: InsertCycleData): Promise<CycleData> {
+    const [cycle] = await db
+      .insert(cycleData)
+      .values({ ...insertCycleData, userId })
+      .onConflictDoUpdate({
+        target: cycleData.userId,
+        set: { ...insertCycleData, lastUpdated: sql`now()` },
+      })
+      .returning();
+    return cycle;
+  }
+
+  async getDailyCycleEntries(userId: string, startDate?: string, endDate?: string): Promise<DailyCycleEntry[]> {
+    let conditions = [eq(dailyCycleEntries.userId, userId)];
+    
+    if (startDate && endDate) {
+      conditions.push(
+        sql`${dailyCycleEntries.date} >= ${startDate}`,
+        sql`${dailyCycleEntries.date} <= ${endDate}`
+      );
+    }
+    
+    return await db
+      .select()
+      .from(dailyCycleEntries)
+      .where(and(...conditions))
+      .orderBy(asc(dailyCycleEntries.date));
+  }
+
+  async upsertDailyCycleEntry(userId: string, entry: InsertDailyCycleEntry): Promise<DailyCycleEntry> {
+    const [dailyEntry] = await db
+      .insert(dailyCycleEntries)
+      .values({ ...entry, userId })
+      .onConflictDoUpdate({
+        target: [dailyCycleEntries.userId, dailyCycleEntries.date],
+        set: entry,
+      })
+      .returning();
+    return dailyEntry;
+  }
+
+  // Focus sessions
+  async getFocusSessions(userId: string, limit = 20): Promise<FocusSession[]> {
+    return await db
+      .select()
+      .from(focusSessions)
+      .where(eq(focusSessions.userId, userId))
+      .orderBy(desc(focusSessions.timestamp))
+      .limit(limit);
+  }
+
+  async createFocusSession(userId: string, session: InsertFocusSession): Promise<FocusSession> {
+    const [focusSession] = await db
+      .insert(focusSessions)
+      .values({ ...session, userId })
+      .returning();
+    return focusSession;
+  }
+
+  async updateFocusSession(sessionId: string, userId: string, updates: Partial<InsertFocusSession>): Promise<FocusSession | undefined> {
+    const [session] = await db
+      .update(focusSessions)
+      .set(updates)
+      .where(and(eq(focusSessions.id, sessionId), eq(focusSessions.userId, userId)))
+      .returning();
+    return session || undefined;
+  }
+
+  // Quiz system
+  async getQuizCategories(): Promise<QuizCategory[]> {
+    return await db.select().from(quizCategories).where(eq(quizCategories.isActive, true));
+  }
+
+  async createQuizCategory(category: InsertQuizCategory): Promise<QuizCategory> {
+    const [quizCategory] = await db.insert(quizCategories).values(category).returning();
+    return quizCategory;
+  }
+
+  async getQuizQuestions(categoryId: string): Promise<QuizQuestion[]> {
+    return await db
+      .select()
+      .from(quizQuestions)
+      .where(and(eq(quizQuestions.categoryId, categoryId), eq(quizQuestions.isActive, true)));
+  }
+
+  async createQuizQuestion(question: InsertQuizQuestion): Promise<QuizQuestion> {
+    const [quizQuestion] = await db.insert(quizQuestions).values(question).returning();
+    return quizQuestion;
+  }
+
+  async getUserQuizProgress(userId: string, categoryId?: string): Promise<UserQuizProgress[]> {
+    if (categoryId) {
+      const results = await db
+        .select({
+          id: userQuizProgress.id,
+          userId: userQuizProgress.userId,
+          questionId: userQuizProgress.questionId,
+          selectedAnswer: userQuizProgress.selectedAnswer,
+          isCorrect: userQuizProgress.isCorrect,
+          pointsEarned: userQuizProgress.pointsEarned,
+          timeSpent: userQuizProgress.timeSpent,
+          timestamp: userQuizProgress.timestamp,
+        })
+        .from(userQuizProgress)
+        .innerJoin(quizQuestions, eq(userQuizProgress.questionId, quizQuestions.id))
+        .where(and(eq(userQuizProgress.userId, userId), eq(quizQuestions.categoryId, categoryId)))
+        .orderBy(desc(userQuizProgress.timestamp));
+      return results;
+    }
+    
+    return await db
+      .select()
+      .from(userQuizProgress)
+      .where(eq(userQuizProgress.userId, userId))
+      .orderBy(desc(userQuizProgress.timestamp));
+  }
+
+  async createUserQuizProgress(userId: string, progress: InsertUserQuizProgress): Promise<UserQuizProgress> {
+    const [quizProgress] = await db
+      .insert(userQuizProgress)
+      .values({ ...progress, userId })
+      .returning();
+    return quizProgress;
+  }
+
+  // Community system
+  async getCommunityPosts(category?: string, limit = 20): Promise<CommunityPost[]> {
+    let conditions = [eq(communityPosts.isHidden, false)];
+    
+    if (category) {
+      conditions.push(eq(communityPosts.category, category));
+    }
+    
+    return await db
+      .select()
+      .from(communityPosts)
+      .where(and(...conditions))
+      .orderBy(desc(communityPosts.isPinned), desc(communityPosts.timestamp))
+      .limit(limit);
+  }
+
+  async createCommunityPost(userId: string, post: InsertCommunityPost): Promise<CommunityPost> {
+    const [communityPost] = await db
+      .insert(communityPosts)
+      .values({ ...post, userId })
+      .returning();
+    return communityPost;
+  }
+
+  async getCommunityReplies(postId: string): Promise<CommunityReply[]> {
+    return await db
+      .select()
+      .from(communityReplies)
+      .where(and(eq(communityReplies.postId, postId), eq(communityReplies.isHidden, false)))
+      .orderBy(asc(communityReplies.timestamp));
+  }
+
+  async createCommunityReply(userId: string, reply: InsertCommunityReply): Promise<CommunityReply> {
+    const [communityReply] = await db
+      .insert(communityReplies)
+      .values({ ...reply, userId })
+      .returning();
+    
+    // Update reply count on the post
+    await db
+      .update(communityPosts)
+      .set({ replyCount: sql`${communityPosts.replyCount} + 1` })
+      .where(eq(communityPosts.id, reply.postId));
+    
+    return communityReply;
+  }
+
+  async createCommunityVote(userId: string, targetId: string, targetType: string, voteType: string): Promise<CommunityVote> {
+    // Remove existing vote if any
+    await this.removeCommunityVote(userId, targetId);
+    
+    const [vote] = await db
+      .insert(communityVotes)
+      .values({ userId, targetId, targetType, voteType })
+      .returning();
+    
+    // Update vote counts
+    const column = voteType === "upvote" ? "upvotes" : "downvotes";
+    const table = targetType === "post" ? communityPosts : communityReplies;
+    
+    await db
+      .update(table)
+      .set({ [column]: sql`${table[column]} + 1` })
+      .where(eq(table.id, targetId));
+    
+    return vote;
+  }
+
+  async removeCommunityVote(userId: string, targetId: string): Promise<void> {
+    const [existingVote] = await db
+      .select()
+      .from(communityVotes)
+      .where(and(eq(communityVotes.userId, userId), eq(communityVotes.targetId, targetId)));
+    
+    if (existingVote) {
+      await db
+        .delete(communityVotes)
+        .where(and(eq(communityVotes.userId, userId), eq(communityVotes.targetId, targetId)));
+      
+      // Decrease vote count
+      const column = existingVote.voteType === "upvote" ? "upvotes" : "downvotes";
+      const table = existingVote.targetType === "post" ? communityPosts : communityReplies;
+      
+      await db
+        .update(table)
+        .set({ [column]: sql`GREATEST(0, ${table[column]} - 1)` })
+        .where(eq(table.id, targetId));
+    }
+  }
+
+  // Medication tracking
+  async getMedications(userId: string): Promise<Medication[]> {
+    return await db
+      .select()
+      .from(medications)
+      .where(and(eq(medications.userId, userId), eq(medications.isActive, true)))
+      .orderBy(desc(medications.timestamp));
+  }
+
+  async createMedication(userId: string, medication: InsertMedication): Promise<Medication> {
+    const [med] = await db
+      .insert(medications)
+      .values({ ...medication, userId })
+      .returning();
+    return med;
+  }
+
+  async updateMedication(medicationId: string, userId: string, updates: Partial<InsertMedication>): Promise<Medication | undefined> {
+    const [medication] = await db
+      .update(medications)
+      .set(updates)
+      .where(and(eq(medications.id, medicationId), eq(medications.userId, userId)))
+      .returning();
+    return medication || undefined;
+  }
+
+  async getMedicationLogs(userId: string, date?: string): Promise<MedicationLog[]> {
+    let conditions = [eq(medicationLogs.userId, userId)];
+    
+    if (date) {
+      conditions.push(eq(medicationLogs.date, date));
+    }
+    
+    return await db
+      .select()
+      .from(medicationLogs)
+      .where(and(...conditions))
+      .orderBy(desc(medicationLogs.timestamp));
+  }
+
+  async createMedicationLog(userId: string, log: InsertMedicationLog): Promise<MedicationLog> {
+    const [medicationLog] = await db
+      .insert(medicationLogs)
+      .values({ ...log, userId })
+      .returning();
+    return medicationLog;
+  }
+
+  // Consent management
+  async getUserConsents(userId: string): Promise<UserConsent[]> {
+    return await db
+      .select()
+      .from(userConsents)
+      .where(eq(userConsents.userId, userId))
+      .orderBy(desc(userConsents.grantedAt));
+  }
+
+  async createUserConsent(userId: string, consent: InsertUserConsent): Promise<UserConsent> {
+    const [userConsent] = await db
+      .insert(userConsents)
+      .values({ ...consent, userId })
+      .returning();
+    return userConsent;
+  }
+
+  async getConsentVersions(type?: string): Promise<ConsentVersion[]> {
+    let conditions = [eq(consentVersions.isActive, true)];
+    
+    if (type) {
+      conditions.push(eq(consentVersions.type, type));
+    }
+    
+    return await db
+      .select()
+      .from(consentVersions)
+      .where(and(...conditions))
+      .orderBy(desc(consentVersions.createdAt));
+  }
+
+  async createConsentVersion(version: InsertConsentVersion): Promise<ConsentVersion> {
+    const [consentVersion] = await db.insert(consentVersions).values(version).returning();
+    return consentVersion;
+  }
+
+  // Moderation
+  async getModerationReports(status?: string): Promise<ModerationReport[]> {
+    if (status) {
+      return await db
+        .select()
+        .from(moderationReports)
+        .where(eq(moderationReports.status, status))
+        .orderBy(desc(moderationReports.timestamp));
+    }
+    
+    return await db
+      .select()
+      .from(moderationReports)
+      .orderBy(desc(moderationReports.timestamp));
+  }
+
+  async createModerationReport(reporterId: string, targetId: string, targetType: string, reason: string, description?: string): Promise<ModerationReport> {
+    const [report] = await db
+      .insert(moderationReports)
+      .values({ reporterId, targetId, targetType, reason, description })
+      .returning();
+    return report;
+  }
+
+  async getUserRoles(userId: string): Promise<UserRole[]> {
+    return await db
+      .select()
+      .from(userRoles)
+      .where(and(eq(userRoles.userId, userId), sql`${userRoles.revokedAt} IS NULL`));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

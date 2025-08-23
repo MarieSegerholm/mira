@@ -1,6 +1,24 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import OpenAI from "openai";
+import { storage } from "./storage";
+import {
+  insertChatMessageSchema,
+  insertUserStatsSchema,
+  insertCycleDataSchema,
+  insertDailyCycleEntrySchema,
+  insertFocusSessionSchema,
+  insertQuizCategorySchema,
+  insertQuizQuestionSchema,
+  insertUserQuizProgressSchema,
+  insertCommunityPostSchema,
+  insertCommunityReplySchema,
+  insertMedicationSchema,
+  insertMedicationLogSchema,
+  insertUserConsentSchema,
+  insertConsentVersionSchema,
+} from "@shared/schema";
+import { z } from "zod";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
@@ -25,6 +43,12 @@ function detectCrisis(text: string): boolean {
 // Local-only environment check
 function getLocalOnly(): boolean {
   return process.env.VITE_LOCAL_ONLY === "1" || process.env.NODE_ENV === "development";
+}
+
+// Middleware for simple user identification (for development)
+function getCurrentUserId(req: any): string {
+  // In a real app, this would come from authentication
+  return req.headers['x-user-id'] || 'demo-user-1';
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -120,6 +144,455 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: "Ett fel uppstod vid behandling av meddelandet",
         response: "Ursäkta, jag hade tekniska problem. Kan du försöka igen?"
       });
+    }
+  });
+
+  // ===== USER STATS & PROFILE =====
+  app.get("/api/user/stats", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const stats = await storage.getUserStats(userId);
+      res.json(stats || { streak: 0, xp: 0, level: 1, dailyChats: 0 });
+    } catch (error) {
+      console.error("Error fetching user stats:", error);
+      res.status(500).json({ error: "Kunde inte hämta användarstatistik" });
+    }
+  });
+
+  app.post("/api/user/stats", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertUserStatsSchema.parse(req.body);
+      const stats = await storage.upsertUserStats(userId, validatedData);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error updating user stats:", error);
+      res.status(500).json({ error: "Kunde inte uppdatera användarstatistik" });
+    }
+  });
+
+  // ===== CYCLE TRACKING =====
+  app.get("/api/cycle", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const cycleData = await storage.getCycleData(userId);
+      res.json(cycleData);
+    } catch (error) {
+      console.error("Error fetching cycle data:", error);
+      res.status(500).json({ error: "Kunde inte hämta cykeldata" });
+    }
+  });
+
+  app.post("/api/cycle", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertCycleDataSchema.parse(req.body);
+      const cycleData = await storage.upsertCycleData(userId, validatedData);
+      res.json(cycleData);
+    } catch (error) {
+      console.error("Error updating cycle data:", error);
+      res.status(500).json({ error: "Kunde inte uppdatera cykeldata" });
+    }
+  });
+
+  app.get("/api/cycle/entries", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { startDate, endDate } = req.query;
+      const entries = await storage.getDailyCycleEntries(
+        userId, 
+        startDate as string, 
+        endDate as string
+      );
+      res.json(entries);
+    } catch (error) {
+      console.error("Error fetching daily cycle entries:", error);
+      res.status(500).json({ error: "Kunde inte hämta dagliga cykelanteckningar" });
+    }
+  });
+
+  app.post("/api/cycle/entry", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertDailyCycleEntrySchema.parse(req.body);
+      const entry = await storage.upsertDailyCycleEntry(userId, validatedData);
+      res.json(entry);
+    } catch (error) {
+      console.error("Error creating cycle entry:", error);
+      res.status(500).json({ error: "Kunde inte spara cykelanteckning" });
+    }
+  });
+
+  // ===== FOCUS SESSIONS =====
+  app.get("/api/focus/sessions", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const limit = parseInt(req.query.limit as string) || 20;
+      const sessions = await storage.getFocusSessions(userId, limit);
+      res.json(sessions);
+    } catch (error) {
+      console.error("Error fetching focus sessions:", error);
+      res.status(500).json({ error: "Kunde inte hämta fokussessioner" });
+    }
+  });
+
+  app.post("/api/focus/sessions", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertFocusSessionSchema.parse(req.body);
+      const session = await storage.createFocusSession(userId, validatedData);
+      res.json(session);
+    } catch (error) {
+      console.error("Error creating focus session:", error);
+      res.status(500).json({ error: "Kunde inte skapa fokussession" });
+    }
+  });
+
+  app.put("/api/focus/sessions/:sessionId", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { sessionId } = req.params;
+      const updates = req.body;
+      const session = await storage.updateFocusSession(sessionId, userId, updates);
+      if (!session) {
+        return res.status(404).json({ error: "Fokussession hittades inte" });
+      }
+      res.json(session);
+    } catch (error) {
+      console.error("Error updating focus session:", error);
+      res.status(500).json({ error: "Kunde inte uppdatera fokussession" });
+    }
+  });
+
+  // ===== QUIZ SYSTEM =====
+  app.get("/api/quiz/categories", async (req, res) => {
+    try {
+      const categories = await storage.getQuizCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching quiz categories:", error);
+      res.status(500).json({ error: "Kunde inte hämta quizkategorier" });
+    }
+  });
+
+  app.post("/api/quiz/categories", async (req, res) => {
+    try {
+      const validatedData = insertQuizCategorySchema.parse(req.body);
+      const category = await storage.createQuizCategory(validatedData);
+      res.json(category);
+    } catch (error) {
+      console.error("Error creating quiz category:", error);
+      res.status(500).json({ error: "Kunde inte skapa quizkategori" });
+    }
+  });
+
+  app.get("/api/quiz/categories/:categoryId/questions", async (req, res) => {
+    try {
+      const { categoryId } = req.params;
+      const questions = await storage.getQuizQuestions(categoryId);
+      res.json(questions);
+    } catch (error) {
+      console.error("Error fetching quiz questions:", error);
+      res.status(500).json({ error: "Kunde inte hämta quizfrågor" });
+    }
+  });
+
+  app.post("/api/quiz/questions", async (req, res) => {
+    try {
+      const validatedData = insertQuizQuestionSchema.parse(req.body);
+      const question = await storage.createQuizQuestion(validatedData);
+      res.json(question);
+    } catch (error) {
+      console.error("Error creating quiz question:", error);
+      res.status(500).json({ error: "Kunde inte skapa quizfråga" });
+    }
+  });
+
+  app.get("/api/quiz/progress", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { categoryId } = req.query;
+      const progress = await storage.getUserQuizProgress(userId, categoryId as string);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error fetching quiz progress:", error);
+      res.status(500).json({ error: "Kunde inte hämta quizframsteg" });
+    }
+  });
+
+  app.post("/api/quiz/progress", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertUserQuizProgressSchema.parse(req.body);
+      const progress = await storage.createUserQuizProgress(userId, validatedData);
+      res.json(progress);
+    } catch (error) {
+      console.error("Error saving quiz progress:", error);
+      res.status(500).json({ error: "Kunde inte spara quizframsteg" });
+    }
+  });
+
+  // ===== COMMUNITY SYSTEM =====
+  app.get("/api/community/posts", async (req, res) => {
+    try {
+      const { category, limit } = req.query;
+      const posts = await storage.getCommunityPosts(
+        category as string, 
+        limit ? parseInt(limit as string) : 20
+      );
+      res.json(posts);
+    } catch (error) {
+      console.error("Error fetching community posts:", error);
+      res.status(500).json({ error: "Kunde inte hämta communityposter" });
+    }
+  });
+
+  app.post("/api/community/posts", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertCommunityPostSchema.parse(req.body);
+      const post = await storage.createCommunityPost(userId, validatedData);
+      res.json(post);
+    } catch (error) {
+      console.error("Error creating community post:", error);
+      res.status(500).json({ error: "Kunde inte skapa communitypost" });
+    }
+  });
+
+  app.get("/api/community/posts/:postId/replies", async (req, res) => {
+    try {
+      const { postId } = req.params;
+      const replies = await storage.getCommunityReplies(postId);
+      res.json(replies);
+    } catch (error) {
+      console.error("Error fetching community replies:", error);
+      res.status(500).json({ error: "Kunde inte hämta svar" });
+    }
+  });
+
+  app.post("/api/community/replies", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertCommunityReplySchema.parse(req.body);
+      const reply = await storage.createCommunityReply(userId, validatedData);
+      res.json(reply);
+    } catch (error) {
+      console.error("Error creating community reply:", error);
+      res.status(500).json({ error: "Kunde inte skapa svar" });
+    }
+  });
+
+  app.post("/api/community/vote", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { targetId, targetType, voteType } = req.body;
+      
+      if (!targetId || !targetType || !voteType) {
+        return res.status(400).json({ error: "Saknade fält för röstning" });
+      }
+      
+      const vote = await storage.createCommunityVote(userId, targetId, targetType, voteType);
+      res.json(vote);
+    } catch (error) {
+      console.error("Error creating vote:", error);
+      res.status(500).json({ error: "Kunde inte registrera röst" });
+    }
+  });
+
+  app.delete("/api/community/vote/:targetId", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { targetId } = req.params;
+      await storage.removeCommunityVote(userId, targetId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error removing vote:", error);
+      res.status(500).json({ error: "Kunde inte ta bort röst" });
+    }
+  });
+
+  // ===== MEDICATION TRACKING =====
+  app.get("/api/medications", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const medications = await storage.getMedications(userId);
+      res.json(medications);
+    } catch (error) {
+      console.error("Error fetching medications:", error);
+      res.status(500).json({ error: "Kunde inte hämta mediciner" });
+    }
+  });
+
+  app.post("/api/medications", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertMedicationSchema.parse(req.body);
+      const medication = await storage.createMedication(userId, validatedData);
+      res.json(medication);
+    } catch (error) {
+      console.error("Error creating medication:", error);
+      res.status(500).json({ error: "Kunde inte skapa medicin" });
+    }
+  });
+
+  app.put("/api/medications/:medicationId", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { medicationId } = req.params;
+      const updates = req.body;
+      const medication = await storage.updateMedication(medicationId, userId, updates);
+      if (!medication) {
+        return res.status(404).json({ error: "Medicin hittades inte" });
+      }
+      res.json(medication);
+    } catch (error) {
+      console.error("Error updating medication:", error);
+      res.status(500).json({ error: "Kunde inte uppdatera medicin" });
+    }
+  });
+
+  app.get("/api/medication-logs", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { date } = req.query;
+      const logs = await storage.getMedicationLogs(userId, date as string);
+      res.json(logs);
+    } catch (error) {
+      console.error("Error fetching medication logs:", error);
+      res.status(500).json({ error: "Kunde inte hämta medicinloggar" });
+    }
+  });
+
+  app.post("/api/medication-logs", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertMedicationLogSchema.parse(req.body);
+      const log = await storage.createMedicationLog(userId, validatedData);
+      res.json(log);
+    } catch (error) {
+      console.error("Error creating medication log:", error);
+      res.status(500).json({ error: "Kunde inte skapa medicinlogg" });
+    }
+  });
+
+  // ===== CONSENT MANAGEMENT =====
+  app.get("/api/consent/versions", async (req, res) => {
+    try {
+      const { type } = req.query;
+      const versions = await storage.getConsentVersions(type as string);
+      res.json(versions);
+    } catch (error) {
+      console.error("Error fetching consent versions:", error);
+      res.status(500).json({ error: "Kunde inte hämta samtycken" });
+    }
+  });
+
+  app.post("/api/consent/versions", async (req, res) => {
+    try {
+      const validatedData = insertConsentVersionSchema.parse(req.body);
+      const version = await storage.createConsentVersion(validatedData);
+      res.json(version);
+    } catch (error) {
+      console.error("Error creating consent version:", error);
+      res.status(500).json({ error: "Kunde inte skapa samtyckesversion" });
+    }
+  });
+
+  app.get("/api/user/consents", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const consents = await storage.getUserConsents(userId);
+      res.json(consents);
+    } catch (error) {
+      console.error("Error fetching user consents:", error);
+      res.status(500).json({ error: "Kunde inte hämta användarsamtycken" });
+    }
+  });
+
+  app.post("/api/user/consents", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const validatedData = insertUserConsentSchema.parse(req.body);
+      const consent = await storage.createUserConsent(userId, validatedData);
+      res.json(consent);
+    } catch (error) {
+      console.error("Error creating user consent:", error);
+      res.status(500).json({ error: "Kunde inte spara samtycke" });
+    }
+  });
+
+  // ===== MODERATION SYSTEM =====
+  app.get("/api/moderation/reports", async (req, res) => {
+    try {
+      const { status } = req.query;
+      const reports = await storage.getModerationReports(status as string);
+      res.json(reports);
+    } catch (error) {
+      console.error("Error fetching moderation reports:", error);
+      res.status(500).json({ error: "Kunde inte hämta modereringsrapporter" });
+    }
+  });
+
+  app.post("/api/moderation/reports", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const { targetId, targetType, reason, description } = req.body;
+      
+      if (!targetId || !targetType || !reason) {
+        return res.status(400).json({ error: "Saknade fält för anmälan" });
+      }
+      
+      const report = await storage.createModerationReport(userId, targetId, targetType, reason, description);
+      res.json(report);
+    } catch (error) {
+      console.error("Error creating moderation report:", error);
+      res.status(500).json({ error: "Kunde inte skapa anmälan" });
+    }
+  });
+
+  // ===== SEED DATA FOR QUIZ SYSTEM =====
+  app.post("/api/admin/seed-quiz-data", async (req, res) => {
+    try {
+      // Create default quiz categories
+      const categories = [
+        {
+          name: "ADHD Grunderna",
+          description: "Lär dig grunderna om ADHD och dess symptom",
+          color: "#3b82f6",
+          icon: "brain",
+          difficulty: "beginner" as const
+        },
+        {
+          name: "Hormoner & Cykel",
+          description: "Förstå sambandet mellan hormoner och ADHD",
+          color: "#ec4899",
+          icon: "heart",
+          difficulty: "intermediate" as const
+        },
+        {
+          name: "Strategier & Verktyg",
+          description: "Praktiska verktyg för vardagen",
+          color: "#10b981",
+          icon: "tool",
+          difficulty: "intermediate" as const
+        }
+      ];
+
+      const createdCategories = [];
+      for (const category of categories) {
+        try {
+          const created = await storage.createQuizCategory(category);
+          createdCategories.push(created);
+        } catch (error) {
+          // Category might already exist
+          console.log("Category already exists:", category.name);
+        }
+      }
+
+      res.json({ message: "Quizdata seedades framgångsrikt", categories: createdCategories });
+    } catch (error) {
+      console.error("Error seeding quiz data:", error);
+      res.status(500).json({ error: "Kunde inte seeda quizdata" });
     }
   });
 
