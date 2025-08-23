@@ -189,13 +189,13 @@ export default function Home() {
         <div className="container mx-auto px-4">
           {/* FokusNu Section */}
           <div className="mb-12 max-w-md mx-auto text-left">
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-2 mb-4">
               <img 
                 src="/attached_assets/FockusNu symbol_1755902377746.png" 
-                alt="FokusNu butterfly symbol" 
-                className="w-10 h-10"
+                alt="FokusNu" 
+                className="w-8 h-8"
               />
-              <h3 className="text-fokus-blue text-2xl font-semibold">FokusNu</h3>
+              <h3 className="text-fokus-blue text-xl font-bold tracking-tight">FokusNu</h3>
             </div>
             <p className="text-sm opacity-80 leading-relaxed mb-3">
               ADHD-coaching och verktyg för kvinnor som vill blomstra, inte bara överleva.
