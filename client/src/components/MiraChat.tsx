@@ -55,6 +55,14 @@ export default function MiraChat({
   const ttsQueueRef = useRef<SpeechSynthesisUtterance[]>([]);
   const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  
+  // Voice Profile state
+  const [voiceProfile, setVoiceProfile] = useState<'calm' | 'energetic' | 'neutral'>('neutral');
+  
+  // Offline Mode state
+  const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [offlineQueue, setOfflineQueue] = useState<string[]>([]);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   // Initialize state - these will be loaded async in useEffect
   const [micOn, setMicOn] = useState<boolean>(mic ?? true);
@@ -85,6 +93,28 @@ export default function MiraChat({
     SILENCE_DURATION: 1200, // ms of silence before auto-send
     SAMPLE_RATE: 100,      // How often to check audio levels (ms)
     MIN_SPEECH_DURATION: 300 // Minimum speech duration to trigger send
+  };
+  
+  // Voice Profile Configurations
+  const VOICE_PROFILES = {
+    calm: {
+      rate: 0.85,
+      pitch: 0.95,
+      name: 'Lugn',
+      description: 'Långsammare och mjukare röst'
+    },
+    energetic: {
+      rate: 1.1,
+      pitch: 1.15,
+      name: 'Energisk',
+      description: 'Snabbare och mer entusiastisk röst'
+    },
+    neutral: {
+      rate: 0.95,
+      pitch: 1.0,
+      name: 'Neutral',
+      description: 'Balanserad hastighet och ton'
+    }
   };
 
   // Feature detection with local-only guards
@@ -249,6 +279,23 @@ export default function MiraChat({
         setConvoOn(prefs.convo?.on ?? false);
         setConvoSec(prefs.convo?.windowSec ?? 6);
         
+        // Load voice profile preference
+        const savedProfile = localStorage.getItem('mira-voice-profile') as 'calm' | 'energetic' | 'neutral';
+        if (savedProfile && VOICE_PROFILES[savedProfile]) {
+          setVoiceProfile(savedProfile);
+        }
+        
+        // Load offline queue
+        const savedQueue = localStorage.getItem('mira-offline-queue');
+        if (savedQueue) {
+          try {
+            const queue = JSON.parse(savedQueue);
+            if (Array.isArray(queue)) {
+              setOfflineQueue(queue);
+            }
+          } catch {}
+        }
+        
         // Load chat history
         const chatHistory = await loadChatHistory();
         console.log('📡 Loaded chat history:', chatHistory.length, 'messages');
@@ -302,8 +349,11 @@ export default function MiraChat({
           
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = "sv-SE";
-          utterance.rate = 0.95;
-          utterance.pitch = 1.0;  // More calm pitch
+          
+          // Apply voice profile settings
+          const profile = VOICE_PROFILES[voiceProfile];
+          utterance.rate = profile.rate;
+          utterance.pitch = profile.pitch;
           utterance.volume = 1.0;
           
           // Select Swedish voice if available
@@ -679,6 +729,75 @@ export default function MiraChat({
     } catch {}
   }, [convoOn, convoSec, prefsLoaded]);
 
+  // Online/Offline detection
+  useEffect(() => {
+    const handleOnline = () => {
+      setIsOnline(true);
+      // Process offline queue when back online
+      if (offlineQueue.length > 0) {
+        processOfflineQueue();
+      }
+    };
+    
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+    
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, [offlineQueue]);
+  
+  // Process queued messages when back online
+  const processOfflineQueue = async () => {
+    if (offlineQueue.length === 0 || isSyncing) return;
+    
+    setIsSyncing(true);
+    const queue = [...offlineQueue];
+    
+    // Add sync notification
+    const syncMessage: Msg = {
+      role: "assistant",
+      content: `🔄 Synkroniserar ${queue.length} väntande meddelanden...`
+    };
+    setMessages(prev => [...prev, syncMessage]);
+    
+    // Process each queued message
+    for (const message of queue) {
+      try {
+        await new Promise(resolve => setTimeout(resolve, 500)); // Small delay between messages
+        sendMessageMutation.mutate(message);
+      } catch (error) {
+        console.error('Failed to send queued message:', error);
+      }
+    }
+    
+    // Clear queue after processing
+    setOfflineQueue([]);
+    localStorage.removeItem('mira-offline-queue');
+    setIsSyncing(false);
+  };
+  
+  // Save voice profile selection
+  const changeVoiceProfile = (profile: 'calm' | 'energetic' | 'neutral') => {
+    setVoiceProfile(profile);
+    localStorage.setItem('mira-voice-profile', profile);
+    
+    // Save to Supabase if online
+    if (isOnline) {
+      try {
+        // This would normally save to Supabase user profile
+        console.log('📡 Saving voice profile to database:', profile);
+      } catch (error) {
+        console.error('Failed to save voice profile:', error);
+      }
+    }
+  };
+  
   // Cleanup & safety measures
   useEffect(() => () => { 
     stopConvoWindow(); 
@@ -998,7 +1117,21 @@ export default function MiraChat({
     await updateDailyUsage();
     setDailyChats(prev => prev + 1);
 
-    sendMessageMutation.mutate(message);
+    // If offline, queue the message
+    if (!isOnline) {
+      const newQueue = [...offlineQueue, message];
+      setOfflineQueue(newQueue);
+      localStorage.setItem('mira-offline-queue', JSON.stringify(newQueue));
+      
+      // Add a placeholder response
+      const offlineResponse: Msg = {
+        role: "assistant",
+        content: "📡 Meddelandet sparas och skickas när anslutningen återställs."
+      };
+      setMessages(prev => [...prev, offlineResponse]);
+    } else {
+      sendMessageMutation.mutate(message);
+    }
   };
 
   const stopListening = () => {
@@ -1154,6 +1287,16 @@ export default function MiraChat({
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>
             Chatta med Mira
+            {!isOnline && (
+              <span className="ml-2 px-2 py-1 text-xs bg-yellow-500/20 text-yellow-300 rounded-full animate-pulse">
+                ⚠️ Offline
+              </span>
+            )}
+            {isSyncing && (
+              <span className="ml-2 px-2 py-1 text-xs bg-blue-500/20 text-blue-300 rounded-full">
+                🔄 Synkroniserar...
+              </span>
+            )}
           </h2>
           <div className="text-sm text-gray-300">
             <span data-testid="text-daily-quota">{dailyChats} / {quota}</span> samtal kvar idag
@@ -1258,6 +1401,31 @@ export default function MiraChat({
           </div>
         ))}
 
+        {/* Voice Profile Selection */}
+        <div className="mb-4 p-3 bg-white/10 rounded-lg">
+          <div className="text-xs text-gray-300 mb-2">🎤 Röstprofil</div>
+          <div className="flex gap-2 justify-center flex-wrap">
+            {Object.entries(VOICE_PROFILES).map(([key, profile]) => (
+              <button
+                key={key}
+                onClick={() => changeVoiceProfile(key as 'calm' | 'energetic' | 'neutral')}
+                className={`px-3 py-1.5 rounded-full text-xs transition-all ${
+                  voiceProfile === key 
+                    ? 'bg-fokus-blue text-white' 
+                    : 'bg-white/10 text-gray-300 hover:bg-white/20'
+                }`}
+                title={profile.description}
+                data-testid={`voice-profile-${key}`}
+              >
+                {profile.name}
+              </button>
+            ))}
+          </div>
+          <div className="text-xs text-gray-400 mt-2 text-center">
+            {VOICE_PROFILES[voiceProfile].description}
+          </div>
+        </div>
+        
         {/* Conversational Voice Mode Toggle & Status */}
         <div className="mb-4 text-center">
           <button
@@ -1278,6 +1446,11 @@ export default function MiraChat({
           {ttsOn ? "🔊 Uppläsning på" : "🔇 Uppläsning av"} · {micOn ? "🎤 Mikrofon på" : "🎤 Mikrofon av"} · {convoOn
             ? (convoWindow ? `🗣️ Röstläge: Lyssnar i ${String(convoLeft).padStart(2,"0")} s…` : "🗣️ Röstläge: aktivt")
             : "🗣️ Röstläge: av"}
+          {offlineQueue.length > 0 && (
+            <span className="ml-2 text-yellow-500">
+              · {offlineQueue.length} meddelanden väntar
+            </span>
+          )}
         </div>
 
         {/* Chat Input */}
