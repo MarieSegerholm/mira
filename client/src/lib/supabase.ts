@@ -27,4 +27,19 @@ setTimeout(() => {
   });
 }, 1000);
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    autoRefreshToken: true,
+    persistSession: true,
+    detectSessionInUrl: true,
+    flowType: 'pkce'
+  },
+  global: {
+    headers: {
+      'User-Agent': 'FokusNu-App/1.0'
+    }
+  },
+  db: {
+    schema: 'public'
+  }
+});
