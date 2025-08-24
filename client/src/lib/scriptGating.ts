@@ -63,7 +63,7 @@ class ScriptGatingManager {
     }
 
     if (config.innerHTML) {
-      script.innerHTML = config.innerHTML;
+      script.textContent = config.innerHTML;
     }
 
     if (config.async) script.async = true;
