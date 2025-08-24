@@ -307,6 +307,12 @@ export async function saveFocusSession(session: any): Promise<void> {
 // Cycle Data - now using Supabase cycle_data table
 export async function loadCycleData(): Promise<CycleData | null> {
   try {
+    // In demo mode, skip network requests and return null
+    if (isSupabaseDemo) {
+      console.log('📡 Demo mode: Skipping cycle data load');
+      return null;
+    }
+
     const userId = await getCurrentUserId();
     if (!userId) {
       console.log('📡 No authenticated user, cannot load cycle data');
@@ -352,6 +358,12 @@ export async function loadCycleData(): Promise<CycleData | null> {
 
 export async function saveCycleData(data: CycleData): Promise<void> {
   try {
+    // In demo mode, skip network requests
+    if (isSupabaseDemo) {
+      console.log('📡 Demo mode: Skipping cycle data save');
+      return;
+    }
+
     const userId = await getCurrentUserId();
     if (!userId) {
       console.log('📡 No authenticated user, cannot save cycle data');
