@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Lock, Settings, BarChart3, Target, Cookie, Info } from "lucide-react";
@@ -152,9 +152,9 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
               Cookie-inställningar
             </DialogTitle>
           </div>
-          <p className="text-gray-300 text-sm">
+          <DialogDescription className="text-gray-300 text-sm">
             Hantera dina cookie-preferenser för en personlig upplevelse som respekterar din integritet.
-          </p>
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 mt-6">
