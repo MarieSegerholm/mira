@@ -136,17 +136,20 @@ export function CookieBanner() {
               <div className="flex items-center justify-between gap-8">
                 {/* Logga till vänster */}
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <div className="text-2xl font-bold text-blue-600">
-                    🦋 FokusNu
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center">
+                      <span className="text-white text-lg">🦋</span>
+                    </div>
+                    <span className="text-xl font-bold text-gray-900 calm:text-gray-900">FokusNu</span>
                   </div>
                 </div>
                 
                 {/* Text i mitten */}
                 <div className="flex-1 max-w-md">
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    This website uses cookies
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2 calm:text-gray-900">
+                    Den här webbplatsen använder cookies
                   </h3>
-                  <p className="text-gray-600 text-sm leading-relaxed">
+                  <p className="text-gray-600 text-sm leading-relaxed calm:text-gray-700">
                     Vi använder cookies för att personalisera innehåll och annonser, tillhandahålla funktioner för sociala medier och analysera vår trafik.
                   </p>
                 </div>
@@ -156,27 +159,27 @@ export function CookieBanner() {
                   <Button
                     onClick={acceptNecessaryOnly}
                     variant="outline"
-                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium"
+                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium calm:border-gray-400 calm:text-gray-800 calm:hover:bg-gray-100"
                     data-testid="button-accept-necessary-cookies"
                   >
-                    Deny
+                    Avböj
                   </Button>
                   
                   <Button
                     onClick={() => setShowSettings(true)}
                     variant="outline"
-                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium"
+                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium calm:border-gray-400 calm:text-gray-800 calm:hover:bg-gray-100"
                     data-testid="button-cookie-settings"
                   >
-                    Customize
+                    Anpassa
                   </Button>
                   
                   <Button
                     onClick={acceptAll}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 font-medium"
+                    className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 font-medium calm:bg-green-600 calm:hover:bg-green-700"
                     data-testid="button-accept-all-cookies"
                   >
-                    Allow all
+                    Acceptera alla
                   </Button>
                 </div>
               </div>
