@@ -1,0 +1,225 @@
+Create a monorepo workspace with React (Vite) + Express + TypeScript.
+Integrate Supabase for Auth (client) and Postgres (via Drizzle ORM on the server).
+All code must run inside Replit Webview. React on $PORT, Express on 5000, Vite proxies /api → Express.
+Goal: as a new user I can sign up → login → see my dashboard → call /api/me protected by Supabase JWT → and see {ok:true, user:{id,email}}.
+
+### ENV (read from Replit Secrets, DO NOT hardcode)
+# Server
+DATABASE_URL=postgres://postgres:<PASS>@db.ngvtcftftrzxbdbylemw.supabase.co:6543/postgres
+SUPABASE_JWKS_URL=https://ngvtcftftrzxbdbylemw.supabase.co/auth/v1/.well-known/jwks.json
+SUPABASE_JWT_AUDIENCE=authenticated
+SUPABASE_ISSUER=https://ngvtcftftrzxbdbylemw.supabase.co/auth/v1
+
+# Client
+VITE_SUPABASE_URL=https://ngvtcftftrzxbdbylemw.supabase.co
+VITE_SUPABASE_ANON_KEY=<your anon public key>
+
+### Structure
+/apps
+  /server  (Express + Drizzle)
+/client    (React Vite + Supabase client)
+/package.json root with "dev" script running both
+
+### Root package.json
+{
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "concurrently -k -n SERVER,CLIENT -c blue,magenta \"pnpm --filter server dev\" \"pnpm --filter client dev\""
+  },
+  "devDependencies": { "concurrently": "^9.0.0" }
+}
+
+### apps/server/package.json
+{
+  "name": "server",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "drizzle:generate": "drizzle-kit generate",
+    "drizzle:migrate": "drizzle-kit migrate"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "jose": "^5.9.0",
+    "pg": "^8.11.5",
+    "drizzle-orm": "^0.31.3"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.11.30",
+    "drizzle-kit": "^0.24.2",
+    "tsx": "^4.19.1",
+    "typescript": "^5.4.0"
+  }
+}
+
+### apps/server/src/db/client.ts
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+export const db = drizzle(pool);
+
+### apps/server/src/db/schema.ts
+import { pgTable, uuid, text, timestamp } from "drizzle-orm/pg-core";
+
+export const profiles = pgTable("profiles", {
+  id: uuid("id").primaryKey(),
+  email: text("email"),
+  name: text("name"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+### apps/server/src/middleware/authSupabase.ts
+import { createRemoteJWKSet, jwtVerify } from "jose";
+import type { Request, Response, NextFunction } from "express";
+
+const JWKS = createRemoteJWKSet(new URL(process.env.SUPABASE_JWKS_URL!));
+
+export async function requireSupabaseUser(req: Request, res: Response, next: NextFunction) {
+  try {
+    const auth = req.headers.authorization || "";
+    const token = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    if (!token) return res.status(401).send("Missing token");
+
+    const { payload } = await jwtVerify(token, JWKS, {
+      audience: process.env.SUPABASE_JWT_AUDIENCE,
+      issuer: process.env.SUPABASE_ISSUER
+    });
+
+    (req as any).user = { id: payload.sub, email: payload.email };
+    next();
+  } catch {
+    return res.status(401).send("Invalid token");
+  }
+}
+
+### apps/server/src/routes/health.ts
+import { Router } from "express";
+import { db } from "../db/client";
+const r = Router();
+r.get("/healthz", async (_req, res) => {
+  try {
+    await db.execute("select 1");
+    res.json({ db: "ok" });
+  } catch (e:any) {
+    res.status(500).json({ db: "fail", error: e.message });
+  }
+});
+export default r;
+
+### apps/server/src/routes/me.ts
+import { Router } from "express";
+import { requireSupabaseUser } from "../middleware/authSupabase";
+const r = Router();
+r.get("/me", requireSupabaseUser, (req, res) => {
+  res.json({ ok: true, user: (req as any).user });
+});
+export default r;
+
+### apps/server/src/index.ts
+import express from "express";
+import cors from "cors";
+import health from "./routes/health";
+import me from "./routes/me";
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use("/api", health);
+app.use("/api", me);
+
+app.listen(5000, "0.0.0.0", () => console.log("API running on 5000"));
+
+### apps/client/package.json
+{
+  "name": "client",
+  "private": true,
+  "scripts": { "dev": "vite --port $PORT --host 0.0.0.0 --strictPort" },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@supabase/supabase-js": "^2.45.4"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.67",
+    "@types/react-dom": "^18.2.22",
+    "typescript": "^5.4.0",
+    "vite": "^5.4.0",
+    "@vitejs/plugin-react": "^4.2.1"
+  }
+}
+
+### apps/client/vite.config.ts
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: true,
+    port: Number(process.env.PORT) || 5173,
+    strictPort: true,
+    proxy: { "/api": { target: "http://127.0.0.1:5000", changeOrigin: false } }
+  }
+});
+
+### apps/client/src/lib/supabase.ts
+import { createClient } from "@supabase/supabase-js";
+export const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL!,
+  import.meta.env.VITE_SUPABASE_ANON_KEY!
+);
+
+### apps/client/src/pages/Login.tsx
+import { useState } from "react";
+import { supabase } from "../lib/supabase";
+
+export default function Login() {
+  const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
+  const signUp=async()=>{const {error}=await supabase.auth.signUp({email,password});if(error)alert(error.message);else await signIn();};
+  const signIn=async()=>{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)alert(error.message);else location.href="/";};
+  return <div><h1>Login</h1><input value={email} onChange={e=>setEmail(e.target.value)} /><input type="password" value={password} onChange={e=>setPassword(e.target.value)} /><button onClick={signIn}>Login</button><button onClick={signUp}>Sign up</button></div>;
+}
+
+### apps/client/src/pages/Dashboard.tsx
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
+export default function Dashboard() {
+  const [me,setMe]=useState<any>(null); const [err,setErr]=useState<string|null>(null);
+  useEffect(()=>{(async()=>{
+    const {data:{session}}=await supabase.auth.getSession();
+    if(!session){location.href="/login";return;}
+    const r=await fetch("/api/me",{headers:{Authorization:`Bearer ${session.access_token}`}});
+    if(!r.ok)setErr(await r.text()); else setMe(await r.json());
+  })()},[]);
+  return <div><h1>Dashboard</h1>{me&&<pre>{JSON.stringify(me,null,2)}</pre>}{err&&<p>{err}</p>}</div>;
+}
+
+### apps/client/src/App.tsx
+import { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
+import Login from "./pages/Login"; import Dashboard from "./pages/Dashboard";
+export default function App(){
+  const [authed,setAuthed]=useState<boolean|null>(null);
+  useEffect(()=>{(async()=>{const {data:{session}}=await supabase.auth.getSession();setAuthed(!!session);})()},[]);
+  if(authed===null) return null;
+  return authed?<Dashboard/>:<Login/>;
+}
+
+### apps/client/src/main.tsx
+import React from "react"; import ReactDOM from "react-dom/client"; import App from "./App";
+ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><App/></React.StrictMode>);
+
+### apps/client/index.html
+<!doctype html><html lang="sv"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><title>Mira</title></head><body><div id="root"></div><script type="module" src="/src/main.tsx"></script></body></html>
+
+### .replit
+run = "pnpm install --frozen-lockfile=false && pnpm dev"
+
+### Goal
+- Run in Replit → Webview shows Login.
+- Sign up new user → stored in Supabase Auth.
+- Redirect → Dashboard.
+- Dashboard calls /api/me → Express verifies JWT via Supabase JWKS → returns {ok:true,user:{...}}.
+- /api/healthz returns {db:'ok'} if DB connection works.
