@@ -85,15 +85,15 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 p-4">
-      {/* Beautiful floating decoration */}
-      <div className="absolute top-10 right-10 w-6 h-6 bg-rosa-200 rounded-full animate-bounce opacity-60"></div>
-      <div className="absolute top-32 left-16 w-4 h-4 bg-lila-200 rounded-full animate-pulse opacity-50"></div>
-      <div className="absolute bottom-32 right-32 w-5 h-5 bg-blå-200 rounded-full animate-bounce opacity-40" style={{animationDelay: '1s'}}></div>
+      {/* Subtle decorative elements */}
+      <div className="absolute top-10 right-10 w-6 h-6 bg-rosa-200 rounded-full opacity-30"></div>
+      <div className="absolute top-32 left-16 w-4 h-4 bg-lila-200 rounded-full opacity-25"></div>
+      <div className="absolute bottom-32 right-32 w-5 h-5 bg-blå-200 rounded-full opacity-20"></div>
       
       <div className="max-w-4xl mx-auto space-y-6 relative z-10">
         
         {/* Welcome Header */}
-        <Card className="bg-white/95 backdrop-blur-sm shadow-xl border border-rosa-200 hover:shadow-2xl transition-all duration-300">
+        <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
           <CardContent className="p-8">
             <div className="flex items-center gap-6">
               <div className={`w-16 h-16 rounded-full bg-gradient-to-r ${goalInfo.color} flex items-center justify-center text-white shadow-lg`}>
@@ -107,7 +107,7 @@ export default function DashboardPage() {
                   Redo att jobba mot ditt mål: <span className="font-semibold text-gray-800">{goalInfo.title}</span>?
                 </p>
               </div>
-              <div className="hidden md:flex items-center gap-2 text-green-600 bg-green-50 px-3 py-2 rounded-full">
+              <div className="hidden md:flex items-center gap-2 text-green-600 bg-green-50 px-3 py-2 rounded-full border border-green-200">
                 <CheckCircle className="w-5 h-5" />
                 <span className="text-sm font-medium">Onboarding klar!</span>
               </div>
@@ -119,7 +119,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
           {/* Start Coaching Session */}
-          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group">
+          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200 hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
             <Link href="/chat">
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-3">
@@ -133,16 +133,16 @@ export default function DashboardPage() {
                 <p className="text-gray-600">
                   Chatta med din personliga ADHD-coach som förstår dina utmaningar.
                 </p>
-                <div className="flex items-center text-rosa-600 group-hover:gap-3 transition-all">
+                <div className="flex items-center gap-2 text-rosa-600">
                   <span className="text-sm font-medium">Starta session</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4" />
                 </div>
               </CardContent>
             </Link>
           </Card>
 
           {/* Focus Sessions */}
-          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group">
+          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200 hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
             <Link href="/focus">
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-3">
@@ -156,16 +156,16 @@ export default function DashboardPage() {
                 <p className="text-gray-600">
                   Strukturerade arbetspass med pauser anpassade för ADHD.
                 </p>
-                <div className="flex items-center text-blå-600 group-hover:gap-3 transition-all">
+                <div className="flex items-center gap-2 text-blå-600">
                   <span className="text-sm font-medium">Börja fokusera</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4" />
                 </div>
               </CardContent>
             </Link>
           </Card>
 
           {/* Cycle Tracking */}
-          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-gul-200 hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group">
+          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-gul-200 hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
             <Link href="/cycle">
               <CardHeader className="pb-4">
                 <div className="flex items-center gap-3">
@@ -179,9 +179,9 @@ export default function DashboardPage() {
                 <p className="text-gray-600">
                   Spåra din menscykel och hur den påverkar ADHD-symtomen.
                 </p>
-                <div className="flex items-center text-gul-600 group-hover:gap-3 transition-all">
+                <div className="flex items-center gap-2 text-gul-600">
                   <span className="text-sm font-medium">Visa kalender</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  <ArrowRight className="w-4 h-4" />
                 </div>
               </CardContent>
             </Link>
@@ -234,7 +234,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Emergency Support */}
-        <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-red-200 hover:shadow-xl transition-all duration-300">
+        <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-red-200">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
@@ -249,7 +249,7 @@ export default function DashboardPage() {
                 </div>
               </div>
               <Link href="/emergency">
-                <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50 hover:scale-105 transition-all duration-200">
+                <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50">
                   Öppna akutkit
                 </Button>
               </Link>
