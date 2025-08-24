@@ -225,7 +225,7 @@ export default function EmergencyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-rosa-50 to-orange-50">
+    <div className="min-h-screen bg-gradient-to-br from-red-50 via-rosa-50 to-orange-50 accent-emergency">
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         
         {/* Header */}
@@ -234,16 +234,22 @@ export default function EmergencyPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-red-200 hover:bg-red-50"
+              className="bg-white/80 border-2 hover:bg-white/95"
+              style={{ borderColor: '#EF4444' }}
               data-testid="button-back-dashboard"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Tillbaka
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-red-600 to-rosa-600 bg-clip-text text-transparent">
-            Akutkit
-          </h1>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 icon-bg rounded-lg flex items-center justify-center text-white">
+              <Heart className="w-5 h-5" />
+            </div>
+            <h1 className="text-2xl font-bold accent-text">
+              Akutkit
+            </h1>
+          </div>
         </div>
 
         {/* Active Breathing Exercise */}

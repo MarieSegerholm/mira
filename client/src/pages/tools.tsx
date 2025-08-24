@@ -18,12 +18,12 @@ interface Tool {
 }
 
 const TOOL_CATEGORIES = {
-  focus: { name: 'Fokus & Koncentration', icon: Target, color: 'bg-blå-500' },
-  stress: { name: 'Stress & Ångest', icon: Heart, color: 'bg-rosa-500' },
-  memory: { name: 'Minne & Organisation', icon: Brain, color: 'bg-lila-500' },
-  energy: { name: 'Energi & Motivation', icon: Lightbulb, color: 'bg-gul-500' },
-  sleep: { name: 'Sömn & Vila', icon: Clock, color: 'bg-blå-400' },
-  social: { name: 'Sociala Situationer', icon: Headphones, color: 'bg-rosa-400' }
+  focus: { name: 'Fokus & Koncentration', icon: Target, color: '#8B5CF6', light: '#EDE9FE', dark: '#6D28D9' }, // Purple (Focus)
+  stress: { name: 'Stress & Ångest', icon: Heart, color: '#EF4444', light: '#FEE2E2', dark: '#B91C1C' }, // Red (Emergency)
+  memory: { name: 'Minne & Organisation', icon: Brain, color: '#F59E0B', light: '#FEF3C7', dark: '#B45309' }, // Orange (Quiz)
+  energy: { name: 'Energi & Motivation', icon: Lightbulb, color: '#10B981', light: '#D1FAE5', dark: '#047857' }, // Green (Tools)
+  sleep: { name: 'Sömn & Vila', icon: Clock, color: '#06B6D4', light: '#CCFBF1', dark: '#0E7490' }, // Teal (Cycle)
+  social: { name: 'Sociala Situationer', icon: Headphones, color: '#3B82F6', light: '#DBEAFE', dark: '#1D4ED8' } // Blue (Coach)
 };
 
 const SAMPLE_TOOLS: Tool[] = [

@@ -113,107 +113,156 @@ body.calm {
   backdrop-filter: none !important;
 }
 
-/* ===== DASHBOARD ACCENT-FÄRGER (ALLA LÄGEN) ===== */
+/* ===== MIRA FÄRGPALETTE - KOMPLETT SYSTEM ===== */
+
 /* Personlig Coach: Blå */
 .accent-coach .icon-bg {
-  background: #3B82F6 !important; /* Blå bakgrund för ikoner */
+  background: #3B82F6 !important; /* Main Blue */
 }
 
 .accent-coach .accent-border {
-  border-top: 3px solid #3B82F6 !important; /* Blå header-border */
+  border-top: 3px solid #3B82F6 !important;
 }
 
 .accent-coach .accent-text {
-  color: #3B82F6 !important; /* Blå accent-text */
+  color: #3B82F6 !important;
+}
+
+.accent-coach:hover {
+  background: #DBEAFE !important; /* Light Blue hover */
+}
+
+.accent-coach .btn-primary:hover {
+  background: #1D4ED8 !important; /* Dark Blue for buttons */
 }
 
 .accent-coach h3, .accent-coach .card-title {
-  color: #000000 !important; /* Svart titel för läsbarhet */
+  color: #000000 !important;
 }
 
 /* Fokuspass: Lila */
 .accent-focus .icon-bg {
-  background: #8B5CF6 !important; /* Lila bakgrund */
+  background: #8B5CF6 !important; /* Main Purple */
 }
 
 .accent-focus .accent-border {
-  border-top: 3px solid #8B5CF6 !important; /* Lila header-border */
+  border-top: 3px solid #8B5CF6 !important;
 }
 
 .accent-focus .accent-text {
-  color: #8B5CF6 !important; /* Lila accent-text */
+  color: #8B5CF6 !important;
+}
+
+.accent-focus:hover {
+  background: #EDE9FE !important; /* Light Purple hover */
+}
+
+.accent-focus .btn-primary:hover {
+  background: #6D28D9 !important; /* Dark Purple for buttons */
 }
 
 .accent-focus h3, .accent-focus .card-title {
-  color: #000000 !important; /* Svart titel */
+  color: #000000 !important;
 }
 
 /* Cykelspegling/Kalender: Teal */
 .accent-cycle .icon-bg {
-  background: #06B6D4 !important; /* Teal bakgrund */
+  background: #06B6D4 !important; /* Main Teal */
 }
 
 .accent-cycle .accent-border {
-  border-top: 3px solid #06B6D4 !important; /* Teal header-border */
+  border-top: 3px solid #06B6D4 !important;
 }
 
 .accent-cycle .accent-text {
-  color: #06B6D4 !important; /* Teal accent-text */
+  color: #06B6D4 !important;
+}
+
+.accent-cycle:hover {
+  background: #CCFBF1 !important; /* Light Teal hover */
+}
+
+.accent-cycle .btn-primary:hover {
+  background: #0E7490 !important; /* Dark Teal for buttons */
 }
 
 .accent-cycle h3, .accent-cycle .card-title {
-  color: #000000 !important; /* Svart titel */
+  color: #000000 !important;
 }
 
 /* ADHD Verktyg: Grön */
 .accent-tools .icon-bg {
-  background: #10B981 !important; /* Grön bakgrund */
+  background: #10B981 !important; /* Main Green */
 }
 
 .accent-tools .accent-border {
-  border-top: 3px solid #10B981 !important; /* Grön header-border */
+  border-top: 3px solid #10B981 !important;
 }
 
 .accent-tools .accent-text {
-  color: #10B981 !important; /* Grön accent-text */
+  color: #10B981 !important;
+}
+
+.accent-tools:hover {
+  background: #D1FAE5 !important; /* Light Green hover */
+}
+
+.accent-tools .btn-primary:hover {
+  background: #047857 !important; /* Dark Green for buttons */
 }
 
 .accent-tools h3, .accent-tools .card-title {
-  color: #000000 !important; /* Svart titel */
+  color: #000000 !important;
 }
 
 /* ADHD Quiz: Orange */
 .accent-quiz .icon-bg {
-  background: #F59E0B !important; /* Orange bakgrund */
+  background: #F59E0B !important; /* Main Orange */
 }
 
 .accent-quiz .accent-border {
-  border-top: 3px solid #F59E0B !important; /* Orange header-border */
+  border-top: 3px solid #F59E0B !important;
 }
 
 .accent-quiz .accent-text {
-  color: #F59E0B !important; /* Orange accent-text */
+  color: #F59E0B !important;
+}
+
+.accent-quiz:hover {
+  background: #FEF3C7 !important; /* Light Orange hover */
+}
+
+.accent-quiz .btn-primary:hover {
+  background: #B45309 !important; /* Dark Orange for buttons */
 }
 
 .accent-quiz h3, .accent-quiz .card-title {
-  color: #000000 !important; /* Svart titel */
+  color: #000000 !important;
 }
 
 /* Akutkit: Röd */
 .accent-emergency .icon-bg {
-  background: #EF4444 !important; /* Röd bakgrund */
+  background: #EF4444 !important; /* Main Red */
 }
 
 .accent-emergency .accent-border {
-  border-top: 3px solid #EF4444 !important; /* Röd header-border */
+  border-top: 3px solid #EF4444 !important;
 }
 
 .accent-emergency .accent-text {
-  color: #EF4444 !important; /* Röd accent-text */
+  color: #EF4444 !important;
+}
+
+.accent-emergency:hover {
+  background: #FEE2E2 !important; /* Light Red hover */
+}
+
+.accent-emergency .btn-primary:hover {
+  background: #B91C1C !important; /* Dark Red for buttons */
 }
 
 .accent-emergency h3, .accent-emergency .card-title {
-  color: #000000 !important; /* Svart titel */
+  color: #000000 !important;
 }
 
 /* Dashboard sektioner - mer avstånd för ADHD-vänlighet */
@@ -225,17 +274,67 @@ body.calm {
   margin-top: 3rem !important; /* Extra avstånd mellan sektioner */
 }
 
-/* Ljusa bakgrundsaccenter för sekundära funktioner */
+/* Community: Community Purple */
+.accent-community .icon-bg {
+  background: #9333EA !important; /* Main Community Purple */
+}
+
+.accent-community .accent-border {
+  border-top: 3px solid #9333EA !important;
+}
+
+.accent-community .accent-text {
+  color: #9333EA !important;
+}
+
+.accent-community:hover {
+  background: #F3E8FF !important; /* Light Community Purple hover */
+}
+
+.accent-community .btn-primary:hover {
+  background: #7E22CE !important; /* Dark Community Purple for buttons */
+}
+
+.accent-community h3, .accent-community .card-title {
+  color: #000000 !important;
+}
+
+/* Premium: Gul */
+.accent-premium .icon-bg {
+  background: #FACC15 !important; /* Main Yellow */
+}
+
+.accent-premium .accent-border {
+  border-top: 3px solid #FACC15 !important;
+}
+
+.accent-premium .accent-text {
+  color: #FACC15 !important;
+}
+
+.accent-premium:hover {
+  background: #FEF9C3 !important; /* Light Yellow hover */
+}
+
+.accent-premium .btn-primary:hover {
+  background: #CA8A04 !important; /* Dark Yellow for buttons */
+}
+
+.accent-premium h3, .accent-premium .card-title {
+  color: #000000 !important;
+}
+
+/* Ljusa bakgrundsaccenter - uppdaterade med exakta färger */
 .light-accent-quiz {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(245, 158, 11, 0.02) 100%) !important;
+  background: linear-gradient(135deg, #FEF3C7 0%, rgba(254, 243, 199, 0.3) 100%) !important;
 }
 
 .light-accent-tools {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(16, 185, 129, 0.02) 100%) !important;
+  background: linear-gradient(135deg, #D1FAE5 0%, rgba(209, 250, 229, 0.3) 100%) !important;
 }
 
 .light-accent-emergency {
-  background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(239, 68, 68, 0.02) 100%) !important;
+  background: linear-gradient(135deg, #FEE2E2 0%, rgba(254, 226, 226, 0.3) 100%) !important;
 }
 
 /* Accent-kort styling */

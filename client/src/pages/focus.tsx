@@ -191,18 +191,18 @@ export default function FocusPage() {
   const getSessionColor = () => {
     switch (currentSession) {
       case 'focus':
-        return 'from-blå-500 to-lila-500';
+        return '#8B5CF6'; // Focus Purple
       case 'shortBreak':
-        return 'from-rosa-400 to-rosa-500';
+        return '#10B981'; // Tools Green
       case 'longBreak':
-        return 'from-lila-400 to-lila-600';
+        return '#06B6D4'; // Cycle Teal
       default:
-        return 'from-blå-500 to-lila-500';
+        return '#8B5CF6'; // Focus Purple
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50">
+    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 accent-focus">
       <div className="container mx-auto px-4 py-6 max-w-4xl">
         
         {/* Header */}
@@ -211,16 +211,22 @@ export default function FocusPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-blå-200 hover:bg-blå-50"
+              className="bg-white/80 border-2 hover:bg-white/95"
+              style={{ borderColor: '#8B5CF6' }}
               data-testid="button-back-dashboard"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Tillbaka
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
-            Fokussession
-          </h1>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 icon-bg rounded-lg flex items-center justify-center text-white">
+              <Target className="w-5 h-5" />
+            </div>
+            <h1 className="text-2xl font-bold accent-text">
+              Fokussession
+            </h1>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

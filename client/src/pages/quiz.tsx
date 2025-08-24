@@ -388,7 +388,7 @@ export default function QuizPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50">
+    <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50 accent-quiz">
       <div className="container mx-auto px-4 py-6 max-w-4xl">
         
         {/* Header */}
@@ -397,16 +397,22 @@ export default function QuizPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-blå-200 hover:bg-blå-50"
+              className="bg-white/80 border-2 hover:bg-white/95"
+              style={{ borderColor: '#F59E0B' }}
               data-testid="button-back-dashboard"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Tillbaka
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
-            ADHD Quiz
-          </h1>
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 icon-bg rounded-lg flex items-center justify-center text-white">
+              <Brain className="w-5 h-5" />
+            </div>
+            <h1 className="text-2xl font-bold accent-text">
+              ADHD Quiz
+            </h1>
+          </div>
         </div>
 
         {/* Quiz Card */}
