@@ -1,0 +1,355 @@
+import { useState } from 'react';
+import { Link, useLocation } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+import { StepLayout } from '@/components/onboarding/StepLayout';
+import { COMPANY } from '@/config/company';
+
+interface SignupFormData {
+  email: string;
+  password: string;
+  confirmPassword: string;
+}
+
+export default function SignupPage() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [formData, setFormData] = useState<SignupFormData>({
+    email: '',
+    password: '',
+    confirmPassword: ''
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<Partial<SignupFormData>>({});
+
+  // Real-time validation
+  const validateField = (field: keyof SignupFormData, value: string) => {
+    const errors = { ...validationErrors };
+
+    switch (field) {
+      case 'email':
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!value) {
+          errors.email = 'E-postadress krävs';
+        } else if (!emailRegex.test(value)) {
+          errors.email = 'Ange en giltig e-postadress';
+        } else {
+          delete errors.email;
+        }
+        break;
+
+      case 'password':
+        if (!value) {
+          errors.password = 'Lösenord krävs';
+        } else if (value.length < 8) {
+          errors.password = 'Lösenordet måste vara minst 8 tecken';
+        } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(value)) {
+          errors.password = 'Minst 1 stor bokstav, 1 liten bokstav och 1 siffra';
+        } else {
+          delete errors.password;
+        }
+        // Re-validate confirm password if it exists
+        if (formData.confirmPassword && value !== formData.confirmPassword) {
+          errors.confirmPassword = 'Lösenorden matchar inte';
+        } else if (formData.confirmPassword && value === formData.confirmPassword) {
+          delete errors.confirmPassword;
+        }
+        break;
+
+      case 'confirmPassword':
+        if (!value) {
+          errors.confirmPassword = 'Bekräfta ditt lösenord';
+        } else if (value !== formData.password) {
+          errors.confirmPassword = 'Lösenorden matchar inte';
+        } else {
+          delete errors.confirmPassword;
+        }
+        break;
+    }
+
+    setValidationErrors(errors);
+  };
+
+  const handleInputChange = (field: keyof SignupFormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    validateField(field, value);
+  };
+
+  const isFormValid = () => {
+    return (
+      formData.email &&
+      formData.password &&
+      formData.confirmPassword &&
+      Object.keys(validationErrors).length === 0
+    );
+  };
+
+  const handleSubmit = async () => {
+    if (!isFormValid()) {
+      toast({
+        title: "Kontrollera formuläret",
+        description: "Fyll i alla fält korrekt innan du fortsätter.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Log usage event for signup attempt
+      await apiRequest(
+        'POST',
+        '/api/events',
+        {
+          type: 'signup_attempt',
+          payload: { email: formData.email }
+        }
+      );
+
+      // Create user account
+      const response = await apiRequest(
+        'POST',
+        '/api/auth/signup',
+        {
+          email: formData.email,
+          password: formData.password,
+        }
+      );
+
+      if (response.ok) {
+        const userData = await response.json();
+        
+        // Store user ID temporarily
+        localStorage.setItem('temp_user_id', userData.id);
+        
+        // Success feedback
+        toast({
+          title: "Konto skapat! ✨",
+          description: "Välkommen till FokusNu! Nu tar vi hand om samtycken.",
+          variant: "default"
+        });
+
+        // Log successful signup
+        await apiRequest(
+          'POST',
+          '/api/events',
+          {
+            userId: userData.id,
+            type: 'signup_success',
+            payload: { email: formData.email }
+          }
+        );
+
+        // Navigate to consent page
+        setLocation('/consent');
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Kunde inte skapa konto');
+      }
+    } catch (error) {
+      console.error('Signup error:', error);
+      toast({
+        title: "Något gick fel",
+        description: error instanceof Error ? error.message : 'Försök igen om en stund.',
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const strengthIndicator = () => {
+    const password = formData.password;
+    if (!password) return null;
+
+    const checks = [
+      { label: '8+ tecken', valid: password.length >= 8 },
+      { label: 'Stor bokstav', valid: /[A-Z]/.test(password) },
+      { label: 'Liten bokstav', valid: /[a-z]/.test(password) },
+      { label: 'Siffra', valid: /\d/.test(password) }
+    ];
+
+    return (
+      <div className="mt-2 space-y-1">
+        <div className="text-sm text-gray-600 dark:text-gray-400">Lösenordsstyrka:</div>
+        <div className="flex flex-wrap gap-2">
+          {checks.map((check, index) => (
+            <div
+              key={index}
+              className={`flex items-center gap-1 text-xs px-2 py-1 rounded-full transition-colors ${
+                check.valid
+                  ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300'
+                  : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400'
+              }`}
+            >
+              <CheckCircle className={`w-3 h-3 ${check.valid ? 'text-green-500' : 'text-gray-400'}`} />
+              {check.label}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 dark:from-rosa-900/20 dark:via-lila-900/20 dark:to-blå-900/20 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-xl border-0">
+        <CardHeader className="text-center space-y-4">
+          <div className="flex justify-center">
+            <div className="w-16 h-16 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-full flex items-center justify-center">
+              <span className="text-2xl text-white font-bold">M</span>
+            </div>
+          </div>
+          
+          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
+            Välkommen till FokusNu
+          </CardTitle>
+          
+          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+            Skapa ditt konto för att komma igång med Mira, din personliga ADHD-coach på svenska.
+          </p>
+        </CardHeader>
+
+        <CardContent className="space-y-6">
+          {/* Email Field */}
+          <div className="space-y-2">
+            <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              E-postadress
+            </Label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => handleInputChange('email', e.target.value)}
+                className={`pl-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                  validationErrors.email 
+                    ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
+                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                }`}
+                placeholder="din.epost@exempel.se"
+                data-testid="input-email"
+              />
+            </div>
+            {validationErrors.email && (
+              <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.email}</p>
+            )}
+          </div>
+
+          {/* Password Field */}
+          <div className="space-y-2">
+            <Label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Lösenord
+            </Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                id="password"
+                type={showPassword ? "text" : "password"}
+                value={formData.password}
+                onChange={(e) => handleInputChange('password', e.target.value)}
+                className={`pl-10 pr-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                  validationErrors.password 
+                    ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
+                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                }`}
+                placeholder="Välj ett säkert lösenord"
+                data-testid="input-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                data-testid="button-toggle-password"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            {validationErrors.password && (
+              <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.password}</p>
+            )}
+            {strengthIndicator()}
+          </div>
+
+          {/* Confirm Password Field */}
+          <div className="space-y-2">
+            <Label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              Bekräfta lösenord
+            </Label>
+            <div className="relative">
+              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                id="confirmPassword"
+                type={showConfirmPassword ? "text" : "password"}
+                value={formData.confirmPassword}
+                onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
+                className={`pl-10 pr-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                  validationErrors.confirmPassword 
+                    ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
+                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                }`}
+                placeholder="Skriv lösenordet igen"
+                data-testid="input-confirm-password"
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                data-testid="button-toggle-confirm-password"
+              >
+                {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+            {validationErrors.confirmPassword && (
+              <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.confirmPassword}</p>
+            )}
+          </div>
+
+          {/* Submit Button */}
+          <Button
+            onClick={handleSubmit}
+            disabled={!isFormValid() || isSubmitting}
+            className="w-full h-12 text-lg font-medium bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            data-testid="button-signup"
+          >
+            {isSubmitting ? (
+              "Skapar konto..."
+            ) : (
+              <span className="flex items-center gap-2">
+                Skapa konto
+                <ArrowRight className="w-5 h-5" />
+              </span>
+            )}
+          </Button>
+
+          {/* Login Link */}
+          <div className="text-center text-sm text-gray-600 dark:text-gray-400">
+            Har du redan ett konto?{' '}
+            <Link 
+              href="/login" 
+              className="text-rosa-600 hover:text-rosa-700 dark:text-rosa-400 dark:hover:text-rosa-300 font-medium transition-colors"
+              data-testid="link-login"
+            >
+              Logga in här
+            </Link>
+          </div>
+
+          {/* Company Info */}
+          <div className="text-center text-xs text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-200 dark:border-gray-700">
+            <p>Drivs av {COMPANY.name}</p>
+            <p>Org.nr: {COMPANY.orgnr}</p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

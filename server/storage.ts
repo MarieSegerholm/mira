@@ -34,6 +34,12 @@ import {
   type UserRole,
   type Consent,
   type InsertConsent,
+  type OnboardingAnswer,
+  type InsertOnboardingAnswer,
+  type MiraProfileSeed,
+  type InsertMiraProfileSeed,
+  type UsageEvent,
+  type InsertUsageEvent,
   users,
   chatMessages,
   userStats,
@@ -53,6 +59,9 @@ import {
   moderationReports,
   userRoles,
   consents,
+  onboardingAnswers,
+  miraProfileSeeds,
+  usageEvents,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql, asc } from "drizzle-orm";
@@ -116,6 +125,15 @@ export interface IStorage {
   getConsentByAnonId(anonId: string): Promise<Consent | null>;
   createConsent(data: InsertConsent): Promise<Consent>;
   updateConsent(id: string, updates: Partial<Consent>): Promise<Consent | null>;
+  
+  // Onboarding system
+  getOnboardingAnswers(userId: string): Promise<OnboardingAnswer[]>;
+  createOnboardingAnswer(userId: string, answer: InsertOnboardingAnswer): Promise<OnboardingAnswer>;
+  getMiraProfileSeed(userId: string): Promise<MiraProfileSeed | null>;
+  createMiraProfileSeed(seed: InsertMiraProfileSeed): Promise<MiraProfileSeed>;
+  updateMiraProfileSeed(userId: string, updates: Partial<InsertMiraProfileSeed>): Promise<MiraProfileSeed | null>;
+  createUsageEvent(event: InsertUsageEvent): Promise<UsageEvent>;
+  getUserUsageEvents(userId: string, type?: string): Promise<UsageEvent[]>;
 
   // Moderation
   getModerationReports(status?: string): Promise<ModerationReport[]>;
@@ -548,6 +566,71 @@ export class DatabaseStorage implements IStorage {
       .where(eq(consents.id, id))
       .returning();
     return consent || null;
+  }
+
+  // Onboarding system
+  async getOnboardingAnswers(userId: string): Promise<OnboardingAnswer[]> {
+    return await db
+      .select()
+      .from(onboardingAnswers)
+      .where(eq(onboardingAnswers.userId, userId))
+      .orderBy(desc(onboardingAnswers.createdAt));
+  }
+
+  async createOnboardingAnswer(userId: string, answer: InsertOnboardingAnswer): Promise<OnboardingAnswer> {
+    const [onboardingAnswer] = await db
+      .insert(onboardingAnswers)
+      .values({ ...answer, userId })
+      .returning();
+    return onboardingAnswer;
+  }
+
+  async getMiraProfileSeed(userId: string): Promise<MiraProfileSeed | null> {
+    const [seed] = await db
+      .select()
+      .from(miraProfileSeeds)
+      .where(eq(miraProfileSeeds.userId, userId))
+      .limit(1);
+    return seed || null;
+  }
+
+  async createMiraProfileSeed(seed: InsertMiraProfileSeed): Promise<MiraProfileSeed> {
+    const [miraProfileSeed] = await db
+      .insert(miraProfileSeeds)
+      .values(seed)
+      .returning();
+    return miraProfileSeed;
+  }
+
+  async updateMiraProfileSeed(userId: string, updates: Partial<InsertMiraProfileSeed>): Promise<MiraProfileSeed | null> {
+    const [seed] = await db
+      .update(miraProfileSeeds)
+      .set(updates)
+      .where(eq(miraProfileSeeds.userId, userId))
+      .returning();
+    return seed || null;
+  }
+
+  async createUsageEvent(event: InsertUsageEvent): Promise<UsageEvent> {
+    const [usageEvent] = await db
+      .insert(usageEvents)
+      .values(event)
+      .returning();
+    return usageEvent;
+  }
+
+  async getUserUsageEvents(userId: string, type?: string): Promise<UsageEvent[]> {
+    let conditions = [eq(usageEvents.userId, userId)];
+    
+    if (type) {
+      conditions.push(eq(usageEvents.type, type));
+    }
+    
+    return await db
+      .select()
+      .from(usageEvents)
+      .where(and(...conditions))
+      .orderBy(desc(usageEvents.createdAt));
   }
 }
 

@@ -1,0 +1,550 @@
+import { useState, useEffect } from 'react';
+import { useLocation } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Checkbox } from '@/components/ui/checkbox';
+import { 
+  ArrowRight, 
+  ArrowLeft, 
+  Target, 
+  Calendar,
+  User,
+  CheckCircle,
+  Heart,
+  Brain,
+  Clock,
+  Trophy,
+  Lightbulb,
+  Coffee,
+  Moon,
+  Sunrise
+} from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+import { StepLayout } from '@/components/onboarding/StepLayout';
+import { ChoiceGrid } from '@/components/onboarding/ChoiceGrid';
+
+interface OnboardingData {
+  // Step 1: Goals
+  primaryGoal: string;
+  specificGoals: string[];
+  motivation: string;
+  
+  // Step 2: Habits & Routines
+  currentChallenges: string[];
+  dailyRoutines: string[];
+  preferredTimes: string[];
+  
+  // Step 3: Personal Profile
+  name: string;
+  age: string;
+  adhdType: string;
+  currentSupport: string[];
+  interests: string[];
+}
+
+export default function OnboardingPage() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
+  
+  const [formData, setFormData] = useState<OnboardingData>({
+    // Step 1
+    primaryGoal: '',
+    specificGoals: [],
+    motivation: '',
+    
+    // Step 2
+    currentChallenges: [],
+    dailyRoutines: [],
+    preferredTimes: [],
+    
+    // Step 3
+    name: '',
+    age: '',
+    adhdType: '',
+    currentSupport: [],
+    interests: []
+  });
+
+  useEffect(() => {
+    // Get user ID from consent process
+    const tempUserId = localStorage.getItem('temp_user_id');
+    if (!tempUserId) {
+      // Redirect to signup if no user ID
+      setLocation('/signup');
+      return;
+    }
+    setUserId(tempUserId);
+  }, [setLocation]);
+
+  const updateFormData = (field: keyof OnboardingData, value: any) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  const handleArrayToggle = (field: keyof OnboardingData, value: string) => {
+    const currentArray = formData[field] as string[];
+    const newArray = currentArray.includes(value)
+      ? currentArray.filter(item => item !== value)
+      : [...currentArray, value];
+    updateFormData(field, newArray);
+  };
+
+  const handleSingleChoice = (field: keyof OnboardingData, value: string) => {
+    updateFormData(field, value);
+  };
+
+  const canProceedStep1 = () => {
+    return formData.primaryGoal && formData.specificGoals.length > 0;
+  };
+
+  const canProceedStep2 = () => {
+    return formData.currentChallenges.length > 0 && formData.preferredTimes.length > 0;
+  };
+
+  const canProceedStep3 = () => {
+    return formData.name && formData.age && formData.adhdType;
+  };
+
+  const nextStep = () => {
+    if (currentStep < 3) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const handleFinish = async () => {
+    if (!canProceedStep3() || !userId) {
+      toast({
+        title: "Komplettera uppgifterna",
+        description: "Fyll i alla obligatoriska fält för att fortsätta.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      // Save onboarding data
+      await apiRequest(
+        'POST',
+        '/api/onboarding/complete',
+        {
+          userId,
+          onboardingData: formData
+        }
+      );
+
+      // Log completion event
+      await apiRequest(
+        'POST',
+        '/api/events',
+        {
+          userId,
+          type: 'onboarding_completed',
+          payload: {
+            steps_completed: 3,
+            primary_goal: formData.primaryGoal,
+            adhd_type: formData.adhdType
+          }
+        }
+      );
+
+      // Store completion in localStorage
+      localStorage.setItem('onboarding_completed', 'true');
+      localStorage.setItem('user_profile', JSON.stringify({
+        name: formData.name,
+        primaryGoal: formData.primaryGoal,
+        adhdType: formData.adhdType
+      }));
+      
+      // Clean up temp user ID
+      localStorage.removeItem('temp_user_id');
+
+      toast({
+        title: "Välkommen till FokusNu! 🎉",
+        description: `Hej ${formData.name}! Nu är allt klart för att börja din resa.`,
+        variant: "default"
+      });
+
+      // Navigate to dashboard
+      setLocation('/dashboard');
+    } catch (error) {
+      console.error('Onboarding completion error:', error);
+      toast({
+        title: "Något gick fel",
+        description: "Försök igen om en stund.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  if (!userId) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 dark:from-rosa-900/20 dark:via-lila-900/20 dark:to-blå-900/20 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-xl border-0">
+          <CardContent className="p-8 text-center space-y-4">
+            <h2 className="text-lg font-semibold">Ogiltig session</h2>
+            <p className="text-gray-600 dark:text-gray-400">Gå tillbaka till registrering för att fortsätta.</p>
+            <Button 
+              onClick={() => setLocation('/signup')}
+              className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+            >
+              Tillbaka till registrering
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <StepLayout
+      currentStep={currentStep}
+      totalSteps={3}
+      title={
+        currentStep === 1 ? "Vad vill du uppnå?" :
+        currentStep === 2 ? "Dina vanor och rutiner" :
+        "Berätta om dig själv"
+      }
+    >
+      <div className="space-y-2 mb-6">
+        <p className="text-gray-600 dark:text-gray-400 text-center max-w-lg mx-auto">
+          {currentStep === 1 ? "Låt oss börja med att förstå dina mål med FokusNu." :
+           currentStep === 2 ? "Hjälp oss förstå din vardag och dina utmaningar." :
+           "Slutligen, några detaljer för att personalisera din upplevelse."}
+        </p>
+      </div>
+      {currentStep === 1 && (
+        <div className="space-y-8">
+          {/* Primary Goal Selection */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Target className="w-5 h-5 text-rosa-600 dark:text-rosa-400" />
+              <Label className="text-lg font-semibold">Vad är ditt huvudmål? <span className="text-rosa-600">*</span></Label>
+            </div>
+            
+            <ChoiceGrid
+              choices={[
+                { 
+                  id: 'focus', 
+                  label: 'Bättre fokus', 
+                  description: 'Förbättra min koncentrationsförmåga',
+                  icon: <Brain className="w-6 h-6" />
+                },
+                { 
+                  id: 'routine', 
+                  label: 'Stabila rutiner', 
+                  description: 'Skapa och hålla dagliga rutiner',
+                  icon: <Calendar className="w-6 h-6" />
+                },
+                { 
+                  id: 'productivity', 
+                  label: 'Högre produktivitet', 
+                  description: 'Få mer gjort under dagen',
+                  icon: <Trophy className="w-6 h-6" />
+                },
+                { 
+                  id: 'emotional', 
+                  label: 'Känslomässig balans', 
+                  description: 'Hantera stress och känslor bättre',
+                  icon: <Heart className="w-6 h-6" />
+                }
+              ]}
+              selectedChoices={formData.primaryGoal ? [formData.primaryGoal] : []}
+              onSelectionChange={(choices) => handleSingleChoice('primaryGoal', choices[0] || '')}
+              maxSelections={1}
+            />
+          </div>
+
+          {/* Specific Goals */}
+          <div className="space-y-4">
+            <Label className="text-lg font-semibold">Vilka specifika områden vill du förbättra? <span className="text-rosa-600">*</span></Label>
+            
+            <ChoiceGrid
+              choices={[
+                { id: 'work_focus', label: 'Fokus på jobbet', description: 'Koncentration under arbetstid' },
+                { id: 'time_management', label: 'Tidsplanering', description: 'Planera och hålla tider' },
+                { id: 'procrastination', label: 'Prokrastinering', description: 'Sluta skjuta upp saker' },
+                { id: 'organization', label: 'Organisation', description: 'Hålla ordning och struktur' },
+                { id: 'social_skills', label: 'Sociala situationer', description: 'Känna mig tryggare socialt' },
+                { id: 'self_care', label: 'Egenvård', description: 'Ta hand om mig själv bättre' }
+              ]}
+              selectedChoices={formData.specificGoals}
+              onSelectionChange={(choices) => updateFormData('specificGoals', choices)}
+            />
+          </div>
+
+          {/* Motivation */}
+          <div className="space-y-3">
+            <Label htmlFor="motivation" className="text-lg font-semibold">
+              Vad motiverar dig mest? (frivilligt)
+            </Label>
+            <Textarea
+              id="motivation"
+              placeholder="T.ex. 'Jag vill känna mig mer i kontroll över mitt liv och ha mer energi för familjen...'"
+              value={formData.motivation}
+              onChange={(e) => updateFormData('motivation', e.target.value)}
+              className="min-h-24 text-base"
+              data-testid="textarea-motivation"
+            />
+          </div>
+        </div>
+      )}
+
+      {currentStep === 2 && (
+        <div className="space-y-8">
+          {/* Current Challenges */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Lightbulb className="w-5 h-5 text-blå-600 dark:text-blå-400" />
+              <Label className="text-lg font-semibold">Vilka är dina största utmaningar? <span className="text-rosa-600">*</span></Label>
+            </div>
+            
+            <ChoiceGrid
+              choices={[
+                { id: 'distractions', label: 'Distraktioner', description: 'Svårt att ignorera störningar' },
+                { id: 'starting_tasks', label: 'Komma igång', description: 'Svårt att börja med uppgifter' },
+                { id: 'finishing_tasks', label: 'Slutföra saker', description: 'Lämnar saker halvfärdiga' },
+                { id: 'time_awareness', label: 'Tidsuppfattning', description: 'Tappar känslan för tid' },
+                { id: 'overwhelm', label: 'Överbelastning', description: 'Känner mig överväldigad' },
+                { id: 'motivation', label: 'Motivation', description: 'Svårt att hitta energi och vilja' }
+              ]}
+              selectedChoices={formData.currentChallenges}
+              onSelectionChange={(choices) => updateFormData('currentChallenges', choices)}
+            />
+          </div>
+
+          {/* Preferred Times */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Clock className="w-5 h-5 text-gul-600 dark:text-gul-400" />
+              <Label className="text-lg font-semibold">När fungerar du bäst? <span className="text-rosa-600">*</span></Label>
+            </div>
+            
+            <ChoiceGrid
+              choices={[
+                { 
+                  id: 'early_morning', 
+                  label: 'Tidig morgon', 
+                  description: '5:00-8:00',
+                  icon: <Sunrise className="w-5 h-5" />
+                },
+                { 
+                  id: 'morning', 
+                  label: 'Förmiddag', 
+                  description: '8:00-12:00',
+                  icon: <Coffee className="w-5 h-5" />
+                },
+                { 
+                  id: 'afternoon', 
+                  label: 'Eftermiddag', 
+                  description: '12:00-17:00',
+                  icon: <Clock className="w-5 h-5" />
+                },
+                { 
+                  id: 'evening', 
+                  label: 'Kväll', 
+                  description: '17:00-22:00',
+                  icon: <Moon className="w-5 h-5" />
+                }
+              ]}
+              selectedChoices={formData.preferredTimes}
+              onSelectionChange={(choices) => updateFormData('preferredTimes', choices)}
+            />
+          </div>
+
+          {/* Daily Routines */}
+          <div className="space-y-4">
+            <Label className="text-lg font-semibold">Vilka rutiner vill du utveckla? (frivilligt)</Label>
+            
+            <ChoiceGrid
+              choices={[
+                { id: 'morning_routine', label: 'Morgonrutin', description: 'Struktur för att börja dagen' },
+                { id: 'work_routine', label: 'Arbetsrutin', description: 'Fokuserade arbetspass' },
+                { id: 'break_routine', label: 'Pausrutiner', description: 'Regelbundna återhämtningspausen' },
+                { id: 'evening_routine', label: 'Kvällsrutin', description: 'Avslappning och förberedelse' },
+                { id: 'exercise_routine', label: 'Träningsrutin', description: 'Regelbunden fysisk aktivitet' },
+                { id: 'mindfulness_routine', label: 'Mindfulness', description: 'Meditation och reflektion' }
+              ]}
+              selectedChoices={formData.dailyRoutines}
+              onSelectionChange={(choices) => updateFormData('dailyRoutines', choices)}
+            />
+          </div>
+        </div>
+      )}
+
+      {currentStep === 3 && (
+        <div className="space-y-8">
+          {/* Personal Information */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label htmlFor="name" className="text-base font-medium">
+                Vad heter du? <span className="text-rosa-600">*</span>
+              </Label>
+              <Input
+                id="name"
+                type="text"
+                placeholder="Ditt förnamn"
+                value={formData.name}
+                onChange={(e) => updateFormData('name', e.target.value)}
+                className="text-base h-12"
+                data-testid="input-name"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="age" className="text-base font-medium">
+                Ålder <span className="text-rosa-600">*</span>
+              </Label>
+              <Select value={formData.age} onValueChange={(value) => updateFormData('age', value)}>
+                <SelectTrigger className="h-12 text-base" data-testid="select-age">
+                  <SelectValue placeholder="Välj ålder" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="under_18">Under 18</SelectItem>
+                  <SelectItem value="18_24">18-24</SelectItem>
+                  <SelectItem value="25_34">25-34</SelectItem>
+                  <SelectItem value="35_44">35-44</SelectItem>
+                  <SelectItem value="45_54">45-54</SelectItem>
+                  <SelectItem value="55_plus">55+</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* ADHD Type */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 mb-3">
+              <User className="w-5 h-5 text-lila-600 dark:text-lila-400" />
+              <Label className="text-lg font-semibold">Vilken typ av ADHD har du? <span className="text-rosa-600">*</span></Label>
+            </div>
+            
+            <ChoiceGrid
+              choices={[
+                { 
+                  id: 'hyperactive_impulsive', 
+                  label: 'Hyperaktiv/Impulsiv', 
+                  description: 'Svårt att sitta still, agerar utan att tänka'
+                },
+                { 
+                  id: 'inattentive', 
+                  label: 'Ouppmärksam', 
+                  description: 'Svårt att koncentrera sig, glömsk, dagdrömmare'
+                },
+                { 
+                  id: 'combined', 
+                  label: 'Kombinerad', 
+                  description: 'Både hyperaktivitet och ouppmärksamhet'
+                },
+                { 
+                  id: 'not_diagnosed', 
+                  label: 'Inte diagnostiserad', 
+                  description: 'Misstänker ADHD men inte utrett än'
+                }
+              ]}
+              selectedChoices={formData.adhdType ? [formData.adhdType] : []}
+              onSelectionChange={(choices) => handleSingleChoice('adhdType', choices[0] || '')}
+              maxSelections={1}
+            />
+          </div>
+
+          {/* Current Support */}
+          <div className="space-y-4">
+            <Label className="text-lg font-semibold">Vilken hjälp får du idag? (frivilligt)</Label>
+            
+            <ChoiceGrid
+              choices={[
+                { id: 'medication', label: 'Medicin', description: 'ADHD-medicin eller andra läkemedel' },
+                { id: 'therapy', label: 'Terapi/KBT', description: 'Samtalsterapi eller kognitiv beteendeterapi' },
+                { id: 'coaching', label: 'ADHD-coaching', description: 'Professionell ADHD-coach' },
+                { id: 'support_group', label: 'Stödgrupp', description: 'Träffar andra med ADHD' },
+                { id: 'family_support', label: 'Familj/vänner', description: 'Stöd från närstående' },
+                { id: 'self_help', label: 'Självhjälp', description: 'Böcker, appar, egna strategier' }
+              ]}
+              selectedChoices={formData.currentSupport}
+              onSelectionChange={(choices) => updateFormData('currentSupport', choices)}
+            />
+          </div>
+
+          {/* Interests */}
+          <div className="space-y-4">
+            <Label className="text-lg font-semibold">Vad tycker du om att göra? (frivilligt)</Label>
+            
+            <ChoiceGrid
+              choices={[
+                { id: 'reading', label: 'Läsa', description: 'Böcker, artiklar, bloggar' },
+                { id: 'creative', label: 'Kreativt', description: 'Rita, skriva, musik, hantverk' },
+                { id: 'sports', label: 'Sport/träning', description: 'Fysisk aktivitet och motion' },
+                { id: 'games', label: 'Spel', description: 'Datorspel, brädspel, pussel' },
+                { id: 'nature', label: 'Natur', description: 'Utomhus, vandring, trädgård' },
+                { id: 'social', label: 'Socialt', description: 'Träffa vänner, events, aktiviteter' }
+              ]}
+              selectedChoices={formData.interests}
+              onSelectionChange={(choices) => updateFormData('interests', choices)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Navigation */}
+      <div className="flex justify-between pt-8">
+        <Button
+          variant="outline"
+          onClick={prevStep}
+          disabled={currentStep === 1}
+          className="flex items-center gap-2 h-12 px-6 text-base"
+          data-testid="button-previous"
+        >
+          <ArrowLeft className="w-5 h-5" />
+          Föregående
+        </Button>
+
+        {currentStep < 3 ? (
+          <Button
+            onClick={nextStep}
+            disabled={
+              (currentStep === 1 && !canProceedStep1()) ||
+              (currentStep === 2 && !canProceedStep2())
+            }
+            className="flex items-center gap-2 h-12 px-6 text-base bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+            data-testid="button-next"
+          >
+            Nästa
+            <ArrowRight className="w-5 h-5" />
+          </Button>
+        ) : (
+          <Button
+            onClick={handleFinish}
+            disabled={!canProceedStep3() || isSubmitting}
+            className="flex items-center gap-2 h-12 px-8 text-base bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+            data-testid="button-finish"
+          >
+            {isSubmitting ? (
+              "Slutför..."
+            ) : (
+              <>
+                <CheckCircle className="w-5 h-5" />
+                Slutför och kom igång!
+              </>
+            )}
+          </Button>
+        )}
+      </div>
+    </StepLayout>
+  );
+}

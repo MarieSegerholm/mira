@@ -18,6 +18,10 @@ import {
   insertUserConsentSchema,
   insertConsentVersionSchema,
   insertConsentSchema,
+  insertUserSchema,
+  insertOnboardingAnswerSchema,
+  insertMiraProfileSeedSchema,
+  insertUsageEventSchema,
   consents
 } from "@shared/schema";
 import { z } from "zod";
@@ -53,7 +57,174 @@ function getCurrentUserId(req: any): string {
   return req.headers['x-user-id'] || 'demo-user-1';
 }
 
+// Password hashing utility (simple for demo)
+function hashPassword(password: string): string {
+  // In production, use bcrypt or similar
+  return Buffer.from(password + 'salt').toString('base64');
+}
+
+function verifyPassword(password: string, hash: string): boolean {
+  return hashPassword(password) === hash;
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Authentication & Onboarding endpoints
+  app.post("/api/auth/signup", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ 
+          error: "E-post och lösenord krävs" 
+        });
+      }
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByUsername(email);
+      if (existingUser) {
+        return res.status(409).json({ 
+          error: "Ett konto med denna e-postadress finns redan" 
+        });
+      }
+      
+      // Create user with hashed password
+      const newUser = await storage.createUser({
+        username: email, // Use email as username
+        password: hashPassword(password)
+      });
+      
+      res.status(201).json({
+        id: newUser.id,
+        email: email,
+        message: "Konto skapat framgångsrikt"
+      });
+    } catch (error) {
+      console.error('Signup error:', error);
+      res.status(400).json({ error: "Kunde inte skapa konto" });
+    }
+  });
+
+  app.post("/api/events", async (req, res) => {
+    try {
+      const eventData = insertUsageEventSchema.parse(req.body);
+      const userId = eventData.userId || getCurrentUserId(req);
+      
+      const event = await storage.createUsageEvent({
+        ...eventData,
+        userId
+      });
+      
+      res.json(event);
+    } catch (error) {
+      console.error('Event logging error:', error);
+      res.status(400).json({ error: "Kunde inte logga händelse" });
+    }
+  });
+
+  // User consents API - for GDPR compliance
+  app.post("/api/user/consents", async (req, res) => {
+    try {
+      const { consentType, consentVersion, isGranted, metadata } = req.body;
+      
+      // For now, just log consents - later we can store them in database
+      console.log('Consent saved:', {
+        consentType,
+        consentVersion,
+        isGranted,
+        metadata,
+        timestamp: new Date().toISOString()
+      });
+      
+      res.json({ 
+        success: true, 
+        message: "Samtycke sparat framgångsrikt" 
+      });
+    } catch (error) {
+      console.error('Consent saving error:', error);
+      res.status(500).json({ 
+        error: "Kunde inte spara samtycke" 
+      });
+    }
+  });
+  
+  app.get("/api/onboarding/answers/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const answers = await storage.getOnboardingAnswers(userId);
+      res.json(answers);
+    } catch (error) {
+      console.error('Get onboarding answers error:', error);
+      res.status(500).json({ error: "Kunde inte hämta svar" });
+    }
+  });
+  
+  app.post("/api/onboarding/answers", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const answerData = insertOnboardingAnswerSchema.parse(req.body);
+      
+      const answer = await storage.createOnboardingAnswer(userId, answerData);
+      res.json(answer);
+    } catch (error) {
+      console.error('Create onboarding answer error:', error);
+      res.status(400).json({ error: "Kunde inte spara svar" });
+    }
+  });
+
+  // Complete onboarding process
+  app.post("/api/onboarding/complete", async (req, res) => {
+    try {
+      const { userId, onboardingData } = req.body;
+      
+      if (!userId || !onboardingData) {
+        return res.status(400).json({ 
+          error: "Användare-ID och onboarding-data krävs" 
+        });
+      }
+      
+      // For now, just log the completion - later we can store detailed data
+      console.log('Onboarding completed for user:', userId, {
+        primaryGoal: onboardingData.primaryGoal,
+        adhdType: onboardingData.adhdType,
+        name: onboardingData.name,
+        completedAt: new Date().toISOString()
+      });
+      
+      res.json({ 
+        success: true, 
+        message: "Onboarding slutfört framgångsrikt",
+        userId 
+      });
+    } catch (error) {
+      console.error('Onboarding completion error:', error);
+      res.status(500).json({ 
+        error: "Kunde inte slutföra onboarding" 
+      });
+    }
+  });
+  
+  app.get("/api/profile/seed/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const seed = await storage.getMiraProfileSeed(userId);
+      res.json(seed);
+    } catch (error) {
+      console.error('Get profile seed error:', error);
+      res.status(500).json({ error: "Kunde inte hämta profil" });
+    }
+  });
+  
+  app.post("/api/profile/seed", async (req, res) => {
+    try {
+      const seedData = insertMiraProfileSeedSchema.parse(req.body);
+      const seed = await storage.createMiraProfileSeed(seedData);
+      res.json(seed);
+    } catch (error) {
+      console.error('Create profile seed error:', error);
+      res.status(400).json({ error: "Kunde inte skapa profil" });
+    }
+  });
   
   // Block external TTS/STT in local-only mode
   app.use("/api/tts*", (req, res, next) => {

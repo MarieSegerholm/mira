@@ -307,6 +307,35 @@ export const userRoles = pgTable("user_roles", {
   revokedAt: timestamp("revoked_at"),
 });
 
+// Onboarding system for ADHD-friendly user journey
+export const onboardingAnswers = pgTable("onboarding_answers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  step: text("step").notNull(), // "goals" | "barriers" | "profile"
+  data: jsonb("data").notNull(), // e.g. { "goals": ["fokus", "morgon"], "custom":"..." }
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Learning memory (Mira's initial "profile")
+export const miraProfileSeeds = pgTable("mira_profile_seeds", {
+  userId: varchar("user_id").primaryKey(),
+  focusWindow: text("focus_window"), // e.g. "morgon", "kväll", "oklart"
+  topGoal: text("top_goal"), // e.g. "fokus", "morgon", ...
+  topBarrier: text("top_barrier"), // e.g. "mobil", "startsvårighet"
+  medSchedule: jsonb("med_schedule"), // e.g. { "morning": "08:00", "afternoon": null }
+  cycleSupport: boolean("cycle_support").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Event logging (for research/analysis – anonymizable)
+export const usageEvents = pgTable("usage_events", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"),
+  type: text("type").notNull(), // "signup" | "consent" | "onboarding" | "first_focus"
+  payload: jsonb("payload").default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert schemas for new tables
 export const insertFocusSessionSchema = createInsertSchema(focusSessions).omit({
   id: true,
@@ -375,6 +404,21 @@ export const insertConsentVersionSchema = createInsertSchema(consentVersions).om
   createdAt: true,
 });
 
+export const insertOnboardingAnswerSchema = createInsertSchema(onboardingAnswers).omit({
+  id: true,
+  userId: true,
+  createdAt: true,
+});
+
+export const insertMiraProfileSeedSchema = createInsertSchema(miraProfileSeeds).omit({
+  createdAt: true,
+});
+
+export const insertUsageEventSchema = createInsertSchema(usageEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Type exports for new tables
 export type FocusSession = typeof focusSessions.$inferSelect;
 export type InsertFocusSession = z.infer<typeof insertFocusSessionSchema>;
@@ -407,6 +451,15 @@ export type InsertUserConsent = z.infer<typeof insertUserConsentSchema>;
 
 export type ConsentVersion = typeof consentVersions.$inferSelect;
 export type InsertConsentVersion = z.infer<typeof insertConsentVersionSchema>;
+
+export type OnboardingAnswer = typeof onboardingAnswers.$inferSelect;
+export type InsertOnboardingAnswer = z.infer<typeof insertOnboardingAnswerSchema>;
+
+export type MiraProfileSeed = typeof miraProfileSeeds.$inferSelect;
+export type InsertMiraProfileSeed = z.infer<typeof insertMiraProfileSeedSchema>;
+
+export type UsageEvent = typeof usageEvents.$inferSelect;
+export type InsertUsageEvent = z.infer<typeof insertUsageEventSchema>;
 
 export type ModerationReport = typeof moderationReports.$inferSelect;
 export type UserRole = typeof userRoles.$inferSelect;
