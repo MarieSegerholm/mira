@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { loadTheme, saveTheme, applyTheme, type Theme } from '@/lib/themeManager';
+import fokusNuLogo from '@/assets/fokusnu-logo.png';
 import { 
   Brain, 
   Calendar, 
@@ -126,19 +127,11 @@ export default function DashboardPage() {
       <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-            <div className="flex items-center gap-2">
-              {/* Fjäril-logotyp SVG */}
-              <svg className="w-8 h-8" viewBox="0 0 100 100" fill="none">
-                <path d="M20 30C15 25 15 35 20 40C25 45 30 40 30 35C30 30 25 25 20 30Z" fill="#4DD0E1" />
-                <path d="M30 35C30 30 35 25 40 30C45 35 45 45 40 50C35 55 30 50 30 45C30 40 30 35 30 35Z" fill="#4DD0E1" />
-                <path d="M70 30C75 25 75 35 70 40C65 45 60 40 60 35C60 30 65 25 70 30Z" fill="#4DD0E1" />
-                <path d="M60 35C60 30 55 25 50 30C45 35 45 45 50 50C55 55 60 50 60 45C60 40 60 35 60 35Z" fill="#4DD0E1" />
-                <rect x="48" y="30" width="4" height="40" fill="#4DD0E1" />
-              </svg>
-              <span className="text-xl font-bold bg-gradient-to-r from-[#4DD0E1] to-[#FF6B9D] bg-clip-text text-transparent">
-                FokusNu
-              </span>
-            </div>
+            <img 
+              src={fokusNuLogo} 
+              alt="FokusNu logotyp" 
+              className="h-8 w-auto"
+            />
           </Link>
           
           <div className="flex items-center gap-4">
