@@ -159,7 +159,7 @@ export function CookieBanner() {
                   <Button
                     onClick={acceptNecessaryOnly}
                     variant="outline"
-                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium calm:border-gray-400 calm:text-gray-800 calm:hover:bg-gray-100"
+                    size="default"
                     data-testid="button-accept-necessary-cookies"
                   >
                     Avböj
@@ -167,8 +167,8 @@ export function CookieBanner() {
                   
                   <Button
                     onClick={() => setShowSettings(true)}
-                    variant="outline"
-                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium calm:border-gray-400 calm:text-gray-800 calm:hover:bg-gray-100"
+                    variant="secondary"
+                    size="default"
                     data-testid="button-cookie-settings"
                   >
                     Anpassa
@@ -176,7 +176,8 @@ export function CookieBanner() {
                   
                   <Button
                     onClick={acceptAll}
-                    className="bg-green-600 hover:bg-green-700 text-white px-8 py-2 font-medium calm:bg-green-600 calm:hover:bg-green-700"
+                    variant="primary"
+                    size="default"
                     data-testid="button-accept-all-cookies"
                   >
                     Acceptera alla
