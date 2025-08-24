@@ -15,7 +15,8 @@ export function ttsSupported(): boolean {
 
 export function getLocalOnly(): boolean {
   if (typeof window === "undefined") return true; // SSR-safe default
-  return import.meta.env.VITE_LOCAL_ONLY === "1";
+  // Always enable voice features in demo mode
+  return true;
 }
 
 export async function chooseSvVoice(): Promise<SpeechSynthesisVoice | null> {
