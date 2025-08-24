@@ -40,6 +40,8 @@ export default function MiraChat({
   const [quota] = useState(3); // Free tier quota
   const [interimTranscript, setInterimTranscript] = useState(""); // Live transcript
   const [silenceTimer, setSilenceTimer] = useState<NodeJS.Timeout | null>(null); // Auto-send timer
+  const [recognitionError, setRecognitionError] = useState<string>(""); // Error message
+  const [pendingTranscript, setPendingTranscript] = useState(""); // Pending text to send
 
   // Initialize state - these will be loaded async in useEffect
   const [micOn, setMicOn] = useState<boolean>(mic ?? true);
@@ -126,30 +128,39 @@ export default function MiraChat({
   // TTS functions with Swedish voice
   const speakAndRemember = async (text: string): Promise<void> => {
     if (!ttsSupported || !ttsOn || !text.trim()) return;
-    try {
-      // Use Swedish voice synthesis
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        // Cancel any ongoing speech
-        window.speechSynthesis.cancel();
-        
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "sv-SE";
-        utterance.rate = 0.95;
-        utterance.pitch = 1.03;
-        utterance.volume = 1.0;
-        
-        // Select Swedish voice if available
-        const voices = window.speechSynthesis.getVoices();
-        const swedishVoice = voices.find(voice => voice.lang.startsWith('sv'));
-        if (swedishVoice) {
-          utterance.voice = swedishVoice;
+    
+    return new Promise((resolve) => {
+      try {
+        // Use Swedish voice synthesis
+        if (typeof window !== "undefined" && window.speechSynthesis) {
+          // Cancel any ongoing speech
+          window.speechSynthesis.cancel();
+          
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = "sv-SE";
+          utterance.rate = 0.95;
+          utterance.pitch = 1.03;
+          utterance.volume = 1.0;
+          
+          // Select Swedish voice if available
+          const voices = window.speechSynthesis.getVoices();
+          const swedishVoice = voices.find(voice => voice.lang.startsWith('sv'));
+          if (swedishVoice) {
+            utterance.voice = swedishVoice;
+          }
+          
+          utterance.onend = () => resolve();
+          utterance.onerror = () => resolve();
+          
+          window.speechSynthesis.speak(utterance);
+        } else {
+          resolve();
         }
-        
-        window.speechSynthesis.speak(utterance);
+      } catch (error) {
+        console.error("TTS Error:", error);
+        resolve();
       }
-    } catch (error) {
-      console.error("TTS Error:", error);
-    }
+    });
   };
 
   const cancelSpeech = () => { 
@@ -599,7 +610,8 @@ export default function MiraChat({
         // Update live transcript display
         if (interim) {
           setInterimTranscript(interim);
-          setInput(interim);  // Show interim results in input field
+          // Show interim results in the input field
+          setInput(interim);
         }
         
         // Process final transcript
@@ -619,6 +631,7 @@ export default function MiraChat({
               execCommand(command);
               setInput("");
               setInterimTranscript("");
+              setPendingTranscript("");
               return;
             }
           }
@@ -626,13 +639,32 @@ export default function MiraChat({
           // Set the final text in input
           setInput(text);
           setInterimTranscript("");
+          setPendingTranscript(text);
           
           // Start silence timer for auto-send (1.5 seconds)
-          const timer = setTimeout(async () => {
+          const timer = setTimeout(() => {
+            // Use the captured text value directly
             if (text && listening) {
-              await handleSendMessage();
-              setInput("");  // Clear input after sending
-              // Continue listening for next sentence
+              // Check if text contains multiple sentences
+              const sentences = text.match(/[^.!?]+[.!?]+/g);
+              
+              if (sentences && sentences.length > 1) {
+                // Send each sentence separately
+                sentences.forEach((sentence, index) => {
+                  const trimmed = sentence.trim();
+                  if (trimmed) {
+                    setTimeout(() => {
+                      setInput(trimmed);
+                      handleSendMessage();
+                    }, index * 200); // 200ms delay between messages
+                  }
+                });
+                setInput(""); // Clear after scheduling all sends
+              } else {
+                // Single sentence or no punctuation
+                handleSendMessage();
+              }
+              setPendingTranscript("");
             }
           }, 1500);
           
@@ -640,13 +672,50 @@ export default function MiraChat({
         }
       } catch (error) {
         console.error("Speech recognition error:", error);
+        setRecognitionError("Röstigenkänning misslyckades. Försöker igen...");
+        setTimeout(() => setRecognitionError(""), 3000);
       }
     };
     rec.onerror = (ev: any) => {
       // Permission denied / network errors
-      setListening(false);
-      setListeningStartTime(null);
-      setElapsedTime(0);
+      console.error("Speech recognition error:", ev.error);
+      
+      let errorMessage = "Röstigenkänning fel";
+      switch(ev.error) {
+        case 'no-speech':
+          errorMessage = "Inget tal upptäckt. Försök igen.";
+          break;
+        case 'audio-capture':
+          errorMessage = "Ingen mikrofon hittades.";
+          break;
+        case 'not-allowed':
+          errorMessage = "Mikrofonåtkomst nekad. Kontrollera inställningar.";
+          break;
+        case 'network':
+          errorMessage = "Nätverksfel. Kontrollera din anslutning.";
+          break;
+      }
+      
+      setRecognitionError(errorMessage);
+      setTimeout(() => setRecognitionError(""), 5000);
+      
+      // Stop listening on critical errors
+      if (ev.error === 'not-allowed' || ev.error === 'audio-capture') {
+        setListening(false);
+        setListeningStartTime(null);
+        setElapsedTime(0);
+        setInterimTranscript("");
+        setPendingTranscript("");
+      } else if (listening && micOn) {
+        // Try to restart for recoverable errors
+        setTimeout(() => {
+          if (listening && recRef.current) {
+            try {
+              recRef.current.start();
+            } catch {}
+          }
+        }, 1000);
+      }
     };
     rec.onend = () => {
       // Restart if still in listening mode (for continuous recognition)
@@ -678,7 +747,7 @@ export default function MiraChat({
       try { (rec as AnySR).onresult = null; (rec as AnySR).onend = null; (rec as AnySR).onerror = null; (rec as AnySR).stop?.(); } catch {}
       recRef.current = null;
     };
-  }, [micOn, SRCtor]);
+  }, [micOn, SRCtor, voiceCmdOn]);
 
   // Timer effect for elapsed time during listening
   useEffect(() => {
@@ -740,18 +809,25 @@ export default function MiraChat({
     setListeningStartTime(null);
     setElapsedTime(0);
     setInterimTranscript("");
+    setPendingTranscript("");
   };
 
   const startListening = () => {
-    if (!micOn || !sttSupported || !recRef.current || listening || !localOnly) return;  // Block non-local STT
+    if (!micOn || !sttSupported || !recRef.current || listening) return;  // Removed localOnly block
     setListening(true);
     setListeningStartTime(Date.now());
     setElapsedTime(0);
-    try { recRef.current.start(); }
-    catch { 
+    setRecognitionError("");  // Clear any previous errors
+    try { 
+      recRef.current.start(); 
+    } catch (error) { 
+      console.error("Failed to start speech recognition:", error);
       setListening(false);
       setListeningStartTime(null);
       setElapsedTime(0);
+      setRecognitionError("Kunde inte starta röstigenkänning. Kontrollera mikrofontillstånd.");
+      // Auto-clear error after 3 seconds
+      setTimeout(() => setRecognitionError(""), 3000);
     }
   };
 
@@ -930,6 +1006,10 @@ export default function MiraChat({
         )) || (commandStatus && (
           <div className="mb-3 text-center text-sm text-green-600" aria-live="polite">
             {commandStatus}
+          </div>
+        )) || (recognitionError && (
+          <div className="mb-3 text-center text-sm text-red-600" aria-live="polite">
+            ⚠️ {recognitionError}
           </div>
         ))}
 
