@@ -1,0 +1,72 @@
+# Task: Apply dual-theme branding to Mira (Calm Mode + Normal Mode)
+
+## Goal
+Implement two complete themes for Mira app:
+1. Calm Mode = FokusNu brand gradient (AA contrast)
+2. Normal Mode = High-contrast accessibility mode (AAA compliant)
+
+All pages (login, dashboard, chat, focus, quiz, tools, calendar, history, community, subscriptions) must support theme switching.
+
+---
+
+## Theme 1: Calm Mode (Branding, Default)
+- Background: Gradient #D946EF → #6366F1 → #0EA5E9
+- Text:
+  - Headings: White (#FFFFFF)
+  - Body: Light gray/white (#F9FAFB)
+  - Small text/icons: #E5E7EB
+- Buttons:
+  - Primary: Yellow (#FACC15) with Black text (#000000)
+  - Secondary: White (#FFFFFF) with Black text (#000000)
+  - Disabled: Gray (#9CA3AF) with White text (#FFFFFF)
+- Accent: Yellow (#FACC15) only on buttons or highlights, never directly on gradient
+- Contrast: Ensure all text/button combinations meet WCAG AA minimum
+
+---
+
+## Theme 2: Normal Mode (AAA Accessible)
+- Background: White (#FFFFFF) or Light Gray (#F9FAFB)
+- Sections/Cards: White (#FFFFFF) with subtle shadow
+- Text:
+  - Primary: Black (#000000)
+  - Secondary: Dark Gray (#111827)
+  - Small: #374151
+- Buttons:
+  - Primary: Blue (#1D4ED8) with White text (#FFFFFF), contrast 8.59:1
+  - Secondary: Gray (#374151) with White text, contrast >12:1
+  - Disabled: Light Gray (#9CA3AF) with Dark text (#111827)
+- Status colors:
+  - Success: Green (#065F46) ✅
+  - Warning: Yellow (#92400E) ⚠️
+  - Error: Red (#B91C1C) ❌
+  - Always paired with text + icon, never color alone
+- Contrast: All text/background combos must meet WCAG AAA (≥7:1 normal text, ≥4.5:1 large text)
+
+---
+
+## Technical Requirements
+- Add theme toggle in user settings: “Tillgänglighetsläge (AAA)”
+- Default theme: Calm Mode
+- When Normal Mode enabled → gradient branding disabled, switch to AAA palette
+- Use TailwindCSS theme configuration or CSS variables for easy switching
+- Apply consistent theming across:
+  - Login/Signup
+  - Dashboard
+  - Chat
+  - Focus sessions
+  - Quiz
+  - ADHD-test
+  - Tools
+  - Calendar
+  - History
+  - Community (placeholder)
+  - Subscriptions
+
+---
+
+## Deliverable
+- Mira app has dual-theme support:
+  1. Calm Mode (gradient branding, WCAG AA)
+  2. Normal Mode (neutral high-contrast, WCAG AAA)
+- User can switch themes in settings
+- All pages unified visually under the chosen theme

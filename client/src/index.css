@@ -60,82 +60,44 @@
   --cycle-luteal: hsl(258, 65%, 60%);
 }
 
-/* Lugnt läge (Calm Theme) - WCAG AA Light Theme with Specific Accessible Palette */
+/* Theme 1: Calm Mode (Branding) - Enligt specifikation */
 .calm,
 [data-calm] {
-  /* WCAG AA Compliant Calm Mode - Specific Palette */
-  --bg: #FDFBFE;           /* Lavender off-white */
-  --panel: #F3E8FF;        /* Light lavender */
-  --secondary-bg: #E0F2FE; /* Soft baby blue */
-  --ink: #1E1B4B;          /* Indigo-900 primary text */
-  --muted: #374151;        /* Gray-700 secondary text */
-  --subtle: #6B7280;       /* Gray-500 muted labels */
-  --accent: #86EFAC;       /* Calm green for primary buttons */
-  --focus: #2563EB;        /* Blue focus ring */
-  --success: #047857;
-  --info: #0284c7;
-  --warning: #b45309;
-  --danger: #dc2626;
+  /* Calm Mode: Gradient branding med WCAG AA */
+  --background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%);
+  --foreground: #F9FAFB; /* Ljusgrå/vit brödtext */
+  --card: rgba(255, 255, 255, 0.1);
+  --card-foreground: #FFFFFF; /* Vita rubriker */
+  --popover: rgba(255, 255, 255, 0.15);
+  --popover-foreground: #FFFFFF;
+  --primary: #FACC15; /* Gul för primära knappar */
+  --primary-foreground: #000000; /* Svart text på gul */
+  --secondary: #FFFFFF; /* Vita sekundära knappar */
+  --secondary-foreground: #000000; /* Svart text på vit */
+  --muted: rgba(255, 255, 255, 0.1);
+  --muted-foreground: #E5E7EB; /* Små texter/ikoner */
+  --accent: #FACC15; /* Gul accent för highlights */
+  --accent-foreground: #000000;
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.2);
+  --input: rgba(255, 255, 255, 0.15);
+  --ring: #FACC15;
+  --focus: #FACC15;
   
-  /* Shadcn variable updates for calm mode */
-  --background: var(--bg);
-  --foreground: var(--ink);
-  --card: var(--panel);
-  --card-foreground: var(--ink);
-  --popover: var(--panel);
-  --popover-foreground: var(--ink);
-  --primary: var(--accent);
-  --primary-foreground: #064E3B;
-  --secondary: var(--secondary-bg);
-  --secondary-foreground: var(--ink);
-  --muted: var(--panel);
-  --muted-foreground: var(--muted);
-  --border: #D1D5DB;
-  --input: #FFFFFF;
-  --ring: var(--focus);
-
-  /* Shadcn mapping */
-  --background: var(--bg);
-  --foreground: var(--ink);
-  --card: var(--panel);
-  --card-foreground: var(--ink);
-  --popover: var(--panel);
-  --popover-foreground: var(--ink);
-  --primary: var(--accent);
-  --primary-foreground: var(--panel);
-  --secondary: #f1f5f9;
-  --secondary-foreground: var(--ink);
-  --muted: #f1f5f9;
-  --muted-foreground: var(--muted);
-  --accent: var(--accent);
-  --accent-foreground: var(--panel);
-  --destructive: var(--danger);
-  --destructive-foreground: var(--panel);
-  --border: #e2e8f0;
-  --input: #f1f5f9;
-  --ring: var(--focus);
-  
-  /* Calm brand colors - WCAG AA compliant */
-  --fokus-pink: hsl(328, 45%, 40%);
-  --fokus-purple: hsl(258, 45%, 35%);
-  --fokus-blue: hsl(217, 50%, 35%);
-  --fokus-yellow: hsl(48, 60%, 35%);
-  
-  /* Calm cycle colors - WCAG AA compliant */
-  --cycle-mens: hsl(0, 60%, 45%);
-  --cycle-follikulär: hsl(142, 50%, 35%);
-  --cycle-ovulation: hsl(48, 70%, 45%);
-  --cycle-luteal: hsl(258, 50%, 40%);
+  /* Disabled knapp */
+  --disabled: #9CA3AF; /* Grå disabled */
+  --disabled-foreground: #FFFFFF; /* Vit text */
 }
 
-/* Apply calm theme to gradients - rosa-lila-blå som i bilden */
+/* Theme 1: Calm Mode (Branding, Default) - Exakt enligt spec */
 .calm,
 .calm .gradient-bg,
 .calm .min-h-screen,
 html.calm,
 body.calm {
-  background: linear-gradient(135deg, hsl(320, 100%, 50%) 0%, hsl(290, 80%, 60%) 30%, hsl(260, 70%, 65%) 60%, hsl(200, 80%, 70%) 100%) !important;
-  color: white !important;
+  background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
+  color: #F9FAFB !important;
 }
 
 .calm .glass-card,
@@ -147,40 +109,59 @@ body.calm {
   color: white !important;
 }
 
-/* Tema-knapp ska vara synlig i lugnt läge */
-.calm button,
-.calm .btn {
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  background: rgba(255, 255, 255, 0.2) !important;
-  color: white !important;
+/* Calm Mode: Knappar enligt spec */
+.calm .btn-primary,
+.calm button[type="submit"],
+.calm .bg-gradient-to-r,
+.calm .bg-fokus-yellow {
+  background: #FACC15 !important; /* Gul primär */
+  color: #000000 !important; /* Svart text */
+  border: none !important;
   font-weight: 600 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
-.calm button:hover,
-.calm .btn:hover {
-  background: rgba(255, 255, 255, 0.3) !important;
-  border-color: rgba(255, 255, 255, 0.6) !important;
-  color: white !important;
+.calm .btn-secondary,
+.calm button:not([type="submit"]):not(.btn-primary):not(.bg-gradient-to-r) {
+  background: #FFFFFF !important; /* Vit sekundär */
+  color: #000000 !important; /* Svart text */
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  font-weight: 600 !important;
 }
 
-/* Överstyr Tailwind bakgrunder */
-.calm .bg-gradient-to-br {
-  background: linear-gradient(135deg, hsl(320, 100%, 50%) 0%, hsl(290, 80%, 60%) 30%, hsl(260, 70%, 65%) 60%, hsl(200, 80%, 70%) 100%) !important;
+.calm button:disabled {
+  background: #9CA3AF !important; /* Grå disabled */
+  color: #FFFFFF !important; /* Vit text */
 }
 
+/* Överstyr alla Tailwind bakgrunder för spec-gradient */
+.calm .bg-gradient-to-br,
+.calm .bg-gradient-to-r,
+.calm .min-h-screen {
+  background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
+}
+
+/* Calm Mode: Text hierarki */
 .calm .text-gray-700,
 .calm .text-gray-600,
 .calm .text-gray-500,
-.calm .text-gray-800 {
-  color: white !important;
+.calm .text-gray-800,
+.calm .text-gray-900 {
+  color: #F9FAFB !important; /* Ljusgrå brödtext */
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
-/* Ensure WCAG AA contrast for headings and important text */
+.calm .text-sm, .calm .text-xs, .calm small {
+  color: #E5E7EB !important; /* Små texter/ikoner */
+}
+
+/* Calm Mode: Rubriker vita enligt spec */
 .calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
-  color: white;
+  color: #FFFFFF !important; /* Vita rubriker */
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.calm p, .calm span, .calm div {
+  color: #F9FAFB !important; /* Ljusgrå brödtext */
 }
 
 .calm .text-fokus-pink { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
@@ -538,4 +519,57 @@ body.calm {
 [data-calm] .glass-card {
   background: rgba(243, 232, 255, 0.8) !important; /* Light lavender with transparency */
   border-color: rgba(209, 213, 219, 0.5) !important;
+}
+
+/* ===== THEME 2: NORMAL MODE (AAA ACCESSIBLE) ===== */
+/* Default theme: High-contrast accessibility mode */
+:root:not(.calm):not([data-calm]),
+.normal,
+[data-normal] {
+  /* Normal Mode: Vit/ljusgrå bakgrund med AAA kontrast */
+  --background: #FFFFFF !important; /* Vit bakgrund */
+  --foreground: #000000 !important; /* Svart primär text */
+  --card: #FFFFFF !important; /* Vita kort med skugga */
+  --card-foreground: #000000 !important; /* Svart text på kort */
+  --popover: #FFFFFF !important;
+  --popover-foreground: #000000 !important;
+  --primary: #1D4ED8 !important; /* Blå primär knapp - kontrast 8.59:1 */
+  --primary-foreground: #FFFFFF !important; /* Vit text på blå */
+  --secondary: #374151 !important; /* Grå sekundär knapp - kontrast >12:1 */
+  --secondary-foreground: #FFFFFF !important; /* Vit text på grå */
+  --muted: #F9FAFB !important; /* Ljusgrå bakgrund för muted */
+  --muted-foreground: #374151 !important; /* Mörkgrå text för små texter */
+  --accent: #1D4ED8 !important; /* Blå accent */
+  --accent-foreground: #FFFFFF !important;
+  --destructive: #B91C1C !important; /* Röd för fel - AAA kontrast */
+  --destructive-foreground: #FFFFFF !important;
+  --border: #E5E7EB !important;
+  --input: #FFFFFF !important;
+  --ring: #1D4ED8 !important;
+  --focus: #1D4ED8 !important;
+}
+
+/* Normal Mode: AAA Status colors */
+:root:not(.calm):not([data-calm]) .status-success { color: #065F46 !important; } /* ✅ */
+:root:not(.calm):not([data-calm]) .status-warning { color: #92400E !important; } /* ⚠️ */
+:root:not(.calm):not([data-calm]) .status-error { color: #B91C1C !important; } /* ❌ */
+
+/* Normal Mode: Knappar med AAA kontrast */
+:root:not(.calm):not([data-calm]) .btn-primary,
+:root:not(.calm):not([data-calm]) button[type="submit"] {
+  background: #1D4ED8 !important; /* Blå primär - kontrast 8.59:1 */
+  color: #FFFFFF !important; /* Vit text */
+  border: none !important;
+}
+
+:root:not(.calm):not([data-calm]) .btn-secondary,
+:root:not(.calm):not([data-calm]) button:not([type="submit"]):not(.btn-primary) {
+  background: #374151 !important; /* Grå sekundär - kontrast >12:1 */
+  color: #FFFFFF !important; /* Vit text */
+  border: 1px solid #374151 !important;
+}
+
+:root:not(.calm):not([data-calm]) button:disabled {
+  background: #9CA3AF !important; /* Ljusgrå disabled */
+  color: #111827 !important; /* Mörkgrå text */
 }

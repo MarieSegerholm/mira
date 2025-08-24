@@ -155,7 +155,7 @@ export default function DashboardPage() {
                 backdropFilter: 'blur(10px)'
               }}
             >
-              {theme === 'calm' ? '🌙 Normalt läge' : '🌅 Lugnt läge'}
+{theme === 'calm' ? '🌙 Tillgänglighetsläge (AAA)' : '🌅 Lugnt läge'}
             </button>
             
             <Button
