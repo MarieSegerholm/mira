@@ -129,20 +129,27 @@
 }
 
 /* Apply calm theme to gradients - rosa-lila-blå som i bilden */
-.calm .gradient-bg {
-  background: linear-gradient(135deg, hsl(320, 100%, 50%) 0%, hsl(290, 80%, 60%) 30%, hsl(260, 70%, 65%) 60%, hsl(200, 80%, 70%) 100%);
-  color: white;
+.calm,
+.calm .gradient-bg,
+.calm .min-h-screen,
+html.calm,
+body.calm {
+  background: linear-gradient(135deg, hsl(320, 100%, 50%) 0%, hsl(290, 80%, 60%) 30%, hsl(260, 70%, 65%) 60%, hsl(200, 80%, 70%) 100%) !important;
+  color: white !important;
 }
 
-.calm .glass-card {
-  background: rgba(255, 255, 255, 0.15);
+.calm .glass-card,
+.calm .bg-white\/95,
+.calm .card {
+  background: rgba(255, 255, 255, 0.15) !important;
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
 }
 
 /* Tema-knapp ska vara synlig i lugnt läge */
-.calm button {
+.calm button,
+.calm .btn {
   border: 1px solid rgba(255, 255, 255, 0.4) !important;
   background: rgba(255, 255, 255, 0.2) !important;
   color: white !important;
@@ -150,10 +157,24 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
-.calm button:hover {
+.calm button:hover,
+.calm .btn:hover {
   background: rgba(255, 255, 255, 0.3) !important;
   border-color: rgba(255, 255, 255, 0.6) !important;
   color: white !important;
+}
+
+/* Överstyr Tailwind bakgrunder */
+.calm .bg-gradient-to-br {
+  background: linear-gradient(135deg, hsl(320, 100%, 50%) 0%, hsl(290, 80%, 60%) 30%, hsl(260, 70%, 65%) 60%, hsl(200, 80%, 70%) 100%) !important;
+}
+
+.calm .text-gray-700,
+.calm .text-gray-600,
+.calm .text-gray-500,
+.calm .text-gray-800 {
+  color: white !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 /* Ensure WCAG AA contrast for headings and important text */
