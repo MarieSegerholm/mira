@@ -6,6 +6,7 @@ import { loadTheme, saveTheme, applyTheme, type Theme } from "@/lib/themeManager
 import { Memory } from "@/lib/memory";
 import { CookieSettings } from "@/components/CookieSettings";
 import type { ConsentPreferences } from "@/components/CookieBanner";
+import { useAuth } from "@/hooks/useAuth";
 import { COMPANY } from "@/config/company";
 
 interface LayoutProps {
@@ -14,6 +15,7 @@ interface LayoutProps {
 }
 
 export default function Layout({ children, showHeader = true }: LayoutProps) {
+  const { user, signOut } = useAuth();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [theme, setTheme] = useState<Theme>('normal');
   const [colorBlindSafe, setColorBlindSafe] = useState(false);
@@ -175,6 +177,18 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
             </div>
             
             <div className="flex items-center gap-4">
+              {/* User Info */}
+              {user && (
+                <div className="hidden sm:flex items-center gap-2 text-sm">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-fokus-pink to-fokus-purple flex items-center justify-center text-white font-semibold text-xs">
+                    {user.user_metadata?.name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || 'U'}
+                  </div>
+                  <span className="text-white/90">
+                    {user.user_metadata?.name || user.email?.split('@')[0]}
+                  </span>
+                </div>
+              )}
+              
               {/* Theme Toggle */}
               <button
                 type="button"
@@ -287,6 +301,58 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
               <span className="font-medium">Återställ cookies (dev)</span>
             </button>
           )}
+          
+          {/* Authentication Section */}
+          <div className="pt-4 border-t border-white border-opacity-20">
+            {user ? (
+              <div className="space-y-2">
+                <div className="flex items-center gap-3 p-3 rounded-lg bg-gray-700 bg-opacity-50">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-r from-fokus-pink to-fokus-purple flex items-center justify-center text-white font-semibold">
+                    {user.user_metadata?.name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || 'U'}
+                  </div>
+                  <div className="flex-1">
+                    <div className="font-medium text-white">
+                      {user.user_metadata?.name || user.email?.split('@')[0]}
+                    </div>
+                    <div className="text-xs text-gray-400">{user.email}</div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    signOut();
+                    setIsDrawerOpen(false);
+                  }}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-red-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-red-500"
+                  data-testid="nav-logout"
+                >
+                  <span className="text-xl" role="img" aria-hidden="true">🚪</span>
+                  <span className="font-medium">Logga ut</span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <a
+                  href="/login"
+                  className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-green-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-green-500"
+                  data-testid="nav-login"
+                  onClick={() => setIsDrawerOpen(false)}
+                >
+                  <span className="text-xl" role="img" aria-hidden="true">🔐</span>
+                  <span className="font-medium">Logga in</span>
+                </a>
+                <a
+                  href="/signup"
+                  className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-blue-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  data-testid="nav-signup"
+                  onClick={() => setIsDrawerOpen(false)}
+                >
+                  <span className="text-xl" role="img" aria-hidden="true">✨</span>
+                  <span className="font-medium">Skapa konto</span>
+                </a>
+              </div>
+            )}
+          </div>
 
           <div className="pt-4 border-t border-white border-opacity-20">
             <div className="flex gap-2 text-xs text-gray-400">
