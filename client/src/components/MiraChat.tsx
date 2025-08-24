@@ -38,6 +38,8 @@ export default function MiraChat({
   const [showPaywall, setShowPaywall] = useState(false);
   const [dailyChats, setDailyChats] = useState(0);
   const [quota] = useState(3); // Free tier quota
+  const [interimTranscript, setInterimTranscript] = useState(""); // Live transcript
+  const [silenceTimer, setSilenceTimer] = useState<NodeJS.Timeout | null>(null); // Auto-send timer
 
   // Initialize state - these will be loaded async in useEffect
   const [micOn, setMicOn] = useState<boolean>(mic ?? true);
@@ -121,11 +123,30 @@ export default function MiraChat({
     loadInitialData();
   }, [mic, tts]);
 
-  // Local-only TTS functions (using ttsWeb adapter)
+  // TTS functions with Swedish voice
   const speakAndRemember = async (text: string): Promise<void> => {
-    if (!localOnly || !ttsSupported || !ttsOn || !text.trim()) return;
+    if (!ttsSupported || !ttsOn || !text.trim()) return;
     try {
-      await webSpeak(text, { rate: 0.95, pitch: 1.03, pauseMs: 300, lang: "sv-SE" });
+      // Use Swedish voice synthesis
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        // Cancel any ongoing speech
+        window.speechSynthesis.cancel();
+        
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "sv-SE";
+        utterance.rate = 0.95;
+        utterance.pitch = 1.03;
+        utterance.volume = 1.0;
+        
+        // Select Swedish voice if available
+        const voices = window.speechSynthesis.getVoices();
+        const swedishVoice = voices.find(voice => voice.lang.startsWith('sv'));
+        if (swedishVoice) {
+          utterance.voice = swedishVoice;
+        }
+        
+        window.speechSynthesis.speak(utterance);
+      }
     } catch (error) {
       console.error("TTS Error:", error);
     }
@@ -389,13 +410,24 @@ export default function MiraChat({
     setConvoLeft(0);
   };
 
-  // Hook assistant reply → speak → auto-listen (local-only)
+  // Hook assistant reply → speak → auto-listen
   const onAssistantReply = async (replyText: string) => {
     if (listening) stopListening();              // avoid echo
-    if (ttsOn && ttsSupported && localOnly && replyText) {
+    
+    // Always speak Mira's responses if TTS is on
+    if (ttsOn && ttsSupported && replyText) {
       try {
         await speakAndRemember(replyText);
-        if (convoOn && micOn && sttSupported && localOnly) startConvoWindow(convoSec);
+        
+        // If in conversation mode, restart listening after speaking
+        if (convoOn && micOn && sttSupported) {
+          // Wait a bit for speech to finish, then start listening again
+          setTimeout(() => {
+            if (convoOn && micOn) {
+              startListening();
+            }
+          }, 500);
+        }
       } catch (error) {
         console.error("TTS error:", error);
       }
@@ -544,39 +576,70 @@ export default function MiraChat({
     if (!micOn || !SRCtor) { recRef.current = null; return; }
     const rec = new SRCtor();
     rec.lang = "sv-SE";
-    rec.continuous = false;
-    rec.interimResults = false;
+    rec.continuous = true;  // Changed to continuous for multi-sentence support
+    rec.interimResults = true;  // Enable interim results for live transcript
 
     rec.onresult = async (e: any) => {
       try {
-        const transcript = e.results?.[0]?.[0]?.transcript || "";
-        if (transcript) {
-          // Auto-send during conversation window
-          if (convoOn && convoWindow) {
-            const text = transcript.trim();
-            if (text) {
-              setInput(text);
-              stopConvoWindow();
-              await handleSendMessage();
-              return;
-            }
+        // Get all results from this recognition session
+        let finalTranscript = "";
+        let interim = "";
+        
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const result = e.results[i];
+          const transcript = result[0].transcript;
+          
+          if (result.isFinal) {
+            finalTranscript += transcript;
+          } else {
+            interim += transcript;
+          }
+        }
+        
+        // Update live transcript display
+        if (interim) {
+          setInterimTranscript(interim);
+          setInput(interim);  // Show interim results in input field
+        }
+        
+        // Process final transcript
+        if (finalTranscript) {
+          const text = finalTranscript.trim();
+          
+          // Clear any existing silence timer
+          if (silenceTimer) {
+            clearTimeout(silenceTimer);
+            setSilenceTimer(null);
           }
           
           // Check for voice commands if enabled
           if (voiceCmdOn) {
-            const command = parseVoiceCommand(transcript);
+            const command = parseVoiceCommand(text);
             if (command) {
               execCommand(command);
-              return; // Don't insert as text
+              setInput("");
+              setInterimTranscript("");
+              return;
             }
           }
-          // Normal dictation
-          setInput(transcript);
+          
+          // Set the final text in input
+          setInput(text);
+          setInterimTranscript("");
+          
+          // Start silence timer for auto-send (1.5 seconds)
+          const timer = setTimeout(async () => {
+            if (text && listening) {
+              await handleSendMessage();
+              setInput("");  // Clear input after sending
+              // Continue listening for next sentence
+            }
+          }, 1500);
+          
+          setSilenceTimer(timer);
         }
-      } finally {
-        setListening(false);
-        setListeningStartTime(null);
-        setElapsedTime(0);
+      } catch (error) {
+        console.error("Speech recognition error:", error);
       }
     };
     rec.onerror = (ev: any) => {
@@ -586,13 +649,32 @@ export default function MiraChat({
       setElapsedTime(0);
     };
     rec.onend = () => {
-      setListening(false);
-      setListeningStartTime(null);
-      setElapsedTime(0);
+      // Restart if still in listening mode (for continuous recognition)
+      if (listening && micOn) {
+        try {
+          rec.start();
+        } catch (e) {
+          console.log("Restarting recognition...");
+          setListening(false);
+          setListeningStartTime(null);
+          setElapsedTime(0);
+          setInterimTranscript("");
+        }
+      } else {
+        setListening(false);
+        setListeningStartTime(null);
+        setElapsedTime(0);
+        setInterimTranscript("");
+      }
     };
     recRef.current = rec as AnySR;
 
     return () => {
+      // Clean up silence timer
+      if (silenceTimer) {
+        clearTimeout(silenceTimer);
+        setSilenceTimer(null);
+      }
       try { (rec as AnySR).onresult = null; (rec as AnySR).onend = null; (rec as AnySR).onerror = null; (rec as AnySR).stop?.(); } catch {}
       recRef.current = null;
     };
@@ -645,11 +727,19 @@ export default function MiraChat({
 
   const stopListening = () => {
     if (!listening || !recRef.current) return;
+    
+    // Clear silence timer if active
+    if (silenceTimer) {
+      clearTimeout(silenceTimer);
+      setSilenceTimer(null);
+    }
+    
     try { recRef.current.stop(); }
     catch {}
     setListening(false);
     setListeningStartTime(null);
     setElapsedTime(0);
+    setInterimTranscript("");
   };
 
   const startListening = () => {
@@ -826,7 +916,12 @@ export default function MiraChat({
         {/* Status line for listening timer or command status */}
         {(listening && (
           <div className="mb-3 text-center text-sm text-gray-600">
-            Lyssnar … {String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}
+            🎤 Lyssnar … {String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}
+            {interimTranscript && (
+              <div className="mt-1 text-xs text-gray-500 italic">
+                "{interimTranscript}"...
+              </div>
+            )}
           </div>
         )) || (commandListening && (
           <div className="mb-3 text-center text-sm text-blue-600">
