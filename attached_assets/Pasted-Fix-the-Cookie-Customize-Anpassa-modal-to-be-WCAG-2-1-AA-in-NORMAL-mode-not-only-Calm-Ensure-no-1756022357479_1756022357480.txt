@@ -1,0 +1,47 @@
+Fix the Cookie “Customize/Anpassa” modal to be WCAG 2.1 AA in NORMAL mode (not only Calm). Ensure no text disappears and all interactive controls are readable.
+
+Apply these NORMAL-mode tokens (solid colors, no transparency on text layers):
+
+Modal surface: bg-[#111827] text-[#F9FAFB]
+
+Inner panel/card: bg-[#1F2937] border border-[#374151]
+
+Headings: text-[#FFFFFF]; body: text-[#E5E7EB]; small help text: text-[#D1D5DB]
+
+Action bar buttons (top):
+
+Primary “Acceptera alla”: bg-[#2563EB] text-white hover:bg-[#1D4ED8]
+
+Secondary “Avböj”: bg-transparent text-[#E5E7EB] border border-[#9CA3AF] hover:bg-[#374151]
+
+Secondary “Anpassa”/link: text-[#93C5FD] hover:text-white
+
+Disabled button “Endast nödvändiga” (keep readable, no opacity fade):
+bg-[#374151] text-[#E5E7EB] border border-[#6B7280] cursor-not-allowed (do not use .opacity-* on the label)
+
+Badge “Krävs”: bg-[#065F46] text-[#ECFDF5]
+
+Cookie key chips: bg-[#0B1324] text-[#E5E7EB] border border-[#374151]
+
+Toggles: on bg-[#10B981] knob #ECFDF5; off bg-[#4B5563] knob #F3F4F6
+
+Focus ring (all controls): outline-2 outline-offset-2 outline-[#93C5FD]
+
+Rules:
+
+Remove any .opacity-*, backdrop-filter, or mix-blend-mode applied to text in the header/action bar and buttons; use solid colors above.
+
+Keep button text size ≥16px, weight semibold, min height 44px.
+
+Hover/active states must increase contrast, never reduce it.
+
+Keep Accept/Decline equal prominence (same size/padding/weight/spacing).
+
+AA checks to add (quick util + Cypress):
+
+Utility assertAA(fg, bg) (relative luminance) and unit tests asserting ≥4.5:1 for:
+header text vs modal bg; primary/secondary/disabled labels vs their backgrounds; chip text vs chip bg.
+
+Cypress test opens Customize modal and verifies visibility of: “Cookie-inställningar”, “Acceptera alla”, “Endast nödvändiga”, “Strikt nödvändiga (krävs)”, and that labels are not hidden by opacity.
+
+Done when: In NORMAL mode, all modal texts and buttons meet AA, no element uses opacity that makes labels faint, keyboard focus is clearly visible, and Accept/Decline remain equal-weight.
