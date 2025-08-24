@@ -113,111 +113,137 @@ body.calm {
   backdrop-filter: none !important;
 }
 
-/* ===== CALM MODE: KATEGORI-FÄRGER (ADHD-VÄNLIGA) ===== */
-/* Chat/Coach: Blå */
-.calm .category-chat .icon,
-.calm .category-coach .icon,
-.calm [data-category="chat"] .icon,
-.calm [data-category="coach"] .icon {
-  color: #3B82F6 !important; /* Blå för chat/coach */
+/* ===== DASHBOARD ACCENT-FÄRGER (ALLA LÄGEN) ===== */
+/* Personlig Coach: Blå */
+.accent-coach .icon-bg {
+  background: #3B82F6 !important; /* Blå bakgrund för ikoner */
 }
 
-.calm .category-chat h3,
-.calm .category-coach h3,
-.calm [data-category="chat"] h3,
-.calm [data-category="coach"] h3 {
-  color: #3B82F6 !important; /* Blå rubriker */
+.accent-coach .accent-border {
+  border-top: 3px solid #3B82F6 !important; /* Blå header-border */
 }
 
-/* Focus: Lila */
-.calm .category-focus .icon,
-.calm [data-category="focus"] .icon {
-  color: #8B5CF6 !important; /* Lila för fokus */
+.accent-coach .accent-text {
+  color: #3B82F6 !important; /* Blå accent-text */
 }
 
-.calm .category-focus h3,
-.calm [data-category="focus"] h3 {
-  color: #8B5CF6 !important; /* Lila rubriker */
+.accent-coach h3, .accent-coach .card-title {
+  color: #000000 !important; /* Svart titel för läsbarhet */
 }
 
-/* Calendar: Teal */
-.calm .category-calendar .icon,
-.calm .category-cycle .icon,
-.calm [data-category="calendar"] .icon,
-.calm [data-category="cycle"] .icon {
-  color: #06B6D4 !important; /* Teal för kalender */
+/* Fokuspass: Lila */
+.accent-focus .icon-bg {
+  background: #8B5CF6 !important; /* Lila bakgrund */
 }
 
-.calm .category-calendar h3,
-.calm .category-cycle h3,
-.calm [data-category="calendar"] h3,
-.calm [data-category="cycle"] h3 {
-  color: #06B6D4 !important; /* Teal rubriker */
+.accent-focus .accent-border {
+  border-top: 3px solid #8B5CF6 !important; /* Lila header-border */
 }
 
-/* Tools: Grön */
-.calm .category-tools .icon,
-.calm [data-category="tools"] .icon {
-  color: #10B981 !important; /* Grön för verktyg */
+.accent-focus .accent-text {
+  color: #8B5CF6 !important; /* Lila accent-text */
 }
 
-.calm .category-tools h3,
-.calm [data-category="tools"] h3 {
-  color: #10B981 !important; /* Grön rubriker */
+.accent-focus h3, .accent-focus .card-title {
+  color: #000000 !important; /* Svart titel */
 }
 
-/* Quiz: Orange */
-.calm .category-quiz .icon,
-.calm [data-category="quiz"] .icon {
-  color: #F59E0B !important; /* Orange för quiz */
+/* Cykelspegling/Kalender: Teal */
+.accent-cycle .icon-bg {
+  background: #06B6D4 !important; /* Teal bakgrund */
 }
 
-.calm .category-quiz h3,
-.calm [data-category="quiz"] h3 {
-  color: #F59E0B !important; /* Orange rubriker */
+.accent-cycle .accent-border {
+  border-top: 3px solid #06B6D4 !important; /* Teal header-border */
 }
 
-/* Emergency/Acute: Röd */
-.calm .category-emergency .icon,
-.calm .category-acute .icon,
-.calm [data-category="emergency"] .icon,
-.calm [data-category="acute"] .icon {
-  color: #EF4444 !important; /* Röd för akut */
+.accent-cycle .accent-text {
+  color: #06B6D4 !important; /* Teal accent-text */
 }
 
-.calm .category-emergency h3,
-.calm .category-acute h3,
-.calm [data-category="emergency"] h3,
-.calm [data-category="acute"] h3 {
-  color: #EF4444 !important; /* Röd rubriker */
+.accent-cycle h3, .accent-cycle .card-title {
+  color: #000000 !important; /* Svart titel */
 }
 
-/* Specifika klasser för dashboard-element */
-.calm .chat-icon,
-.calm .coach-icon {
-  color: #3B82F6 !important; /* Blå */
+/* ADHD Verktyg: Grön */
+.accent-tools .icon-bg {
+  background: #10B981 !important; /* Grön bakgrund */
 }
 
-.calm .focus-icon {
-  color: #8B5CF6 !important; /* Lila */
+.accent-tools .accent-border {
+  border-top: 3px solid #10B981 !important; /* Grön header-border */
 }
 
-.calm .calendar-icon,
-.calm .cycle-icon {
-  color: #06B6D4 !important; /* Teal */
+.accent-tools .accent-text {
+  color: #10B981 !important; /* Grön accent-text */
 }
 
-.calm .tools-icon {
-  color: #10B981 !important; /* Grön */
+.accent-tools h3, .accent-tools .card-title {
+  color: #000000 !important; /* Svart titel */
 }
 
-.calm .quiz-icon {
-  color: #F59E0B !important; /* Orange */
+/* ADHD Quiz: Orange */
+.accent-quiz .icon-bg {
+  background: #F59E0B !important; /* Orange bakgrund */
 }
 
-.calm .emergency-icon,
-.calm .acute-icon {
-  color: #EF4444 !important; /* Röd */
+.accent-quiz .accent-border {
+  border-top: 3px solid #F59E0B !important; /* Orange header-border */
+}
+
+.accent-quiz .accent-text {
+  color: #F59E0B !important; /* Orange accent-text */
+}
+
+.accent-quiz h3, .accent-quiz .card-title {
+  color: #000000 !important; /* Svart titel */
+}
+
+/* Akutkit: Röd */
+.accent-emergency .icon-bg {
+  background: #EF4444 !important; /* Röd bakgrund */
+}
+
+.accent-emergency .accent-border {
+  border-top: 3px solid #EF4444 !important; /* Röd header-border */
+}
+
+.accent-emergency .accent-text {
+  color: #EF4444 !important; /* Röd accent-text */
+}
+
+.accent-emergency h3, .accent-emergency .card-title {
+  color: #000000 !important; /* Svart titel */
+}
+
+/* Dashboard sektioner - mer avstånd för ADHD-vänlighet */
+.dashboard-section {
+  margin-bottom: 2rem !important; /* Mer mellanrum mellan sektioner */
+}
+
+.dashboard-section + .dashboard-section {
+  margin-top: 3rem !important; /* Extra avstånd mellan sektioner */
+}
+
+/* Ljusa bakgrundsaccenter för sekundära funktioner */
+.light-accent-quiz {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.05) 0%, rgba(245, 158, 11, 0.02) 100%) !important;
+}
+
+.light-accent-tools {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(16, 185, 129, 0.02) 100%) !important;
+}
+
+.light-accent-emergency {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.05) 0%, rgba(239, 68, 68, 0.02) 100%) !important;
+}
+
+/* Accent-kort styling */
+.accent-card {
+  background: #FFFFFF !important;
+  border: 1px solid #E5E7EB !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+  border-radius: 12px !important;
 }
 
 /* Calm Mode: Knappar enligt spec */
