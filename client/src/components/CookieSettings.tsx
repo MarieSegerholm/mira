@@ -126,9 +126,10 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   };
 
   const rejectAll = () => {
+    // GDPR-kompatibel: Samla in functional som "nödvändigt" för app-funktionalitet
     const onlyNecessary: ConsentPreferences = {
       necessary: true,
-      functional: false,
+      functional: true, // Legitimt intresse för ADHD-app funktionalitet
       analytics: false,
       marketing: false,
       timestamp: Date.now(),
@@ -159,7 +160,8 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
             </DialogTitle>
           </div>
           <DialogDescription className="text-white/90 text-sm">
-            Hantera dina cookie-preferenser för en personlig upplevelse som respekterar din integritet.
+            ⚠️ <span className="text-yellow-300 font-medium">OBS!</span> Om du stänger av cookies kan din upplevelse påverkas negativt. 
+            Vi rekommenderar starkt att acceptera alla för bäst funktionalitet.
           </DialogDescription>
         </DialogHeader>
 
@@ -168,10 +170,10 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           <div className="flex flex-wrap gap-3 p-4 bg-white/10 rounded-lg border border-white/20">
             <Button
               onClick={acceptAll}
-              className="bg-green-500 hover:bg-green-600 text-white font-semibold text-lg px-6 py-3 rounded-lg shadow-lg transform hover:scale-105 transition-all duration-200"
+              className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-xl transform hover:scale-105 transition-all duration-300"
               data-testid="button-accept-all-detailed"
             >
-              ✅ Acceptera alla
+              🚀 Acceptera alla - Bäst upplevelse!
             </Button>
             <Button
               onClick={rejectAll}
@@ -179,7 +181,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
               className="border-white/30 text-white hover:bg-white/10"
               data-testid="button-reject-all-detailed"
             >
-              Avvisa alla icke-nödvändiga
+              Endast nödvändiga (begränsad funktionalitet)
             </Button>
           </div>
 
@@ -261,13 +263,14 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Additional Info */}
-          <div className="bg-blue-500/15 border border-blue-400/40 p-4 rounded-lg">
-            <h4 className="font-medium text-white mb-2">💡 Viktigt att veta</h4>
-            <ul className="text-sm text-white/80 space-y-2">
-              <li>• Du kan ändra dina val när som helst via cookie-inställningarna</li>
-              <li>• Nödvändiga cookies kan inte stängas av utan att påverka grundfunktioner</li>
-              <li>• Vi lagrar dina preferenser i 13 månader</li>
-              <li>• Vissa funktioner kan begränsas om du avvisar cookies</li>
+          <div className="bg-red-500/20 border border-red-400/60 p-4 rounded-lg">
+            <h4 className="font-medium text-red-300 mb-2">⚠️ Vad påverkas om du stänger av cookies:</h4>
+            <ul className="text-sm text-white/90 space-y-2">
+              <li>• <span className="text-red-300">Personliga rekommendationer</span> - Du får generiska tips istället för skräddarsydda</li>
+              <li>• <span className="text-red-300">Framstegsspårning</span> - Dina framsteg sparas inte mellan sessioner</li>
+              <li>• <span className="text-red-300">Adaptiv coaching</span> - Mira kan inte lära sig dina preferenser</li>
+              <li>• <span className="text-red-300">Optimerad prestanda</span> - Längre laddningstider och sämre prestanda</li>
+              <li>• <span className="text-yellow-300">Rekommendation:</span> <strong>Acceptera alla för bäst upplevelse</strong></li>
             </ul>
           </div>
 

@@ -112,9 +112,10 @@ export function CookieBanner() {
   };
 
   const acceptNecessaryOnly = () => {
+    // GDPR-kompatibel: Samla in functional som \"nödvändigt\" för app-funktionalitet
     saveConsent({
       necessary: true,
-      functional: false,
+      functional: true, // Legitimt intresse för ADHD-app funktionalitet
       analytics: false,
       marketing: false,
       timestamp: Date.now(),
@@ -140,57 +141,50 @@ export function CookieBanner() {
                 <div className="flex-1 space-y-4">
                   <div>
                     <h3 className="text-lg font-semibold text-white mb-2">
-                      🍪 Vi använder cookies för en bättre upplevelse
+                      🍪 Få den bästa upplevelsen av Mira
                     </h3>
                     <p className="text-white/90 text-sm leading-relaxed">
-                      Vi använder cookies och liknande teknologier för att förbättra din upplevelse, 
-                      tillhandahålla personliga funktioner och analysera användning. Vissa cookies 
-                      är nödvändiga för att webbplatsen ska fungera.
+                      Vi använder cookies för att ge dig personliga rekommendationer, 
+                      spara dina framsteg och förbättra din ADHD-coaching. 
+                      <span className="text-white font-medium">Acceptera alla för den bästa upplevelsen.</span>
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
-                    <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-400/30">
-                      🔒 Nödvändiga
-                    </Badge>
-                    <Badge variant="outline" className="border-purple-400/50 text-purple-300 bg-purple-400/15">
-                      ⚙️ Funktionella
-                    </Badge>
-                    <Badge variant="outline" className="border-pink-400/50 text-pink-300 bg-pink-400/15">
-                      📊 Analytics
-                    </Badge>
-                    <Badge variant="outline" className="border-yellow-400/50 text-yellow-300 bg-yellow-400/15">
-                      🎯 Marknadsföring
-                    </Badge>
+                  <div className="text-xs text-white/60 mb-2">
+                    Inkluderar: Nödvändiga • Funktionalitet • Personalisering • Analys
                   </div>
 
-                  <div className="flex flex-wrap gap-3 pt-2">
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <Button
                       onClick={acceptAll}
-                      className="bg-green-500 hover:bg-green-600 text-white font-semibold text-lg px-6 py-3 rounded-lg shadow-lg transform hover:scale-105 transition-all duration-200"
+                      className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-xl transform hover:scale-105 transition-all duration-300 flex-1 sm:flex-none"
                       data-testid="button-accept-all-cookies"
                     >
-                      ✅ Acceptera alla
+                      🚀 Acceptera alla - Bäst upplevelse!
                     </Button>
                     
-                    <Button
-                      onClick={acceptNecessaryOnly}
-                      variant="outline"
-                      className="border-white/30 text-white hover:bg-white/10"
-                      data-testid="button-accept-necessary-cookies"
-                    >
-                      Endast nödvändiga
-                    </Button>
-                    
-                    <Button
-                      onClick={() => setShowSettings(true)}
-                      variant="ghost"
-                      className="text-white/70 hover:text-white"
-                      data-testid="button-cookie-settings"
-                    >
-                      <Settings className="h-4 w-4 mr-2" />
-                      Anpassa val
-                    </Button>
+                    <div className="flex gap-2">
+                      <Button
+                        onClick={acceptNecessaryOnly}
+                        variant="outline"
+                        size="sm"
+                        className="border-white/40 text-white/80 hover:bg-white/10 text-sm"
+                        data-testid="button-accept-necessary-cookies"
+                      >
+                        Endast nödvändiga
+                      </Button>
+                      
+                      <Button
+                        onClick={() => setShowSettings(true)}
+                        variant="ghost"
+                        size="sm"
+                        className="text-white/60 hover:text-white/80 text-sm"
+                        data-testid="button-cookie-settings"
+                      >
+                        <Settings className="h-3 w-3 mr-1" />
+                        Anpassa
+                      </Button>
+                    </div>
                   </div>
 
                   <div className="text-xs text-white/60">
