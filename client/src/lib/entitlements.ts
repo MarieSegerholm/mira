@@ -1,4 +1,5 @@
 import { loadEntitlements, saveEntitlements, loadDailyUsage, saveDailyUsage } from './memory';
+import { isSupabaseDemo } from './supabase';
 
 export type Plan = 'free' | 'premium' | 'pro';
 
@@ -30,9 +31,15 @@ const PLAN_FEATURES: Record<Plan, Entitlements> = {
   }
 };
 
-export function getCurrentEntitlements(): Entitlements {
-  const stored = loadEntitlements();
-  return PLAN_FEATURES[stored.plan as Plan] || PLAN_FEATURES.free;
+export async function getCurrentEntitlements(): Promise<Entitlements> {
+  // In demo mode, always give premium access
+  if (isSupabaseDemo) {
+    console.log('📡 Demo mode: Returning premium entitlements');
+    return PLAN_FEATURES.premium;
+  }
+  
+  const stored = await loadEntitlements();
+  return PLAN_FEATURES[stored.plan as Plan] || PLAN_FEATURES.premium; // Default to premium in demo
 }
 
 export function updateEntitlements(plan: Plan, user?: any): void {
@@ -40,15 +47,21 @@ export function updateEntitlements(plan: Plan, user?: any): void {
   saveEntitlements(entitlements);
 }
 
-export function checkEntitlement(feature?: string): boolean {
-  const entitlements = getCurrentEntitlements();
+export async function checkEntitlement(feature?: string): Promise<boolean> {
+  // In demo mode, always allow everything
+  if (isSupabaseDemo) {
+    console.log('📡 Demo mode: Allowing all entitlements');
+    return true;
+  }
+  
+  const entitlements = await getCurrentEntitlements();
   
   if (feature) {
     return entitlements.features.includes(feature);
   }
   
   // Check daily chat quota
-  const usage = loadDailyUsage();
+  const usage = await loadDailyUsage();
   if (entitlements.dailyChatQuota === -1) {
     return true; // Unlimited
   }
@@ -56,24 +69,41 @@ export function checkEntitlement(feature?: string): boolean {
   return usage.chats < entitlements.dailyChatQuota;
 }
 
-export function updateDailyUsage(): void {
-  const usage = loadDailyUsage();
+export async function updateDailyUsage(): Promise<void> {
+  // In demo mode, don't track usage
+  if (isSupabaseDemo) {
+    console.log('📡 Demo mode: Skipping usage update');
+    return;
+  }
+  
+  const usage = await loadDailyUsage();
   usage.chats += 1;
-  saveDailyUsage(usage);
+  await saveDailyUsage(usage);
 }
 
-export function getRemainingChats(): number {
-  const entitlements = getCurrentEntitlements();
+export async function getRemainingChats(): Promise<number> {
+  // In demo mode, always return unlimited
+  if (isSupabaseDemo) {
+    console.log('📡 Demo mode: Unlimited chats remaining');
+    return -1; // Unlimited
+  }
+  
+  const entitlements = await getCurrentEntitlements();
   if (entitlements.dailyChatQuota === -1) {
     return -1; // Unlimited
   }
   
-  const usage = loadDailyUsage();
+  const usage = await loadDailyUsage();
   return Math.max(0, entitlements.dailyChatQuota - usage.chats);
 }
 
-export function canUseForecast(days: number): boolean {
-  const entitlements = getCurrentEntitlements();
+export async function canUseForecast(days: number): Promise<boolean> {
+  // In demo mode, always allow forecast
+  if (isSupabaseDemo) {
+    return true;
+  }
+  
+  const entitlements = await getCurrentEntitlements();
   return days <= entitlements.forecastDays;
 }
 

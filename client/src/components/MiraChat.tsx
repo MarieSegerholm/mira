@@ -212,7 +212,7 @@ export default function MiraChat({
         break;
       case "send":
         if (input.trim()) {
-          handleSendMessage();
+          await handleSendMessage();
           statusMsg = "✉️ Skickat";
         }
         break;
@@ -509,7 +509,7 @@ export default function MiraChat({
     rec.continuous = false;
     rec.interimResults = false;
 
-    rec.onresult = (e: any) => {
+    rec.onresult = async (e: any) => {
       try {
         const transcript = e.results?.[0]?.[0]?.transcript || "";
         if (transcript) {
@@ -519,7 +519,7 @@ export default function MiraChat({
             if (text) {
               setInput(text);
               stopConvoWindow();
-              handleSendMessage();
+              await handleSendMessage();
               return;
             }
           }
@@ -579,12 +579,12 @@ export default function MiraChat({
     }
   }, [messages]);
 
-  const handleSendMessage = () => {
+  const handleSendMessage = async () => {
     const message = input.trim();
     if (!message) return;
 
     // Check entitlement and quota
-    const hasAccess = checkEntitlement();
+    const hasAccess = await checkEntitlement();
     if (!hasAccess && dailyChats >= quota) {
       setShowPaywall(true);
       return;
@@ -599,7 +599,7 @@ export default function MiraChat({
     setInput("");
     
     // Update daily usage
-    updateDailyUsage();
+    await updateDailyUsage();
     setDailyChats(prev => prev + 1);
 
     sendMessageMutation.mutate(message);
