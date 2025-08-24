@@ -54,6 +54,10 @@ export default function MiraChat({
   const [convoLeft, setConvoLeft] = useState(0);
   const convoTimerRef = useRef<number|undefined>(undefined);
 
+  // Smartwatch integration state
+  const [smartwatchConnected, setSmartwatchConnected] = useState<boolean>(false);
+  const [connectingSmartwatch, setConnectingSmartwatch] = useState<boolean>(false);
+
   const recRef = useRef<any>(null);
   const cmdRecRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -307,6 +311,40 @@ export default function MiraChat({
       type: "mira:prefs", 
       payload: newPrefs 
     }, "*");
+  };
+
+  // Smartwatch connection function (symbolic logging for V1)
+  const connectSmartwatch = async () => {
+    if (connectingSmartwatch) return;
+    
+    setConnectingSmartwatch(true);
+    
+    try {
+      // Simulate device detection
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      // Log integration to database (symbolic - no real device connection in V1)
+      const integration = {
+        deviceType: 'apple_watch',
+        deviceName: 'Apple Watch (simulerad)',
+        status: 'connected',
+        dataTypes: ['heart_rate', 'activity', 'sleep'],
+        connectedAt: new Date().toISOString()
+      };
+      
+      // In real implementation, this would call API endpoint
+      console.log('📱 Smartwatch integration logged:', integration);
+      
+      setSmartwatchConnected(true);
+      
+      // Show success message
+      console.log('✅ Smartwatch ansluten! (Symbolisk koppling för V1)');
+      
+    } catch (error) {
+      console.error('❌ Smartwatch connection failed:', error);
+    } finally {
+      setConnectingSmartwatch(false);
+    }
   };
 
   // Unified mic handler for all mic buttons
@@ -853,6 +891,26 @@ export default function MiraChat({
                   className={`w-9 h-9 rounded-full border text-base ${(!micOn || !sttSupported) ? "opacity-60 cursor-not-allowed" : "cursor-pointer"} bg-white/10 border-white/25`}
                 >🎤</button>
                 <span className="mira-tooltip">Diktera</span>
+              </div>
+
+              {/* ⌚ Smartwatch + tooltip "Koppla smartwatch" */}
+              <div className="mira-tip relative">
+                <button
+                  type="button"
+                  onClick={connectSmartwatch}
+                  disabled={connectingSmartwatch}
+                  aria-label={smartwatchConnected ? "Smartwatch ansluten" : "Koppla smartwatch"}
+                  title={smartwatchConnected ? "Smartwatch ansluten" : "Koppla smartwatch"}
+                  data-testid="composer-smartwatch"
+                  className={`w-9 h-9 rounded-full border text-base ${
+                    connectingSmartwatch ? "opacity-60 cursor-not-allowed animate-pulse" :
+                    smartwatchConnected ? "bg-green-500/20 border-green-500/50" : "bg-white/10 border-white/25"
+                  } cursor-pointer`}
+                >{connectingSmartwatch ? "⏳" : smartwatchConnected ? "✅" : "⌚"}</button>
+                <span className="mira-tooltip">{
+                  connectingSmartwatch ? "Ansluter..." :
+                  smartwatchConnected ? "Smartwatch ansluten" : "Koppla smartwatch"
+                }</span>
               </div>
 
               {/* 📶 Röstläge + tooltip "Använd röstläge" */}

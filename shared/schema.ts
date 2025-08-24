@@ -463,3 +463,28 @@ export type InsertUsageEvent = z.infer<typeof insertUsageEventSchema>;
 
 export type ModerationReport = typeof moderationReports.$inferSelect;
 export type UserRole = typeof userRoles.$inferSelect;
+
+// Device Integrations (smartwatch, wearables, etc.)
+export const integrations = pgTable("integrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  deviceType: text("device_type").notNull(), // "apple_watch", "google_watch", "samsung_watch", "fitbit"
+  deviceName: text("device_name"), // e.g. "Apple Watch Series 9"
+  status: text("status").notNull().default("pending"), // "pending", "connected", "disconnected", "error"
+  lastSync: timestamp("last_sync"),
+  syncEnabled: boolean("sync_enabled").default(true),
+  dataTypes: jsonb("data_types").default(sql`'["heart_rate", "activity", "sleep"]'::jsonb`), // What data to sync
+  metadata: jsonb("metadata").default(sql`'{}'::jsonb`), // Device-specific config
+  connectedAt: timestamp("connected_at"),
+  disconnectedAt: timestamp("disconnected_at"),
+  timestamp: timestamp("timestamp").defaultNow(),
+});
+
+export const insertIntegrationSchema = createInsertSchema(integrations).omit({
+  id: true,
+  userId: true,
+  timestamp: true,
+});
+
+export type Integration = typeof integrations.$inferSelect;
+export type InsertIntegration = z.infer<typeof insertIntegrationSchema>;

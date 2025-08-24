@@ -40,6 +40,8 @@ import {
   type InsertMiraProfileSeed,
   type UsageEvent,
   type InsertUsageEvent,
+  type Integration,
+  type InsertIntegration,
   users,
   chatMessages,
   userStats,
@@ -62,6 +64,7 @@ import {
   onboardingAnswers,
   miraProfileSeeds,
   usageEvents,
+  integrations,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql, asc } from "drizzle-orm";
@@ -139,6 +142,12 @@ export interface IStorage {
   getModerationReports(status?: string): Promise<ModerationReport[]>;
   createModerationReport(reporterId: string, targetId: string, targetType: string, reason: string, description?: string): Promise<ModerationReport>;
   getUserRoles(userId: string): Promise<UserRole[]>;
+
+  // Device Integrations
+  getUserIntegrations(userId: string): Promise<Integration[]>;
+  createIntegration(userId: string, integration: InsertIntegration): Promise<Integration>;
+  updateIntegration(integrationId: string, userId: string, updates: Partial<InsertIntegration>): Promise<Integration | undefined>;
+  deleteIntegration(integrationId: string, userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -631,6 +640,38 @@ export class DatabaseStorage implements IStorage {
       .from(usageEvents)
       .where(and(...conditions))
       .orderBy(desc(usageEvents.createdAt));
+  }
+
+  // Device Integrations
+  async getUserIntegrations(userId: string): Promise<Integration[]> {
+    return await db
+      .select()
+      .from(integrations)
+      .where(eq(integrations.userId, userId))
+      .orderBy(desc(integrations.timestamp));
+  }
+
+  async createIntegration(userId: string, integration: InsertIntegration): Promise<Integration> {
+    const [newIntegration] = await db
+      .insert(integrations)
+      .values({ ...integration, userId })
+      .returning();
+    return newIntegration;
+  }
+
+  async updateIntegration(integrationId: string, userId: string, updates: Partial<InsertIntegration>): Promise<Integration | undefined> {
+    const [integration] = await db
+      .update(integrations)
+      .set(updates)
+      .where(and(eq(integrations.id, integrationId), eq(integrations.userId, userId)))
+      .returning();
+    return integration || undefined;
+  }
+
+  async deleteIntegration(integrationId: string, userId: string): Promise<void> {
+    await db
+      .delete(integrations)
+      .where(and(eq(integrations.id, integrationId), eq(integrations.userId, userId)));
   }
 }
 

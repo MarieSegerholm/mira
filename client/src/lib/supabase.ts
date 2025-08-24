@@ -3,9 +3,11 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Auto-detect demo mode: only use demo if credentials are missing
-const isDemoMode = !supabaseUrl || !supabaseAnonKey || 
-  supabaseUrl.includes('placeholder') || supabaseAnonKey.includes('placeholder');
+// Temporarily enable demo mode until Supabase auth domains are configured
+const isDemoMode = true;
+
+// Auto-detect would be: !supabaseUrl || !supabaseAnonKey || 
+// supabaseUrl.includes('placeholder') || supabaseAnonKey.includes('placeholder');
 
 console.log('🔍 Environment check:', {
   supabaseUrl,
