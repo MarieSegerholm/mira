@@ -169,11 +169,19 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
         <header className="sticky top-0 z-50 glass-card">
           <div className="container mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <img 
-                src="/attached_assets/FokusNu%20logga%20(3)_1756064020842.png" 
-                alt="FokusNu logotyp" 
-                className="h-6 w-auto"
-              />
+              <div className="flex items-center gap-2">
+                {/* Fjäril-logotyp SVG */}
+                <svg className="w-6 h-6" viewBox="0 0 100 100" fill="none">
+                  <path d="M20 30C15 25 15 35 20 40C25 45 30 40 30 35C30 30 25 25 20 30Z" fill="#4DD0E1" />
+                  <path d="M30 35C30 30 35 25 40 30C45 35 45 45 40 50C35 55 30 50 30 45C30 40 30 35 30 35Z" fill="#4DD0E1" />
+                  <path d="M70 30C75 25 75 35 70 40C65 45 60 40 60 35C60 30 65 25 70 30Z" fill="#4DD0E1" />
+                  <path d="M60 35C60 30 55 25 50 30C45 35 45 45 50 50C55 55 60 50 60 45C60 40 60 35 60 35Z" fill="#4DD0E1" />
+                  <rect x="48" y="30" width="4" height="40" fill="#4DD0E1" />
+                </svg>
+                <span className="text-lg font-bold text-white">
+                  FokusNu
+                </span>
+              </div>
             </div>
             
             <div className="flex items-center gap-4">
