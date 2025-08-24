@@ -1,0 +1,70 @@
+Add Cypress E2E tests to verify responsiveness and accessibility of the app (incl. Cookie modal) across multiple screen sizes.
+
+File: cypress/e2e/responsive.cy.ts
+
+1) Viewports to test
+const viewports: [Cypress.ViewportPreset | [number, number], string][] = [
+  ['iphone-5', 'iPhone SE (small)'],
+  ['iphone-6', 'iPhone 8'],
+  ['iphone-x', 'iPhone X/14'],
+  ['ipad-2', 'iPad portrait'],
+  ['ipad-mini', 'iPad landscape'],
+  [[414, 896], 'Pixel 7'],
+  [[1440, 900], 'Desktop'],
+  [[1920, 1080], 'Desktop HD'],
+];
+
+2) Tests
+describe('Responsive UI', () => {
+  viewports.forEach(([vp, label]) => {
+    it(`renders correctly on ${label}`, () => {
+      cy.viewport(vp as any);
+      cy.visit('/');
+
+      // Cookie modal should be visible
+      cy.contains('Cookie-inställningar').should('be.visible');
+
+      // All buttons visible
+      cy.contains('Acceptera alla').should('be.visible').and('have.css','min-height').then(h=>expect(parseInt(h)).to.be.gte(44));
+      cy.contains('Avböj alla').should('be.visible');
+
+      // Check no horizontal scrollbars
+      cy.window().then((win) => {
+        const hasScroll = win.document.body.scrollWidth > win.innerWidth + 1;
+        expect(hasScroll).to.eq(false);
+      });
+
+      // Footer actions sticky (bottom aligned)
+      cy.get('footer').should('be.visible');
+    });
+  });
+});
+
+3) Additional assertions
+
+Check OFF toggle shows amber warning bar:
+
+it('shows amber warning bar when a category is off', () => {
+  cy.viewport('iphone-x');
+  cy.visit('/');
+  cy.contains('Anpassa').click();
+  cy.get('[data-category="analysis"] .warning-bar').should('be.visible').and('have.css','background-color');
+});
+
+4) CI integration
+
+Add npx cypress run --browser chrome --headless to CI pipeline.
+
+Fail build if any viewport test fails.
+
+Definition of done
+
+App renders without horizontal scrollbars on all listed devices.
+
+Cookie modal adapts (bottom-sheet on phones, centered on tablets/desktop).
+
+Buttons and toggles ≥44px height.
+
+OFF toggles show amber warning bar.
+
+Cypress passes in CI.
