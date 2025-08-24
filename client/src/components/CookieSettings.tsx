@@ -140,41 +140,34 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   };
 
   const getColorClasses = (color: string) => {
-    // WCAG AA + FÄRGBLIND-SÄKRA FÄRGER (protanoper, deuteranoper, tritanoper)
-    switch (color) {
-      case 'success': return 'border-green-400 bg-green-800/40 text-green-100 calm:border-green-700 calm:bg-green-100 calm:text-green-900';
-      case 'info': return 'border-blue-400 bg-blue-800/40 text-blue-100 calm:border-blue-700 calm:bg-blue-100 calm:text-blue-900';
-      case 'warning': return 'border-orange-400 bg-orange-800/40 text-orange-100 calm:border-orange-700 calm:bg-orange-100 calm:text-orange-900';
-      case 'accent': return 'border-teal-400 bg-teal-800/40 text-teal-100 calm:border-teal-700 calm:bg-teal-100 calm:text-teal-900';
-      default: return 'border-gray-400 bg-gray-800/40 text-gray-100 calm:border-gray-600 calm:bg-gray-100 calm:text-gray-900';
-    }
+    // TRÅKIGA GRÅ FÄRGER - ingen ska vilja stanna här länge
+    return 'border-gray-500 bg-gray-700/30 text-gray-200 calm:border-gray-400 calm:bg-gray-100 calm:text-gray-700';
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gray-900 border-2 border-gray-600 shadow-2xl calm:bg-white calm:border-gray-300">
+      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto bg-gray-800 border border-gray-600 calm:bg-gray-50 calm:border-gray-400">
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
-            <Cookie className="h-6 w-6 text-orange-400 calm:text-orange-600" />
-            <DialogTitle className="text-xl text-white calm:text-gray-900">
+            <Cookie className="h-5 w-5 text-gray-400 calm:text-gray-600" />
+            <DialogTitle className="text-lg text-gray-100 calm:text-gray-700">
               Cookie-inställningar
             </DialogTitle>
           </div>
-          <DialogDescription className="text-gray-100 text-sm calm:text-gray-700">
-            ⚠️ <span className="text-orange-300 font-medium calm:text-orange-800">OBS!</span> Om du stänger av cookies kan din upplevelse påverkas negativt. 
-            Vi rekommenderar starkt att acceptera alla för bäst funktionalitet.
+          <DialogDescription className="text-gray-300 text-sm calm:text-gray-600">
+            Välj vilka cookies du vill använda.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 mt-6">
           {/* Quick Actions */}
-          <div className="flex flex-wrap gap-3 p-4 bg-gray-800 rounded-lg border border-gray-600 calm:bg-gray-100 calm:border-gray-300">
+          <div className="flex gap-3 p-3 bg-gray-700 rounded border border-gray-600 calm:bg-gray-100 calm:border-gray-400">
             <Button
               onClick={acceptAll}
-              className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-xl transform hover:scale-105 transition-all duration-300"
+              className="bg-gray-600 hover:bg-gray-500 text-gray-100 px-4 py-2 calm:bg-gray-300 calm:hover:bg-gray-400 calm:text-gray-800"
               data-testid="button-accept-all-detailed"
             >
-              🚀 Acceptera alla - Bäst upplevelse!
+              Acceptera alla
             </Button>
             <Button
               onClick={rejectAll}
@@ -182,7 +175,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
               className="border-gray-400 text-gray-100 hover:bg-gray-700 calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
               data-testid="button-reject-all-detailed"
             >
-              ⚠️ Endast nödvändiga (begränsad funktionalitet)
+              Endast nödvändiga
             </Button>
           </div>
 
@@ -263,17 +256,6 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
             ))}
           </div>
 
-          {/* Additional Info */}
-          <div className="bg-orange-800/40 border border-orange-400 p-4 rounded-lg calm:bg-orange-100 calm:border-orange-600">
-            <h4 className="font-medium text-orange-200 mb-2 calm:text-orange-900">⚠️ Vad påverkas om du stänger av cookies:</h4>
-            <ul className="text-sm text-gray-100 space-y-2 calm:text-gray-800">
-              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Personliga rekommendationer</span> - Du får generiska tips istället för skräddarsydda</li>
-              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Framstegsspårning</span> - Dina framsteg sparas inte mellan sessioner</li>
-              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Adaptiv coaching</span> - Mira kan inte lära sig dina preferenser</li>
-              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Optimerad prestanda</span> - Längre laddningstider och sämre prestanda</li>
-              <li>• <span className="text-blue-300 font-bold calm:text-blue-800">Rekommendation:</span> <strong>Acceptera alla för bäst upplevelse</strong></li>
-            </ul>
-          </div>
 
           {/* Action Buttons */}
           <div className="flex justify-end gap-3 pt-4 border-t border-gray-600 calm:border-gray-300">
@@ -287,10 +269,10 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
             </Button>
             <Button
               onClick={handleSave}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold calm:bg-blue-600 calm:hover:bg-blue-700"
+              className="bg-gray-600 hover:bg-gray-500 text-gray-100 calm:bg-gray-300 calm:hover:bg-gray-400 calm:text-gray-800"
               data-testid="button-save-settings"
             >
-              💾 Spara inställningar
+              Spara
             </Button>
           </div>
 

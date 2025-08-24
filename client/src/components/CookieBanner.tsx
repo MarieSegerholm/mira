@@ -131,36 +131,31 @@ export function CookieBanner() {
     <>
       {isVisible && (
         <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
-          <Card className="mx-auto max-w-4xl bg-gray-900 border-2 border-gray-600 shadow-2xl calm:bg-white calm:border-gray-300">
+          <Card className="mx-auto max-w-4xl bg-gray-800 border border-gray-600 shadow-lg calm:bg-gray-50 calm:border-gray-400">
             <div className="p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <Cookie className="h-8 w-8 text-orange-400 calm:text-orange-600" />
+                  <Cookie className="h-6 w-6 text-gray-400 calm:text-gray-600" />
                 </div>
                 
                 <div className="flex-1 space-y-4">
                   <div>
-                    <h3 className="text-xl font-bold text-white mb-3 calm:text-gray-900">
-                      🍪 Få den bästa upplevelsen av Mira
+                    <h3 className="text-lg font-medium text-gray-100 mb-2 calm:text-gray-700">
+                      Cookies
                     </h3>
-                    <p className="text-gray-100 text-base leading-relaxed calm:text-gray-800">
-                      Vi använder cookies för att ge dig personliga rekommendationer, 
-                      spara dina framsteg och förbättra din ADHD-coaching. 
-                      <span className="text-white font-bold calm:text-gray-900">Acceptera alla för den bästa upplevelsen.</span>
+                    <p className="text-gray-300 text-sm calm:text-gray-600">
+                      Vi använder cookies för funktionalitet och förbättringar.
                     </p>
                   </div>
 
-                  <div className="text-sm text-gray-200 mb-3 font-medium calm:text-gray-600">
-                    Inkluderar: Nödvändiga • Funktionalitet • Personalisering • Analys
-                  </div>
 
                   <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <Button
                       onClick={acceptAll}
-                      className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-xl transform hover:scale-105 transition-all duration-300 flex-1 sm:flex-none"
+                      className="bg-gray-700 hover:bg-gray-600 text-gray-100 px-6 py-2 calm:bg-gray-200 calm:hover:bg-gray-300 calm:text-gray-800"
                       data-testid="button-accept-all-cookies"
                     >
-                      🚀 Acceptera alla - Bäst upplevelse!
+                      Acceptera alla
                     </Button>
                     
                     <div className="flex gap-2">
@@ -168,21 +163,20 @@ export function CookieBanner() {
                         onClick={acceptNecessaryOnly}
                         variant="outline"
                         size="sm"
-                        className="border-gray-400 text-gray-100 hover:bg-gray-700 text-sm calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
+                        className="border-gray-500 text-gray-300 hover:bg-gray-700 text-sm calm:border-gray-400 calm:text-gray-600 calm:hover:bg-gray-100"
                         data-testid="button-accept-necessary-cookies"
                       >
-                        Endast nödvändiga
+                        Avböj
                       </Button>
                       
                       <Button
                         onClick={() => setShowSettings(true)}
                         variant="ghost"
                         size="sm"
-                        className="text-gray-300 hover:text-gray-100 text-sm calm:text-gray-600 calm:hover:text-gray-800"
+                        className="text-gray-400 hover:text-gray-200 text-sm calm:text-gray-500 calm:hover:text-gray-700"
                         data-testid="button-cookie-settings"
                       >
-                        <Settings className="h-3 w-3 mr-1" />
-                        Anpassa
+                        Inställningar
                       </Button>
                     </div>
                   </div>
