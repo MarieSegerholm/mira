@@ -59,8 +59,8 @@ function Router() {
   const currentPath = window.location.pathname;
   const isPublicRoute = publicRoutes.includes(currentPath);
   
-  // If user is not authenticated and trying to access protected route
-  if (!user && !isPublicRoute && currentPath !== '/') {
+  // If user is not authenticated and not on a public route, show login
+  if (!user && !isPublicRoute) {
     return <Login />;
   }
   
