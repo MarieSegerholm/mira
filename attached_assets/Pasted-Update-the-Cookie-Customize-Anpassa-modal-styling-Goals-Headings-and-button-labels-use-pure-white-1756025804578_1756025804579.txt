@@ -1,0 +1,78 @@
+Update the Cookie Customize/Anpassa modal styling:
+
+Goals
+
+Headings and button labels use pure white text like the rest of the modal (AAA on dark bg).
+
+When a category is turned OFF, the toggle and the inline status use a non-blocking warning (amber) instead of green, to clearly communicate reduced functionality — while keeping Accept/Decline equally easy (no dark patterns).
+
+Changes – Typography & Colors
+
+Modal headings (e.g., “Cookie-inställningar”, section titles like “Marknadsföring”):
+text-[#FFFFFF] (keep size ≥20px semibold; counts as large text).
+
+Footer buttons:
+
+Spara (primary): bg-[#166534] text-[#FFFFFF] hover:bg-[#14532D] focus:outline-[#93C5FD]
+
+Avbryt (secondary outline): bg-transparent text-[#FFFFFF] border border-[#E5E7EB] hover:bg-[#1F2937]
+
+Keep equal prominence vs other actions (same size/padding/weight).
+
+Toggle semantics (Normal mode)
+
+ON = success/green (unchanged): track bg-[#16A34A], knob #ECFDF5.
+
+OFF = warning/amber (non-blocking): track bg-[#D97706] (amber-600), knob #FFFBEB, border #F59E0B.
+
+Add subtle label color on OFF headers: keep text-white for headings; body stays #F3F4F6 (don’t gray out text).
+
+Show a small inline warning bar below the section title when OFF:
+container bg-[#78350F] text-[#FFFBEB] rounded-md px-3 py-2 with an info/warning icon.
+Copy examples (svenska):
+
+For “Analys & forskning”: “Mindre insikter. Vi samlar inte in anonym data som förbättrar appen.”
+
+For “Personlig coachning”: “Mira blir mindre personlig. Aktivera för mer skräddarsydd hjälp.”
+
+This bar is informational only (no blocking); include actions [Aktivera] [Behåll av] as text buttons with equal weight.
+
+Toggle semantics (Calm mode)
+
+Keep the same logic with darker, AA-safe tones:
+
+ON: track #14532D, knob #FFFFFF.
+
+OFF: track #B45309, knob #FFFBEB, border #D97706.
+
+Warning bar calm: bg-[#7C2D12] text-[#FFF7ED].
+
+Accessibility rules
+
+All labels and buttons use white text on dark surfaces → AAA contrast.
+
+Do not reduce opacity on disabled/off states; use color semantics instead.
+
+Visible keyboard focus on all controls: outline-2 outline-offset-2 outline-[#93C5FD].
+
+Accept/Decline must remain equal prominence (same size/padding/weight/spacing). Only color/wording differs.
+
+Implementation notes
+
+Create Tailwind variants: .toggle-on, .toggle-off-warning, .warning-bar.
+
+Apply variants for both Normal and [data-calm] themes.
+
+Keep current layout; only change colors/labels.
+
+Ensure internationalization keys exist for the two warning copies.
+
+Definition of Done
+
+Headings and all button labels are white and AAA on the modal background (Normal + Calm).
+
+Category OFF state uses amber warning track + non-blocking warning bar with clear copy and two equal-weight actions.
+
+No opacity-fading of text; all controls pass AA/AAA.
+
+Accept/Decline remain equally easy (no extra clicks), satisfying GDPR guidance on dark patterns.

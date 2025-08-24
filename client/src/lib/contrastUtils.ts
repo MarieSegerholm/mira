@@ -112,15 +112,15 @@ export function validateCookieModalContrastAAA(): boolean {
     secondaryButtonHover: '#1F2937',
     badgeBg: '#065F46',
     badgeText: '#ECFDF5',
-    warningBg: '#7C2D12',
-    warningText: '#FFF7ED',
+    warningBg: '#78350F', // Updated warning bar background
+    warningText: '#FFFBEB', // Updated warning bar text
     linkText: '#BFDBFE',
     linkHover: '#FFFFFF',
-    switchOnBg: '#047857', // Darker green for better contrast
+    switchOnBg: '#16A34A', // Green for ON state
     switchOnKnob: '#ECFDF5',
-    switchOffBg: '#6B7280', // Lighter gray for better contrast  
-    switchOffKnob: '#F9FAFB',
-    borderColor: '#6B7280' // Even lighter border for 3:1 UI contrast
+    switchOffBg: '#D97706', // Amber for OFF warning state
+    switchOffKnob: '#FFFBEB',
+    borderColor: '#6B7280' // Lighter border for 3:1 UI contrast
   });
   console.groupEnd();
   
@@ -140,15 +140,15 @@ export function validateCookieModalContrastAAA(): boolean {
     secondaryButtonHover: '#111827',
     badgeBg: '#065F46',
     badgeText: '#ECFDF5',
-    warningBg: '#7C2D12',
-    warningText: '#FFF7ED',
+    warningBg: '#7C2D12', // Calm theme warning bar background
+    warningText: '#FFF7ED', // Calm theme warning bar text
     linkText: '#BFDBFE',
     linkHover: '#FFFFFF',
-    switchOnBg: '#047857', // Darker green for better contrast
-    switchOnKnob: '#ECFDF5',
-    switchOffBg: '#6B7280', // Lighter gray for better contrast  
-    switchOffKnob: '#F9FAFB',
-    borderColor: '#6B7280' // Even lighter border for 3:1 UI contrast
+    switchOnBg: '#16A34A', // Calm theme green for ON state (lighter for better contrast)
+    switchOnKnob: '#FFFFFF', // White knob for calm theme
+    switchOffBg: '#B45309', // Calm theme amber for OFF warning state
+    switchOffKnob: '#FFFBEB',
+    borderColor: '#6B7280' // Lighter border for 3:1 UI contrast
   });
   console.groupEnd();
   
