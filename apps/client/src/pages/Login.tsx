@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { supabase } from "../lib/supabase";
+import SupabaseTest from "../components/SupabaseTest";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -14,31 +15,51 @@ export default function Login() {
       return;
     }
 
+    // Check if we have real Supabase keys
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    
+    if (!supabaseUrl || !supabaseKey || supabaseUrl.includes('placeholder')) {
+      setMessage("Supabase är inte korrekt konfigurerad. Kontrollera dina miljövariabler i Replit Secrets.");
+      return;
+    }
+
     setLoading(true);
     setMessage("");
 
     try {
       if (isSignUp) {
-        const { error } = await supabase.auth.signUp({ 
+        console.log('Attempting to sign up with:', { email, password: '***' });
+        const { data, error } = await supabase.auth.signUp({ 
           email, 
-          password,
-          options: {
-            emailRedirectTo: window.location.origin
-          }
+          password
         });
+        console.log('Sign up result:', { data, error });
         if (error) {
-          setMessage(error.message);
+          setMessage(`Registreringsfel: ${error.message}`);
         } else {
-          setMessage("Kolla din email för bekräftelselänk!");
+          if (data.user && !data.user.email_confirmed_at) {
+            setMessage("Registrering skickad! Kolla din email för bekräftelselänk.");
+          } else {
+            setMessage("Registrering lyckades! Du kan nu logga in.");
+            setIsSignUp(false);
+          }
         }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        console.log('Attempting to sign in with:', { email, password: '***' });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        console.log('Sign in result:', { data, error });
         if (error) {
-          setMessage(error.message);
+          setMessage(`Inloggningsfel: ${error.message}`);
         }
       }
     } catch (error: any) {
-      setMessage(error.message);
+      console.error('Auth error:', error);
+      if (error.message?.includes('fetch')) {
+        setMessage("Kunde inte ansluta till Supabase. Kontrollera din internet-anslutning och Supabase-konfiguration.");
+      } else {
+        setMessage(`Oväntat fel: ${error.message}`);
+      }
     } finally {
       setLoading(false);
     }
@@ -77,6 +98,20 @@ export default function Login() {
           Din personliga ADHD-coach
         </p>
         
+        {(!import.meta.env.VITE_SUPABASE_URL || !import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_URL.includes('placeholder')) && (
+          <div style={{
+            padding: '1rem',
+            background: '#fef3c7',
+            color: '#92400e',
+            borderRadius: '8px',
+            marginBottom: '1.5rem',
+            fontSize: '0.9rem',
+            textAlign: 'left'
+          }}>
+            ⚠️ Supabase saknas eller är felkonfigurerad. Lägg till rätt VITE_SUPABASE_URL och VITE_SUPABASE_ANON_KEY i Replit Secrets.
+          </div>
+        )}
+        
         <div style={{ marginBottom: '1.5rem', textAlign: 'left' }}>
           <input
             type="email"
@@ -113,8 +148,8 @@ export default function Login() {
         {message && (
           <div style={{
             padding: '1rem',
-            background: message.includes('error') || message.includes('Invalid') ? '#fee2e2' : '#d1fae5',
-            color: message.includes('error') || message.includes('Invalid') ? '#dc2626' : '#065f46',
+            background: message.includes('fel') || message.includes('Invalid') ? '#fee2e2' : '#d1fae5',
+            color: message.includes('fel') || message.includes('Invalid') ? '#dc2626' : '#065f46',
             borderRadius: '8px',
             marginBottom: '1rem',
             fontSize: '0.9rem'
@@ -158,6 +193,8 @@ export default function Login() {
         >
           {isSignUp ? 'Har redan ett konto? Logga in' : 'Behöver ett konto? Registrera dig'}
         </button>
+        
+        <SupabaseTest />
       </div>
     </div>
   );
