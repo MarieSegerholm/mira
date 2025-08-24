@@ -1,5 +1,5 @@
 import type { ChatMessage, UserStats, CycleData } from "@shared/schema";
-import { supabase } from './supabase';
+import { supabase, isSupabaseDemo } from './supabase';
 
 export type UserPrefs = {
   name?: string;
@@ -15,8 +15,25 @@ export type UserPrefs = {
 
 // Helper to get current user ID
 async function getCurrentUserId(): Promise<string | null> {
-  const { data: { user } } = await supabase.auth.getUser();
-  return user?.id || null;
+  try {
+    // In demo mode, check localStorage first
+    if (isSupabaseDemo) {
+      const storedUser = localStorage.getItem('demo-user');
+      if (storedUser) {
+        const demoUser = JSON.parse(storedUser);
+        console.log('📡 Demo mode: Using demo user ID:', demoUser.id);
+        return demoUser.id;
+      }
+      console.log('📡 Demo mode: No demo user found');
+      return 'demo-user-default';
+    }
+    
+    const { data: { user } } = await supabase.auth.getUser();
+    return user?.id || null;
+  } catch (error) {
+    console.error('📡 Failed to get current user ID:', error);
+    return isSupabaseDemo ? 'demo-user-default' : null;
+  }
 }
 
 // Chat History - now using Supabase chat_messages table
@@ -25,6 +42,18 @@ export async function loadChatHistory(): Promise<ChatMessage[]> {
     const userId = await getCurrentUserId();
     if (!userId) {
       console.log('📡 No authenticated user, returning empty chat history');
+      return [];
+    }
+
+    // In demo mode, use localStorage fallback
+    if (isSupabaseDemo) {
+      console.log('📡 Demo mode: Loading chat history from localStorage for user:', userId);
+      const stored = localStorage.getItem(`chat-history-${userId}`);
+      if (stored) {
+        const data = JSON.parse(stored);
+        console.log('📡 Demo mode: Loaded chat history:', data.length, 'messages');
+        return data;
+      }
       return [];
     }
 
@@ -53,6 +82,14 @@ export async function saveChatHistory(messages: ChatMessage[]): Promise<void> {
     const userId = await getCurrentUserId();
     if (!userId) {
       console.log('📡 No authenticated user, cannot save chat history');
+      return;
+    }
+
+    // In demo mode, use localStorage
+    if (isSupabaseDemo) {
+      console.log('📡 Demo mode: Saving chat history to localStorage for user:', userId, 'messages:', messages.length);
+      localStorage.setItem(`chat-history-${userId}`, JSON.stringify(messages));
+      console.log('📡 Demo mode: Chat history saved successfully');
       return;
     }
 
