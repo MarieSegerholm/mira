@@ -6,12 +6,12 @@ import { X, Settings, Cookie } from "lucide-react";
 import { CookieSettings } from "@/components/CookieSettings";
 import fokusNuLogo from '@/assets/fokusnu-logo.png';
 
-export type ConsentType = 'necessary' | 'functional' | 'analytics' | 'marketing';
+export type ConsentType = 'necessary' | 'analysis' | 'personalization' | 'marketing';
 
 export interface ConsentPreferences {
   necessary: boolean;
-  functional: boolean;
-  analytics: boolean;
+  analysis: boolean; // renamed from analytics
+  personalization: boolean; // renamed from functional  
   marketing: boolean;
   timestamp: number;
   version: string;
@@ -19,9 +19,9 @@ export interface ConsentPreferences {
 
 const DEFAULT_CONSENT: ConsentPreferences = {
   necessary: true, // Always true - required for basic functionality
-  functional: false,
-  analytics: false,
-  marketing: false,
+  analysis: false, // OFF by default per GDPR requirements
+  personalization: false, // OFF by default per GDPR requirements
+  marketing: false, // OFF by default per GDPR requirements
   timestamp: Date.now(),
   version: '1.0'
 };
@@ -102,8 +102,8 @@ export function CookieBanner() {
     console.log('🟢 Acceptera alla clicked!');
     const allAccepted = {
       necessary: true,
-      functional: true,
-      analytics: true,
+      analysis: true,
+      personalization: true,
       marketing: true,
       timestamp: Date.now(),
       version: '1.0'
@@ -113,12 +113,12 @@ export function CookieBanner() {
   };
 
   const acceptNecessaryOnly = () => {
-    // GDPR-kompatibel: Samla in functional som \"nödvändigt\" för app-funktionalitet
+    // GDPR-kompatibel: Endast strikt nödvändiga cookies
     saveConsent({
       necessary: true,
-      functional: true, // Legitimt intresse för ADHD-app funktionalitet
-      analytics: false,
-      marketing: false,
+      analysis: false, // Explicit refusal
+      personalization: false, // Explicit refusal
+      marketing: false, // Explicit refusal
       timestamp: Date.now(),
       version: '1.0'
     });
@@ -147,10 +147,10 @@ export function CookieBanner() {
                 {/* Text i mitten */}
                 <div className="flex-1 max-w-md">
                   <h3 className="text-lg font-semibold text-gray-900 mb-2 calm:text-gray-900">
-                    Den här webbplatsen använder cookies
+                    Hjälp oss göra Mira bättre för kvinnor med ADHD
                   </h3>
                   <p className="text-gray-600 text-sm leading-relaxed calm:text-gray-700">
-                    Vi använder cookies för att personalisera innehåll och annonser, tillhandahålla funktioner för sociala medier och analysera vår trafik.
+                    Vi använder kakor för personliga råd och anonymiserad forskning. Vi säljer aldrig din data. Du kan ändra ditt val när som helst.
                   </p>
                 </div>
 

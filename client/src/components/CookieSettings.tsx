@@ -18,6 +18,7 @@ interface CookieCategory {
   id: keyof Omit<ConsentPreferences, 'timestamp' | 'version'>;
   name: string;
   description: string;
+  disabledNotice?: string; // Notice shown when this category is disabled
   icon: React.ReactNode;
   required: boolean;
   color: string;
@@ -28,8 +29,8 @@ interface CookieCategory {
 const COOKIE_CATEGORIES: CookieCategory[] = [
   {
     id: 'necessary',
-    name: 'Strikt nödvändiga cookies',
-    description: 'Dessa cookies är avgörande för att webbplatsen ska fungera och kan inte stängas av.',
+    name: 'Strikt nödvändiga (krävs)',
+    description: 'Säker inloggning, drift och skydd mot missbruk.',
     icon: <Lock className="h-5 w-5" />,
     required: true,
     color: 'success',
@@ -42,48 +43,50 @@ const COOKIE_CATEGORIES: CookieCategory[] = [
     ]
   },
   {
-    id: 'functional',
-    name: 'Funktionella cookies',
-    description: 'Dessa cookies möjliggör förbättrad funktionalitet och personalisering.',
-    icon: <Settings className="h-5 w-5" />,
-    required: false,
-    color: 'info',
-    examples: ['theme_preference', 'language_setting', 'coach_preferences'],
-    purposes: [
-      'Kom ihåg dina preferenser',
-      'Anpassa användarupplevelse',
-      'Språk- och tema-inställningar',
-      'AI-coach personalisering'
-    ]
-  },
-  {
-    id: 'analytics',
-    name: 'Prestanda & Analytics cookies',
-    description: 'Dessa cookies hjälper oss förstå hur du använder webbplatsen så vi kan förbättra den.',
+    id: 'analysis',
+    name: 'Analys & forskning – Förbättrar Mira',
+    description: 'Hjälp oss förstå mönster hos kvinnor med ADHD. Data är alltid anonymiserad.',
+    disabledNotice: 'Du kan använda Mira, men vi samlar inte in anonym data som förbättrar appen för dig och andra.',
     icon: <BarChart3 className="h-5 w-5" />,
     required: false,
     color: 'warning',
-    examples: ['_analytics_session', 'page_performance', 'feature_usage'],
+    examples: ['_analytics_session', 'usage_patterns', 'feature_effectiveness'],
     purposes: [
-      'Mäta webbplatsens prestanda',
-      'Förstå användningsmönster',
-      'Identifiera populära funktioner',
-      'Förbättra tjänsten baserat på data'
+      'Förstå ADHD-mönster hos kvinnor',
+      'Förbättra AI-coachens råd',
+      'Identifiera vilka funktioner som hjälper mest',
+      'Utveckla bättre ADHD-stöd'
+    ]
+  },
+  {
+    id: 'personalization',
+    name: 'Personlig coachning – Förbättrar Mira',
+    description: 'Bättre råd och tips anpassade till din vardag.',
+    disabledNotice: 'Mira blir mindre personlig. Aktivera för att få mer skräddarsydd hjälp.',
+    icon: <Settings className="h-5 w-5" />,
+    required: false,
+    color: 'info',
+    examples: ['coaching_preferences', 'personal_patterns', 'adaptive_responses'],
+    purposes: [
+      'Anpassa råd till din ADHD-typ',
+      'Kom ihåg vad som fungerar för dig',
+      'Förbättra coaching-kvalitet',
+      'Skräddarsydd ADHD-stöd'
     ]
   },
   {
     id: 'marketing',
-    name: 'Marknadsföring cookies',
-    description: 'Dessa cookies används för att visa relevanta annonser och mäta kampanjeffektivitet.',
+    name: 'Marknadsföring',
+    description: 'Gör att vi kan ge relevanta erbjudanden. Avstängt påverkar inte Mira som coach.',
     icon: <Target className="h-5 w-5" />,
     required: false,
-    color: 'accent', // Teal (färgblind-säker ersättning för lila)
+    color: 'accent',
     examples: ['marketing_id', 'campaign_tracking', 'conversion_pixel'],
     purposes: [
-      'Personaliserade annonser',
-      'Mäta reklameffektivitet',
-      'Förhindra upprepade annonser',
-      'Förbättra marknadsföring'
+      'Relevanta erbjudanden',
+      'Information om nya funktioner',
+      'ADHD-relaterat innehåll',
+      'Partnerskap med ADHD-organisationer'
     ]
   }
 ];
@@ -115,8 +118,8 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   const acceptAll = () => {
     const allAccepted: ConsentPreferences = {
       necessary: true,
-      functional: true,
-      analytics: true,
+      analysis: true,
+      personalization: true,
       marketing: true,
       timestamp: Date.now(),
       version: '1.0'
@@ -126,12 +129,12 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   };
 
   const rejectAll = () => {
-    // GDPR-kompatibel: Samla in functional som "nödvändigt" för app-funktionalitet
+    // GDPR-kompatibel: Endast strikt nödvändiga cookies
     const onlyNecessary: ConsentPreferences = {
       necessary: true,
-      functional: true, // Legitimt intresse för ADHD-app funktionalitet
-      analytics: false,
-      marketing: false,
+      analysis: false, // Explicit refusal
+      personalization: false, // Explicit refusal 
+      marketing: false, // Explicit refusal
       timestamp: Date.now(),
       version: '1.0'
     };
@@ -207,6 +210,15 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                         <p className="text-gray-100 text-sm leading-relaxed calm:text-gray-700">
                           {category.description}
                         </p>
+                        
+                        {/* Disabled notice when category is OFF */}
+                        {!preferences[category.id] && category.disabledNotice && (
+                          <div className="mt-3 p-3 bg-yellow-600/20 border border-yellow-500/30 rounded-md">
+                            <p className="text-yellow-200 text-sm calm:text-yellow-800">
+                              ⚠️ {category.disabledNotice}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                     

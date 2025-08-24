@@ -17,6 +17,8 @@ import {
   insertMedicationLogSchema,
   insertUserConsentSchema,
   insertConsentVersionSchema,
+  insertConsentSchema,
+  consents
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -482,7 +484,128 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // ===== CONSENT MANAGEMENT =====
+  // ===== GDPR/ePrivacy CONSENT MANAGEMENT =====
+  
+  /**
+   * Save/upsert user consent
+   * POST /api/consent
+   */
+  app.post("/api/consent", async (req, res) => {
+    try {
+      const body = insertConsentSchema.parse(req.body);
+      
+      // Validate required fields
+      if (!body.anonId && !body.userId) {
+        return res.status(400).json({ error: "Either userId or anonId is required" });
+      }
+
+      // Check for existing consent record
+      let existingConsent = null;
+      if (body.userId) {
+        const existing = await storage.getConsentByUserId(body.userId);
+        existingConsent = existing;
+      } else if (body.anonId) {
+        const existing = await storage.getConsentByAnonId(body.anonId);
+        existingConsent = existing;
+      }
+
+      let result;
+      if (existingConsent) {
+        // Update existing consent
+        result = await storage.updateConsent(existingConsent.id, {
+          ...body,
+          updatedAt: new Date()
+        });
+      } else {
+        // Create new consent record
+        result = await storage.createConsent(body);
+      }
+
+      res.json({ success: true, consent: result });
+    } catch (error) {
+      console.error("Error saving consent:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid request data", details: error.issues });
+      }
+      res.status(500).json({ error: "Failed to save consent" });
+    }
+  });
+
+  /**
+   * Get current user consent
+   * GET /api/consent
+   */
+  app.get("/api/consent", async (req, res) => {
+    try {
+      const { userId, anonId } = req.query;
+
+      if (!userId && !anonId) {
+        return res.status(400).json({ error: "Either userId or anonId query parameter is required" });
+      }
+
+      let consent = null;
+      if (userId) {
+        consent = await storage.getConsentByUserId(userId as string);
+      } else if (anonId) {
+        consent = await storage.getConsentByAnonId(anonId as string);
+      }
+
+      if (!consent) {
+        return res.status(404).json({ error: "No consent record found" });
+      }
+
+      res.json({ consent });
+    } catch (error) {
+      console.error("Error fetching consent:", error);
+      res.status(500).json({ error: "Failed to fetch consent" });
+    }
+  });
+
+  /**
+   * Revoke all non-essential consent
+   * POST /api/consent/revoke
+   */
+  app.post("/api/consent/revoke", async (req, res) => {
+    try {
+      const { userId, anonId } = req.body;
+
+      if (!userId && !anonId) {
+        return res.status(400).json({ error: "Either userId or anonId is required" });
+      }
+
+      // Find existing consent
+      let existingConsent = null;
+      if (userId) {
+        existingConsent = await storage.getConsentByUserId(userId);
+      } else {
+        existingConsent = await storage.getConsentByAnonId(anonId);
+      }
+
+      if (!existingConsent) {
+        return res.status(404).json({ error: "No consent record found to revoke" });
+      }
+
+      // Create revoked consent (only necessary remains true)
+      const revokedCategories = {
+        necessary: true,
+        analysis: false,
+        personalization: false,
+        marketing: false
+      };
+
+      const result = await storage.updateConsent(existingConsent.id, {
+        categories: revokedCategories,
+        updatedAt: new Date()
+      });
+
+      res.json({ success: true, consent: result });
+    } catch (error) {
+      console.error("Error revoking consent:", error);
+      res.status(500).json({ error: "Failed to revoke consent" });
+    }
+  });
+  
+  // ===== LEGACY CONSENT MANAGEMENT =====
   app.get("/api/consent/versions", async (req, res) => {
     try {
       const { type } = req.query;

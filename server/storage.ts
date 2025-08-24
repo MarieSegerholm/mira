@@ -32,6 +32,8 @@ import {
   type InsertConsentVersion,
   type ModerationReport,
   type UserRole,
+  type Consent,
+  type InsertConsent,
   users,
   chatMessages,
   userStats,
@@ -50,6 +52,7 @@ import {
   consentVersions,
   moderationReports,
   userRoles,
+  consents,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql, asc } from "drizzle-orm";
@@ -102,11 +105,17 @@ export interface IStorage {
   getMedicationLogs(userId: string, date?: string): Promise<MedicationLog[]>;
   createMedicationLog(userId: string, log: InsertMedicationLog): Promise<MedicationLog>;
 
-  // Consent management
+  // Consent management (legacy)
   getUserConsents(userId: string): Promise<UserConsent[]>;
   createUserConsent(userId: string, consent: InsertUserConsent): Promise<UserConsent>;
   getConsentVersions(type?: string): Promise<ConsentVersion[]>;
   createConsentVersion(version: InsertConsentVersion): Promise<ConsentVersion>;
+  
+  // GDPR/ePrivacy Consent operations
+  getConsentByUserId(userId: string): Promise<Consent | null>;
+  getConsentByAnonId(anonId: string): Promise<Consent | null>;
+  createConsent(data: InsertConsent): Promise<Consent>;
+  updateConsent(id: string, updates: Partial<Consent>): Promise<Consent | null>;
 
   // Moderation
   getModerationReports(status?: string): Promise<ModerationReport[]>;
@@ -501,6 +510,44 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(userRoles)
       .where(and(eq(userRoles.userId, userId), sql`${userRoles.revokedAt} IS NULL`));
+  }
+
+  // GDPR/ePrivacy Consent operations
+  async getConsentByUserId(userId: string): Promise<Consent | null> {
+    const [consent] = await db
+      .select()
+      .from(consents)
+      .where(eq(consents.userId, userId))
+      .orderBy(desc(consents.createdAt))
+      .limit(1);
+    return consent || null;
+  }
+
+  async getConsentByAnonId(anonId: string): Promise<Consent | null> {
+    const [consent] = await db
+      .select()
+      .from(consents)
+      .where(eq(consents.anonId, anonId))
+      .orderBy(desc(consents.createdAt))
+      .limit(1);
+    return consent || null;
+  }
+
+  async createConsent(data: InsertConsent): Promise<Consent> {
+    const [consent] = await db
+      .insert(consents)
+      .values(data)
+      .returning();
+    return consent;
+  }
+
+  async updateConsent(id: string, updates: Partial<Consent>): Promise<Consent | null> {
+    const [consent] = await db
+      .update(consents)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(consents.id, id))
+      .returning();
+    return consent || null;
   }
 }
 
