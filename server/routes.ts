@@ -122,6 +122,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Login endpoint - demo version
+  app.post("/api/auth/login", async (req, res) => {
+    try {
+      const { email, password } = req.body;
+      
+      if (!email || !password) {
+        return res.status(400).json({ 
+          error: "E-post och lösenord krävs" 
+        });
+      }
+      
+      // For demo - always return success with mock user data
+      // In production, this would verify credentials against database
+      console.log('Demo login attempt:', email);
+      
+      res.json({
+        id: "demo-user-id",
+        email: email,
+        name: email.split('@')[0],
+        message: "Inloggning framgångsrik"
+      });
+    } catch (error) {
+      console.error('Login error:', error);
+      res.status(400).json({ error: "Inloggning misslyckades" });
+    }
+  });
+
   // User consents API - for GDPR compliance
   app.post("/api/user/consents", async (req, res) => {
     try {
