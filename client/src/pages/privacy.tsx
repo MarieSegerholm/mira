@@ -1,4 +1,5 @@
 import Layout from "@/components/Layout";
+import { COMPANY } from "@/config/company";
 
 export default function Privacy() {
   return (
@@ -14,11 +15,9 @@ export default function Privacy() {
             <section>
               <h2 className="text-xl font-semibold mb-4 text-white">1. Personuppgiftsansvarig</h2>
               <div className="bg-accent/10 p-4 rounded-lg">
-                <p><strong>FokusNu AB</strong></p>
-                <p>Org.nr: [Organisationsnummer]</p>
-                <p>Adress: [Adress]</p>
+                <p><strong>{COMPANY.legalText} är personuppgiftsansvarig för behandling av dina personuppgifter i tjänsten FokusNu.se.</strong></p>
                 <p>E-post: privacy@fokusnu.se</p>
-                <p>Telefon: [Telefonnummer]</p>
+                <p>Dataskyddsombud: dpo@fokusnu.se</p>
               </div>
             </section>
 

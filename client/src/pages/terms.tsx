@@ -1,4 +1,5 @@
 import Layout from "@/components/Layout";
+import { COMPANY } from "@/config/company";
 
 export default function Terms() {
   return (
@@ -13,6 +14,9 @@ export default function Terms() {
           <div className="space-y-8 text-gray-200">
             <section>
               <h2 className="text-xl font-semibold mb-4 text-white">1. Accepterande av villkor</h2>
+              <p className="mb-4">
+                Dessa villkor gäller för användning av FokusNu.se, som tillhandahålls av {COMPANY.name}, Org.nr {COMPANY.orgnr}, med säte på {COMPANY.address}, {COMPANY.zip} {COMPANY.city}, Sverige.
+              </p>
               <p>
                 Genom att använda FokusNu Mira accepterar du dessa användarvillkor i sin helhet. 
                 Om du inte accepterar villkoren ska du inte använda tjänsten. Dessa villkor 
@@ -321,10 +325,10 @@ export default function Terms() {
                 
                 <div className="mt-4 pt-4 border-t border-accent/20">
                   <p className="text-sm">
-                    <strong>FokusNu AB</strong><br/>
-                    Org.nr: [Organisationsnummer]<br/>
-                    [Adress]<br/>
-                    [Postnummer] [Stad]
+                    <strong>{COMPANY.name}</strong><br/>
+                    Org.nr: {COMPANY.orgnr}<br/>
+                    {COMPANY.address}<br/>
+                    {COMPANY.zip} {COMPANY.city}
                   </p>
                 </div>
               </div>

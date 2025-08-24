@@ -6,6 +6,7 @@ import { loadTheme, saveTheme, applyTheme, type Theme } from "@/lib/themeManager
 import { Memory } from "@/lib/memory";
 import { CookieSettings } from "@/components/CookieSettings";
 import type { ConsentPreferences } from "@/components/CookieBanner";
+import { COMPANY } from "@/config/company";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -328,6 +329,18 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
       )}
 
       {children}
+      
+      {/* Footer */}
+      <footer className="bg-black bg-opacity-30 border-t border-white border-opacity-20 py-6 mt-8">
+        <div className="container mx-auto px-4 text-center">
+          <p className="text-sm text-gray-300 mb-2">
+            © {new Date().getFullYear()} FokusNu.se · Drivs av {COMPANY.name}
+          </p>
+          <p className="text-xs text-gray-400">
+            Org.nr: {COMPANY.orgnr} · {COMPANY.address}, {COMPANY.zip} {COMPANY.city}
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }

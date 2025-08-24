@@ -1,4 +1,5 @@
 import Layout from "@/components/Layout";
+import { COMPANY } from "@/config/company";
 
 export default function CookiePolicy() {
   return (
@@ -276,6 +277,11 @@ export default function CookiePolicy() {
             </section>
 
             <section>
+              <h2 className="text-xl font-semibold mb-4 text-white">Personuppgiftsansvarig</h2>
+              <div className="bg-accent/10 p-4 rounded-lg mb-6">
+                <p><strong>{COMPANY.legalText} är personuppgiftsansvarig för behandling av dina personuppgifter i tjänsten FokusNu.se.</strong></p>
+              </div>
+              
               <h2 className="text-xl font-semibold mb-4 text-white">Kontaktinformation</h2>
               <div className="bg-panel/50 p-4 rounded-lg">
                 <p className="mb-2">För frågor om vår cookie-användning:</p>
