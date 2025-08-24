@@ -88,10 +88,10 @@ export default function MiraTabs({ tabs, defaultTab, onTabChange, className = ""
             aria-controls={`tabpanel-${tab.id}`}
             data-tab-id={tab.id}
             tabIndex={activeTab === tab.id ? 0 : -1}
-            className={`px-4 py-3 rounded-lg font-semibold text-base min-h-[44px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1D4ED8] focus:ring-offset-2 focus:ring-offset-transparent border-b-2 ${
+            className={`px-4 py-3 rounded-lg font-semibold text-base min-h-[44px] transition-colors focus:outline-none focus:outline-2 focus:outline-offset-2 focus:outline-[#1D4ED8] border-b-2 data-[calm]:focus:outline-[#2563EB] ${
               activeTab === tab.id
-                ? "bg-white text-[#111827] border-[#1D4ED8] shadow-sm data-[calm]:bg-[#F9FAFB] data-[calm]:text-[#111827] data-[calm]:border-[#1D4ED8]"
-                : "text-[#E5E7EB] hover:text-white hover:bg-[#374151] hover:bg-opacity-80 border-transparent data-[calm]:text-[#6B7280] data-[calm]:hover:text-[#111827] data-[calm]:hover:bg-[#F3F4F6]"
+                ? "bg-white text-[#111827] border-[#1D4ED8] shadow-sm data-[calm]:bg-[#EDE9FE] data-[calm]:text-[#4C1D95] data-[calm]:border-[#4C1D95]"
+                : "text-[#E5E7EB] hover:text-white hover:bg-[#374151] hover:bg-opacity-80 border-transparent data-[calm]:text-[#374151] data-[calm]:hover:text-[#111827] data-[calm]:hover:bg-[#F3F4F6]"
             }`}
             onClick={() => handleTabChange(tab.id)}
             onKeyDown={(e) => handleKeyDown(e, tab.id)}

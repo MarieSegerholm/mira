@@ -17,12 +17,14 @@ export function saveTheme(theme: Theme): void {
 export function applyTheme(theme: Theme): void {
   if (typeof window === 'undefined') return;
   
-  const root = document.documentElement;
+  const html = document.documentElement;
   
   if (theme === 'calm') {
-    root.classList.add('calm');
+    html.setAttribute('data-calm', 'true');
+    html.classList.add('calm'); // Keep for backward compatibility
   } else {
-    root.classList.remove('calm');
+    html.removeAttribute('data-calm');
+    html.classList.remove('calm');
   }
 }
 

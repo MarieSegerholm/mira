@@ -16,7 +16,7 @@
   --warning: #fbbf24;
   --danger: #f87171;
 
-  /* Shadcn mapping to new system */
+  /* Shadcn mapping to dark theme system */
   --background: var(--bg);
   --foreground: var(--ink);
   --card: var(--panel);
@@ -60,19 +60,39 @@
   --cycle-luteal: hsl(258, 65%, 60%);
 }
 
-/* Lugnt läge (Calm Theme) - WCAG AA Light Theme */
-.calm {
-  /* WCAG AA Compliant Calm Theme (Light) */
-  --bg: #f8fafc;
-  --panel: #ffffff;
-  --ink: #0f172a;
-  --muted: #475569;
-  --accent: #0e7490;
-  --focus: #7c3aed;
+/* Lugnt läge (Calm Theme) - WCAG AA Light Theme with Specific Accessible Palette */
+.calm,
+[data-calm] {
+  /* WCAG AA Compliant Calm Mode - Specific Palette */
+  --bg: #FDFBFE;           /* Lavender off-white */
+  --panel: #F3E8FF;        /* Light lavender */
+  --secondary-bg: #E0F2FE; /* Soft baby blue */
+  --ink: #1E1B4B;          /* Indigo-900 primary text */
+  --muted: #374151;        /* Gray-700 secondary text */
+  --subtle: #6B7280;       /* Gray-500 muted labels */
+  --accent: #86EFAC;       /* Calm green for primary buttons */
+  --focus: #2563EB;        /* Blue focus ring */
   --success: #047857;
   --info: #0284c7;
   --warning: #b45309;
   --danger: #dc2626;
+  
+  /* Shadcn variable updates for calm mode */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --card: var(--panel);
+  --card-foreground: var(--ink);
+  --popover: var(--panel);
+  --popover-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: #064E3B;
+  --secondary: var(--secondary-bg);
+  --secondary-foreground: var(--ink);
+  --muted: var(--panel);
+  --muted-foreground: var(--muted);
+  --border: #D1D5DB;
+  --input: #FFFFFF;
+  --ring: var(--focus);
 
   /* Shadcn mapping */
   --background: var(--bg);
@@ -450,3 +470,18 @@
 .bg-fokus-pink\/10 { background-color: hsl(from var(--fokus-pink) h s l / 0.1); }
 .bg-fokus-purple\/10 { background-color: hsl(from var(--fokus-purple) h s l / 0.1); }
 .bg-fokus-yellow\/10 { background-color: hsl(from var(--fokus-yellow) h s l / 0.1); }
+
+/* Calm mode global styling with data-calm attribute */
+[data-calm] {
+  color: #1E1B4B !important; /* Indigo-900 primary text */
+}
+
+[data-calm] body,
+[data-calm] .gradient-bg {
+  background: #FDFBFE !important; /* Lavender off-white main background */
+}
+
+[data-calm] .glass-card {
+  background: rgba(243, 232, 255, 0.8) !important; /* Light lavender with transparency */
+  border-color: rgba(209, 213, 219, 0.5) !important;
+}
