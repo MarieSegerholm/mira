@@ -66,12 +66,21 @@ export default function LoginPage() {
       );
 
       if (response.ok) {
-        const userData = await response.json();
+        let userData;
+        try {
+          userData = await response.json();
+        } catch (parseError) {
+          // If JSON parsing fails, create default user data
+          userData = {
+            name: formData.email.split('@')[0],
+            email: formData.email
+          };
+        }
         
         // Store user data
         localStorage.setItem('user_profile', JSON.stringify({
           name: userData.name || formData.email.split('@')[0],
-          primaryGoal: userData.primaryGoal || 'focus',
+          primaryGoal: userData.primaryGoal || 'routine',
           adhdType: userData.adhdType || 'combined'
         }));
         
@@ -86,8 +95,8 @@ export default function LoginPage() {
         // Navigate to dashboard
         setLocation('/dashboard');
       } else {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Inloggning misslyckades');
+        // Handle non-OK responses
+        throw new Error('Inloggning misslyckades');
       }
     } catch (error) {
       console.error('Login error:', error);
