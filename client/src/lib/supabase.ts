@@ -14,4 +14,17 @@ console.log('Supabase config:', {
   hasKey: !!supabaseAnonKey
 });
 
+// Test basic connectivity after export
+setTimeout(() => {
+  supabase.auth.getSession().then(({ data, error }) => {
+    if (error) {
+      console.error('❌ Supabase connection test failed:', error);
+    } else {
+      console.log('✅ Supabase connection test successful');
+    }
+  }).catch((err) => {
+    console.error('❌ Supabase connection test error:', err);
+  });
+}, 1000);
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
