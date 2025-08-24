@@ -10,10 +10,5 @@
 
 /// <reference types="cypress" />
 
-Cypress.Commands.add('clearLocalStorage', (key?: string) => {
-  if (key) {
-    window.localStorage.removeItem(key);
-  } else {
-    window.localStorage.clear();
-  }
-});
+// Custom commands can be added here
+// Note: clearLocalStorage is already a built-in Cypress command

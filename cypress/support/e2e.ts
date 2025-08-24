@@ -21,14 +21,4 @@ import './commands'
 
 /// <reference types="cypress" />
 
-declare global {
-  namespace Cypress {
-    interface Chainable {
-      /**
-       * Custom command to clear localStorage
-       * @example cy.clearLocalStorage('mira_consent')
-       */
-      clearLocalStorage(key?: string): Chainable<void>
-    }
-  }
-}
+// Global declarations can be added here if needed
