@@ -131,77 +131,54 @@ export function CookieBanner() {
     <>
       {isVisible && (
         <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
-          <Card className="mx-auto max-w-4xl bg-gray-800 border border-gray-600 shadow-lg calm:bg-gray-50 calm:border-gray-400">
+          <Card className="mx-auto max-w-6xl bg-white border border-gray-300 shadow-lg calm:bg-white calm:border-gray-300">
             <div className="p-6">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0">
-                  <Cookie className="h-6 w-6 text-gray-400 calm:text-gray-600" />
+              <div className="flex items-center justify-between gap-8">
+                {/* Logga till vänster */}
+                <div className="flex items-center gap-3 flex-shrink-0">
+                  <div className="text-2xl font-bold text-blue-600">
+                    🦋 FokusNu
+                  </div>
                 </div>
                 
-                <div className="flex-1 space-y-4">
-                  <div>
-                    <h3 className="text-lg font-medium text-gray-100 mb-2 calm:text-gray-700">
-                      Cookies
-                    </h3>
-                    <p className="text-gray-300 text-sm calm:text-gray-600">
-                      Vi använder cookies för funktionalitet och förbättringar.
-                    </p>
-                  </div>
-
-
-                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                    <Button
-                      onClick={acceptAll}
-                      className="bg-gray-700 hover:bg-gray-600 text-gray-100 px-6 py-2 calm:bg-gray-200 calm:hover:bg-gray-300 calm:text-gray-800"
-                      data-testid="button-accept-all-cookies"
-                    >
-                      Acceptera alla
-                    </Button>
-                    
-                    <div className="flex gap-2">
-                      <Button
-                        onClick={acceptNecessaryOnly}
-                        variant="outline"
-                        size="sm"
-                        className="border-gray-500 text-gray-300 hover:bg-gray-700 text-sm calm:border-gray-400 calm:text-gray-600 calm:hover:bg-gray-100"
-                        data-testid="button-accept-necessary-cookies"
-                      >
-                        Avböj
-                      </Button>
-                      
-                      <Button
-                        onClick={() => setShowSettings(true)}
-                        variant="ghost"
-                        size="sm"
-                        className="text-gray-400 hover:text-gray-200 text-sm calm:text-gray-500 calm:hover:text-gray-700"
-                        data-testid="button-cookie-settings"
-                      >
-                        Inställningar
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="text-xs text-gray-300 calm:text-gray-600">
-                    Läs mer i vår{" "}
-                    <a href="/cookie-policy" className="text-blue-300 hover:underline calm:text-blue-700">
-                      Cookie Policy
-                    </a>{" "}
-                    och{" "}
-                    <a href="/privacy" className="text-blue-300 hover:underline calm:text-blue-700">
-                      Integritetspolicy
-                    </a>
-                  </div>
+                {/* Text i mitten */}
+                <div className="flex-1 max-w-md">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                    This website uses cookies
+                  </h3>
+                  <p className="text-gray-600 text-sm leading-relaxed">
+                    Vi använder cookies för att personalisera innehåll och annonser, tillhandahålla funktioner för sociala medier och analysera vår trafik.
+                  </p>
                 </div>
 
-                <Button
-                  onClick={() => setIsVisible(false)}
-                  variant="ghost"
-                  size="sm"
-                  className="text-gray-300 hover:text-gray-100 calm:text-gray-600 calm:hover:text-gray-800"
-                  data-testid="button-close-banner"
-                >
-                  <X className="h-4 w-4" />
-                </Button>
+                {/* Knappar till höger */}
+                <div className="flex gap-3 flex-shrink-0">
+                  <Button
+                    onClick={acceptNecessaryOnly}
+                    variant="outline"
+                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium"
+                    data-testid="button-accept-necessary-cookies"
+                  >
+                    Deny
+                  </Button>
+                  
+                  <Button
+                    onClick={() => setShowSettings(true)}
+                    variant="outline"
+                    className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2 font-medium"
+                    data-testid="button-cookie-settings"
+                  >
+                    Customize
+                  </Button>
+                  
+                  <Button
+                    onClick={acceptAll}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-2 font-medium"
+                    data-testid="button-accept-all-cookies"
+                  >
+                    Allow all
+                  </Button>
+                </div>
               </div>
             </div>
           </Card>
