@@ -128,48 +128,49 @@
   --cycle-luteal: hsl(258, 50%, 40%);
 }
 
-/* Apply calm theme to gradients - mjuka pastellfärger */
+/* Apply calm theme to gradients - rosa-lila-blå som i bilden */
 .calm .gradient-bg {
-  background: linear-gradient(135deg, hsl(328, 40%, 95%) 0%, hsl(258, 30%, 96%) 30%, hsl(217, 35%, 97%) 70%, hsl(174, 40%, 96%) 100%);
-  color: hsl(222, 40%, 25%);
+  background: linear-gradient(135deg, hsl(320, 100%, 50%) 0%, hsl(290, 80%, 60%) 30%, hsl(260, 70%, 65%) 60%, hsl(200, 80%, 70%) 100%);
+  color: white;
 }
 
 .calm .glass-card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(174, 213, 229, 0.4);
-  color: hsl(222, 40%, 25%);
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: white;
 }
 
 /* Tema-knapp ska vara synlig i lugnt läge */
 .calm button {
-  border: 1px solid rgba(174, 213, 229, 0.6) !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  color: hsl(222, 60%, 15%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
   font-weight: 600 !important;
-  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
 }
 
 .calm button:hover {
-  background: rgba(255, 255, 255, 0.95) !important;
-  border-color: rgba(174, 213, 229, 0.8) !important;
-  color: hsl(222, 70%, 10%) !important;
+  background: rgba(255, 255, 255, 0.3) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
+  color: white !important;
 }
 
 /* Ensure WCAG AA contrast for headings and important text */
 .calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
-  color: hsl(222, 84%, 5%);
+  color: white;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
-.calm .text-fokus-pink { color: hsl(328, 45%, 40%); }
-.calm .text-fokus-purple { color: hsl(258, 45%, 35%); }
-.calm .text-fokus-blue { color: hsl(217, 50%, 35%); }
-.calm .text-fokus-yellow { color: hsl(48, 60%, 35%); }
+.calm .text-fokus-pink { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.calm .text-fokus-purple { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.calm .text-fokus-blue { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+.calm .text-fokus-yellow { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 
-.calm .bg-fokus-pink { background-color: hsl(328, 45%, 60%); }
-.calm .bg-fokus-purple { background-color: hsl(258, 45%, 55%); }
-.calm .bg-fokus-blue { background-color: hsl(217, 50%, 50%); }
-.calm .bg-fokus-yellow { background-color: hsl(48, 60%, 45%); }
+.calm .bg-fokus-pink { background-color: rgba(255, 255, 255, 0.2); }
+.calm .bg-fokus-purple { background-color: rgba(255, 255, 255, 0.2); }
+.calm .bg-fokus-blue { background-color: rgba(255, 255, 255, 0.2); }
+.calm .bg-fokus-yellow { background-color: rgba(255, 255, 255, 0.2); }
 
 /* Button styling for calm theme */
 .calm button {
@@ -264,17 +265,19 @@
     color: #1f2937;
   }
 
-  /* Chat-bubblor i lugnt läge - mjukare färger */
+  /* Chat-bubblor i lugnt läge - anpassat till rosa-lila-blå tema */
   .calm .chat-bubble-user {
-    background: rgba(255, 236, 179, 0.9);
-    border: 1px solid rgba(250, 204, 21, 0.4);
-    color: hsl(48, 60%, 25%);
+    background: rgba(255, 255, 255, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   }
   
   .calm .chat-bubble-mira {
-    background: rgba(240, 249, 255, 0.9);
-    border: 1px solid rgba(174, 213, 229, 0.4);
-    color: hsl(222, 40%, 25%);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: white;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
   }
   
   .cycle-day {
