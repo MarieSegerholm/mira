@@ -77,7 +77,7 @@ const COOKIE_CATEGORIES: CookieCategory[] = [
     description: 'Dessa cookies används för att visa relevanta annonser och mäta kampanjeffektivitet.',
     icon: <Target className="h-5 w-5" />,
     required: false,
-    color: 'accent',
+    color: 'accent', // Teal (färgblind-säker ersättning för lila)
     examples: ['marketing_id', 'campaign_tracking', 'conversion_pixel'],
     purposes: [
       'Personaliserade annonser',
@@ -140,12 +140,13 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   };
 
   const getColorClasses = (color: string) => {
+    // WCAG AA + FÄRGBLIND-SÄKRA FÄRGER (protanoper, deuteranoper, tritanoper)
     switch (color) {
-      case 'success': return 'border-green-400 bg-green-900/30 text-green-200 calm:border-green-600 calm:bg-green-50 calm:text-green-800';
-      case 'info': return 'border-blue-400 bg-blue-900/30 text-blue-200 calm:border-blue-600 calm:bg-blue-50 calm:text-blue-800';
-      case 'warning': return 'border-orange-400 bg-orange-900/30 text-orange-200 calm:border-orange-600 calm:bg-orange-50 calm:text-orange-800';
-      case 'accent': return 'border-purple-400 bg-purple-900/30 text-purple-200 calm:border-purple-600 calm:bg-purple-50 calm:text-purple-800';
-      default: return 'border-gray-500 bg-gray-800/50 text-gray-100 calm:border-gray-400 calm:bg-gray-50 calm:text-gray-800';
+      case 'success': return 'border-green-400 bg-green-800/40 text-green-100 calm:border-green-700 calm:bg-green-100 calm:text-green-900';
+      case 'info': return 'border-blue-400 bg-blue-800/40 text-blue-100 calm:border-blue-700 calm:bg-blue-100 calm:text-blue-900';
+      case 'warning': return 'border-orange-400 bg-orange-800/40 text-orange-100 calm:border-orange-700 calm:bg-orange-100 calm:text-orange-900';
+      case 'accent': return 'border-teal-400 bg-teal-800/40 text-teal-100 calm:border-teal-700 calm:bg-teal-100 calm:text-teal-900';
+      default: return 'border-gray-400 bg-gray-800/40 text-gray-100 calm:border-gray-600 calm:bg-gray-100 calm:text-gray-900';
     }
   };
 
@@ -160,7 +161,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
             </DialogTitle>
           </div>
           <DialogDescription className="text-gray-100 text-sm calm:text-gray-700">
-            ⚠️ <span className="text-yellow-400 font-medium calm:text-yellow-700">OBS!</span> Om du stänger av cookies kan din upplevelse påverkas negativt. 
+            ⚠️ <span className="text-orange-300 font-medium calm:text-orange-800">OBS!</span> Om du stänger av cookies kan din upplevelse påverkas negativt. 
             Vi rekommenderar starkt att acceptera alla för bäst funktionalitet.
           </DialogDescription>
         </DialogHeader>
@@ -263,14 +264,14 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Additional Info */}
-          <div className="bg-orange-900/30 border border-orange-400 p-4 rounded-lg calm:bg-orange-50 calm:border-orange-500">
-            <h4 className="font-medium text-orange-300 mb-2 calm:text-orange-800">⚠️ Vad påverkas om du stänger av cookies:</h4>
+          <div className="bg-orange-800/40 border border-orange-400 p-4 rounded-lg calm:bg-orange-100 calm:border-orange-600">
+            <h4 className="font-medium text-orange-200 mb-2 calm:text-orange-900">⚠️ Vad påverkas om du stänger av cookies:</h4>
             <ul className="text-sm text-gray-100 space-y-2 calm:text-gray-800">
-              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Personliga rekommendationer</span> - Du får generiska tips istället för skräddarsydda</li>
-              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Framstegsspårning</span> - Dina framsteg sparas inte mellan sessioner</li>
-              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Adaptiv coaching</span> - Mira kan inte lära sig dina preferenser</li>
-              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Optimerad prestanda</span> - Längre laddningstider och sämre prestanda</li>
-              <li>• <span className="text-blue-400 font-bold calm:text-blue-700">Rekommendation:</span> <strong>Acceptera alla för bäst upplevelse</strong></li>
+              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Personliga rekommendationer</span> - Du får generiska tips istället för skräddarsydda</li>
+              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Framstegsspårning</span> - Dina framsteg sparas inte mellan sessioner</li>
+              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Adaptiv coaching</span> - Mira kan inte lära sig dina preferenser</li>
+              <li>• <span className="text-orange-200 font-medium calm:text-orange-800">Optimerad prestanda</span> - Längre laddningstider och sämre prestanda</li>
+              <li>• <span className="text-blue-300 font-bold calm:text-blue-800">Rekommendation:</span> <strong>Acceptera alla för bäst upplevelse</strong></li>
             </ul>
           </div>
 
@@ -294,13 +295,13 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Footer Links */}
-          <div className="text-center text-sm text-gray-300 pt-4 border-t border-gray-600 calm:border-gray-300 calm:text-gray-600">
+          <div className="text-center text-sm text-gray-200 pt-4 border-t border-gray-600 calm:border-gray-300 calm:text-gray-600">
             Läs mer: {" "}
-            <a href="/cookie-policy" className="text-blue-400 hover:underline calm:text-blue-600">
+            <a href="/cookie-policy" className="text-blue-300 hover:underline calm:text-blue-700">
               Cookie Policy
             </a>
             {" • "}
-            <a href="/privacy" className="text-blue-400 hover:underline calm:text-blue-600">
+            <a href="/privacy" className="text-blue-300 hover:underline calm:text-blue-700">
               Integritetspolicy
             </a>
           </div>

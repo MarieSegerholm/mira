@@ -187,13 +187,13 @@ export function CookieBanner() {
                     </div>
                   </div>
 
-                  <div className="text-xs text-gray-400 calm:text-gray-600">
+                  <div className="text-xs text-gray-300 calm:text-gray-600">
                     Läs mer i vår{" "}
-                    <a href="/cookie-policy" className="text-blue-400 hover:underline calm:text-blue-600">
+                    <a href="/cookie-policy" className="text-blue-300 hover:underline calm:text-blue-700">
                       Cookie Policy
                     </a>{" "}
                     och{" "}
-                    <a href="/privacy" className="text-blue-400 hover:underline calm:text-blue-600">
+                    <a href="/privacy" className="text-blue-300 hover:underline calm:text-blue-700">
                       Integritetspolicy
                     </a>
                   </div>
