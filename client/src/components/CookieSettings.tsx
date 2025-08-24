@@ -96,14 +96,14 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   }, [currentConsent]);
 
   const updatePreference = (category: keyof Omit<ConsentPreferences, 'timestamp' | 'version'>, value: boolean) => {
-    console.log(`Updating ${category} to ${value}`);
+    console.log(`🔄 Updating ${category} to ${value}`);
     setPreferences(prev => {
       const updated = {
         ...prev,
         [category]: value,
         timestamp: Date.now() // Update timestamp when preferences change
       };
-      console.log('Updated preferences:', updated);
+      console.log('🔄 Updated preferences:', updated);
       return updated;
     });
   };
@@ -150,25 +150,25 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-panel backdrop-blur-lg border-2 border-gray-500 shadow-2xl cookie-settings-dialog">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-card backdrop-blur-lg border-2 border-border shadow-2xl">
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
-            <Cookie className="h-6 w-6 text-accent" />
-            <DialogTitle className="text-xl text-white">
+            <Cookie className="h-6 w-6 text-primary" />
+            <DialogTitle className="text-xl text-foreground">
               Cookie-inställningar
             </DialogTitle>
           </div>
-          <DialogDescription className="text-white/90 text-sm">
+          <DialogDescription className="text-muted-foreground text-sm">
             Hantera dina cookie-preferenser för en personlig upplevelse som respekterar din integritet.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 mt-6">
           {/* Quick Actions */}
-          <div className="flex flex-wrap gap-3 p-4 bg-accent/5 rounded-lg border border-accent/20">
+          <div className="flex flex-wrap gap-3 p-4 bg-muted rounded-lg border border-border">
             <Button
               onClick={acceptAll}
-              className="bg-accent hover:bg-accent/80"
+              className="bg-primary hover:bg-primary/80"
               data-testid="button-accept-all-detailed"
             >
               Acceptera alla

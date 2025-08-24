@@ -98,7 +98,7 @@ export function CookieBanner() {
   };
 
   const acceptAll = () => {
-    console.log('Acceptera alla clicked!');
+    console.log('🟢 Acceptera alla clicked!');
     const allAccepted = {
       necessary: true,
       functional: true,
@@ -107,7 +107,7 @@ export function CookieBanner() {
       timestamp: Date.now(),
       version: '1.0'
     };
-    console.log('Saving consent:', allAccepted);
+    console.log('🟢 Saving consent:', allAccepted);
     saveConsent(allAccepted);
   };
 
@@ -130,7 +130,7 @@ export function CookieBanner() {
     <>
       {isVisible && (
         <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
-          <Card className="mx-auto max-w-4xl bg-panel backdrop-blur-lg border-2 border-gray-500 shadow-2xl cookie-banner-card">
+          <Card className="mx-auto max-w-4xl bg-card backdrop-blur-lg border-2 border-border shadow-2xl">
             <div className="p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
@@ -139,10 +139,10 @@ export function CookieBanner() {
                 
                 <div className="flex-1 space-y-4">
                   <div>
-                    <h3 className="text-lg font-semibold text-white mb-2">
+                    <h3 className="text-lg font-semibold text-foreground mb-2">
                       🍪 Vi använder cookies för en bättre upplevelse
                     </h3>
-                    <p className="text-white/90 text-sm leading-relaxed">
+                    <p className="text-muted-foreground text-sm leading-relaxed">
                       Vi använder cookies och liknande teknologier för att förbättra din upplevelse, 
                       tillhandahålla personliga funktioner och analysera användning. Vissa cookies 
                       är nödvändiga för att webbplatsen ska fungera.
@@ -153,13 +153,13 @@ export function CookieBanner() {
                     <Badge variant="secondary" className="bg-success/20 text-success border-success/30">
                       🔒 Nödvändiga
                     </Badge>
-                    <Badge variant="outline" className="border-info/30 text-info">
+                    <Badge variant="outline" className="border-primary/30 text-primary">
                       ⚙️ Funktionella
                     </Badge>
-                    <Badge variant="outline" className="border-warning/30 text-warning">
+                    <Badge variant="outline" className="border-primary/30 text-primary">
                       📊 Analytics
                     </Badge>
-                    <Badge variant="outline" className="border-accent/30 text-accent">
+                    <Badge variant="outline" className="border-primary/30 text-primary">
                       🎯 Marknadsföring
                     </Badge>
                   </div>
@@ -167,7 +167,7 @@ export function CookieBanner() {
                   <div className="flex flex-wrap gap-3 pt-2">
                     <Button
                       onClick={acceptAll}
-                      className="bg-accent hover:bg-accent/80"
+                      className="bg-primary hover:bg-primary/80"
                       data-testid="button-accept-all-cookies"
                     >
                       Acceptera alla
@@ -176,7 +176,7 @@ export function CookieBanner() {
                     <Button
                       onClick={acceptNecessaryOnly}
                       variant="outline"
-                      className="border-gray-600 hover:bg-panel/50"
+                      className="border-border hover:bg-muted"
                       data-testid="button-accept-necessary-cookies"
                     >
                       Endast nödvändiga
@@ -185,7 +185,7 @@ export function CookieBanner() {
                     <Button
                       onClick={() => setShowSettings(true)}
                       variant="ghost"
-                      className="text-gray-300 hover:text-white"
+                      className="text-muted-foreground hover:text-foreground"
                       data-testid="button-cookie-settings"
                     >
                       <Settings className="h-4 w-4 mr-2" />
@@ -193,13 +193,13 @@ export function CookieBanner() {
                     </Button>
                   </div>
 
-                  <div className="text-xs text-gray-400">
+                  <div className="text-xs text-muted-foreground">
                     Läs mer i vår{" "}
-                    <a href="/cookie-policy" className="text-accent hover:underline">
+                    <a href="/cookie-policy" className="text-primary hover:underline">
                       Cookie Policy
                     </a>{" "}
                     och{" "}
-                    <a href="/privacy" className="text-accent hover:underline">
+                    <a href="/privacy" className="text-primary hover:underline">
                       Integritetspolicy
                     </a>
                   </div>
@@ -209,7 +209,7 @@ export function CookieBanner() {
                   onClick={() => setIsVisible(false)}
                   variant="ghost"
                   size="sm"
-                  className="text-gray-400 hover:text-white"
+                  className="text-muted-foreground hover:text-foreground"
                   data-testid="button-close-banner"
                 >
                   <X className="h-4 w-4" />
