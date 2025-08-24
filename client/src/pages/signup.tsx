@@ -17,6 +17,7 @@ interface SignupFormData {
 }
 
 export default function SignupPage() {
+  console.log('🚀 SignupPage rendered!');
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [formData, setFormData] = useState<SignupFormData>({
