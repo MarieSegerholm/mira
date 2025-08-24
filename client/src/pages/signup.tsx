@@ -17,7 +17,6 @@ interface SignupFormData {
 }
 
 export default function SignupPage() {
-  console.log('🚀 SignupPage rendered!');
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [formData, setFormData] = useState<SignupFormData>({
@@ -106,6 +105,27 @@ export default function SignupPage() {
 
     try {
       console.log('Attempting Supabase signup:', { email: formData.email });
+      
+      // Direct API test to diagnose the issue
+      console.log('Testing direct fetch to Supabase...');
+      try {
+        const directTest = await fetch(`https://ngvtctfftrzxbdylemw.supabase.co/auth/v1/signup`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({
+            email: formData.email,
+            password: formData.password
+          })
+        });
+        console.log('Direct fetch result:', directTest.status, directTest.statusText);
+        const directResult = await directTest.text();
+        console.log('Direct fetch response:', directResult);
+      } catch (directError) {
+        console.error('Direct fetch failed:', directError);
+      }
       
       const { data, error } = await supabase.auth.signUp({
         email: formData.email,
