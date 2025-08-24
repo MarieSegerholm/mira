@@ -11,7 +11,7 @@ export default function SupabaseTest() {
       console.log("Testing Supabase connection...");
       
       // Test basic connection
-      const { data, error } = await supabase.auth.getSession();
+      const { error } = await supabase.auth.getSession();
       
       if (error) {
         setTestResult(`Anslutningsfel: ${error.message}`);
