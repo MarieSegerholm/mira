@@ -110,6 +110,7 @@ export default function CyclePage() {
       // For now, create a basic cycle data structure 
       // This would need to be expanded for full daily tracking
       const cycleDataToSave = {
+        id: `cycle-${Date.now()}`,
         userId: 'current-user',
         lastPeriodStart: currentEntry.date,
         cycleLength: 28,
@@ -120,7 +121,7 @@ export default function CyclePage() {
         adhdSymptoms: { [currentEntry.date]: currentEntry.focus },
         customSymptoms: {},
         predictions: {},
-        lastUpdated: new Date().toISOString()
+        lastUpdated: new Date()
       };
       
       await saveCycleData(cycleDataToSave);

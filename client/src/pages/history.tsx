@@ -1,0 +1,362 @@
+import { useState, useEffect } from 'react';
+import { Link } from 'wouter';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Clock, MessageCircle, Target, Brain, Calendar, Wrench } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+
+interface HistoryItem {
+  id: string;
+  actionType: string;
+  actionData: any;
+  createdAt: string;
+  duration?: number;
+}
+
+const ACTION_TYPES = {
+  chat_message: { 
+    name: 'Chat med Mira', 
+    icon: MessageCircle, 
+    color: 'bg-rosa-500',
+    description: 'Conversation med din ADHD-coach'
+  },
+  focus_session: { 
+    name: 'Fokussession', 
+    icon: Target, 
+    color: 'bg-blå-500',
+    description: 'Pomodoro eller fokusarbete'
+  },
+  quiz_completed: { 
+    name: 'Quiz slutfört', 
+    icon: Brain, 
+    color: 'bg-lila-500',
+    description: 'ADHD kunskapstest'
+  },
+  tool_used: { 
+    name: 'Verktyg använt', 
+    icon: Wrench, 
+    color: 'bg-gul-500',
+    description: 'ADHD-verktyg eller teknik'
+  },
+  cycle_tracking: { 
+    name: 'Cykelspegling', 
+    icon: Calendar, 
+    color: 'bg-rosa-400',
+    description: 'Hormoncykel registrering'
+  }
+};
+
+export default function HistoryPage() {
+  const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
+  const [selectedFilter, setSelectedFilter] = useState<string>('all');
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Load history from Supabase
+  useEffect(() => {
+    const loadHistory = async () => {
+      try {
+        const { data: { user } } = await supabase.auth.getUser();
+        if (!user) {
+          console.log('📡 No authenticated user, cannot load history');
+          setIsLoading(false);
+          return;
+        }
+
+        console.log('📡 Loading history from Supabase for user:', user.id);
+        const { data, error } = await supabase
+          .from('history')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(100);
+
+        if (error) {
+          console.error('📡 Supabase error loading history:', error);
+          setHistoryItems([]);
+        } else {
+          console.log('📡 Loaded history items:', data.length);
+          const formattedHistory = data.map(item => ({
+            id: item.id,
+            actionType: item.action_type,
+            actionData: item.action_data,
+            createdAt: item.created_at,
+            duration: item.duration
+          }));
+          setHistoryItems(formattedHistory);
+        }
+      } catch (error) {
+        console.error('📡 Failed to load history:', error);
+        setHistoryItems([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadHistory();
+  }, []);
+
+  const filteredItems = selectedFilter === 'all' 
+    ? historyItems 
+    : historyItems.filter(item => item.actionType === selectedFilter);
+
+  const formatDate = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffTime = Math.abs(now.getTime() - date.getTime());
+    const diffHours = Math.ceil(diffTime / (1000 * 60 * 60));
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffHours < 1) return 'Just nu';
+    if (diffHours < 24) return `${diffHours}h sedan`;
+    if (diffDays === 1) return 'Igår';
+    if (diffDays < 7) return `${diffDays} dagar sedan`;
+    
+    return date.toLocaleDateString('sv-SE', { 
+      day: 'numeric', 
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const getActionDescription = (item: HistoryItem) => {
+    const actionType = ACTION_TYPES[item.actionType as keyof typeof ACTION_TYPES];
+    if (!actionType) return 'Okänd aktivitet';
+
+    switch (item.actionType) {
+      case 'chat_message':
+        return `Chattade med Mira${item.actionData?.messageLength ? ` (${item.actionData.messageLength} tecken)` : ''}`;
+      case 'focus_session':
+        return `Fokussession${item.actionData?.duration ? ` i ${item.actionData.duration} minuter` : ''}${item.actionData?.completed ? ' (slutförd)' : ' (avbruten)'}`;
+      case 'quiz_completed':
+        return `Quiz slutförd: ${item.actionData?.score || 0}/${item.actionData?.totalQuestions || 0} rätt${item.actionData?.timeSpent ? ` på ${Math.round(item.actionData.timeSpent / 1000)}s` : ''}`;
+      case 'tool_used':
+        return `Använde verktyget "${item.actionData?.toolName || 'Okänt verktyg'}"`;
+      case 'cycle_tracking':
+        return `Registrerade cykeldata för ${item.actionData?.date || 'okänt datum'}`;
+      default:
+        return actionType.description;
+    }
+  };
+
+  const getActionTypeStats = () => {
+    const stats: Record<string, number> = {};
+    historyItems.forEach(item => {
+      stats[item.actionType] = (stats[item.actionType] || 0) + 1;
+    });
+    return stats;
+  };
+
+  const actionStats = getActionTypeStats();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-8 h-8 border-4 border-blå-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-blå-600 font-medium">Laddar historik...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50">
+      <div className="container mx-auto px-4 py-6 max-w-6xl">
+        
+        {/* Header */}
+        <div className="flex items-center gap-4 mb-6">
+          <Link href="/dashboard">
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="bg-white/80 border-blå-200 hover:bg-blå-50"
+              data-testid="button-back-dashboard"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Tillbaka
+            </Button>
+          </Link>
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
+            Min Aktivitetshistorik
+          </h1>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          
+          {/* Sidebar - Stats & Filters */}
+          <div className="lg:col-span-1 space-y-6">
+            
+            {/* Activity Stats */}
+            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200">
+              <CardHeader>
+                <CardTitle className="text-lg text-gray-800">Aktivitetsstatistik</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="text-center p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
+                  <div className="text-2xl font-bold text-blå-600">{historyItems.length}</div>
+                  <div className="text-sm text-gray-600">Totala aktiviteter</div>
+                </div>
+                
+                {Object.entries(ACTION_TYPES).map(([key, actionType]) => {
+                  const count = actionStats[key] || 0;
+                  if (count === 0) return null;
+                  
+                  return (
+                    <div key={key} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50">
+                      <div className="flex items-center gap-2">
+                        <div className={`w-3 h-3 rounded-full ${actionType.color}`}></div>
+                        <span className="text-sm text-gray-700">{actionType.name}</span>
+                      </div>
+                      <span className="text-sm font-medium text-gray-800">{count}</span>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+
+            {/* Filter */}
+            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200">
+              <CardHeader>
+                <CardTitle className="text-lg text-gray-800">Filter</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <Button
+                  variant={selectedFilter === 'all' ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => setSelectedFilter('all')}
+                  className="w-full justify-start"
+                  data-testid="filter-all"
+                >
+                  <Clock className="w-4 h-4 mr-2" />
+                  Alla aktiviteter
+                </Button>
+                
+                {Object.entries(ACTION_TYPES).map(([key, actionType]) => {
+                  const count = actionStats[key] || 0;
+                  if (count === 0) return null;
+                  
+                  const IconComponent = actionType.icon;
+                  return (
+                    <Button
+                      key={key}
+                      variant={selectedFilter === key ? "secondary" : "outline"}
+                      size="sm"
+                      onClick={() => setSelectedFilter(key)}
+                      className="w-full justify-start"
+                      data-testid={`filter-${key}`}
+                    >
+                      <IconComponent className="w-4 h-4 mr-2" />
+                      {actionType.name} ({count})
+                    </Button>
+                  );
+                })}
+              </CardContent>
+            </Card>
+
+          </div>
+
+          {/* Main Content - History Timeline */}
+          <div className="lg:col-span-3">
+            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
+              <CardHeader>
+                <CardTitle className="text-lg text-gray-800">
+                  Aktivitetstidslinje
+                  <span className="text-sm font-normal text-gray-600 ml-2">
+                    ({filteredItems.length} aktiviteter)
+                  </span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                
+                {filteredItems.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                      {selectedFilter === 'all' ? 'Ingen aktivitet än' : 'Inga aktiviteter för detta filter'}
+                    </h3>
+                    <p className="text-gray-600 mb-4">
+                      {selectedFilter === 'all' 
+                        ? 'Börja använda appen för att se din aktivitetshistorik här!'
+                        : 'Välj "Alla aktiviteter" för att se fler aktiviteter.'
+                      }
+                    </p>
+                    <Button
+                      asChild
+                      className="bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white"
+                    >
+                      <Link href="/dashboard">Tillbaka till dashboard</Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {filteredItems.map((item, index) => {
+                      const actionType = ACTION_TYPES[item.actionType as keyof typeof ACTION_TYPES];
+                      const IconComponent = actionType?.icon || Clock;
+                      
+                      return (
+                        <div 
+                          key={item.id}
+                          className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+                          data-testid={`history-item-${item.id}`}
+                        >
+                          
+                          {/* Icon */}
+                          <div className={`w-10 h-10 rounded-full ${actionType?.color || 'bg-gray-500'} flex items-center justify-center text-white flex-shrink-0`}>
+                            <IconComponent className="w-5 h-5" />
+                          </div>
+
+                          {/* Content */}
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between">
+                              <div>
+                                <h3 className="font-medium text-gray-800">
+                                  {actionType?.name || 'Okänd aktivitet'}
+                                </h3>
+                                <p className="text-sm text-gray-600 mt-1">
+                                  {getActionDescription(item)}
+                                </p>
+                              </div>
+                              <div className="text-xs text-gray-500 flex-shrink-0 ml-4">
+                                {formatDate(item.createdAt)}
+                              </div>
+                            </div>
+                            
+                            {/* Action Data Details (if any) */}
+                            {item.actionData && Object.keys(item.actionData).length > 0 && (
+                              <div className="mt-2 flex flex-wrap gap-1">
+                                {item.actionType === 'quiz_completed' && (
+                                  <Badge variant="outline" className="text-xs">
+                                    {Math.round((item.actionData.score / item.actionData.totalQuestions) * 100)}% rätt
+                                  </Badge>
+                                )}
+                                {item.actionType === 'focus_session' && item.actionData.type && (
+                                  <Badge variant="outline" className="text-xs">
+                                    {item.actionData.type === 'focus' ? 'Fokus' : 'Paus'}
+                                  </Badge>
+                                )}
+                                {item.actionType === 'tool_used' && item.actionData.category && (
+                                  <Badge variant="outline" className="text-xs">
+                                    {item.actionData.category}
+                                  </Badge>
+                                )}
+                              </div>
+                            )}
+                          </div>
+
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+              </CardContent>
+            </Card>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  );
+}

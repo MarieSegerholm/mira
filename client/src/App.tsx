@@ -28,6 +28,9 @@ import FocusPage from "@/pages/focus";
 import CyclePage from "@/pages/cycle";
 import EmergencyPage from "@/pages/emergency";
 import ChatPage from "@/pages/chat";
+import QuizPage from "@/pages/quiz";
+import ToolsPage from "@/pages/tools";
+import HistoryPage from "@/pages/history";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -85,6 +88,9 @@ function Router() {
       <Route path="/cycle" component={() => <CyclePage />} />
       <Route path="/emergency" component={() => <EmergencyPage />} />
       <Route path="/chat" component={() => <ChatPage />} />
+      <Route path="/quiz" component={() => <QuizPage />} />
+      <Route path="/tools" component={() => <ToolsPage />} />
+      <Route path="/history" component={() => <HistoryPage />} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
       <Route path="/cookie-policy" component={() => <CookiePolicy />} />
