@@ -24,6 +24,10 @@ import Onboarding from "@/pages/onboarding";
 import Dashboard from "@/pages/dashboard";
 import DemoReset from "@/pages/demo-reset";
 import Login from "@/pages/login";
+import FocusPage from "@/pages/focus";
+import CyclePage from "@/pages/cycle";
+import EmergencyPage from "@/pages/emergency";
+import ChatPage from "@/pages/chat";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -77,6 +81,10 @@ function Router() {
       <Route path="/dashboard" component={() => <Dashboard />} />
       <Route path="/demo-reset" component={() => <DemoReset />} />
       <Route path="/login" component={() => <Login />} />
+      <Route path="/focus" component={() => <FocusPage />} />
+      <Route path="/cycle" component={() => <CyclePage />} />
+      <Route path="/emergency" component={() => <EmergencyPage />} />
+      <Route path="/chat" component={() => <ChatPage />} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
       <Route path="/cookie-policy" component={() => <CookiePolicy />} />

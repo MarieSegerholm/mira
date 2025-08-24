@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,8 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/lib/supabase';
-import { StepLayout } from '@/components/onboarding/StepLayout';
+import { useAuth } from '@/hooks/useAuth';
 import { COMPANY } from '@/config/company';
 
 interface SignupFormData {
@@ -19,6 +18,7 @@ interface SignupFormData {
 export default function SignupPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user, signUp } = useAuth();
   const [formData, setFormData] = useState<SignupFormData>({
     email: '',
     password: '',
@@ -28,6 +28,13 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<SignupFormData>>({});
+
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      setLocation('/dashboard');
+    }
+  }, [user, setLocation]);
 
   // Real-time validation
   const validateField = (field: keyof SignupFormData, value: string) => {
@@ -104,47 +111,25 @@ export default function SignupPage() {
     setIsSubmitting(true);
 
     try {
-      console.log('Attempting Supabase signup:', { email: formData.email });
+      console.log('📡 Attempting Supabase signup:', { email: formData.email });
       
-      // Fallback to demo mode due to network issues
-      console.log('Network issue detected, using demo mode temporarily...');
+      const { user: newUser } = await signUp(formData.email, formData.password, {
+        name: formData.email.split('@')[0] || 'Användare'
+      });
       
-      // Demo mode fallback - simulate successful registration
-      const demoUser = {
-        id: 'demo-user-' + Date.now(),
-        email: formData.email,
-        email_confirmed_at: new Date().toISOString() // Simulate confirmed email
-      };
-      
-      console.log('Demo registration successful:', demoUser);
+      console.log('📡 Signup successful:', newUser);
         
-      // Store demo user data 
-      localStorage.setItem('temp_user_id', demoUser.id);
-      localStorage.setItem('demo_mode', 'true');
-      
-      // Store basic user profile
-      const userProfile = {
-        name: demoUser.email?.split('@')[0] || 'Användare',
-        email: demoUser.email,
-        primaryGoal: 'focus',
-        adhdType: 'combined'
-      };
-      localStorage.setItem('user_profile', JSON.stringify(userProfile));
-      
-      // Go directly to dashboard in demo mode
       toast({
-        title: "Demo-konto skapat! ✨",
-        description: "Välkommen till FokusNu! (Kör i demo-läge tills nätverksproblem löses)",
+        title: "Välkommen till FokusNu! ✨",
+        description: "Ditt konto har skapats. Du kan nu börja använda alla funktioner.",
         variant: "default"
       });
       
-      // Small delay to show the toast
-      setTimeout(() => {
-        setLocation('/');
-      }, 1500);
+      // Navigate to onboarding or dashboard
+      setLocation('/onboarding');
       
     } catch (error: any) {
-      console.error('Signup error:', error);
+      console.error('📡 Signup error:', error);
       
       let errorMessage = 'Försök igen om en stund.';
       
@@ -152,6 +137,10 @@ export default function SignupPage() {
         errorMessage = 'Den här e-postadressen är redan registrerad. Försök logga in istället.';
       } else if (error?.message?.includes('Password should be at least')) {
         errorMessage = 'Lösenordet är för svagt. Använd minst 8 tecken med stor/liten bokstav och siffra.';
+      } else if (error?.message?.includes('Invalid email')) {
+        errorMessage = 'E-postadressen är inte giltig. Kontrollera stavningen.';
+      } else {
+        errorMessage = error.message || 'Ett fel uppstod vid registrering. Försök igen.';
       }
       
       toast({
@@ -345,6 +334,13 @@ export default function SignupPage() {
           <div className="text-center text-xs text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-200 dark:border-gray-700">
             <p>Drivs av {COMPANY.name}</p>
             <p>Org.nr: {COMPANY.orgnr}</p>
+          </div>
+          
+          {/* Supabase Info */}
+          <div className="bg-rosa-50 dark:bg-rosa-900/20 rounded-xl p-4 border border-rosa-200 dark:border-rosa-800">
+            <p className="text-xs text-rosa-700 dark:text-rosa-300 text-center">
+              <strong>Produktionsredo:</strong> Skapa ett riktigt konto med din e-post. All data sparas säkert i databasen.
+            </p>
           </div>
         </CardContent>
       </Card>

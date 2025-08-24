@@ -2,7 +2,7 @@ import { Memory } from "@/lib/memory";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { loadUserStats, saveUserStats } from "@/lib/memory";
+import { loadUserStats, saveUserStats, loadChatHistory, saveChatHistory } from "@/lib/memory";
 import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
 import { ttsSupported as webTtsSupported, speakAndRemember as webSpeak, replayLast, cancelSpeech as webCancelSpeech, getLocalOnly } from "@/lib/ttsWeb";
@@ -25,6 +25,7 @@ export default function MiraChat({
 }: { greeting?: string; mic?: boolean; tts?: boolean; chrome?: boolean; }) {
 
   const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: greeting }]);
+  const [prefsLoaded, setPrefsLoaded] = useState(false);
   
   // Initialize last assistant message with greeting
   useEffect(() => {
@@ -38,27 +39,17 @@ export default function MiraChat({
   const [dailyChats, setDailyChats] = useState(0);
   const [quota] = useState(3); // Free tier quota
 
-  // Initialize state with priority: URL/widget props → Memory.getPrefs() → defaults
-  const [micOn, setMicOn] = useState<boolean>(() => {
-    const prefs = Memory.getPrefs();
-    return mic !== undefined ? mic : (prefs.mic ?? true);
-  });
-  const [ttsOn, setTtsOn] = useState<boolean>(() => {
-    const prefs = Memory.getPrefs();
-    return tts !== undefined ? tts : (prefs.tts ?? true);
-  });
-  const [voiceCmdOn, setVoiceCmdOn] = useState<boolean>(() => {
-    const prefs = Memory.getPrefs();
-    return prefs.voiceCmd ?? false;
-  });
+  // Initialize state - these will be loaded async in useEffect
+  const [micOn, setMicOn] = useState<boolean>(mic ?? true);
+  const [ttsOn, setTtsOn] = useState<boolean>(tts ?? true);
+  const [voiceCmdOn, setVoiceCmdOn] = useState<boolean>(false);
   const [commandListening, setCommandListening] = useState(false);
   const [lastAssistantMessage, setLastAssistantMessage] = useState<string>("");
   const [commandStatus, setCommandStatus] = useState<string>("");
 
   // Conversational mode state
-  const prefs = Memory.getPrefs?.() || {};
-  const [convoOn, setConvoOn] = useState<boolean>(!!prefs?.convo?.on);
-  const [convoSec, setConvoSec] = useState<number>(prefs?.convo?.windowSec ?? 6);
+  const [convoOn, setConvoOn] = useState<boolean>(false);
+  const [convoSec, setConvoSec] = useState<number>(6);
   const [convoWindow, setConvoWindow] = useState(false);
   const [convoLeft, setConvoLeft] = useState(0);
   const convoTimerRef = useRef<number|undefined>(undefined);
@@ -75,6 +66,56 @@ export default function MiraChat({
   const localOnly = getLocalOnly();
 
   const SRCtor: any = sttSupported && (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
+
+  // Load initial preferences and chat history
+  useEffect(() => {
+    const loadInitialData = async () => {
+      try {
+        console.log('📡 Loading initial preferences and chat history');
+        
+        // Load preferences
+        const prefs = await Memory.getPrefs();
+        console.log('📡 Loaded preferences:', prefs);
+        
+        setMicOn(mic !== undefined ? mic : (prefs.mic ?? true));
+        setTtsOn(tts !== undefined ? tts : (prefs.tts ?? true));
+        setVoiceCmdOn(prefs.voiceCmd ?? false);
+        setConvoOn(prefs.convo?.on ?? false);
+        setConvoSec(prefs.convo?.windowSec ?? 6);
+        
+        // Load chat history
+        const chatHistory = await loadChatHistory();
+        console.log('📡 Loaded chat history:', chatHistory.length, 'messages');
+        
+        if (chatHistory.length > 0) {
+          const formattedMessages = chatHistory.map(msg => ({
+            role: msg.isUser ? "user" as const : "assistant" as const,
+            content: msg.message
+          }));
+          setMessages(formattedMessages);
+          
+          // Set last assistant message for TTS
+          const lastAssistant = chatHistory.filter(msg => !msg.isUser).pop();
+          if (lastAssistant) {
+            setLastAssistantMessage(lastAssistant.message);
+          }
+        }
+        
+        // Load user stats
+        const stats = await loadUserStats();
+        if (stats) {
+          setDailyChats(stats.dailyChats);
+        }
+        
+        setPrefsLoaded(true);
+      } catch (error) {
+        console.error('📡 Failed to load initial data:', error);
+        setPrefsLoaded(true); // Still mark as loaded to prevent infinite loading
+      }
+    };
+
+    loadInitialData();
+  }, [mic, tts]);
 
   // Local-only TTS functions (using ttsWeb adapter)
   const speakAndRemember = async (text: string): Promise<void> => {
@@ -139,7 +180,7 @@ export default function MiraChat({
   };
 
   // Execute voice command
-  const execCommand = (action: string) => {
+  const execCommand = async (action: string) => {
     let statusMsg = "";
     
     switch (action) {
@@ -197,11 +238,16 @@ export default function MiraChat({
       type: "mira:cmd", 
       payload: { recognized: action, action } 
     }, "*");
-    Memory.setPrefs({ lastCmdAt: Date.now() });
+    
+    try {
+      await Memory.setPrefs({ lastCmdAt: Date.now() });
+    } catch (error) {
+      console.error('📡 Failed to update lastCmdAt:', error);
+    }
   };
 
   // Toggle functions for mic/tts/voiceCmd with persistence and postMessage
-  const toggleMic = () => {
+  const toggleMic = async () => {
     const newMicState = !micOn;
     // Stop listening immediately when turning mic off
     if (!newMicState && listening) {
@@ -209,7 +255,13 @@ export default function MiraChat({
     }
     setMicOn(newMicState);
     const newPrefs = { mic: newMicState, tts: ttsOn, voiceCmd: voiceCmdOn };
-    Memory.setPrefs(newPrefs);
+    
+    try {
+      await Memory.setPrefs(newPrefs);
+    } catch (error) {
+      console.error('📡 Failed to save mic preference:', error);
+    }
+    
     // Post to parent window
     window.parent?.postMessage({ 
       type: "mira:prefs", 
@@ -217,7 +269,7 @@ export default function MiraChat({
     }, "*");
   };
 
-  const toggleTts = () => {
+  const toggleTts = async () => {
     const newTtsState = !ttsOn;
     // Cancel speaking immediately when turning TTS off
     if (!newTtsState && ttsSupported) {
@@ -225,7 +277,13 @@ export default function MiraChat({
     }
     setTtsOn(newTtsState);
     const newPrefs = { mic: micOn, tts: newTtsState, voiceCmd: voiceCmdOn };
-    Memory.setPrefs(newPrefs);
+    
+    try {
+      await Memory.setPrefs(newPrefs);
+    } catch (error) {
+      console.error('📡 Failed to save TTS preference:', error);
+    }
+    
     // Post to parent window
     window.parent?.postMessage({ 
       type: "mira:prefs", 
@@ -233,11 +291,17 @@ export default function MiraChat({
     }, "*");
   };
 
-  const toggleVoiceCmd = () => {
+  const toggleVoiceCmd = async () => {
     const newVoiceCmdState = !voiceCmdOn;
     setVoiceCmdOn(newVoiceCmdState);
     const newPrefs = { mic: micOn, tts: ttsOn, voiceCmd: newVoiceCmdState };
-    Memory.setPrefs(newPrefs);
+    
+    try {
+      await Memory.setPrefs(newPrefs);
+    } catch (error) {
+      console.error('📡 Failed to save voice command preference:', error);
+    }
+    
     // Post to parent window
     window.parent?.postMessage({ 
       type: "mira:prefs", 
@@ -302,16 +366,25 @@ export default function MiraChat({
 
   // Persist & notify parent when convoOn/convoSec change
   useEffect(() => {
-    if (Memory.setPrefs) {
-      Memory.setPrefs({ convo: { on: convoOn, windowSec: convoSec } });
-    }
+    const updateConvoPrefs = async () => {
+      if (prefsLoaded) {
+        try {
+          await Memory.setPrefs({ convo: { on: convoOn, windowSec: convoSec } });
+        } catch (error) {
+          console.error('📡 Failed to save convo preferences:', error);
+        }
+      }
+    };
+
+    updateConvoPrefs();
+    
     try { 
       window.parent?.postMessage({ 
         type: "mira:convo", 
         payload: { on: convoOn, windowSec: convoSec } 
       }, "*"); 
     } catch {}
-  }, [convoOn, convoSec]);
+  }, [convoOn, convoSec, prefsLoaded]);
 
   // Cleanup & safety measures (local-only)
   useEffect(() => () => { 
@@ -321,12 +394,36 @@ export default function MiraChat({
   useEffect(() => { if (!convoOn) stopConvoWindow(); }, [convoOn]);
   useEffect(() => { if (!ttsOn && typeof window !== "undefined") cancelSpeech(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
 
+  // Save chat history whenever messages change
+  useEffect(() => {
+    const saveChatToDatabase = async () => {
+      if (!prefsLoaded || messages.length <= 1) return; // Don't save just the greeting
+      
+      try {
+        const chatMessages = messages.map((msg, index) => ({
+          id: `msg-${Date.now()}-${index}`,
+          userId: '', // Will be set by saveChatHistory
+          message: msg.content,
+          isUser: msg.role === 'user',
+          timestamp: new Date()
+        }));
+        
+        await saveChatHistory(chatMessages);
+        console.log('📡 Chat history saved to database');
+      } catch (error) {
+        console.error('📡 Failed to save chat history:', error);
+      }
+    };
+
+    saveChatToDatabase();
+  }, [messages, prefsLoaded]);
+
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
       const response = await apiRequest("POST", "/api/chat", { message });
       return response.json();
     },
-    onSuccess: (data) => {
+    onSuccess: async (data) => {
       const assistantMessage: Msg = {
         role: "assistant",
         content: data.response
@@ -339,28 +436,45 @@ export default function MiraChat({
       onAssistantReply(data.response);
 
       // Update XP and stats
-      const stats = loadUserStats();
-      if (stats) {
-        stats.xp += 10; // Award XP for interaction
-        if (stats.xp >= (stats.level * 100)) {
-          stats.level += 1;
+      try {
+        const stats = await loadUserStats();
+        if (stats) {
+          stats.xp += 10; // Award XP for interaction
+          if (stats.xp >= (stats.level * 100)) {
+            stats.level += 1;
+          }
+          await saveUserStats(stats);
+          console.log('📡 User stats updated:', stats);
         }
-        saveUserStats(stats);
+      } catch (error) {
+        console.error('📡 Failed to update user stats:', error);
       }
     }
   });
 
   useEffect(() => {
-    const stats = loadUserStats();
-    if (stats) {
-      setDailyChats(stats.dailyChats);
+    const loadStats = async () => {
+      try {
+        const stats = await loadUserStats();
+        if (stats) {
+          setDailyChats(stats.dailyChats);
+        }
+      } catch (error) {
+        console.error('📡 Failed to load user stats:', error);
+      }
+    };
+
+    if (prefsLoaded) {
+      loadStats();
     }
 
     // Post initial preferences to parent
-    window.parent?.postMessage({ 
-      type: "mira:prefs", 
-      payload: { mic: micOn, tts: ttsOn, voiceCmd: voiceCmdOn } 
-    }, "*");
+    if (prefsLoaded) {
+      window.parent?.postMessage({ 
+        type: "mira:prefs", 
+        payload: { mic: micOn, tts: ttsOn, voiceCmd: voiceCmdOn } 
+      }, "*");
+    }
 
     // Keyboard shortcuts
     const handleKeyboard = (e: KeyboardEvent) => {
@@ -385,7 +499,7 @@ export default function MiraChat({
 
     window.addEventListener('keydown', handleKeyboard);
     return () => window.removeEventListener('keydown', handleKeyboard);
-  }, []);
+  }, [prefsLoaded, micOn, ttsOn, voiceCmdOn]);
 
   useEffect(() => {
     // (Re)create recognizer when mic toggles on
@@ -579,6 +693,18 @@ export default function MiraChat({
     });
   };
 
+  // Show loading spinner if preferences not loaded yet
+  if (!prefsLoaded) {
+    return (
+      <section className="glass-card rounded-2xl p-6" data-testid="section-chat">
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+          <span className="ml-3 text-white">Laddar chat...</span>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <>
       <section className="glass-card rounded-2xl p-6" data-testid="section-chat">
@@ -733,7 +859,7 @@ export default function MiraChat({
               <div className="mira-tip relative">
                 <button
                   type="button"
-                  onClick={() => setVoiceCmdOn(v => { const nv = !v; try { Memory?.setPrefs?.({ voiceCmd: nv }); } catch {} return nv; })}
+                  onClick={toggleVoiceCmd}
                   aria-pressed={!!voiceCmdOn}
                   aria-label="Använd röstläge"
                   title="Använd röstläge"

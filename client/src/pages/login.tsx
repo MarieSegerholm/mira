@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
+import { Mail, Lock, LogIn, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/hooks/useAuth';
 
 interface LoginFormData {
   email: string;
@@ -16,12 +16,21 @@ interface LoginFormData {
 export default function LoginPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { user, signIn } = useAuth();
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
     password: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<LoginFormData>>({});
+  const [showPassword, setShowPassword] = useState(false);
+  
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      setLocation('/dashboard');
+    }
+  }, [user, setLocation]);
 
   const handleInputChange = (field: keyof LoginFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -54,46 +63,23 @@ export default function LoginPage() {
     setIsSubmitting(true);
     
     try {
-      console.log('Attempting Supabase login:', { email: formData.email });
+      console.log('📡 Attempting Supabase login:', { email: formData.email });
       
-      // Demo mode fallback - simulate successful login
-      console.log('Network issue detected, using demo mode temporarily...');
+      const { user: loggedInUser } = await signIn(formData.email, formData.password);
       
-      const demoUser = {
-        id: 'demo-user-' + Date.now(),
-        email: formData.email,
-        email_confirmed_at: new Date().toISOString()
-      };
-      
-      console.log('Demo login successful:', demoUser);
-        
-      // Store demo user data
-      localStorage.setItem('temp_user_id', demoUser.id);
-      localStorage.setItem('demo_mode', 'true');
-      
-      // Store user profile for app usage
-      const userProfile = {
-        name: demoUser.email?.split('@')[0] || 'Användare',
-        email: demoUser.email,
-        primaryGoal: 'focus',
-        adhdType: 'combined'
-      };
-      
-      localStorage.setItem('user_profile', JSON.stringify(userProfile));
-      localStorage.setItem('onboarding_completed', 'true');
+      console.log('📡 Login successful:', loggedInUser);
       
       toast({
         title: "Välkommen tillbaka! 👋",
-        description: "Du är nu inloggad i demo-läge tills nätverksproblem löses.",
+        description: "Du är nu inloggad och kan använda alla funktioner.",
         variant: "default"
       });
 
-      // Navigate to home page (where all features are)
-      setTimeout(() => {
-        setLocation('/');
-      }, 1500);
+      // Navigate to dashboard 
+      setLocation('/dashboard');
+      
     } catch (error: any) {
-      console.error('Login error:', error);
+      console.error('📡 Login error:', error);
       
       let errorMessage = 'Kontrollera dina uppgifter och försök igen.';
       
@@ -101,6 +87,8 @@ export default function LoginPage() {
         errorMessage = 'Felaktiga inloggningsuppgifter. Kontrollera e-post och lösenord.';
       } else if (error?.message?.includes('Email not confirmed')) {
         errorMessage = 'Vänligen bekräfta din e-post innan du loggar in.';
+      } else {
+        errorMessage = error.message || 'Ett fel uppstod vid inloggning. Försök igen.';
       }
       
       toast({
@@ -169,10 +157,10 @@ export default function LoginPage() {
                 <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={formData.password}
                   onChange={(e) => handleInputChange('password', e.target.value)}
-                  className={`pl-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                  className={`pl-10 pr-10 h-12 text-base border-2 rounded-xl transition-colors ${
                     validationErrors.password 
                       ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
                       : 'border-gray-200 focus:border-blå-400 dark:border-gray-700 dark:focus:border-blå-600'
@@ -180,6 +168,13 @@ export default function LoginPage() {
                   placeholder="Ditt lösenord"
                   data-testid="input-password"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
               {validationErrors.password && (
                 <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.password}</p>
@@ -227,7 +222,7 @@ export default function LoginPage() {
           {/* Supabase Info */}
           <div className="bg-blå-50 dark:bg-blå-900/20 rounded-xl p-4 border border-blå-200 dark:border-blå-800">
             <p className="text-xs text-blå-700 dark:text-blå-300 text-center">
-              <strong>Supabase:</strong> Använd ett riktigt konto som du registrerat med din e-post.
+              <strong>Produktionsredo:</strong> Använd ett riktigt konto som du registrerat med din e-post. All data sparas i databasen.
             </p>
           </div>
         </CardContent>
