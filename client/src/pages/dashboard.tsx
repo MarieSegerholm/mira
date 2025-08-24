@@ -115,9 +115,11 @@ export default function DashboardPage() {
             <div className="w-10 h-10 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-lg flex items-center justify-center text-white shadow-md">
               <Brain className="w-6 h-6" />
             </div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
-              FokusNu Dashboard
-            </h1>
+            <Link href="/" className="flex items-center gap-3">
+              <h1 className="text-xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
+                FokusNu
+              </h1>
+            </Link>
           </div>
           
           <div className="flex items-center gap-4">

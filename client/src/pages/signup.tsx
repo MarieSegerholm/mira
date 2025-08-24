@@ -140,7 +140,7 @@ export default function SignupPage() {
       
       // Small delay to show the toast
       setTimeout(() => {
-        setLocation('/dashboard');
+        setLocation('/');
       }, 1500);
       
     } catch (error: any) {
