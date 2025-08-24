@@ -113,6 +113,21 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     saveConsentToBackend(preferences);
   };
 
+  const resetCookieConsent = () => {
+    localStorage.removeItem('mira_cookie_consent');
+    setCurrentConsent({
+      necessary: true,
+      functional: false,
+      analytics: false,
+      marketing: false,
+      timestamp: Date.now(),
+      version: '1.0'
+    });
+    window.location.reload();
+  };
+
+  const isDevelopment = import.meta.env.DEV;
+
   const saveConsentToBackend = async (preferences: ConsentPreferences) => {
     try {
       const userSession = localStorage.getItem('user_session');
@@ -259,6 +274,18 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
             <span className="text-xl" role="img" aria-hidden="true">🍪</span>
             <span className="font-medium">Cookie-inställningar</span>
           </button>
+
+          {isDevelopment && (
+            <button
+              type="button"
+              onClick={resetCookieConsent}
+              className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-red-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-red-500"
+              data-testid="nav-reset-cookies"
+            >
+              <span className="text-xl" role="img" aria-hidden="true">🔄</span>
+              <span className="font-medium">Återställ cookies (dev)</span>
+            </button>
+          )}
 
           <div className="pt-4 border-t border-white border-opacity-20">
             <div className="flex gap-2 text-xs text-gray-400">
