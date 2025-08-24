@@ -150,7 +150,7 @@ export function CookieBanner() {
                     </p>
                   </div>
 
-                  <div className="text-sm text-gray-300 mb-3 font-medium calm:text-gray-600">
+                  <div className="text-sm text-gray-200 mb-3 font-medium calm:text-gray-600">
                     Inkluderar: Nödvändiga • Funktionalitet • Personalisering • Analys
                   </div>
 
@@ -168,7 +168,7 @@ export function CookieBanner() {
                         onClick={acceptNecessaryOnly}
                         variant="outline"
                         size="sm"
-                        className="border-gray-400 text-gray-200 hover:bg-gray-700 text-sm calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
+                        className="border-gray-400 text-gray-100 hover:bg-gray-700 text-sm calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
                         data-testid="button-accept-necessary-cookies"
                       >
                         Endast nödvändiga
