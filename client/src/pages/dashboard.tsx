@@ -125,16 +125,14 @@ export default function DashboardPage() {
       {/* Header with logout */}
       <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <div className="w-10 h-10 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-lg flex items-center justify-center text-white shadow-md">
               <Brain className="w-6 h-6" />
             </div>
-            <Link href="/" className="flex items-center gap-3">
-              <h1 className="text-xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent hover:opacity-80 transition-opacity">
-                FokusNu
-              </h1>
-            </Link>
-          </div>
+            <h1 className="text-xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
+              FokusNu
+            </h1>
+          </Link>
           
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
@@ -150,10 +148,10 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleThemeToggle}
-              className="text-sm px-3 py-1 rounded-lg bg-white/70 hover:bg-white/90 transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-300 font-medium shadow-sm"
+              className="text-sm px-4 py-2 rounded-lg bg-white/80 hover:bg-white/95 transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-gray-800"
               aria-label={theme === 'calm' ? 'Växla till normalt läge' : 'Växla till lugnt läge'}
               style={{ 
-                minWidth: '120px',
+                minWidth: '130px',
                 backdropFilter: 'blur(10px)'
               }}
             >
