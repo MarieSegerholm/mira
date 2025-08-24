@@ -42,6 +42,19 @@ export default function MiraChat({
   const [silenceTimer, setSilenceTimer] = useState<NodeJS.Timeout | null>(null); // Auto-send timer
   const [recognitionError, setRecognitionError] = useState<string>(""); // Error message
   const [pendingTranscript, setPendingTranscript] = useState(""); // Pending text to send
+  
+  // VAD (Voice Activity Detection) state
+  const [vadActive, setVadActive] = useState(false);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const micStreamRef = useRef<MediaStream | null>(null);
+  const vadTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const lastSpeechTimeRef = useRef<number>(0);
+  
+  // TTS Manager state  
+  const ttsQueueRef = useRef<SpeechSynthesisUtterance[]>([]);
+  const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const [isSpeaking, setIsSpeaking] = useState(false);
 
   // Initialize state - these will be loaded async in useEffect
   const [micOn, setMicOn] = useState<boolean>(mic ?? true);
@@ -65,6 +78,14 @@ export default function MiraChat({
   const recRef = useRef<any>(null);
   const cmdRecRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
+  
+  // VAD Configuration
+  const VAD_CONFIG = {
+    SILENCE_THRESHOLD: 35,  // dB threshold for silence detection
+    SILENCE_DURATION: 1200, // ms of silence before auto-send
+    SAMPLE_RATE: 100,      // How often to check audio levels (ms)
+    MIN_SPEECH_DURATION: 300 // Minimum speech duration to trigger send
+  };
 
   // Feature detection with local-only guards
   type AnySR = any;
@@ -74,6 +95,143 @@ export default function MiraChat({
   const localOnly = getLocalOnly();
 
   const SRCtor: any = sttSupported && (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
+  
+  // Initialize Voice Activity Detection
+  const initializeVAD = async () => {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        console.warn("VAD: getUserMedia not supported");
+        return false;
+      }
+      
+      // Get microphone stream
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        } 
+      });
+      
+      micStreamRef.current = stream;
+      
+      // Create audio context and analyser
+      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      analyserRef.current = audioContextRef.current.createAnalyser();
+      analyserRef.current.fftSize = 256;
+      analyserRef.current.smoothingTimeConstant = 0.8;
+      
+      const source = audioContextRef.current.createMediaStreamSource(stream);
+      source.connect(analyserRef.current);
+      
+      return true;
+    } catch (error) {
+      console.error("VAD initialization error:", error);
+      setRecognitionError("Kunde inte komma åt mikrofonen för ljudanalys");
+      setTimeout(() => setRecognitionError(""), 3000);
+      return false;
+    }
+  };
+  
+  // Cleanup VAD resources
+  const cleanupVAD = () => {
+    if (vadTimerRef.current) {
+      clearInterval(vadTimerRef.current);
+      vadTimerRef.current = null;
+    }
+    
+    if (micStreamRef.current) {
+      micStreamRef.current.getTracks().forEach(track => track.stop());
+      micStreamRef.current = null;
+    }
+    
+    if (audioContextRef.current) {
+      audioContextRef.current.close();
+      audioContextRef.current = null;
+    }
+    
+    analyserRef.current = null;
+    setVadActive(false);
+  };
+  
+  // Monitor audio levels for silence detection
+  const startVADMonitoring = () => {
+    if (!analyserRef.current || vadTimerRef.current) return;
+    
+    const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
+    let consecutiveSilentFrames = 0;
+    
+    vadTimerRef.current = setInterval(() => {
+      if (!analyserRef.current || !listening) return;
+      
+      analyserRef.current.getByteFrequencyData(dataArray);
+      
+      // Calculate average volume
+      const average = dataArray.reduce((acc, val) => acc + val, 0) / dataArray.length;
+      
+      if (average < VAD_CONFIG.SILENCE_THRESHOLD) {
+        consecutiveSilentFrames++;
+        
+        // Check if we've been silent long enough
+        const silenceDuration = consecutiveSilentFrames * VAD_CONFIG.SAMPLE_RATE;
+        
+        if (silenceDuration >= VAD_CONFIG.SILENCE_DURATION) {
+          const timeSinceLastSpeech = Date.now() - lastSpeechTimeRef.current;
+          
+          // Only trigger if we had recent speech activity
+          if (timeSinceLastSpeech > VAD_CONFIG.MIN_SPEECH_DURATION && 
+              timeSinceLastSpeech < VAD_CONFIG.SILENCE_DURATION * 2) {
+            
+            // Trigger auto-send
+            if (pendingTranscript && listening) {
+              handleVADTrigger();
+            }
+            
+            consecutiveSilentFrames = 0;
+            lastSpeechTimeRef.current = 0;
+          }
+        }
+      } else {
+        // Speech detected
+        consecutiveSilentFrames = 0;
+        lastSpeechTimeRef.current = Date.now();
+        setVadActive(true);
+      }
+      
+      // Update VAD status
+      setVadActive(average >= VAD_CONFIG.SILENCE_THRESHOLD);
+    }, VAD_CONFIG.SAMPLE_RATE);
+  };
+  
+  // Handle VAD-triggered send
+  const handleVADTrigger = () => {
+    const text = pendingTranscript.trim();
+    if (!text) return;
+    
+    // Check if text contains multiple sentences
+    const sentences = text.match(/[^.!?]+[.!?]+/g);
+    
+    if (sentences && sentences.length > 1) {
+      // Send each sentence separately
+      sentences.forEach((sentence, index) => {
+        const trimmed = sentence.trim();
+        if (trimmed) {
+          setTimeout(() => {
+            setInput(trimmed);
+            handleSendMessage();
+          }, index * 200); // 200ms delay between messages
+        }
+      });
+      setInput(""); // Clear after scheduling all sends
+    } else {
+      // Single sentence or no punctuation
+      setInput(text);
+      handleSendMessage();
+    }
+    
+    setPendingTranscript("");
+    setInterimTranscript("");
+  };
 
   // Load initial preferences and chat history
   useEffect(() => {
@@ -125,51 +283,102 @@ export default function MiraChat({
     loadInitialData();
   }, [mic, tts]);
 
-  // TTS functions with Swedish voice
-  const speakAndRemember = async (text: string): Promise<void> => {
-    if (!ttsSupported || !ttsOn || !text.trim()) return;
-    
-    return new Promise((resolve) => {
-      try {
-        // Use Swedish voice synthesis
-        if (typeof window !== "undefined" && window.speechSynthesis) {
-          // Cancel any ongoing speech
+  // TTS Manager - handles speech queue and cancellation
+  const ttsManager = {
+    speak: async (text: string): Promise<void> => {
+      if (!ttsSupported || !ttsOn || !text.trim()) return;
+      
+      return new Promise((resolve) => {
+        try {
+          if (typeof window === "undefined" || !window.speechSynthesis) {
+            resolve();
+            return;
+          }
+          
+          // Cancel any current speech and clear queue
           window.speechSynthesis.cancel();
+          ttsQueueRef.current = [];
+          currentUtteranceRef.current = null;
           
           const utterance = new SpeechSynthesisUtterance(text);
           utterance.lang = "sv-SE";
           utterance.rate = 0.95;
-          utterance.pitch = 1.03;
+          utterance.pitch = 1.0;  // More calm pitch
           utterance.volume = 1.0;
           
           // Select Swedish voice if available
           const voices = window.speechSynthesis.getVoices();
-          const swedishVoice = voices.find(voice => voice.lang.startsWith('sv'));
+          const swedishVoice = voices.find(voice => 
+            voice.lang.startsWith('sv') || voice.name.includes('Swedish')
+          );
           if (swedishVoice) {
             utterance.voice = swedishVoice;
           }
           
-          utterance.onend = () => resolve();
-          utterance.onerror = () => resolve();
+          utterance.onstart = () => {
+            setIsSpeaking(true);
+            currentUtteranceRef.current = utterance;
+          };
           
+          utterance.onend = () => {
+            setIsSpeaking(false);
+            currentUtteranceRef.current = null;
+            resolve();
+          };
+          
+          utterance.onerror = (event) => {
+            console.error("TTS Error:", event);
+            setIsSpeaking(false);
+            currentUtteranceRef.current = null;
+            resolve();
+          };
+          
+          // Add to queue and speak
+          ttsQueueRef.current = [utterance];
           window.speechSynthesis.speak(utterance);
-        } else {
+          
+        } catch (error) {
+          console.error("TTS Manager Error:", error);
+          setIsSpeaking(false);
           resolve();
         }
-      } catch (error) {
-        console.error("TTS Error:", error);
-        resolve();
+      });
+    },
+    
+    cancel: () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+        ttsQueueRef.current = [];
+        currentUtteranceRef.current = null;
+        setIsSpeaking(false);
       }
-    });
+    },
+    
+    pause: () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.pause();
+      }
+    },
+    
+    resume: () => {
+      if (typeof window !== "undefined" && window.speechSynthesis) {
+        window.speechSynthesis.resume();
+      }
+    }
+  };
+  
+  // TTS functions with Swedish voice (using manager)
+  const speakAndRemember = async (text: string): Promise<void> => {
+    return ttsManager.speak(text);
   };
 
   const cancelSpeech = () => { 
-    if (typeof window !== "undefined" && localOnly) webCancelSpeech();
+    ttsManager.cancel();
   };
 
   // Legacy speak function for compatibility
   const speak = async (text: string) => {
-    await speakAndRemember(text);
+    await ttsManager.speak(text);
   };
 
   // SSR-safe beep function
@@ -425,10 +634,13 @@ export default function MiraChat({
   const onAssistantReply = async (replyText: string) => {
     if (listening) stopListening();              // avoid echo
     
+    // Cancel any ongoing speech before new response
+    ttsManager.cancel();
+    
     // Always speak Mira's responses if TTS is on
     if (ttsOn && ttsSupported && replyText) {
       try {
-        await speakAndRemember(replyText);
+        await ttsManager.speak(replyText);
         
         // If in conversation mode, restart listening after speaking
         if (convoOn && micOn && sttSupported) {
@@ -467,13 +679,14 @@ export default function MiraChat({
     } catch {}
   }, [convoOn, convoSec, prefsLoaded]);
 
-  // Cleanup & safety measures (local-only)
+  // Cleanup & safety measures
   useEffect(() => () => { 
     stopConvoWindow(); 
-    if (typeof window !== "undefined") cancelSpeech();
+    ttsManager.cancel();
+    cleanupVAD();
   }, []);
   useEffect(() => { if (!convoOn) stopConvoWindow(); }, [convoOn]);
-  useEffect(() => { if (!ttsOn && typeof window !== "undefined") cancelSpeech(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
+  useEffect(() => { if (!ttsOn) ttsManager.cancel(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
 
   // Save chat history whenever messages change
   useEffect(() => {
@@ -610,19 +823,14 @@ export default function MiraChat({
         // Update live transcript display
         if (interim) {
           setInterimTranscript(interim);
-          // Show interim results in the input field
-          setInput(interim);
+          // Show combined pending + interim in input field
+          const combined = pendingTranscript ? pendingTranscript + " " + interim : interim;
+          setInput(combined);
         }
         
         // Process final transcript
         if (finalTranscript) {
           const text = finalTranscript.trim();
-          
-          // Clear any existing silence timer
-          if (silenceTimer) {
-            clearTimeout(silenceTimer);
-            setSilenceTimer(null);
-          }
           
           // Check for voice commands if enabled
           if (voiceCmdOn) {
@@ -636,39 +844,36 @@ export default function MiraChat({
             }
           }
           
-          // Set the final text in input
-          setInput(text);
+          // Accumulate transcript
+          setPendingTranscript(prev => {
+            const newText = prev ? prev + " " + text : text;
+            setInput(newText);
+            return newText;
+          });
           setInterimTranscript("");
-          setPendingTranscript(text);
           
-          // Start silence timer for auto-send (1.5 seconds)
-          const timer = setTimeout(() => {
-            // Use the captured text value directly
-            if (text && listening) {
-              // Check if text contains multiple sentences
-              const sentences = text.match(/[^.!?]+[.!?]+/g);
-              
-              if (sentences && sentences.length > 1) {
-                // Send each sentence separately
-                sentences.forEach((sentence, index) => {
-                  const trimmed = sentence.trim();
-                  if (trimmed) {
-                    setTimeout(() => {
-                      setInput(trimmed);
-                      handleSendMessage();
-                    }, index * 200); // 200ms delay between messages
-                  }
-                });
-                setInput(""); // Clear after scheduling all sends
-              } else {
-                // Single sentence or no punctuation
-                handleSendMessage();
-              }
-              setPendingTranscript("");
+          // Update last speech time for VAD
+          lastSpeechTimeRef.current = Date.now();
+          
+          // If VAD is not available, use fallback timer
+          if (!audioContextRef.current || !analyserRef.current) {
+            // Clear any existing silence timer
+            if (silenceTimer) {
+              clearTimeout(silenceTimer);
+              setSilenceTimer(null);
             }
-          }, 1500);
-          
-          setSilenceTimer(timer);
+            
+            // Start fallback silence timer (1.5 seconds)
+            const timer = setTimeout(() => {
+              const currentText = pendingTranscript;
+              if (currentText && listening) {
+                handleVADTrigger();
+              }
+            }, 1500);
+            
+            setSilenceTimer(timer);
+          }
+          // VAD will handle auto-send if available
         }
       } catch (error) {
         console.error("Speech recognition error:", error);
@@ -744,6 +949,8 @@ export default function MiraChat({
         clearTimeout(silenceTimer);
         setSilenceTimer(null);
       }
+      // Clean up VAD
+      cleanupVAD();
       try { (rec as AnySR).onresult = null; (rec as AnySR).onend = null; (rec as AnySR).onerror = null; (rec as AnySR).stop?.(); } catch {}
       recRef.current = null;
     };
@@ -797,7 +1004,13 @@ export default function MiraChat({
   const stopListening = () => {
     if (!listening || !recRef.current) return;
     
-    // Clear silence timer if active
+    // Stop VAD monitoring
+    if (vadTimerRef.current) {
+      clearInterval(vadTimerRef.current);
+      vadTimerRef.current = null;
+    }
+    
+    // Clear silence timer if active (fallback)
     if (silenceTimer) {
       clearTimeout(silenceTimer);
       setSilenceTimer(null);
@@ -810,16 +1023,38 @@ export default function MiraChat({
     setElapsedTime(0);
     setInterimTranscript("");
     setPendingTranscript("");
+    setVadActive(false);
+    
+    // Clean up VAD resources when stopping
+    cleanupVAD();
   };
 
-  const startListening = () => {
-    if (!micOn || !sttSupported || !recRef.current || listening) return;  // Removed localOnly block
+  const startListening = async () => {
+    if (!micOn || !sttSupported || !recRef.current || listening) return;
+    
+    // Initialize VAD if not already active
+    if (!audioContextRef.current) {
+      const vadInitialized = await initializeVAD();
+      if (!vadInitialized) {
+        console.warn("VAD initialization failed, falling back to timer-based detection");
+      }
+    }
+    
     setListening(true);
     setListeningStartTime(Date.now());
     setElapsedTime(0);
     setRecognitionError("");  // Clear any previous errors
+    setPendingTranscript("");
+    setInterimTranscript("");
+    lastSpeechTimeRef.current = 0;
+    
     try { 
-      recRef.current.start(); 
+      recRef.current.start();
+      
+      // Start VAD monitoring if available
+      if (audioContextRef.current && analyserRef.current) {
+        startVADMonitoring();
+      }
     } catch (error) { 
       console.error("Failed to start speech recognition:", error);
       setListening(false);
@@ -828,6 +1063,7 @@ export default function MiraChat({
       setRecognitionError("Kunde inte starta röstigenkänning. Kontrollera mikrofontillstånd.");
       // Auto-clear error after 3 seconds
       setTimeout(() => setRecognitionError(""), 3000);
+      cleanupVAD();
     }
   };
 
@@ -992,7 +1228,16 @@ export default function MiraChat({
         {/* Status line for listening timer or command status */}
         {(listening && (
           <div className="mb-3 text-center text-sm text-gray-600">
-            🎤 Lyssnar … {String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}
+            <div className="flex items-center justify-center gap-2">
+              <span className="🎤">Lyssnar</span>
+              {vadActive && (
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                  <span className="text-xs text-green-600">Tal upptäckt</span>
+                </span>
+              )}
+              <span>{String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}</span>
+            </div>
             {interimTranscript && (
               <div className="mt-1 text-xs text-gray-500 italic">
                 "{interimTranscript}"...
