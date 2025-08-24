@@ -100,13 +100,17 @@ body.calm {
   color: #F9FAFB !important;
 }
 
+/* Calm Mode: Rena vita kort med skuggor */
 .calm .glass-card,
 .calm .bg-white\/95,
-.calm .card {
-  background: rgba(255, 255, 255, 0.15) !important;
-  backdrop-filter: blur(20px);
+.calm .card,
+.calm [class*="Card"],
+.calm .bg-white {
+  background: #FFFFFF !important; /* Vita kort */
+  border-radius: 12px !important; /* Rundade hörn */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important; /* Mjuk skugga */
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  color: white !important;
+  backdrop-filter: none !important;
 }
 
 /* Calm Mode: Knappar enligt spec */
@@ -121,16 +125,23 @@ body.calm {
 }
 
 .calm .btn-secondary,
-.calm button:not([type="submit"]):not(.btn-primary):not(.bg-gradient-to-r) {
+.calm button:not([type="submit"]):not(.btn-primary):not(.bg-gradient-to-r):not(.bg-fokus-yellow) {
   background: #FFFFFF !important; /* Vit sekundär */
   color: #000000 !important; /* Svart text */
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border: 1px solid #E5E7EB !important;
   font-weight: 600 !important;
 }
 
 .calm button:disabled {
   background: #9CA3AF !important; /* Grå disabled */
   color: #FFFFFF !important; /* Vit text */
+}
+
+/* Överstyr tema-knappen specifikt */
+.calm .theme-toggle-button {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 1px solid #E5E7EB !important;
 }
 
 /* Överstyr alla Tailwind bakgrunder för spec-gradient */
@@ -140,28 +151,33 @@ body.calm {
   background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
 }
 
-/* Calm Mode: Text hierarki */
+/* Calm Mode: Grå texter blir mörkgrå på kort */
 .calm .text-gray-700,
 .calm .text-gray-600,
 .calm .text-gray-500,
 .calm .text-gray-800,
 .calm .text-gray-900 {
-  color: #F9FAFB !important; /* Ljusgrå brödtext */
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+  color: #374151 !important; /* Mörkgrå text på kort */
+  text-shadow: none !important;
 }
 
 .calm .text-sm, .calm .text-xs, .calm small {
-  color: #E5E7EB !important; /* Små texter/ikoner */
+  color: #6B7280 !important; /* Lite ljusare för små texter */
 }
 
-/* Calm Mode: Rubriker vita enligt spec */
+/* Calm Mode: Text på vita kort - svart/mörkgrå */
 .calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
-  color: #FFFFFF !important; /* Vita rubriker */
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  color: #000000 !important; /* Svarta rubriker på kort */
+  text-shadow: none !important;
 }
 
 .calm p, .calm span, .calm div {
-  color: #F9FAFB !important; /* Ljusgrå brödtext */
+  color: #374151 !important; /* Mörkgrå brödtext på kort */
+}
+
+/* Text utanför kort kan vara vit */
+.calm .text-white {
+  color: #FFFFFF !important;
 }
 
 .calm .text-fokus-pink { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
@@ -526,10 +542,10 @@ body.calm {
 :root:not(.calm):not([data-calm]),
 .normal,
 [data-normal] {
-  /* Normal Mode: Vit/ljusgrå bakgrund med AAA kontrast */
+  /* Normal Mode: Vit bakgrund med ljusgrå kort */
   --background: #FFFFFF !important; /* Vit bakgrund */
   --foreground: #000000 !important; /* Svart primär text */
-  --card: #FFFFFF !important; /* Vita kort med skugga */
+  --card: #F9FAFB !important; /* Ljusgrå kort */
   --card-foreground: #000000 !important; /* Svart text på kort */
   --popover: #FFFFFF !important;
   --popover-foreground: #000000 !important;
@@ -547,6 +563,16 @@ body.calm {
   --input: #FFFFFF !important;
   --ring: #1D4ED8 !important;
   --focus: #1D4ED8 !important;
+}
+
+/* Normal Mode: Ljusgrå kort */
+:root:not(.calm):not([data-calm]) .card,
+:root:not(.calm):not([data-calm]) .glass-card,
+:root:not(.calm):not([data-calm]) .bg-white\/95,
+:root:not(.calm):not([data-calm]) .bg-white {
+  background: #F9FAFB !important; /* Ljusgrå kort */
+  border: 1px solid #E5E7EB !important;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06) !important;
 }
 
 /* Normal Mode: AAA Status colors */
