@@ -38,8 +38,16 @@ export default function Home() {
         <button 
           className="bg-fokus-yellow text-gray-900 px-8 py-4 rounded-xl font-semibold text-lg hover:bg-yellow-300 transition-colors w-full sm:w-auto"
           data-testid="button-start-trial"
+          onClick={() => window.location.href = '/signup'}
         >
           Starta gratis provperiod
+        </button>
+        <button 
+          className="bg-fokus-pink text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-pink-500 transition-colors w-full sm:w-auto"
+          data-testid="button-login"
+          onClick={() => window.location.href = '/login'}
+        >
+          Logga in
         </button>
         <button 
           className="glass-card px-8 py-4 rounded-xl font-semibold text-lg hover:bg-white hover:bg-opacity-20 transition-all w-full sm:w-auto"

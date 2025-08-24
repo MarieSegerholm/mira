@@ -121,6 +121,29 @@ export default function LoginPage() {
         </CardHeader>
 
         <CardContent className="space-y-6">
+          {/* Demo Login Button */}
+          <div className="space-y-4">
+            <Button 
+              onClick={() => {
+                setFormData({ email: 'demo@mira.se', password: 'demo123' });
+                handleSubmit({ preventDefault: () => {} } as React.FormEvent);
+              }}
+              className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white font-semibold py-3 rounded-xl"
+              disabled={isSubmitting}
+              data-testid="button-demo-login"
+            >
+              🚀 Testa direkt (demo)
+            </Button>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-gray-300 dark:border-gray-600" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-white dark:bg-gray-800 px-2 text-gray-500">Eller logga in</span>
+              </div>
+            </div>
+          </div>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Field */}
             <div className="space-y-2">
