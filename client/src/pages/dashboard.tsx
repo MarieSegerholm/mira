@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { loadTheme, saveTheme, applyTheme, type Theme } from '@/lib/themeManager';
 import { 
   Brain, 
   Calendar, 
@@ -55,6 +56,7 @@ export default function DashboardPage() {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const [theme, setTheme] = useState<Theme>('normal');
   
   const handleSignOut = async () => {
     try {
@@ -73,6 +75,13 @@ export default function DashboardPage() {
       });
     }
   };
+  
+  const handleThemeToggle = () => {
+    const newTheme = theme === 'normal' ? 'calm' : 'normal';
+    setTheme(newTheme);
+    saveTheme(newTheme);
+    applyTheme(newTheme);
+  };
 
   useEffect(() => {
     // Get user profile from localStorage
@@ -84,6 +93,11 @@ export default function DashboardPage() {
         console.error('Error parsing user profile:', error);
       }
     }
+    
+    // Load and apply theme
+    const savedTheme = loadTheme();
+    setTheme(savedTheme);
+    applyTheme(savedTheme);
   }, []);
 
   if (!userProfile) {
@@ -131,6 +145,16 @@ export default function DashboardPage() {
                 {user?.email}
               </p>
             </div>
+            
+            {/* Theme Toggle */}
+            <button
+              type="button"
+              onClick={handleThemeToggle}
+              className="text-sm px-3 py-1 rounded-lg bg-white/50 hover:bg-white/70 transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border border-rosa-200"
+              aria-label={theme === 'calm' ? 'Växla till normalt läge' : 'Växla till lugnt läge'}
+            >
+              {theme === 'calm' ? '🌙 Normalt läge' : '🌅 Lugnt läge'}
+            </button>
             
             <Button
               onClick={handleSignOut}
