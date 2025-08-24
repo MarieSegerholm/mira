@@ -34,21 +34,21 @@ describe('Responsive UI', () => {
         .should('be.visible')
         .and('have.css', 'min-height')
         .then((height) => {
-          expect(parseInt(height as string)).to.be.gte(44);
+          expect(parseInt(height.toString())).to.be.gte(44);
         });
 
       cy.get('[data-testid="button-reject-all"]')
         .should('be.visible')
         .and('have.css', 'min-height')
         .then((height) => {
-          expect(parseInt(height as string)).to.be.gte(44);
+          expect(parseInt(height.toString())).to.be.gte(44);
         });
 
       cy.get('[data-testid="button-customize"]')
         .should('be.visible')
         .and('have.css', 'min-height')
         .then((height) => {
-          expect(parseInt(height as string)).to.be.gte(44);
+          expect(parseInt(height.toString())).to.be.gte(44);
         });
 
       // Check no horizontal scrollbars
@@ -76,7 +76,7 @@ describe('Responsive UI', () => {
         cy.wrap($switch)
           .should('have.css', 'min-height')
           .then((height) => {
-            expect(parseInt(height as string)).to.be.gte(44);
+            expect(parseInt(height.toString())).to.be.gte(44);
           });
       });
 
@@ -85,7 +85,7 @@ describe('Responsive UI', () => {
         .should('be.visible')
         .and('have.css', 'min-height')
         .then((height) => {
-          expect(parseInt(height as string)).to.be.gte(44);
+          expect(parseInt(height.toString())).to.be.gte(44);
         });
 
       // Check modal doesn't cause horizontal scroll
@@ -136,7 +136,7 @@ describe('Responsive UI', () => {
       .should('be.visible')
       .then(($modal) => {
         const modalWidth = $modal.outerWidth();
-        const windowWidth = Cypress.config('viewportWidth');
+        const windowWidth = Cypress.config('viewportWidth') as number;
         
         // On small screens, modal should use most of the width
         expect(modalWidth! / windowWidth).to.be.gte(0.8);
@@ -153,7 +153,7 @@ describe('Responsive UI', () => {
       .should('be.visible')
       .then(($modal) => {
         const modalWidth = $modal.outerWidth();
-        const windowWidth = Cypress.config('viewportWidth');
+        const windowWidth = Cypress.config('viewportWidth') as number;
         
         // On large screens, modal should not use full width
         expect(modalWidth! / windowWidth).to.be.lt(0.8);
