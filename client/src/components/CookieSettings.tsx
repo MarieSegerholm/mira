@@ -158,7 +158,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
               Cookie-inställningar
             </DialogTitle>
           </div>
-          <DialogDescription className="text-gray-300 text-sm">
+          <DialogDescription className="text-white/90 text-sm">
             Hantera dina cookie-preferenser för en personlig upplevelse som respekterar din integritet.
           </DialogDescription>
         </DialogHeader>
@@ -208,7 +208,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                             </Badge>
                           )}
                         </div>
-                        <p className="text-gray-300 text-sm leading-relaxed">
+                        <p className="text-white/90 text-sm leading-relaxed">
                           {category.description}
                         </p>
                       </div>
@@ -231,7 +231,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                         <Info className="h-4 w-4" />
                         Användningsområden
                       </h4>
-                      <ul className="text-xs text-gray-400 space-y-1">
+                      <ul className="text-xs text-white/70 space-y-1">
                         {category.purposes.map((purpose, index) => (
                           <li key={index} className="flex items-start gap-2">
                             <span className="text-current">•</span>
@@ -246,9 +246,9 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                         <Cookie className="h-4 w-4" />
                         Exempel på cookies
                       </h4>
-                      <ul className="text-xs text-gray-400 space-y-1">
+                      <ul className="text-xs text-white/70 space-y-1">
                         {category.examples.map((example, index) => (
-                          <li key={index} className="font-mono bg-panel/30 px-2 py-1 rounded">
+                          <li key={index} className="font-mono bg-black/20 px-2 py-1 rounded text-white/80">
                             {example}
                           </li>
                         ))}
@@ -263,7 +263,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           {/* Additional Info */}
           <div className="bg-info/10 border border-info/20 p-4 rounded-lg">
             <h4 className="font-medium text-white mb-2">💡 Viktigt att veta</h4>
-            <ul className="text-sm text-gray-300 space-y-2">
+            <ul className="text-sm text-white/80 space-y-2">
               <li>• Du kan ändra dina val när som helst via cookie-inställningarna</li>
               <li>• Nödvändiga cookies kan inte stängas av utan att påverka grundfunktioner</li>
               <li>• Vi lagrar dina preferenser i 13 månader</li>
@@ -291,7 +291,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Footer Links */}
-          <div className="text-center text-sm text-gray-400 pt-4 border-t border-gray-600">
+          <div className="text-center text-sm text-white/70 pt-4 border-t border-gray-600">
             Läs mer: {" "}
             <a href="/cookie-policy" className="text-accent hover:underline">
               Cookie Policy

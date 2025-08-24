@@ -449,12 +449,27 @@
   box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.05) !important;
 }
 
-.calm .cookie-banner-card .text-gray-300,
-.calm .cookie-settings-dialog .text-gray-300 {
-  color: #475569 !important;
+.calm .cookie-banner-card *,
+.calm .cookie-settings-dialog * {
+  color: #0f172a !important;
 }
 
-.calm .cookie-banner-card .text-gray-400,
-.calm .cookie-settings-dialog .text-gray-400 {
-  color: #64748b !important;
+.calm .cookie-banner-card .text-white,
+.calm .cookie-settings-dialog .text-white {
+  color: #0f172a !important;
+}
+
+.calm .cookie-banner-card .text-white\/90,
+.calm .cookie-settings-dialog .text-white\/90 {
+  color: #1e293b !important;
+}
+
+.calm .cookie-banner-card .text-white\/80,
+.calm .cookie-settings-dialog .text-white\/80 {
+  color: #334155 !important;
+}
+
+.calm .cookie-banner-card .text-white\/70,
+.calm .cookie-settings-dialog .text-white\/70 {
+  color: #475569 !important;
 }

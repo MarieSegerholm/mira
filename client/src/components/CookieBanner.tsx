@@ -136,7 +136,7 @@ export function CookieBanner() {
                     <h3 className="text-lg font-semibold text-white mb-2">
                       🍪 Vi använder cookies för en bättre upplevelse
                     </h3>
-                    <p className="text-gray-300 text-sm leading-relaxed">
+                    <p className="text-white/90 text-sm leading-relaxed">
                       Vi använder cookies och liknande teknologier för att förbättra din upplevelse, 
                       tillhandahålla personliga funktioner och analysera användning. Vissa cookies 
                       är nödvändiga för att webbplatsen ska fungera.
