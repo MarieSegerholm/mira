@@ -150,16 +150,16 @@ export function CookieBanner() {
                   </div>
 
                   <div className="flex flex-wrap gap-2">
-                    <Badge variant="secondary" className="bg-success/20 text-success border-success/30">
+                    <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-400/30">
                       🔒 Nödvändiga
                     </Badge>
-                    <Badge variant="outline" className="border-fokus-purple/50 text-fokus-purple bg-fokus-purple/10">
+                    <Badge variant="outline" className="border-purple-400/50 text-purple-300 bg-purple-400/15">
                       ⚙️ Funktionella
                     </Badge>
-                    <Badge variant="outline" className="border-fokus-pink/50 text-fokus-pink bg-fokus-pink/10">
+                    <Badge variant="outline" className="border-pink-400/50 text-pink-300 bg-pink-400/15">
                       📊 Analytics
                     </Badge>
-                    <Badge variant="outline" className="border-fokus-yellow/50 text-fokus-yellow bg-fokus-yellow/10">
+                    <Badge variant="outline" className="border-yellow-400/50 text-yellow-300 bg-yellow-400/15">
                       🎯 Marknadsföring
                     </Badge>
                   </div>
@@ -167,10 +167,10 @@ export function CookieBanner() {
                   <div className="flex flex-wrap gap-3 pt-2">
                     <Button
                       onClick={acceptAll}
-                      className="bg-fokus-yellow text-gray-900 hover:bg-fokus-yellow/90 font-semibold"
+                      className="bg-green-500 hover:bg-green-600 text-white font-semibold text-lg px-6 py-3 rounded-lg shadow-lg transform hover:scale-105 transition-all duration-200"
                       data-testid="button-accept-all-cookies"
                     >
-                      Acceptera alla
+                      ✅ Acceptera alla
                     </Button>
                     
                     <Button

@@ -140,11 +140,11 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
 
   const getColorClasses = (color: string) => {
     switch (color) {
-      case 'success': return 'border-success/50 bg-success/10 text-success';
-      case 'info': return 'border-fokus-purple/50 bg-fokus-purple/10 text-fokus-purple';
-      case 'warning': return 'border-fokus-yellow/50 bg-fokus-yellow/10 text-fokus-yellow';
-      case 'accent': return 'border-fokus-pink/50 bg-fokus-pink/10 text-fokus-pink';
-      default: return 'border-white/30 bg-white/5 text-white';
+      case 'success': return 'border-green-400/60 bg-green-500/15 text-green-300';
+      case 'info': return 'border-blue-400/60 bg-blue-500/15 text-blue-300';
+      case 'warning': return 'border-yellow-400/60 bg-yellow-500/15 text-yellow-300';
+      case 'accent': return 'border-pink-400/60 bg-pink-500/15 text-pink-300';
+      default: return 'border-white/40 bg-white/10 text-white';
     }
   };
 
@@ -168,10 +168,10 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           <div className="flex flex-wrap gap-3 p-4 bg-white/10 rounded-lg border border-white/20">
             <Button
               onClick={acceptAll}
-              className="bg-fokus-yellow text-gray-900 hover:bg-fokus-yellow/90 font-semibold"
+              className="bg-green-500 hover:bg-green-600 text-white font-semibold text-lg px-6 py-3 rounded-lg shadow-lg transform hover:scale-105 transition-all duration-200"
               data-testid="button-accept-all-detailed"
             >
-              Acceptera alla
+              ✅ Acceptera alla
             </Button>
             <Button
               onClick={rejectAll}
@@ -203,7 +203,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                             {category.name}
                           </h3>
                           {category.required && (
-                            <Badge variant="secondary" className="bg-success/20 text-success border-success/30 text-xs">
+                            <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-400/40 text-xs">
                               Krävs
                             </Badge>
                           )}
@@ -261,7 +261,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Additional Info */}
-          <div className="bg-fokus-purple/10 border border-fokus-purple/30 p-4 rounded-lg">
+          <div className="bg-blue-500/15 border border-blue-400/40 p-4 rounded-lg">
             <h4 className="font-medium text-white mb-2">💡 Viktigt att veta</h4>
             <ul className="text-sm text-white/80 space-y-2">
               <li>• Du kan ändra dina val när som helst via cookie-inställningarna</li>
@@ -283,10 +283,10 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
             </Button>
             <Button
               onClick={handleSave}
-              className="bg-fokus-yellow text-gray-900 hover:bg-fokus-yellow/90 font-semibold"
+              className="bg-blue-500 hover:bg-blue-600 text-white font-semibold"
               data-testid="button-save-settings"
             >
-              Spara inställningar
+              💾 Spara inställningar
             </Button>
           </div>
 
