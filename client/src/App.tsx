@@ -20,6 +20,7 @@ import CookiePolicy from "@/pages/cookie-policy";
 import Signup from "@/pages/signup";
 import Consent from "@/pages/consent";
 import Onboarding from "@/pages/onboarding";
+import Dashboard from "@/pages/dashboard";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -34,6 +35,7 @@ function Router() {
       <Route path="/signup" component={Signup} />
       <Route path="/consent" component={Consent} />
       <Route path="/onboarding" component={Onboarding} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route path="/privacy" component={Privacy} />
       <Route path="/terms" component={Terms} />
       <Route path="/cookie-policy" component={CookiePolicy} />
