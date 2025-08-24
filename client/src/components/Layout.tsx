@@ -20,8 +20,8 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
   const [showCookieSettings, setShowCookieSettings] = useState(false);
   const [currentConsent, setCurrentConsent] = useState<ConsentPreferences>({
     necessary: true,
-    functional: false,
-    analytics: false,
+    analysis: false,
+    personalization: false,
     marketing: false,
     timestamp: Date.now(),
     version: '1.0'
@@ -118,8 +118,8 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     localStorage.removeItem('mira_cookie_consent');
     setCurrentConsent({
       necessary: true,
-      functional: false,
-      analytics: false,
+      analysis: false,
+      personalization: false,
       marketing: false,
       timestamp: Date.now(),
       version: '1.0'
