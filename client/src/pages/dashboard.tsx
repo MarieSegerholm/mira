@@ -272,6 +272,75 @@ export default function DashboardPage() {
             </Link>
           </Card>
 
+          {/* ADHD Quiz */}
+          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200 hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
+            <Link href="/quiz">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-r from-rosa-500 to-gul-500 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <Brain className="w-6 h-6" />
+                  </div>
+                  <CardTitle className="text-lg text-gray-800">ADHD Quiz</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-gray-600">
+                  Lär dig mer om din ADHD-typ och få personliga rekommendationer.
+                </p>
+                <div className="flex items-center gap-2 text-rosa-600">
+                  <span className="text-sm font-medium">Börja quiz</span>
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
+
+          {/* ADHD Tools */}
+          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200 hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
+            <Link href="/tools">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-r from-lila-500 to-blå-500 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <Trophy className="w-6 h-6" />
+                  </div>
+                  <CardTitle className="text-lg text-gray-800">ADHD Verktyg</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-gray-600">
+                  Upptäck praktiska verktyg och tekniker för att hantera ADHD.
+                </p>
+                <div className="flex items-center gap-2 text-lila-600">
+                  <span className="text-sm font-medium">Utforska verktyg</span>
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
+
+          {/* Emergency Support */}
+          <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-red-200 hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
+            <Link href="/emergency">
+              <CardHeader className="pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-rosa-500 rounded-xl flex items-center justify-center text-white shadow-md">
+                    <Heart className="w-6 h-6" />
+                  </div>
+                  <CardTitle className="text-lg text-gray-800">Akutkit</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-gray-600">
+                  Andnings- och jordningstekniker för stressiga stunder.
+                </p>
+                <div className="flex items-center gap-2 text-red-600">
+                  <span className="text-sm font-medium">Använd nu</span>
+                  <ArrowRight className="w-4 h-4" />
+                </div>
+              </CardContent>
+            </Link>
+          </Card>
+
         </div>
 
         {/* Today's Insights */}
@@ -318,29 +387,6 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Emergency Support */}
-        <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-red-200">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 bg-gradient-to-r from-red-400 to-rosa-400 rounded-xl flex items-center justify-center text-white shadow-md">
-                  <Heart className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-semibold text-gray-800">Akut stöd</h3>
-                  <p className="text-sm text-gray-600">
-                    Andningsövningar och grounding-tekniker
-                  </p>
-                </div>
-              </div>
-              <Link href="/emergency">
-                <Button variant="outline" className="border-red-200 text-red-600 hover:bg-red-50">
-                  Öppna akutkit
-                </Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
 
         </div>
       </div>
