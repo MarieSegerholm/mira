@@ -1,12 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { supabase } from "./lib/supabase";
 import Quiz from "./pages/Quiz";
-import SimpleLogin from "./pages/SimpleLogin.js";
+import Login from "./pages/Login";
+import Dashboard from "./pages/Dashboard";
 
 export default function App() {
-  const [user, setUser] = useState<string | null>(localStorage.getItem('currentUser'));
+  const [session, setSession] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState<'dashboard' | 'quiz'>('quiz');
 
-  if (!user) return <SimpleLogin onLogin={setUser} />;
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <div style={{
+        minHeight: '100vh',
+        background: 'linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #ddd6fe 100%)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>
+        <div style={{ fontSize: '1.2rem', color: '#8b5cf6' }}>Laddar...</div>
+      </div>
+    );
+  }
+
+  if (!session) return <Login />;
 
   return (
     <div>
@@ -17,6 +50,21 @@ export default function App() {
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div>
+            <button 
+              onClick={() => setCurrentPage('dashboard')}
+              style={{
+                marginRight: "1rem",
+                padding: "0.75rem 1.5rem",
+                background: currentPage === 'dashboard' ? '#8b5cf6' : 'transparent',
+                color: currentPage === 'dashboard' ? 'white' : '#6b21a8',
+                border: '2px solid #8b5cf6',
+                borderRadius: '8px',
+                fontWeight: '600',
+                cursor: 'pointer'
+              }}
+            >
+              Profil
+            </button>
             <button 
               onClick={() => setCurrentPage('quiz')}
               style={{
@@ -34,12 +82,9 @@ export default function App() {
             </button>
           </div>
           <div style={{ color: '#6b21a8', fontWeight: '600' }}>
-            Hej {user}! 
+            Hej {session.user.email}! 
             <button 
-              onClick={() => {
-                localStorage.removeItem('currentUser');
-                setUser(null);
-              }}
+              onClick={() => supabase.auth.signOut()}
               style={{
                 marginLeft: '1rem',
                 padding: '0.5rem 1rem',
@@ -55,7 +100,7 @@ export default function App() {
           </div>
         </div>
       </nav>
-      <Quiz />
+      {currentPage === 'dashboard' ? <Dashboard /> : <Quiz />}
     </div>
   );
 }
