@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mail, Lock, LogIn, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
+import { supabase } from '@/lib/supabase';
 
 interface LoginFormData {
   email: string;
@@ -54,78 +54,57 @@ export default function LoginPage() {
     setIsSubmitting(true);
     
     try {
-      // For demo purposes, simulate login by checking if user exists
-      // In a real app, this would be a proper authentication endpoint
-      const response = await apiRequest(
-        'POST',
-        '/api/auth/login',
-        {
-          email: formData.email,
-          password: formData.password,
-        }
-      );
+      console.log('Attempting Supabase login:', { email: formData.email });
+      
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: formData.email,
+        password: formData.password,
+      });
 
-      if (response.ok) {
-        let userData;
-        try {
-          userData = await response.json();
-        } catch (parseError) {
-          // If JSON parsing fails, create default user data
-          userData = {
-            name: formData.email.split('@')[0],
-            email: formData.email
-          };
-        }
+      if (error) {
+        console.error('Supabase login error:', error);
+        throw error;
+      }
+
+      if (data.user) {
+        console.log('Supabase login success:', data.user);
         
-        // Store user data
-        localStorage.setItem('user_profile', JSON.stringify({
-          name: userData.name || formData.email.split('@')[0],
-          primaryGoal: userData.primaryGoal || 'routine',
-          adhdType: userData.adhdType || 'combined'
-        }));
+        // Store user profile for app usage
+        const userProfile = {
+          name: data.user.email?.split('@')[0] || 'Användare',
+          email: data.user.email,
+          primaryGoal: 'focus',
+          adhdType: 'combined'
+        };
         
+        localStorage.setItem('user_profile', JSON.stringify(userProfile));
         localStorage.setItem('onboarding_completed', 'true');
         
         toast({
           title: "Välkommen tillbaka! 👋",
-          description: "Du är nu inloggad.",
+          description: "Du är nu inloggad med Supabase.",
           variant: "default"
         });
 
         // Navigate to dashboard
         setLocation('/dashboard');
-      } else {
-        // Handle non-OK responses
-        throw new Error('Inloggning misslyckades');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Login error:', error);
       
-      // For demo - if login fails, simulate successful login for any registered email
-      if (formData.email && formData.password) {
-        // Store demo user data
-        localStorage.setItem('user_profile', JSON.stringify({
-          name: formData.email.split('@')[0].charAt(0).toUpperCase() + formData.email.split('@')[0].slice(1),
-          primaryGoal: 'focus',
-          adhdType: 'combined'
-        }));
-        
-        localStorage.setItem('onboarding_completed', 'true');
-        
-        toast({
-          title: "Demo-inloggning! 🎯",
-          description: "Välkommen till din personliga dashboard.",
-          variant: "default"
-        });
-
-        setLocation('/dashboard');
-      } else {
-        toast({
-          title: "Inloggning misslyckades",
-          description: error instanceof Error ? error.message : 'Kontrollera dina uppgifter och försök igen.',
-          variant: "destructive"
-        });
+      let errorMessage = 'Kontrollera dina uppgifter och försök igen.';
+      
+      if (error?.message?.includes('Invalid login credentials')) {
+        errorMessage = 'Felaktiga inloggningsuppgifter. Kontrollera e-post och lösenord.';
+      } else if (error?.message?.includes('Email not confirmed')) {
+        errorMessage = 'Vänligen bekräfta din e-post innan du loggar in.';
       }
+      
+      toast({
+        title: "Inloggning misslyckades",
+        description: errorMessage,
+        variant: "destructive"
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -242,10 +221,10 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Demo Info */}
+          {/* Supabase Info */}
           <div className="bg-blå-50 dark:bg-blå-900/20 rounded-xl p-4 border border-blå-200 dark:border-blå-800">
             <p className="text-xs text-blå-700 dark:text-blå-300 text-center">
-              <strong>Demo:</strong> Använd vilken e-post och lösenord som helst för att testa inloggning.
+              <strong>Supabase:</strong> Använd ett riktigt konto som du registrerat med din e-post.
             </p>
           </div>
         </CardContent>

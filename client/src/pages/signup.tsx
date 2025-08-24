@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
+import { supabase } from '@/lib/supabase';
 import { StepLayout } from '@/components/onboarding/StepLayout';
 import { COMPANY } from '@/config/company';
 
@@ -104,61 +104,66 @@ export default function SignupPage() {
     setIsSubmitting(true);
 
     try {
-      // Log usage event for signup attempt
-      await apiRequest(
-        'POST',
-        '/api/events',
-        {
-          type: 'signup_attempt',
-          payload: { email: formData.email }
-        }
-      );
+      console.log('Attempting Supabase signup:', { email: formData.email });
+      
+      const { data, error } = await supabase.auth.signUp({
+        email: formData.email,
+        password: formData.password,
+      });
 
-      // Create user account
-      const response = await apiRequest(
-        'POST',
-        '/api/auth/signup',
-        {
-          email: formData.email,
-          password: formData.password,
-        }
-      );
+      if (error) {
+        console.error('Supabase signup error:', error);
+        throw error;
+      }
 
-      if (response.ok) {
-        const userData = await response.json();
+      if (data.user) {
+        console.log('Supabase signup success:', data.user);
         
         // Store user ID temporarily
-        localStorage.setItem('temp_user_id', userData.id);
+        localStorage.setItem('temp_user_id', data.user.id);
         
-        // Success feedback
-        toast({
-          title: "Konto skapat! ✨",
-          description: "Välkommen till FokusNu! Nu tar vi hand om samtycken.",
-          variant: "default"
-        });
-
-        // Log successful signup
-        await apiRequest(
-          'POST',
-          '/api/events',
-          {
-            userId: userData.id,
-            type: 'signup_success',
-            payload: { email: formData.email }
-          }
-        );
-
-        // Navigate to consent page
-        setLocation('/consent');
-      } else {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Kunde inte skapa konto');
+        // Store basic user profile
+        const userProfile = {
+          name: data.user.email?.split('@')[0] || 'Användare',
+          email: data.user.email,
+          primaryGoal: 'focus',
+          adhdType: 'combined'
+        };
+        localStorage.setItem('user_profile', JSON.stringify(userProfile));
+        
+        // Check if email confirmation is required
+        if (data.user.email_confirmed_at) {
+          // Email is already confirmed, go directly to consent
+          toast({
+            title: "Konto skapat! ✨",
+            description: "Välkommen till FokusNu! Nu tar vi hand om samtycken.",
+            variant: "default"
+          });
+          setLocation('/consent');
+        } else {
+          // Email confirmation required
+          toast({
+            title: "Nästan klart! 📧",
+            description: "Kontrollera din e-post och klicka på bekräftelselänken.",
+            variant: "default"
+          });
+          // Stay on signup page with confirmation message
+        }
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Signup error:', error);
+      
+      let errorMessage = 'Försök igen om en stund.';
+      
+      if (error?.message?.includes('User already registered')) {
+        errorMessage = 'Den här e-postadressen är redan registrerad. Försök logga in istället.';
+      } else if (error?.message?.includes('Password should be at least')) {
+        errorMessage = 'Lösenordet är för svagt. Använd minst 8 tecken med stor/liten bokstav och siffra.';
+      }
+      
       toast({
         title: "Något gick fel",
-        description: error instanceof Error ? error.message : 'Försök igen om en stund.',
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {

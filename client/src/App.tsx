@@ -11,6 +11,7 @@ import {
   registerNecessaryScript 
 } from "@/lib/scriptGating";
 import { useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Widget from "@/pages/widget";
@@ -30,6 +31,39 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 function Router() {
+  const { user, loading } = useAuth();
+  
+  // Show loading state while checking authentication
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 flex items-center justify-center">
+        <div className="text-center space-y-4">
+          <div className="w-8 h-8 border-4 border-blå-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-blå-600 font-medium">Laddar din profil...</p>
+        </div>
+      </div>
+    );
+  }
+  
+  // Public routes that don't require authentication
+  const publicRoutes = [
+    '/widget',
+    '/signup', 
+    '/login',
+    '/privacy',
+    '/terms',
+    '/cookie-policy',
+    '/demo-reset'
+  ];
+  
+  const currentPath = window.location.pathname;
+  const isPublicRoute = publicRoutes.includes(currentPath);
+  
+  // If user is not authenticated and trying to access protected route
+  if (!user && !isPublicRoute && currentPath !== '/') {
+    return <Login />;
+  }
+  
   return (
     <Switch>
       <Route path="/" component={Home} />

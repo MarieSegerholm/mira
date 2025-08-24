@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 import { 
   Brain, 
   Calendar, 
@@ -12,7 +14,8 @@ import {
   Clock,
   Sparkles,
   ArrowRight,
-  CheckCircle
+  CheckCircle,
+  LogOut
 } from 'lucide-react';
 
 interface UserProfile {
@@ -49,7 +52,27 @@ const GOAL_INFO = {
 };
 
 export default function DashboardPage() {
+  const { user, signOut } = useAuth();
+  const { toast } = useToast();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      toast({
+        title: "Utloggad",
+        description: "Du har loggats ut. Välkommen tillbaka!",
+        variant: "default"
+      });
+    } catch (error) {
+      console.error('Sign out error:', error);
+      toast({
+        title: "Fel vid utloggning",
+        description: "Något gick fel. Försök igen.",
+        variant: "destructive"
+      });
+    }
+  };
 
   useEffect(() => {
     // Get user profile from localStorage
@@ -84,13 +107,49 @@ export default function DashboardPage() {
   const goalInfo = GOAL_INFO[userProfile.primaryGoal as keyof typeof GOAL_INFO] || GOAL_INFO.focus;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 p-4">
-      {/* Subtle decorative elements */}
-      <div className="absolute top-10 right-10 w-6 h-6 bg-rosa-200 rounded-full opacity-30"></div>
-      <div className="absolute top-32 left-16 w-4 h-4 bg-lila-200 rounded-full opacity-25"></div>
-      <div className="absolute bottom-32 right-32 w-5 h-5 bg-blå-200 rounded-full opacity-20"></div>
+    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50">
+      {/* Header with logout */}
+      <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200">
+        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-lg flex items-center justify-center text-white shadow-md">
+              <Brain className="w-6 h-6" />
+            </div>
+            <h1 className="text-xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
+              FokusNu Dashboard
+            </h1>
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <div className="text-right hidden sm:block">
+              <p className="text-sm font-medium text-gray-700">
+                Välkommen, {userProfile.name}!
+              </p>
+              <p className="text-xs text-gray-500">
+                {user?.email}
+              </p>
+            </div>
+            
+            <Button
+              onClick={handleSignOut}
+              variant="outline"
+              size="sm"
+              className="border-rosa-200 text-rosa-600 hover:bg-rosa-50 hover:border-rosa-300 gap-2"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">Logga ut</span>
+            </Button>
+          </div>
+        </div>
+      </header>
       
-      <div className="max-w-4xl mx-auto space-y-6 relative z-10">
+      <div className="p-4">
+        {/* Subtle decorative elements */}
+        <div className="absolute top-10 right-10 w-6 h-6 bg-rosa-200 rounded-full opacity-30"></div>
+        <div className="absolute top-32 left-16 w-4 h-4 bg-lila-200 rounded-full opacity-25"></div>
+        <div className="absolute bottom-32 right-32 w-5 h-5 bg-blå-200 rounded-full opacity-20"></div>
+        
+        <div className="max-w-4xl mx-auto space-y-6 relative z-10">
         
         {/* Welcome Header */}
         <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
@@ -257,6 +316,7 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
+        </div>
       </div>
     </div>
   );
