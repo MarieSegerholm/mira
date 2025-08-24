@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { X, Settings, Cookie } from "lucide-react";
 import { CookieSettings } from "@/components/CookieSettings";
+import fokusNuLogo from '@/assets/fokusnu-logo.png';
 
 export type ConsentType = 'necessary' | 'functional' | 'analytics' | 'marketing';
 
@@ -136,12 +137,11 @@ export function CookieBanner() {
               <div className="flex items-center justify-between gap-8">
                 {/* Logga till vänster */}
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center">
-                      <span className="text-white text-lg">🦋</span>
-                    </div>
-                    <span className="text-xl font-bold text-gray-900 calm:text-gray-900">FokusNu</span>
-                  </div>
+                  <img 
+                    src={fokusNuLogo} 
+                    alt="FokusNu logo" 
+                    className="h-8"
+                  />
                 </div>
                 
                 {/* Text i mitten */}
