@@ -124,7 +124,7 @@ export function CookieBanner() {
     <>
       {isVisible && (
         <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
-          <Card className="mx-auto max-w-4xl bg-panel/95 backdrop-blur-lg border border-gray-600">
+          <Card className="mx-auto max-w-4xl bg-panel backdrop-blur-lg border-2 border-gray-500 shadow-2xl cookie-banner-card">
             <div className="p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">

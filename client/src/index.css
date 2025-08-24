@@ -425,3 +425,36 @@
   animation-duration: 0s !important;
   animation-delay: 0s !important;
 }
+
+/* Improved contrast for cookie components */
+.cookie-banner-card {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.2) !important;
+}
+
+.cookie-settings-dialog {
+  background: var(--panel) !important;
+  color: var(--ink) !important;
+  border: 2px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Better contrast in calm mode */
+.calm .cookie-banner-card,
+.calm .cookie-settings-dialog {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 2px solid rgba(0, 0, 0, 0.2) !important;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.05) !important;
+}
+
+.calm .cookie-banner-card .text-gray-300,
+.calm .cookie-settings-dialog .text-gray-300 {
+  color: #475569 !important;
+}
+
+.calm .cookie-banner-card .text-gray-400,
+.calm .cookie-settings-dialog .text-gray-400 {
+  color: #64748b !important;
+}

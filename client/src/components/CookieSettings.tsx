@@ -96,10 +96,16 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   }, [currentConsent]);
 
   const updatePreference = (category: keyof Omit<ConsentPreferences, 'timestamp' | 'version'>, value: boolean) => {
-    setPreferences(prev => ({
-      ...prev,
-      [category]: value
-    }));
+    console.log(`Updating ${category} to ${value}`);
+    setPreferences(prev => {
+      const updated = {
+        ...prev,
+        [category]: value,
+        timestamp: Date.now() // Update timestamp when preferences change
+      };
+      console.log('Updated preferences:', updated);
+      return updated;
+    });
   };
 
   const handleSave = () => {
@@ -144,7 +150,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-panel border border-gray-600">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-panel backdrop-blur-lg border-2 border-gray-500 shadow-2xl cookie-settings-dialog">
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
             <Cookie className="h-6 w-6 text-accent" />
