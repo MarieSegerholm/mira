@@ -131,26 +131,26 @@ export function CookieBanner() {
     <>
       {isVisible && (
         <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
-          <Card className="mx-auto max-w-4xl bg-gray-900/95 backdrop-blur-xl border-2 border-gray-700 shadow-2xl">
+          <Card className="mx-auto max-w-4xl bg-gray-900 border-2 border-gray-600 shadow-2xl calm:bg-white calm:border-gray-300">
             <div className="p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <Cookie className="h-8 w-8 text-orange-400" />
+                  <Cookie className="h-8 w-8 text-orange-400 calm:text-orange-600" />
                 </div>
                 
                 <div className="flex-1 space-y-4">
                   <div>
-                    <h3 className="text-xl font-bold text-white mb-3">
+                    <h3 className="text-xl font-bold text-white mb-3 calm:text-gray-900">
                       🍪 Få den bästa upplevelsen av Mira
                     </h3>
-                    <p className="text-gray-100 text-base leading-relaxed">
+                    <p className="text-gray-100 text-base leading-relaxed calm:text-gray-800">
                       Vi använder cookies för att ge dig personliga rekommendationer, 
                       spara dina framsteg och förbättra din ADHD-coaching. 
-                      <span className="text-white font-bold">Acceptera alla för den bästa upplevelsen.</span>
+                      <span className="text-white font-bold calm:text-gray-900">Acceptera alla för den bästa upplevelsen.</span>
                     </p>
                   </div>
 
-                  <div className="text-sm text-gray-300 mb-3 font-medium">
+                  <div className="text-sm text-gray-300 mb-3 font-medium calm:text-gray-600">
                     Inkluderar: Nödvändiga • Funktionalitet • Personalisering • Analys
                   </div>
 
@@ -168,7 +168,7 @@ export function CookieBanner() {
                         onClick={acceptNecessaryOnly}
                         variant="outline"
                         size="sm"
-                        className="border-white/40 text-white/80 hover:bg-white/10 text-sm"
+                        className="border-gray-400 text-gray-200 hover:bg-gray-700 text-sm calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
                         data-testid="button-accept-necessary-cookies"
                       >
                         Endast nödvändiga
@@ -178,7 +178,7 @@ export function CookieBanner() {
                         onClick={() => setShowSettings(true)}
                         variant="ghost"
                         size="sm"
-                        className="text-white/60 hover:text-white/80 text-sm"
+                        className="text-gray-300 hover:text-gray-100 text-sm calm:text-gray-600 calm:hover:text-gray-800"
                         data-testid="button-cookie-settings"
                       >
                         <Settings className="h-3 w-3 mr-1" />
@@ -187,13 +187,13 @@ export function CookieBanner() {
                     </div>
                   </div>
 
-                  <div className="text-xs text-white/60">
+                  <div className="text-xs text-gray-400 calm:text-gray-600">
                     Läs mer i vår{" "}
-                    <a href="/cookie-policy" className="text-fokus-yellow hover:underline">
+                    <a href="/cookie-policy" className="text-blue-400 hover:underline calm:text-blue-600">
                       Cookie Policy
                     </a>{" "}
                     och{" "}
-                    <a href="/privacy" className="text-fokus-yellow hover:underline">
+                    <a href="/privacy" className="text-blue-400 hover:underline calm:text-blue-600">
                       Integritetspolicy
                     </a>
                   </div>
@@ -203,7 +203,7 @@ export function CookieBanner() {
                   onClick={() => setIsVisible(false)}
                   variant="ghost"
                   size="sm"
-                  className="text-white/70 hover:text-white"
+                  className="text-gray-300 hover:text-gray-100 calm:text-gray-600 calm:hover:text-gray-800"
                   data-testid="button-close-banner"
                 >
                   <X className="h-4 w-4" />

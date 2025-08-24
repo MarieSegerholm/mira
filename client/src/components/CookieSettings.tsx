@@ -141,11 +141,11 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
 
   const getColorClasses = (color: string) => {
     switch (color) {
-      case 'success': return 'border-green-400/60 bg-green-500/15 text-green-300';
-      case 'info': return 'border-blue-400/60 bg-blue-500/15 text-blue-300';
-      case 'warning': return 'border-yellow-400/60 bg-yellow-500/15 text-yellow-300';
-      case 'accent': return 'border-pink-400/60 bg-pink-500/15 text-pink-300';
-      default: return 'border-white/40 bg-white/10 text-white';
+      case 'success': return 'border-green-400 bg-green-900/20 text-green-300 calm:border-green-600 calm:bg-green-50 calm:text-green-800';
+      case 'info': return 'border-blue-400 bg-blue-900/20 text-blue-300 calm:border-blue-600 calm:bg-blue-50 calm:text-blue-800';
+      case 'warning': return 'border-orange-400 bg-orange-900/20 text-orange-300 calm:border-orange-600 calm:bg-orange-50 calm:text-orange-800';
+      case 'accent': return 'border-purple-400 bg-purple-900/20 text-purple-300 calm:border-purple-600 calm:bg-purple-50 calm:text-purple-800';
+      default: return 'border-gray-500 bg-gray-800 text-gray-200 calm:border-gray-400 calm:bg-gray-50 calm:text-gray-800';
     }
   };
 
@@ -154,20 +154,20 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto glass-card border-2 border-white/20 shadow-2xl">
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
-            <Cookie className="h-6 w-6 text-fokus-yellow" />
-            <DialogTitle className="text-xl text-white">
+            <Cookie className="h-6 w-6 text-orange-400 calm:text-orange-600" />
+            <DialogTitle className="text-xl text-white calm:text-gray-900">
               Cookie-inställningar
             </DialogTitle>
           </div>
-          <DialogDescription className="text-white/90 text-sm">
-            ⚠️ <span className="text-yellow-300 font-medium">OBS!</span> Om du stänger av cookies kan din upplevelse påverkas negativt. 
+          <DialogDescription className="text-gray-200 text-sm calm:text-gray-700">
+            ⚠️ <span className="text-yellow-400 font-medium calm:text-yellow-700">OBS!</span> Om du stänger av cookies kan din upplevelse påverkas negativt. 
             Vi rekommenderar starkt att acceptera alla för bäst funktionalitet.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 mt-6">
           {/* Quick Actions */}
-          <div className="flex flex-wrap gap-3 p-4 bg-white/10 rounded-lg border border-white/20">
+          <div className="flex flex-wrap gap-3 p-4 bg-gray-800 rounded-lg border border-gray-600 calm:bg-gray-100 calm:border-gray-300">
             <Button
               onClick={acceptAll}
               className="bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-bold text-lg px-8 py-4 rounded-xl shadow-xl transform hover:scale-105 transition-all duration-300"
@@ -178,10 +178,10 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
             <Button
               onClick={rejectAll}
               variant="outline"
-              className="border-white/30 text-white hover:bg-white/10"
+              className="border-gray-400 text-gray-200 hover:bg-gray-700 calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
               data-testid="button-reject-all-detailed"
             >
-              Endast nödvändiga (begränsad funktionalitet)
+              ⚠️ Endast nödvändiga (begränsad funktionalitet)
             </Button>
           </div>
 
@@ -201,16 +201,16 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="font-semibold text-white text-lg">
+                          <h3 className="font-semibold text-white text-lg calm:text-gray-900">
                             {category.name}
                           </h3>
                           {category.required && (
-                            <Badge variant="secondary" className="bg-green-500/20 text-green-400 border-green-400/40 text-xs">
+                            <Badge variant="secondary" className="bg-green-600 text-white border-green-500 text-xs calm:bg-green-600 calm:text-white calm:border-green-500">
                               Krävs
                             </Badge>
                           )}
                         </div>
-                        <p className="text-white/90 text-sm leading-relaxed">
+                        <p className="text-gray-200 text-sm leading-relaxed calm:text-gray-700">
                           {category.description}
                         </p>
                       </div>
@@ -229,11 +229,11 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                   {/* Details */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-current/10">
                     <div>
-                      <h4 className="font-medium text-white text-sm mb-2 flex items-center gap-2">
+                      <h4 className="font-medium text-white text-sm mb-2 flex items-center gap-2 calm:text-gray-900">
                         <Info className="h-4 w-4" />
                         Användningsområden
                       </h4>
-                      <ul className="text-xs text-white/70 space-y-1">
+                      <ul className="text-xs text-gray-300 space-y-1 calm:text-gray-600">
                         {category.purposes.map((purpose, index) => (
                           <li key={index} className="flex items-start gap-2">
                             <span className="text-current">•</span>
@@ -244,13 +244,13 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                     </div>
                     
                     <div>
-                      <h4 className="font-medium text-white text-sm mb-2 flex items-center gap-2">
+                      <h4 className="font-medium text-white text-sm mb-2 flex items-center gap-2 calm:text-gray-900">
                         <Cookie className="h-4 w-4" />
                         Exempel på cookies
                       </h4>
-                      <ul className="text-xs text-white/70 space-y-1">
+                      <ul className="text-xs text-gray-300 space-y-1 calm:text-gray-600">
                         {category.examples.map((example, index) => (
-                          <li key={index} className="font-mono bg-white/10 px-2 py-1 rounded text-white/90">
+                          <li key={index} className="font-mono bg-gray-800 px-2 py-1 rounded text-gray-200 calm:bg-gray-100 calm:text-gray-800">
                             {example}
                           </li>
                         ))}
@@ -263,30 +263,30 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Additional Info */}
-          <div className="bg-red-500/20 border border-red-400/60 p-4 rounded-lg">
-            <h4 className="font-medium text-red-300 mb-2">⚠️ Vad påverkas om du stänger av cookies:</h4>
-            <ul className="text-sm text-white/90 space-y-2">
-              <li>• <span className="text-red-300">Personliga rekommendationer</span> - Du får generiska tips istället för skräddarsydda</li>
-              <li>• <span className="text-red-300">Framstegsspårning</span> - Dina framsteg sparas inte mellan sessioner</li>
-              <li>• <span className="text-red-300">Adaptiv coaching</span> - Mira kan inte lära sig dina preferenser</li>
-              <li>• <span className="text-red-300">Optimerad prestanda</span> - Längre laddningstider och sämre prestanda</li>
-              <li>• <span className="text-yellow-300">Rekommendation:</span> <strong>Acceptera alla för bäst upplevelse</strong></li>
+          <div className="bg-orange-900/30 border border-orange-400 p-4 rounded-lg calm:bg-orange-50 calm:border-orange-500">
+            <h4 className="font-medium text-orange-300 mb-2 calm:text-orange-800">⚠️ Vad påverkas om du stänger av cookies:</h4>
+            <ul className="text-sm text-gray-200 space-y-2 calm:text-gray-800">
+              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Personliga rekommendationer</span> - Du får generiska tips istället för skräddarsydda</li>
+              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Framstegsspårning</span> - Dina framsteg sparas inte mellan sessioner</li>
+              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Adaptiv coaching</span> - Mira kan inte lära sig dina preferenser</li>
+              <li>• <span className="text-orange-300 font-medium calm:text-orange-700">Optimerad prestanda</span> - Längre laddningstider och sämre prestanda</li>
+              <li>• <span className="text-blue-400 font-bold calm:text-blue-700">Rekommendation:</span> <strong>Acceptera alla för bäst upplevelse</strong></li>
             </ul>
           </div>
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-white/20">
+          <div className="flex justify-end gap-3 pt-4 border-t border-gray-600 calm:border-gray-300">
             <Button
               onClick={onClose}
               variant="outline"
-              className="border-white/30 text-white hover:bg-white/10"
+              className="border-gray-400 text-gray-200 hover:bg-gray-700 calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
               data-testid="button-cancel-settings"
             >
               Avbryt
             </Button>
             <Button
               onClick={handleSave}
-              className="bg-blue-500 hover:bg-blue-600 text-white font-semibold"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold calm:bg-blue-600 calm:hover:bg-blue-700"
               data-testid="button-save-settings"
             >
               💾 Spara inställningar
@@ -294,13 +294,13 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Footer Links */}
-          <div className="text-center text-sm text-white/70 pt-4 border-t border-white/20">
+          <div className="text-center text-sm text-gray-400 pt-4 border-t border-gray-600 calm:border-gray-300 calm:text-gray-600">
             Läs mer: {" "}
-            <a href="/cookie-policy" className="text-accent hover:underline">
+            <a href="/cookie-policy" className="text-blue-400 hover:underline calm:text-blue-600">
               Cookie Policy
             </a>
             {" • "}
-            <a href="/privacy" className="text-accent hover:underline">
+            <a href="/privacy" className="text-blue-400 hover:underline calm:text-blue-600">
               Integritetspolicy
             </a>
           </div>
