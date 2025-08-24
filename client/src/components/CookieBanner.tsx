@@ -131,26 +131,26 @@ export function CookieBanner() {
     <>
       {isVisible && (
         <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
-          <Card className="mx-auto max-w-4xl glass-card border-2 border-white/20 shadow-2xl">
+          <Card className="mx-auto max-w-4xl bg-gray-900/95 backdrop-blur-xl border-2 border-gray-700 shadow-2xl">
             <div className="p-6">
               <div className="flex items-start gap-4">
                 <div className="flex-shrink-0">
-                  <Cookie className="h-8 w-8 text-fokus-yellow" />
+                  <Cookie className="h-8 w-8 text-orange-400" />
                 </div>
                 
                 <div className="flex-1 space-y-4">
                   <div>
-                    <h3 className="text-lg font-semibold text-white mb-2">
+                    <h3 className="text-xl font-bold text-white mb-3">
                       🍪 Få den bästa upplevelsen av Mira
                     </h3>
-                    <p className="text-white/90 text-sm leading-relaxed">
+                    <p className="text-gray-100 text-base leading-relaxed">
                       Vi använder cookies för att ge dig personliga rekommendationer, 
                       spara dina framsteg och förbättra din ADHD-coaching. 
-                      <span className="text-white font-medium">Acceptera alla för den bästa upplevelsen.</span>
+                      <span className="text-white font-bold">Acceptera alla för den bästa upplevelsen.</span>
                     </p>
                   </div>
 
-                  <div className="text-xs text-white/60 mb-2">
+                  <div className="text-sm text-gray-300 mb-3 font-medium">
                     Inkluderar: Nödvändiga • Funktionalitet • Personalisering • Analys
                   </div>
 
