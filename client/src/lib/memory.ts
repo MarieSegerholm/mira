@@ -170,6 +170,29 @@ export async function loadUserStats(): Promise<UserStats | null> {
       };
     }
 
+    // In demo mode, use localStorage
+    if (isSupabaseDemo) {
+      console.log('📡 Demo mode: Loading user stats from localStorage for user:', userId);
+      const stored = localStorage.getItem(`user-stats-${userId}`);
+      if (stored) {
+        const data = JSON.parse(stored);
+        console.log('📡 Demo mode: Loaded user stats:', data);
+        return data;
+      }
+      // Return default stats for demo
+      const defaultStats = {
+        id: `stats-${userId}`,
+        userId: userId,
+        streak: 7,
+        xp: 156,
+        level: 2,
+        dailyChats: 3,
+        lastActiveDate: new Date().toISOString().split('T')[0]
+      };
+      localStorage.setItem(`user-stats-${userId}`, JSON.stringify(defaultStats));
+      return defaultStats;
+    }
+
     console.log('📡 Loading user stats for user:', userId);
     const { data, error } = await supabase
       .from('user_stats')
@@ -216,6 +239,14 @@ export async function saveUserStats(stats: UserStats): Promise<void> {
     const userId = await getCurrentUserId();
     if (!userId) {
       console.log('📡 No authenticated user, cannot save user stats');
+      return;
+    }
+
+    // In demo mode, use localStorage
+    if (isSupabaseDemo) {
+      console.log('📡 Demo mode: Saving user stats to localStorage for user:', userId, stats);
+      localStorage.setItem(`user-stats-${userId}`, JSON.stringify(stats));
+      console.log('📡 Demo mode: User stats saved successfully');
       return;
     }
 
@@ -507,6 +538,19 @@ export const Memory = {
         return {};
       }
 
+      // In demo mode, use localStorage
+      if (isSupabaseDemo) {
+        console.log('📡 Demo mode: Loading memory from localStorage for user:', userId);
+        const stored = localStorage.getItem(`memory-${userId}`);
+        if (stored) {
+          const data = JSON.parse(stored);
+          console.log('📡 Demo mode: Loaded memory:', data);
+          return data;
+        }
+        console.log('📡 Demo mode: No memory found, returning empty');
+        return {};
+      }
+
       console.log('📡 Loading memory for user:', userId);
       const { data, error } = await supabase
         .from('mira_profile_seeds')
@@ -550,6 +594,14 @@ export const Memory = {
       console.log('📡 Updating memory for user:', userId, data);
       const current = await this.get();
       const updated = { ...current, ...data };
+
+      // In demo mode, use localStorage
+      if (isSupabaseDemo) {
+        console.log('📡 Demo mode: Saving memory to localStorage for user:', userId, updated);
+        localStorage.setItem(`memory-${userId}`, JSON.stringify(updated));
+        console.log('📡 Demo mode: Memory updated successfully');
+        return updated;
+      }
       
       const { error } = await supabase
         .from('mira_profile_seeds')
