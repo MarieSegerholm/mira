@@ -35,7 +35,7 @@ export default function Terms() {
               <div className="bg-accent/10 p-4 rounded-lg">
                 <h3 className="font-medium text-white mb-2">Tjänsten inkluderar:</h3>
                 <ul className="list-disc pl-6 space-y-1">
-                  <li>AI-driven coaching och stöd på svenska</li>
+                  <li>Personlig coaching och stöd på svenska</li>
                   <li>Fokussessioner och tidshantering</li>
                   <li>Menstruationscykel och hälsospårning</li>
                   <li>Medicinpåminnelser och spårning</li>
@@ -47,16 +47,16 @@ export default function Terms() {
             </section>
 
             <section>
-              <h2 className="text-xl font-semibold mb-4 text-white">3. AI-coaching och automatiserad behandling</h2>
+              <h2 className="text-xl font-semibold mb-4 text-white">3. Digital coaching och automatiserad bearbetning</h2>
               <div className="bg-info/10 border border-info/20 p-4 rounded-lg">
-                <h3 className="font-medium text-white mb-3">🤖 Transparens om AI-användning</h3>
+                <h3 className="font-medium text-white mb-3">🤖 Transparens om digital teknologi</h3>
                 <p className="mb-3">
-                  Vår AI-coach använder OpenAI:s teknologi för att tillhandahålla personliga råd och stöd:
+                  Vår digitala coach använder avancerad teknik för att tillhandahålla personliga råd och stöd:
                 </p>
                 
                 <div className="space-y-3">
                   <div>
-                    <h4 className="font-medium text-white">Hur AI:n fungerar:</h4>
+                    <h4 className="font-medium text-white">Hur teknologin fungerar:</h4>
                     <ul className="list-disc pl-6 mt-1 space-y-1">
                       <li>Analyserar dina meddelanden för att ge relevanta svar</li>
                       <li>Använder förtränade modeller som specialiserats på ADHD-stöd</li>
@@ -66,21 +66,21 @@ export default function Terms() {
                   </div>
 
                   <div>
-                    <h4 className="font-medium text-white">Begränsningar av AI:n:</h4>
+                    <h4 className="font-medium text-white">Begränsningar av teknologin:</h4>
                     <ul className="list-disc pl-6 mt-1 space-y-1">
                       <li>Kan inte ersätta professionell medicinsk rådgivning</li>
                       <li>Kan ge felaktiga eller ofullständiga svar</li>
-                      <li>Saknar verklig förståelse och empati</li>
+                      <li>Saknar mänsklig förståelse och empati</li>
                       <li>Kan missförstå kontext eller nyanser</li>
                     </ul>
                   </div>
 
                   <div>
-                    <h4 className="font-medium text-white">Dina rättigheter gällande AI-beslut:</h4>
+                    <h4 className="font-medium text-white">Dina rättigheter gällande automatiserade beslut:</h4>
                     <ul className="list-disc pl-6 mt-1 space-y-1">
-                      <li>Begära mänsklig granskning av AI-råd</li>
+                      <li>Begära mänsklig granskning av råd</li>
                       <li>Uttrycka din ståndpunkt om automatiserade beslut</li>
-                      <li>Bestrida eller korrigera AI-tolkningar</li>
+                      <li>Bestrida eller korrigera tolkningar</li>
                       <li>Stänga av automatisk krisdetektering</li>
                     </ul>
                   </div>
@@ -94,7 +94,7 @@ export default function Terms() {
                 <div className="bg-warning/10 border border-warning/20 p-4 rounded-lg">
                   <h3 className="font-medium text-white mb-2">⚠️ Dataöverföring till USA</h3>
                   <p>
-                    Genom att använda AI-coaching samtycker du till att dina chattmeddelanden 
+                    Genom att använda digital coaching samtycker du till att dina chattmeddelanden 
                     bearbetas av OpenAI i USA enligt säkra överföringsmekanismer.
                   </p>
                 </div>
@@ -117,7 +117,7 @@ export default function Terms() {
                     <h4 className="font-medium text-white text-sm">Data som inkluderas:</h4>
                     <ul className="text-sm list-disc pl-6 mt-1 space-y-1">
                       <li>Kontoinformation och profil</li>
-                      <li>Chatthistorik med AI-coach</li>
+                      <li>Chatthistorik med personlig coach</li>
                       <li>Fokussessioner och tidsdata</li>
                       <li>Hälso- och cykeldata</li>
                       <li>Medicinspårning</li>
@@ -162,7 +162,7 @@ export default function Terms() {
                   <p>
                     Mira är ett verktyg för stöd och ska <strong>ALDRIG</strong> ersätta professionell 
                     medicinsk rådgivning, diagnos eller behandling. Vi ansvarar inte för medicinska 
-                    beslut baserade på AI-råd eller community-diskussioner.
+                    beslut baserade på coaching-råd eller community-diskussioner.
                   </p>
                 </div>
 
@@ -244,7 +244,7 @@ export default function Terms() {
                   <h4 className="font-medium text-white mb-2">Hantera samtycke</h4>
                   <ul className="list-disc pl-6 space-y-1">
                     <li>Ändra cookie-inställningar när som helst</li>
-                    <li>Återkalla samtycke för AI-coaching</li>
+                    <li>Återkalla samtycke för digital coaching</li>
                     <li>Justera marknadsföring och analytics-preferenser</li>
                   </ul>
                 </div>

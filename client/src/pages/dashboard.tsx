@@ -126,12 +126,12 @@ export default function DashboardPage() {
                   <div className="w-12 h-12 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-xl flex items-center justify-center text-white shadow-md">
                     <MessageCircle className="w-6 h-6" />
                   </div>
-                  <CardTitle className="text-lg text-gray-800">AI-Coach</CardTitle>
+                  <CardTitle className="text-lg text-gray-800">Personlig Coach</CardTitle>
                 </div>
               </CardHeader>
               <CardContent className="space-y-3">
                 <p className="text-gray-600">
-                  Chatta med din personliga ADHD-coach som förstår dina utmaningar.
+                  Prata med din personliga ADHD-coach som förstår dina utmaningar.
                 </p>
                 <div className="flex items-center gap-2 text-rosa-600">
                   <span className="text-sm font-medium">Starta session</span>
@@ -224,7 +224,7 @@ export default function DashboardPage() {
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle className="w-4 h-4 text-green-500" />
-                      Chatta med AI-coachen om dagens utmaningar
+                      Prata med din coach om dagens utmaningar
                     </li>
                   </ul>
                 </div>

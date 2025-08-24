@@ -186,7 +186,7 @@ export default function ConsentPage() {
                   Jag samtycker till att {COMPANY.name} behandlar mina personuppgifter för att:
                 </p>
                 <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-4">
-                  <li>• Tillhandahålla AI-coaching och ADHD-stöd</li>
+                  <li>• Tillhandahålla personlig coaching och ADHD-stöd</li>
                   <li>• Spara mina preferenser och framsteg</li>
                   <li>• Säkerställa säker inloggning och kontosäkerhet</li>
                   <li>• Uppfylla våra juridiska skyldigheter</li>
@@ -220,7 +220,7 @@ export default function ConsentPage() {
                 </p>
                 <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1 ml-4">
                   <li>• Förbättra ADHD-stödet för andra användare</li>
-                  <li>• Utveckla bättre AI-coachingstrategier</li>
+                  <li>• Utveckla bättre coaching-strategier</li>
                   <li>• Forskningsstudier (helt anonymt)</li>
                 </ul>
                 <div className="bg-blå-100 dark:bg-blå-900/30 p-3 rounded-lg mt-3">

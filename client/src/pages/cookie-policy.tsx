@@ -160,12 +160,12 @@ export default function CookiePolicy() {
               <h2 className="text-xl font-semibold mb-4 text-white">Tredjepartscookies</h2>
               <div className="space-y-4">
                 <div className="bg-warning/10 p-4 rounded-lg">
-                  <h3 className="font-medium text-white mb-2">⚠️ OpenAI AI-tjänster</h3>
+                  <h3 className="font-medium text-white mb-2">⚠️ OpenAI Coaching-tjänster</h3>
                   <p className="mb-2">
-                    När du använder vår AI-coach kan OpenAI sätta cookies för att förbättra tjänsten.
+                    När du använder vår personliga coach kan OpenAI sätta cookies för att förbättra tjänsten.
                   </p>
                   <ul className="list-disc pl-6 space-y-1 text-sm">
-                    <li>Sessionhantering för AI-samtal</li>
+                    <li>Sessionhantering för coaching-samtal</li>
                     <li>Prestandaoptimering</li>
                     <li>Säkerhetsövervakning</li>
                   </ul>

@@ -38,7 +38,7 @@ export default function Privacy() {
                 <div>
                   <h4 className="font-medium text-white mb-2">Tjänstedata:</h4>
                   <ul className="list-disc pl-6 space-y-1">
-                    <li>Chattkonversationer med AI-coach</li>
+                    <li>Chattkonversationer med personlig coach</li>
                     <li>Fokussessioner och tidshanteringsdata</li>
                     <li>Menstruationscykel och hälsoanteckningar</li>
                     <li>Medicinspårning och påminnelser</li>
@@ -62,7 +62,7 @@ export default function Privacy() {
               <h2 className="text-xl font-semibold mb-4 text-white">3. Rättslig grund för behandling (Art. 6 GDPR)</h2>
               <div className="space-y-3">
                 <div className="bg-panel/50 p-4 rounded">
-                  <p><strong>Samtycke (Art. 6.1.a):</strong> AI-coaching, marknadsföring, cookies</p>
+                  <p><strong>Samtycke (Art. 6.1.a):</strong> Digital coaching, marknadsföring, cookies</p>
                 </div>
                 <div className="bg-panel/50 p-4 rounded">
                   <p><strong>Avtalsuppfyllelse (Art. 6.1.b):</strong> Kontohantering, grundläggande tjänster</p>
@@ -79,9 +79,9 @@ export default function Privacy() {
             <section>
               <h2 className="text-xl font-semibold mb-4 text-white">4. Dataöverföringar utanför EU</h2>
               <div className="bg-warning/10 border border-warning/20 p-4 rounded-lg">
-                <p className="font-medium mb-2">⚠️ Viktigt meddelande om AI-behandling</p>
+                <p className="font-medium mb-2">⚠️ Viktigt meddelande om digital behandling</p>
                 <p>
-                  Vår AI-coach använder OpenAI:s tjänster som bearbetar data i USA. 
+                  Vår digitala coach använder externa tjänster som bearbetar data i USA. 
                   Överföringen sker enligt:
                 </p>
                 <ul className="list-disc pl-6 mt-2 space-y-1">
