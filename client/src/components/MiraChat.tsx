@@ -63,6 +63,10 @@ export default function MiraChat({
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [offlineQueue, setOfflineQueue] = useState<string[]>([]);
   const [isSyncing, setIsSyncing] = useState(false);
+  
+  // Waveform visualization state
+  const [audioLevel, setAudioLevel] = useState(0);
+  const [showHistory, setShowHistory] = useState(false);
 
   // Initialize state - these will be loaded async in useEffect
   const [micOn, setMicOn] = useState<boolean>(mic ?? true);
@@ -198,6 +202,10 @@ export default function MiraChat({
       
       // Calculate average volume
       const average = dataArray.reduce((acc, val) => acc + val, 0) / dataArray.length;
+      
+      // Update audio level for waveform visualization (0-100 scale)
+      const normalizedLevel = Math.min(average / 128, 1);
+      setAudioLevel(normalizedLevel * 100);
       
       if (average < VAD_CONFIG.SILENCE_THRESHOLD) {
         consecutiveSilentFrames++;
@@ -462,9 +470,13 @@ export default function MiraChat({
     if (/(mikrofon.*av|sluta lyssna|(^|\s)stoppa($|\s))/.test(normalized)) return "mic_off";
     
     // TTS controls
-    if (/(läs upp igen|läs igen)/.test(normalized)) return "tts_replay";
+    if (/(läs upp igen|läs igen|upprepa)/.test(normalized)) return "tts_replay";
     if (/(läs upp\b|läs det|läs svaret)/.test(normalized)) return "tts_speak";
-    if (/(läs upp.*av|tysta|stoppa uppläsning)/.test(normalized)) return "tts_off";
+    if (/(läs upp.*av|tysta|stoppa uppläsning|stoppa röst)/.test(normalized)) return "tts_off";
+    
+    // New commands
+    if (/(visa historik|öppna historik|visa chatt)/.test(normalized)) return "show_history";
+    if (/(stäng historik|dölj historik)/.test(normalized)) return "hide_history";
     if (/(läs upp.*på)/.test(normalized)) return "tts_on";
     
     // Chat actions
@@ -495,8 +507,8 @@ export default function MiraChat({
         break;
       case "tts_off":
         setTtsOn(false);
-        if (ttsSupported) window.speechSynthesis.cancel();
-        statusMsg = "🔊 Uppläsning av";
+        ttsManager.cancel();
+        statusMsg = "🔇 Röst stoppad";
         break;
       case "tts_speak":
       case "tts_replay":
@@ -519,6 +531,14 @@ export default function MiraChat({
         if (listening) stopListening();
         if (ttsSupported) window.speechSynthesis.cancel();
         statusMsg = "⏹️ Stoppad";
+        break;
+      case "show_history":
+        setShowHistory(true);
+        statusMsg = "📜 Visar historik";
+        break;
+      case "hide_history":
+        setShowHistory(false);
+        statusMsg = "📜 Stänger historik";
         break;
     }
     
@@ -1280,6 +1300,38 @@ export default function MiraChat({
 
   return (
     <>
+      {/* Chat History Modal */}
+      {showHistory && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" onClick={() => setShowHistory(false)}>
+          <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[80vh] overflow-y-auto p-6" onClick={e => e.stopPropagation()}>
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="text-xl font-semibold text-gray-900">📜 Chatthistorik</h3>
+              <button
+                onClick={() => setShowHistory(false)}
+                className="text-gray-500 hover:text-gray-700 text-2xl"
+                aria-label="Stäng historik"
+              >
+                ×
+              </button>
+            </div>
+            <div className="space-y-3">
+              {messages.length === 0 ? (
+                <p className="text-gray-500 text-center py-8">Ingen historik än</p>
+              ) : (
+                messages.map((msg, idx) => (
+                  <div key={idx} className={`p-3 rounded-lg ${msg.role === 'user' ? 'bg-fokus-blue/10' : 'bg-fokus-purple/10'}`}>
+                    <div className="text-xs text-gray-600 mb-1">
+                      {msg.role === 'user' ? '👤 Du' : '🤖 Mira'}
+                    </div>
+                    <div className="text-sm text-gray-800">{msg.content}</div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+      
       <section className="glass-card rounded-2xl p-6" data-testid="section-chat">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-2xl font-semibold flex items-center">
@@ -1371,15 +1423,31 @@ export default function MiraChat({
         {/* Status line for listening timer or command status */}
         {(listening && (
           <div className="mb-3 text-center text-sm text-gray-600">
-            <div className="flex items-center justify-center gap-2">
-              <span className="🎤">Lyssnar</span>
-              {vadActive && (
-                <span className="inline-flex items-center gap-1">
-                  <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                  <span className="text-xs text-green-600">Tal upptäckt</span>
-                </span>
-              )}
-              <span>{String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}</span>
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center justify-center gap-2">
+                <span>🎤 Lyssnar</span>
+                {vadActive && (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                    <span className="text-xs text-green-600">Tal upptäckt</span>
+                  </span>
+                )}
+                <span>{String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}</span>
+              </div>
+              
+              {/* Waveform Visualization */}
+              <div className="flex items-center gap-1 h-8" aria-label="Ljudnivå visualisering">
+                {[...Array(7)].map((_, i) => (
+                  <div
+                    key={i}
+                    className="w-1.5 bg-gradient-to-t from-fokus-blue to-fokus-purple rounded-full transition-all duration-100"
+                    style={{
+                      height: vadActive ? `${Math.min(8 + (audioLevel * 0.3) + (Math.sin(Date.now() / 200 + i) * 4), 32)}px` : '8px',
+                      opacity: vadActive ? 0.8 + (audioLevel * 0.002) : 0.3
+                    }}
+                  />
+                ))}
+              </div>
             </div>
             {interimTranscript && (
               <div className="mt-1 text-xs text-gray-500 italic">
