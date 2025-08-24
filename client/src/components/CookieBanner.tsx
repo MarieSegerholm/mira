@@ -177,10 +177,7 @@ export function CookieBanner() {
                     </Button>
                     
                     <Button
-                      onClick={() => {
-                        console.log('Anpassa val clicked, setting showSettings to true');
-                        setShowSettings(true);
-                      }}
+                      onClick={() => setShowSettings(true)}
                       variant="ghost"
                       className="text-gray-300 hover:text-white"
                       data-testid="button-cookie-settings"
@@ -220,20 +217,14 @@ export function CookieBanner() {
       {showSettings && (
         <CookieSettings
           isOpen={showSettings}
-          onClose={() => {
-            console.log('Closing cookie settings');
-            setShowSettings(false);
-          }}
+          onClose={() => setShowSettings(false)}
           currentConsent={consent}
           onSave={(newConsent) => {
-            console.log('Saving consent from settings:', newConsent);
             saveConsent(newConsent);
             setShowSettings(false);
           }}
         />
       )}
-      {/* Debug info */}
-      {showSettings && <div style={{position: 'fixed', top: '10px', right: '10px', background: 'red', color: 'white', padding: '5px', zIndex: 9999}}>Settings Open: {showSettings.toString()}</div>}
     </>
   );
 }
