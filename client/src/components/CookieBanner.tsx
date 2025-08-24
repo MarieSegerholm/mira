@@ -46,16 +46,19 @@ export function CookieBanner() {
   }, []);
 
   const saveConsent = (preferences: ConsentPreferences) => {
+    console.log('saveConsent called with:', preferences);
     const consentData = {
       ...preferences,
       timestamp: Date.now(),
       version: '1.0'
     };
     
+    console.log('Saving to localStorage:', consentData);
     localStorage.setItem('mira_cookie_consent', JSON.stringify(consentData));
     setConsent(consentData);
     setIsVisible(false);
     setShowSettings(false);
+    console.log('Cookie banner should be hidden now');
 
     // Send consent to backend for GDPR compliance
     saveConsentToBackend(consentData);
@@ -95,14 +98,17 @@ export function CookieBanner() {
   };
 
   const acceptAll = () => {
-    saveConsent({
+    console.log('Acceptera alla clicked!');
+    const allAccepted = {
       necessary: true,
       functional: true,
       analytics: true,
       marketing: true,
       timestamp: Date.now(),
       version: '1.0'
-    });
+    };
+    console.log('Saving consent:', allAccepted);
+    saveConsent(allAccepted);
   };
 
   const acceptNecessaryOnly = () => {
