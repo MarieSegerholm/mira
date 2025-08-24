@@ -426,4 +426,27 @@
   animation-delay: 0s !important;
 }
 
-/* Cookie components now use theme variables - no overrides needed */
+/* FokusNu color classes for cookies */
+.text-fokus-pink { color: var(--fokus-pink); }
+.text-fokus-purple { color: var(--fokus-purple); }  
+.text-fokus-blue { color: var(--fokus-blue); }
+.text-fokus-yellow { color: var(--fokus-yellow); }
+
+.bg-fokus-pink { background-color: var(--fokus-pink); }
+.bg-fokus-purple { background-color: var(--fokus-purple); }
+.bg-fokus-blue { background-color: var(--fokus-blue); }
+.bg-fokus-yellow { background-color: var(--fokus-yellow); }
+
+.border-fokus-pink { border-color: var(--fokus-pink); }
+.border-fokus-purple { border-color: var(--fokus-purple); }
+.border-fokus-blue { border-color: var(--fokus-blue); }
+.border-fokus-yellow { border-color: var(--fokus-yellow); }
+
+/* With opacity variants */
+.border-fokus-pink\/50 { border-color: hsl(from var(--fokus-pink) h s l / 0.5); }
+.border-fokus-purple\/50 { border-color: hsl(from var(--fokus-purple) h s l / 0.5); }
+.border-fokus-yellow\/50 { border-color: hsl(from var(--fokus-yellow) h s l / 0.5); }
+
+.bg-fokus-pink\/10 { background-color: hsl(from var(--fokus-pink) h s l / 0.1); }
+.bg-fokus-purple\/10 { background-color: hsl(from var(--fokus-purple) h s l / 0.1); }
+.bg-fokus-yellow\/10 { background-color: hsl(from var(--fokus-yellow) h s l / 0.1); }
