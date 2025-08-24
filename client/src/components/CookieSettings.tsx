@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Lock, Settings, BarChart3, Target, Cookie, Info } from "lucide-react";
 import type { ConsentPreferences } from "./CookieBanner";
+import { getCurrentConsent, saveConsent, DEFAULT_CONSENT } from "@/lib/consent";
 import { validateCookieModalContrastAAA } from "@/lib/contrastUtils";
 
 interface CookieSettingsProps {
@@ -93,10 +94,42 @@ const COOKIE_CATEGORIES: CookieCategory[] = [
 ];
 
 export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: CookieSettingsProps) {
-  const [preferences, setPreferences] = useState<ConsentPreferences>(currentConsent);
+  // Use strict GDPR defaults - ensure non-essential categories start OFF
+  const [preferences, setPreferences] = useState<ConsentPreferences>(() => {
+    // Always start with strict defaults, then overlay any existing consent
+    const strictDefaults = {
+      necessary: true,
+      analysis: false,
+      personalization: false, 
+      marketing: false,
+      timestamp: Date.now(),
+      version: '1.0'
+    };
+    
+    // If user has previously given consent, respect it
+    if (currentConsent && currentConsent.timestamp) {
+      return currentConsent;
+    }
+    
+    // Otherwise, enforce strict GDPR defaults
+    return strictDefaults;
+  });
 
   useEffect(() => {
-    setPreferences(currentConsent);
+    // Only update if we have explicit consent (not first time)
+    if (currentConsent && currentConsent.timestamp) {
+      setPreferences(currentConsent);
+    } else {
+      // Maintain strict defaults for new users
+      setPreferences({
+        necessary: true,
+        analysis: false,
+        personalization: false,
+        marketing: false,
+        timestamp: Date.now(),
+        version: '1.0'
+      });
+    }
   }, [currentConsent]);
 
   // Run WCAG AA contrast validation in development
@@ -137,7 +170,14 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   };
 
   const handleSave = () => {
-    onSave(preferences);
+    const finalPreferences = {
+      ...preferences,
+      timestamp: Date.now()
+    };
+    onSave(finalPreferences);
+    
+    // Dispatch consent change event for script gating
+    window.dispatchEvent(new CustomEvent('mira-consent-changed', { detail: finalPreferences }));
   };
 
   const acceptAll = () => {
@@ -151,10 +191,13 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
     };
     setPreferences(allAccepted);
     onSave(allAccepted);
+    
+    // Dispatch consent change event for script gating
+    window.dispatchEvent(new CustomEvent('mira-consent-changed', { detail: allAccepted }));
   };
 
   const rejectAll = () => {
-    // GDPR-kompatibel: Endast strikt nödvändiga cookies
+    // GDPR-compliant: Only strictly necessary cookies
     const onlyNecessary: ConsentPreferences = {
       necessary: true,
       analysis: false, // Explicit refusal
@@ -165,6 +208,9 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
     };
     setPreferences(onlyNecessary);
     onSave(onlyNecessary);
+    
+    // Dispatch consent change event for script gating
+    window.dispatchEvent(new CustomEvent('mira-consent-changed', { detail: onlyNecessary }));
   };
 
   const getColorClasses = (color: string) => {
@@ -269,10 +315,14 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                     
                     <div className="flex-shrink-0">
                       <Switch
+                        role="switch"
+                        aria-checked={preferences[category.id]}
+                        aria-disabled={category.required}
                         checked={preferences[category.id]}
                         onCheckedChange={(checked) => updatePreference(category.id, checked)}
                         disabled={category.required}
                         data-testid={`switch-${category.id}`}
+                        data-toggle={category.id}
                         className={`focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2 ${
                           preferences[category.id] 
                             ? 'data-[state=checked]:bg-[#16A34A]'

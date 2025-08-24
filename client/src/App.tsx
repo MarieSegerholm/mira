@@ -4,6 +4,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CookieBanner } from "@/components/CookieBanner";
+import { 
+  registerAnalyticsScript, 
+  registerPersonalizationScript, 
+  registerMarketingScript,
+  registerNecessaryScript 
+} from "@/lib/scriptGating";
+import { useEffect } from "react";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Widget from "@/pages/widget";
@@ -30,6 +37,63 @@ function Router() {
 }
 
 function App() {
+  useEffect(() => {
+    // Register scripts that should only load with appropriate consent
+    
+    // Analytics scripts (require 'analysis' consent)
+    registerAnalyticsScript({
+      id: 'google-analytics',
+      innerHTML: `
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'GA_MEASUREMENT_ID', {
+          anonymize_ip: true,
+          cookie_flags: 'SameSite=None;Secure'
+        });
+      `
+    });
+
+    // Personalization scripts (require 'personalization' consent)  
+    registerPersonalizationScript({
+      id: 'user-preferences',
+      innerHTML: `
+        console.log('🎯 Loading personalization features');
+        // Initialize adaptive ADHD coaching features
+        // Load user preference system
+        // Enable cycle tracking personalization
+      `
+    });
+
+    // Marketing scripts (require 'marketing' consent)
+    registerMarketingScript({
+      id: 'facebook-pixel',
+      innerHTML: `
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', 'PIXEL_ID');
+        fbq('track', 'PageView');
+      `
+    });
+
+    // Necessary scripts (always load)
+    registerNecessaryScript({
+      id: 'essential-functionality',
+      innerHTML: `
+        console.log('🔧 Loading essential scripts');
+        // CSRF protection, session management, security headers
+        // Basic error reporting (anonymized)
+      `
+    });
+
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
