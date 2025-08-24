@@ -1,0 +1,91 @@
+Update the Cookie Customize/Anpassa modal to remove technical cookie lists and meet WCAG 2.1 AAA contrast in both Normal and Calm themes.
+
+Scope
+
+Remove technical fields: hide the “Exempel på cookies” chip list. Replace with a small link: “Visa detaljer i cookiepolicyn” pointing to /legal/cookies. Keep category purpose text only.
+
+AAA contrast rules
+
+Normal text: ≥ 7:1
+
+Large text (≥ 18.66px/14pt bold or 24px regular): ≥ 4.5:1
+
+Non-text UI (borders, toggles): ≥ 3:1 vs adjacent background
+
+AAA color tokens (NORMAL)
+
+Modal surface: #0F172A (text default #FFFFFF) // ~13:1
+
+Inner panel/card: #111827 (text #F3F4F6, headings #FFFFFF, border #334155)
+
+Body/label text must not use low-contrast grays; prefer #F3F4F6 (or #FFFFFF) for all normal-size text.
+
+Primary button “Acceptera alla”: bg-[#166534] text-[#FFFFFF] hover:bg-[#14532D] // white on green-800 ≈ AAA
+
+Secondary button “Avböj”: bg-transparent text-[#FFFFFF] border border-[#E5E7EB] hover:bg-[#1F2937]
+
+Link/tertiary “Anpassa” style inside modal (if used): text-[#BFDBFE] hover:text-[#FFFFFF] with underline.
+
+Disabled (readable! no opacity): bg-[#374151] text-[#F3F4F6] border border-[#6B7280] cursor-not-allowed
+
+Warning banners: bg-[#7C2D12] text-[#FFF7ED] (icon #FFEDD5) // AAA
+
+Toggles: on track #065F46, knob #ECFDF5; off track #4B5563, knob #F9FAFB
+
+AAA color tokens (CALM)
+
+Modal surface: #0B1220 (text #FFFFFF)
+
+Inner panel/card: #0F172A (text #F3F4F6, border #334155)
+
+Primary button: bg-[#14532D] text-[#FFFFFF] hover:bg-[#0F3F24]
+
+Secondary button: bg-transparent text-[#FFFFFF] border border-[#E5E7EB] hover:bg-[#111827]
+
+Warning banners: bg-[#7C2D12] text-[#FFF7ED]
+
+Keep all ratios ≥ AAA thresholds (no gray-on-gray).
+
+Typography & sizing
+
+Button labels ≥ 16px, semibold, min height 44px.
+
+Section headings ≥ 20px semibold (counts as large text).
+
+Body text ≥ 16px regular; avoid muted colors (use weight/spacing for hierarchy, not low contrast).
+
+Accessibility
+
+Visible keyboard focus on all controls: outline-2 outline-offset-2 outline-[#93C5FD].
+
+No .opacity-* on text; remove any backdrop-filter or mix-blend-mode that reduces readability.
+
+Accept/Decline must have equal prominence (identical size/padding/weight/spacing). Color may differ.
+
+Audit & tests
+
+Add a small util assertAAA(fg, bg) (relative luminance). Provide unit tests that assert:
+
+Header/body text vs modal bg ≥ 7:1 (Normal + Calm)
+
+Large text (headings) ≥ 4.5:1
+
+Button label vs button bg ≥ 7:1 (primary/secondary/disabled)
+
+Warning banner text vs banner bg ≥ 7:1
+
+Add npm run audit:contrast:aaa that renders the modal in both themes and prints a Pass/Fail table.
+
+Cypress test: open modal (Normal + Calm), cy.contains("Cookie-inställningar"), check visibility of “Acceptera alla”, “Avböj”, and the new link “Visa detaljer i cookiepolicyn”.
+
+Definition of done
+
+Technical cookie lists are removed from the modal UI (replaced by the policy link).
+
+All modal text and buttons meet AAA contrast in Normal + Calm.
+
+Disabled states remain readable (no opacity fade).
+
+Focus rings visible; Accept/Decline equal-weight.
+
+Audit script and Cypress tests pas

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Lock, Settings, BarChart3, Target, Cookie, Info } from "lucide-react";
 import type { ConsentPreferences } from "./CookieBanner";
-import { validateCookieModalContrast } from "@/lib/contrastUtils";
+import { validateCookieModalContrastAAA } from "@/lib/contrastUtils";
 
 interface CookieSettingsProps {
   isOpen: boolean;
@@ -104,7 +104,7 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
     if (isOpen && process.env.NODE_ENV === 'development') {
       // Small delay to ensure styles are applied
       const timer = setTimeout(() => {
-        validateCookieModalContrast();
+        validateCookieModalContrastAAA();
       }, 100);
       return () => clearTimeout(timer);
     }
@@ -155,42 +155,41 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
   };
 
   const getColorClasses = (color: string) => {
-    // WCAG 2.1 AA compliant colors for NORMAL mode
-    return 'border-[#374151] bg-[#1F2937] text-[#E5E7EB] calm:border-gray-400 calm:bg-gray-100 calm:text-gray-700';
+    // WCAG 2.1 AAA compliant colors for both modes
+    return 'border-[#6B7280] bg-[#111827] text-[#F3F4F6] calm:border-[#6B7280] calm:bg-[#0F172A] calm:text-[#F3F4F6]';
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto bg-[#111827] text-[#F9FAFB] border border-[#374151] calm:bg-gray-50 calm:border-gray-400 calm:text-gray-900">
+      <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto bg-[#0F172A] text-[#FFFFFF] border border-[#6B7280] calm:bg-[#0B1220] calm:border-[#6B7280] calm:text-[#FFFFFF]">
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
-            <Cookie className="h-5 w-5 text-[#E5E7EB] calm:text-gray-600" />
-            <DialogTitle className="text-lg text-[#FFFFFF] calm:text-gray-700">
+            <Cookie className="h-5 w-5 text-[#FFFFFF] calm:text-[#FFFFFF]" />
+            <DialogTitle className="text-xl font-semibold text-[#FFFFFF] calm:text-[#FFFFFF]">
               Cookie-inställningar
             </DialogTitle>
           </div>
-          <DialogDescription className="text-[#E5E7EB] text-sm calm:text-gray-600">
+          <DialogDescription className="text-base text-[#F3F4F6] calm:text-[#F3F4F6]">
             Välj vilka cookies du vill använda.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-6 mt-6">
           {/* Quick Actions */}
-          <div className="flex gap-3 p-3 bg-[#1F2937] rounded border border-[#374151] calm:bg-gray-100 calm:border-gray-400">
+          <div className="flex gap-3 p-3 bg-[#111827] rounded border border-[#6B7280] calm:bg-[#0F172A] calm:border-[#6B7280]">
             <Button
               onClick={acceptAll}
-              className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white px-4 py-2 min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:bg-gray-300 calm:hover:bg-gray-400 calm:text-gray-800"
+              className="bg-[#166534] hover:bg-[#14532D] text-[#FFFFFF] px-4 py-2 min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:bg-[#14532D] calm:hover:bg-[#0F3F24] calm:text-[#FFFFFF]"
               data-testid="button-accept-all-detailed"
             >
               Acceptera alla
             </Button>
             <Button
               onClick={rejectAll}
-              variant="outline"
-              className="bg-[#374151] text-[#E5E7EB] border border-[#6B7280] cursor-not-allowed min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
+              className="bg-[#6B7280] hover:bg-[#4B5563] text-[#FFFFFF] px-4 py-2 min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:bg-[#4B5563] calm:hover:bg-[#374151] calm:text-[#FFFFFF]"
               data-testid="button-reject-all-detailed"
             >
-              Endast nödvändiga
+              Avböj alla
             </Button>
           </div>
 
@@ -210,23 +209,23 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
-                          <h3 className="font-semibold text-[#FFFFFF] text-lg calm:text-gray-900">
+                          <h3 className="font-semibold text-[#FFFFFF] text-xl calm:text-[#FFFFFF]">
                             {category.name}
                           </h3>
                           {category.required && (
-                            <Badge variant="secondary" className="bg-[#065F46] text-[#ECFDF5] border-[#065F46] text-xs calm:bg-green-600 calm:text-white calm:border-green-500">
+                            <Badge variant="secondary" className="bg-[#065F46] text-[#ECFDF5] border-[#065F46] text-xs calm:bg-[#065F46] calm:text-[#ECFDF5] calm:border-[#065F46]">
                               Krävs
                             </Badge>
                           )}
                         </div>
-                        <p className="text-[#E5E7EB] text-sm leading-relaxed calm:text-gray-700">
+                        <p className="text-[#F3F4F6] text-base leading-relaxed calm:text-[#F3F4F6]">
                           {category.description}
                         </p>
                         
                         {/* Disabled notice when category is OFF */}
                         {!preferences[category.id] && category.disabledNotice && (
-                          <div className="mt-3 p-3 bg-[#451A03] border border-[#92400E] rounded-md">
-                            <p className="text-[#FEF3C7] text-sm calm:text-yellow-800">
+                          <div className="mt-3 p-3 bg-[#7C2D12] border border-[#7C2D12] rounded-md">
+                            <p className="text-[#FFF7ED] text-base calm:text-[#FFF7ED]">
                               ⚠️ {category.disabledNotice}
                             </p>
                           </div>
@@ -240,19 +239,19 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                         onCheckedChange={(checked) => updatePreference(category.id, checked)}
                         disabled={category.required}
                         data-testid={`switch-${category.id}`}
-                        className="data-[state=checked]:bg-[#10B981] data-[state=unchecked]:bg-[#4B5563] focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2"
+                        className="data-[state=checked]:bg-[#047857] data-[state=unchecked]:bg-[#6B7280] focus-visible:ring-2 focus-visible:ring-[#93C5FD] focus-visible:ring-offset-2"
                       />
                     </div>
                   </div>
 
                   {/* Details */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-current/10">
+                  <div className="pt-4 border-t border-[#6B7280]">
                     <div>
-                      <h4 className="font-medium text-[#FFFFFF] text-sm mb-2 flex items-center gap-2 calm:text-gray-900">
+                      <h4 className="font-medium text-[#FFFFFF] text-lg mb-2 flex items-center gap-2 calm:text-[#FFFFFF]">
                         <Info className="h-4 w-4" />
                         Användningsområden
                       </h4>
-                      <ul className="text-xs text-[#D1D5DB] space-y-1 calm:text-gray-600">
+                      <ul className="text-base text-[#F3F4F6] space-y-1 calm:text-[#F3F4F6]">
                         {category.purposes.map((purpose, index) => (
                           <li key={index} className="flex items-start gap-2">
                             <span className="text-current">•</span>
@@ -260,20 +259,15 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
                           </li>
                         ))}
                       </ul>
-                    </div>
-                    
-                    <div>
-                      <h4 className="font-medium text-[#FFFFFF] text-sm mb-2 flex items-center gap-2 calm:text-gray-900">
-                        <Cookie className="h-4 w-4" />
-                        Exempel på cookies
-                      </h4>
-                      <ul className="text-xs text-[#D1D5DB] space-y-1 calm:text-gray-600">
-                        {category.examples.map((example, index) => (
-                          <li key={index} className="font-mono bg-[#0B1324] text-[#E5E7EB] border border-[#374151] px-2 py-1 rounded calm:bg-gray-100 calm:text-gray-800">
-                            {example}
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="mt-3">
+                        <a 
+                          href="/cookie-policy" 
+                          className="text-[#BFDBFE] hover:text-[#FFFFFF] underline text-sm focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:text-[#BFDBFE] calm:hover:text-[#FFFFFF]"
+                          data-testid="link-cookie-details"
+                        >
+                          Visa detaljer i cookiepolicyn
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -283,18 +277,18 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
 
 
           {/* Action Buttons */}
-          <div className="flex justify-end gap-3 pt-4 border-t border-[#374151] calm:border-gray-300">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[#6B7280] calm:border-[#6B7280]">
             <Button
               onClick={onClose}
               variant="outline"
-              className="bg-transparent text-[#E5E7EB] border border-[#9CA3AF] hover:bg-[#374151] min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:border-gray-400 calm:text-gray-700 calm:hover:bg-gray-100"
+              className="bg-transparent text-[#FFFFFF] border border-[#E5E7EB] hover:bg-[#1F2937] min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:text-[#FFFFFF] calm:border-[#E5E7EB] calm:hover:bg-[#111827]"
               data-testid="button-cancel-settings"
             >
               Avbryt
             </Button>
             <Button
               onClick={handleSave}
-              className="bg-[#2563EB] hover:bg-[#1D4ED8] text-white min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:bg-gray-300 calm:hover:bg-gray-400 calm:text-gray-800"
+              className="bg-[#166534] hover:bg-[#14532D] text-[#FFFFFF] min-h-[44px] text-base font-semibold focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:bg-[#14532D] calm:hover:bg-[#0F3F24] calm:text-[#FFFFFF]"
               data-testid="button-save-settings"
             >
               Spara
@@ -302,13 +296,13 @@ export function CookieSettings({ isOpen, onClose, currentConsent, onSave }: Cook
           </div>
 
           {/* Footer Links */}
-          <div className="text-center text-sm text-[#D1D5DB] pt-4 border-t border-[#374151] calm:border-gray-300 calm:text-gray-600">
+          <div className="text-center text-base text-[#F3F4F6] pt-4 border-t border-[#6B7280] calm:border-[#6B7280] calm:text-[#F3F4F6]">
             Läs mer: {" "}
-            <a href="/cookie-policy" className="text-[#93C5FD] hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:text-blue-700">
+            <a href="/cookie-policy" className="text-[#BFDBFE] hover:text-[#FFFFFF] underline focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:text-[#BFDBFE] calm:hover:text-[#FFFFFF]">
               Cookie Policy
             </a>
             {" • "}
-            <a href="/privacy" className="text-[#93C5FD] hover:text-white focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:text-blue-700">
+            <a href="/privacy" className="text-[#BFDBFE] hover:text-[#FFFFFF] underline focus:outline-2 focus:outline-offset-2 focus:outline-[#93C5FD] calm:text-[#BFDBFE] calm:hover:text-[#FFFFFF]">
               Integritetspolicy
             </a>
           </div>

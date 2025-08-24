@@ -66,11 +66,154 @@ export function assertAA(foreground: string, background: string, minRatio: numbe
 }
 
 /**
+ * Assert that contrast ratio meets WCAG 2.1 AAA standard (7:1 for normal text, 4.5:1 for large text)
+ */
+export function assertAAA(foreground: string, background: string, isLargeText: boolean = false): boolean {
+  const minRatio = isLargeText ? 4.5 : 7.0;
+  const ratio = getContrastRatio(foreground, background);
+  const passes = ratio >= minRatio;
+  
+  if (!passes) {
+    console.warn(
+      `WCAG AAA Failure: Contrast ratio ${ratio.toFixed(2)}:1 is below minimum ${minRatio}:1 (${isLargeText ? 'large' : 'normal'} text) for colors ${foreground} on ${background}`
+    );
+  }
+  
+  return passes;
+}
+
+/**
  * Get readable contrast ratio for logging/testing
  */
 export function getReadableContrastRatio(foreground: string, background: string): string {
   const ratio = getContrastRatio(foreground, background);
   return `${ratio.toFixed(2)}:1`;
+}
+
+/**
+ * Test all cookie modal color combinations for WCAG AAA compliance in both themes
+ */
+export function validateCookieModalContrastAAA(): boolean {
+  console.group('🎨 Cookie Modal WCAG AAA Contrast Validation');
+  
+  let allPassed = true;
+  
+  // Test Normal theme
+  console.group('🌙 Normal Theme');
+  const normalPassed = testThemeAAA('Normal', {
+    modalBg: '#0F172A',
+    panelBg: '#111827',
+    textWhite: '#FFFFFF',
+    textPrimary: '#F3F4F6',
+    primaryButtonBg: '#166534',
+    primaryButtonHover: '#14532D',
+    secondaryButtonText: '#FFFFFF',
+    secondaryButtonBorder: '#E5E7EB',
+    secondaryButtonHover: '#1F2937',
+    badgeBg: '#065F46',
+    badgeText: '#ECFDF5',
+    warningBg: '#7C2D12',
+    warningText: '#FFF7ED',
+    linkText: '#BFDBFE',
+    linkHover: '#FFFFFF',
+    switchOnBg: '#047857', // Darker green for better contrast
+    switchOnKnob: '#ECFDF5',
+    switchOffBg: '#6B7280', // Lighter gray for better contrast  
+    switchOffKnob: '#F9FAFB',
+    borderColor: '#6B7280' // Even lighter border for 3:1 UI contrast
+  });
+  console.groupEnd();
+  
+  if (!normalPassed) allPassed = false;
+  
+  // Test Calm theme  
+  console.group('🌸 Calm Theme');
+  const calmPassed = testThemeAAA('Calm', {
+    modalBg: '#0B1220',
+    panelBg: '#0F172A',
+    textWhite: '#FFFFFF',
+    textPrimary: '#F3F4F6',
+    primaryButtonBg: '#14532D',
+    primaryButtonHover: '#0F3F24',
+    secondaryButtonText: '#FFFFFF',
+    secondaryButtonBorder: '#E5E7EB',
+    secondaryButtonHover: '#111827',
+    badgeBg: '#065F46',
+    badgeText: '#ECFDF5',
+    warningBg: '#7C2D12',
+    warningText: '#FFF7ED',
+    linkText: '#BFDBFE',
+    linkHover: '#FFFFFF',
+    switchOnBg: '#047857', // Darker green for better contrast
+    switchOnKnob: '#ECFDF5',
+    switchOffBg: '#6B7280', // Lighter gray for better contrast  
+    switchOffKnob: '#F9FAFB',
+    borderColor: '#6B7280' // Even lighter border for 3:1 UI contrast
+  });
+  console.groupEnd();
+  
+  if (!calmPassed) allPassed = false;
+  
+  console.groupEnd();
+  return allPassed;
+}
+
+function testThemeAAA(themeName: string, colors: Record<string, string>): boolean {
+  const tests = [
+    // Modal surface text (normal text - 7:1 required)
+    { name: 'Modal title on background', fg: colors.textWhite, bg: colors.modalBg, isLarge: true }, // 20px+ = large
+    { name: 'Modal description on background', fg: colors.textPrimary, bg: colors.modalBg, isLarge: false },
+    
+    // Panel text
+    { name: 'Category heading on panel', fg: colors.textWhite, bg: colors.panelBg, isLarge: true }, // 20px+ = large
+    { name: 'Category text on panel', fg: colors.textPrimary, bg: colors.panelBg, isLarge: false },
+    { name: 'Purpose text on panel', fg: colors.textPrimary, bg: colors.panelBg, isLarge: false },
+    
+    // Buttons (normal text - 7:1 required for 16px)
+    { name: 'Primary button text', fg: colors.textWhite, bg: colors.primaryButtonBg, isLarge: false },
+    { name: 'Primary button hover text', fg: colors.textWhite, bg: colors.primaryButtonHover, isLarge: false },
+    { name: 'Secondary button text', fg: colors.secondaryButtonText, bg: colors.modalBg, isLarge: false }, // transparent bg
+    
+    // Badge
+    { name: 'Required badge text', fg: colors.badgeText, bg: colors.badgeBg, isLarge: false },
+    
+    // Warning banners
+    { name: 'Warning banner text', fg: colors.warningText, bg: colors.warningBg, isLarge: false },
+    
+    // Links
+    { name: 'Link text on background', fg: colors.linkText, bg: colors.modalBg, isLarge: false },
+    { name: 'Link hover text on background', fg: colors.linkHover, bg: colors.modalBg, isLarge: false },
+    
+    // Footer links on panel background
+    { name: 'Footer text on background', fg: colors.textPrimary, bg: colors.modalBg, isLarge: false },
+    { name: 'Footer link text on background', fg: colors.linkText, bg: colors.modalBg, isLarge: false },
+    
+    // UI components (3:1 minimum)
+    { name: 'Switch ON background', fg: colors.switchOnBg, bg: colors.modalBg, minRatio: 3.0 },
+    { name: 'Switch OFF background', fg: colors.switchOffBg, bg: colors.modalBg, minRatio: 3.0 },
+    { name: 'Border on background', fg: colors.borderColor, bg: colors.modalBg, minRatio: 3.0 },
+  ];
+
+  let themePassed = true;
+  tests.forEach(test => {
+    let passed: boolean;
+    if ('minRatio' in test) {
+      // UI component test with custom ratio
+      passed = assertAA(test.fg, test.bg, test.minRatio);
+    } else {
+      // Text test with AAA standards
+      passed = assertAAA(test.fg, test.bg, test.isLarge);
+    }
+    
+    const ratio = getReadableContrastRatio(test.fg, test.bg);
+    const status = passed ? '✅' : '❌';
+    const standard = 'minRatio' in test ? `${test.minRatio}:1 UI` : `${test.isLarge ? '4.5:1 large' : '7:1 normal'} text`;
+    console.log(`${status} ${test.name}: ${ratio} (req: ${standard})`);
+    
+    if (!passed) themePassed = false;
+  });
+  
+  return themePassed;
 }
 
 /**

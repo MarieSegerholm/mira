@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-describe('Cookie Customize Modal - WCAG 2.1 AA Compliance', () => {
+describe('Cookie Customize Modal - WCAG 2.1 AAA Compliance', () => {
   beforeEach(() => {
     cy.visit('/')
     // Wait for the page to load
@@ -37,7 +37,7 @@ describe('Cookie Customize Modal - WCAG 2.1 AA Compliance', () => {
     
     cy.get('[data-testid="button-reject-all-detailed"]')
       .should('be.visible')
-      .should('contain', 'Endast nödvändiga')
+      .should('contain', 'Avböj alla')
       .should('have.css', 'min-height')
       .then(($el) => {
         const minHeight = $el.css('min-height');
@@ -53,12 +53,18 @@ describe('Cookie Customize Modal - WCAG 2.1 AA Compliance', () => {
     cy.get('[data-testid="switch-analysis"]').should('be.visible')
     cy.get('[data-testid="switch-personalization"]').should('be.visible')
     cy.get('[data-testid="switch-marketing"]').should('be.visible')
+    
+    // Verify the new cookie policy link is visible
+    cy.get('[data-testid="link-cookie-details"]')
+      .should('be.visible')
+      .should('contain', 'Visa detaljer i cookiepolicyn')
+      .should('have.attr', 'href', '/cookie-policy')
   })
 
   it('should have proper button styling without opacity fade', () => {
     cy.get('[data-testid="button-customize"]').click()
     
-    // Check that disabled "Endast nödvändiga" button doesn't use opacity for text visibility
+    // Check that "Avböj alla" button doesn't use opacity for text visibility
     cy.get('[data-testid="button-reject-all-detailed"]')
       .should('be.visible')
       .should('have.css', 'opacity', '1') // Should not have reduced opacity on the element itself
@@ -70,6 +76,34 @@ describe('Cookie Customize Modal - WCAG 2.1 AA Compliance', () => {
           expect(parseFloat(opacity)).to.be.at.least(0.9) // Allow minimal opacity but not faint text
         })
       })
+  })
+
+  it('should verify cookie policy link functionality', () => {
+    cy.get('[data-testid="button-customize"]').click()
+    
+    // Verify the cookie policy link is present in each category section
+    cy.get('[data-testid="link-cookie-details"]').should('have.length.at.least', 1)
+    
+    // Test first link (they should all be identical)
+    cy.get('[data-testid="link-cookie-details"]').first()
+      .should('be.visible')
+      .should('contain', 'Visa detaljer i cookiepolicyn')
+      .should('have.attr', 'href', '/cookie-policy')
+      
+    // Verify it has proper styling for AAA compliance
+    cy.get('[data-testid="link-cookie-details"]').first()
+      .should('have.css', 'text-decoration-line', 'underline')
+  })
+
+  it('should not display technical cookie examples', () => {
+    cy.get('[data-testid="button-customize"]').click()
+    
+    // Verify that the technical cookie examples are no longer displayed
+    cy.contains('Exempel på cookies').should('not.exist')
+    cy.get('li[class*="font-mono"]').should('not.exist')
+    
+    // But usage purposes should still be visible
+    cy.contains('Användningsområden').should('be.visible')
   })
 
   it('should have equal prominence for Accept/Decline buttons', () => {
@@ -128,7 +162,7 @@ describe('Cookie Customize Modal - WCAG 2.1 AA Compliance', () => {
     
     // Tab to next element
     cy.focused().trigger('keydown', { key: 'Tab' })
-    cy.focused().should('contain', 'Endast nödvändiga')
+    cy.focused().should('contain', 'Avböj alla')
     
     // Test Escape key closes modal
     cy.get('body').type('{esc}')
