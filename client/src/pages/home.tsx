@@ -433,6 +433,7 @@ export default function Home() {
       </div>
     </div>
   );
+};
 
   const CommunityContent = () => (
     <div className="space-y-8">
@@ -837,7 +838,7 @@ export default function Home() {
               <div>
                 <p className="font-semibold text-yellow-400 mb-2">Viktigt:</p>
                 <p className="text-sm opacity-80 leading-relaxed">
-                  FokusNu ersätter inte professionell vård eller medicinsk behandling. Vi erbjuder coaching och stödverktyg, men vid allvarlig psykisk ohälsa bör du söka professionell hjälp. Kontakta alltid läkarvård eller psykiatrisk vård befinnan.
+                  FokusNu ersätter inte professionell vård eller medicinsk behandling. Vi erbjuder coaching och stödverktyg, men vid allvarlig psykisk ohälsa bör du söka professionell hjälp. Kontakta alltid läkarvård eller psykiatrisk vård vid behov.
                 </p>
               </div>
             </div>

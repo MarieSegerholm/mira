@@ -69,18 +69,18 @@ function Router() {
   
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/widget" component={Widget} />
-      <Route path="/signup" component={Signup} />
-      <Route path="/consent" component={Consent} />
-      <Route path="/onboarding" component={Onboarding} />
-      <Route path="/dashboard" component={Dashboard} />
-      <Route path="/demo-reset" component={DemoReset} />
-      <Route path="/login" component={Login} />
-      <Route path="/privacy" component={Privacy} />
-      <Route path="/terms" component={Terms} />
-      <Route path="/cookie-policy" component={CookiePolicy} />
-      <Route component={NotFound} />
+      <Route path="/" component={() => <Home />} />
+      <Route path="/widget" component={() => <Widget />} />
+      <Route path="/signup" component={() => <Signup />} />
+      <Route path="/consent" component={() => <Consent />} />
+      <Route path="/onboarding" component={() => <Onboarding />} />
+      <Route path="/dashboard" component={() => <Dashboard />} />
+      <Route path="/demo-reset" component={() => <DemoReset />} />
+      <Route path="/login" component={() => <Login />} />
+      <Route path="/privacy" component={() => <Privacy />} />
+      <Route path="/terms" component={() => <Terms />} />
+      <Route path="/cookie-policy" component={() => <CookiePolicy />} />
+      <Route component={() => <NotFound />} />
     </Switch>
   );
 }
