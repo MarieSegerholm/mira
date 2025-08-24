@@ -126,12 +126,11 @@ export default function DashboardPage() {
       <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
-            <div className="w-10 h-10 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-lg flex items-center justify-center text-white shadow-md">
-              <Brain className="w-6 h-6" />
-            </div>
-            <h1 className="text-xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
-              FokusNu
-            </h1>
+            <img 
+              src="/attached_assets/FokusNu%20logga%20(3)_1756064020842.png" 
+              alt="FokusNu logotyp" 
+              className="h-8 w-auto"
+            />
           </Link>
           
           <div className="flex items-center gap-4">
