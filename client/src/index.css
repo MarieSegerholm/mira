@@ -8,9 +8,9 @@
   --bg: #0f1226;
   --panel: #1e293b;
   --ink: #ffffff;
-  --muted: #cbd5e1;
-  --accent: #21d2c4;
-  --focus: #a78bfa;
+  --muted: #e5e7eb;
+  --accent: #14b8a6;
+  --focus: #8b5cf6;
   --success: #60a5fa;
   --info: #0ea5e9;
   --warning: #fbbf24;
@@ -47,11 +47,11 @@
 
   --radius: 0.5rem;
   
-  /* FokusNu Brand Colors (WCAG AA compliant) */
-  --fokus-pink: hsl(328, 65%, 55%);
-  --fokus-purple: hsl(258, 65%, 60%);
-  --fokus-blue: hsl(217, 80%, 65%);
-  --fokus-yellow: hsl(48, 85%, 60%);
+  /* FokusNu Brand Colors (WCAG AA compliant - improved contrast) */
+  --fokus-pink: hsl(328, 45%, 45%);
+  --fokus-purple: hsl(258, 45%, 50%);
+  --fokus-blue: hsl(217, 60%, 55%);
+  --fokus-yellow: hsl(48, 65%, 50%);
   
   /* Cycle Colors (WCAG AA compliant) */
   --cycle-mens: hsl(0, 70%, 55%);
