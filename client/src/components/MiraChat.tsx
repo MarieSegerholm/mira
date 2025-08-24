@@ -767,8 +767,8 @@ export default function MiraChat({
           {messages.length === 0 && (
             <div className="flex justify-start">
               <div className="chat-bubble-mira rounded-2xl px-4 py-3 max-w-xs">
-                <p className="text-sm">Hej! Jag är Mira, din personliga coach. Hur mår du idag? 🌟</p>
-                <div className="text-xs text-gray-300 mt-1">{formatTime(new Date())}</div>
+                <p className="text-sm text-gray-800">Hej! Jag är Mira, din personliga coach. Hur mår du idag? 🌟</p>
+                <div className="text-xs text-gray-600 mt-1">{formatTime(new Date())}</div>
               </div>
             </div>
           )}
@@ -780,15 +780,15 @@ export default function MiraChat({
               data-testid={`message-${message.role}-${index}`}
             >
               <div className={`${message.role === 'user' ? 'chat-bubble-user' : 'chat-bubble-mira'} rounded-2xl px-4 py-3 max-w-xs relative group`}>
-                <p className={`text-sm ${message.role === 'user' ? 'text-white' : ''}`}>
+                <p className="text-sm text-gray-800">
                   {message.content}
                 </p>
-                <div className="text-xs text-gray-300 mt-1 flex items-center justify-between">
+                <div className="text-xs text-gray-600 mt-1 flex items-center justify-between">
                   <span>{new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}</span>
                   {message.role === 'assistant' && (
                     <button
                       onClick={() => speak(message.content)}
-                      className="ml-2 text-xs opacity-70 focus:outline-none focus:ring-2 focus:ring-fokus-yellow rounded"
+                      className="ml-2 text-xs text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-fokus-yellow rounded"
                       aria-label="Läs upp detta meddelande"
                       title="Läs upp detta meddelande"
                     >
