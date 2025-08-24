@@ -54,39 +54,65 @@ export default function Quiz() {
 
   if (response) {
     return (
-      <div style={{ padding: "2rem", maxWidth: "600px", margin: "0 auto" }}>
-        <h2>Din Personliga Coach svarar:</h2>
-        <div style={{ 
-          background: "#f0f9ff", 
-          padding: "1.5rem", 
-          borderRadius: "8px",
-          marginBottom: "1rem"
+      <div style={{ 
+        padding: "2rem", 
+        maxWidth: "700px", 
+        margin: "0 auto",
+        background: 'linear-gradient(135deg, #fefce8 0%, #fce7f3 100%)',
+        minHeight: 'calc(100vh - 100px)',
+        borderRadius: '16px'
+      }}>
+        <div style={{
+          background: 'white',
+          padding: '2rem',
+          borderRadius: '12px',
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
         }}>
-          <p>{response.message}</p>
+          <h2 style={{ color: '#8b5cf6', marginBottom: '1rem' }}>Din Personliga Coach svarar:</h2>
+          <div style={{ 
+            background: "linear-gradient(135deg, #f0f9ff 0%, #fef3ff 100%)", 
+            padding: "2rem", 
+            borderRadius: "12px",
+            marginBottom: "1.5rem",
+            border: '2px solid #c084fc'
+          }}>
+            <p style={{ fontSize: '1.1rem', lineHeight: '1.6', color: '#374151' }}>{response.message}</p>
+          </div>
+          <h3 style={{ color: '#6b21a8', marginBottom: '1rem' }}>Förslag för dig:</h3>
+          <ul style={{ listStyle: 'none', padding: 0 }}>
+            {response.suggestions.map((suggestion, i) => (
+              <li key={i} style={{ 
+                margin: "0.75rem 0",
+                padding: '1rem',
+                background: 'linear-gradient(135deg, #ddd6fe 0%, #f3e8ff 100%)',
+                borderRadius: '8px',
+                border: '1px solid #c084fc'
+              }}>
+                💡 {suggestion}
+              </li>
+            ))}
+          </ul>
+          <button 
+            onClick={() => {
+              setCurrentQuestion(0);
+              setAnswers({});
+              setResponse(null);
+            }}
+            style={{ 
+              padding: "1rem 2rem",
+              background: "linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%)",
+              color: "white",
+              border: "none",
+              borderRadius: "8px",
+              marginTop: "1.5rem",
+              fontSize: '1.1rem',
+              fontWeight: '600',
+              cursor: 'pointer'
+            }}
+          >
+            Gör quiz igen
+          </button>
         </div>
-        <h3>Förslag för dig:</h3>
-        <ul>
-          {response.suggestions.map((suggestion, i) => (
-            <li key={i} style={{ margin: "0.5rem 0" }}>{suggestion}</li>
-          ))}
-        </ul>
-        <button 
-          onClick={() => {
-            setCurrentQuestion(0);
-            setAnswers({});
-            setResponse(null);
-          }}
-          style={{ 
-            padding: "0.75rem 1.5rem",
-            background: "#3b82f6",
-            color: "white",
-            border: "none",
-            borderRadius: "6px",
-            marginTop: "1rem"
-          }}
-        >
-          Gör quiz igen
-        </button>
       </div>
     );
   }
@@ -94,7 +120,14 @@ export default function Quiz() {
   const question = questions[currentQuestion];
 
   return (
-    <div style={{ padding: "2rem", maxWidth: "600px", margin: "0 auto" }}>
+    <div style={{ 
+      padding: "2rem", 
+      maxWidth: "700px", 
+      margin: "0 auto",
+      background: 'linear-gradient(135deg, #fefce8 0%, #fce7f3 100%)',
+      minHeight: 'calc(100vh - 100px)',
+      borderRadius: '16px'
+    }}>
       <div style={{ marginBottom: "2rem" }}>
         <div style={{ 
           background: "#e5e7eb", 
