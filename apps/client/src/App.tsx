@@ -10,14 +10,22 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<'dashboard' | 'quiz'>('quiz');
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    console.log('App useEffect - checking auth state');
+    
+    supabase.auth.getSession().then(({ data: { session }, error }) => {
+      console.log('Initial session check:', { session, error });
       setSession(session);
+      setLoading(false);
+    }).catch((error) => {
+      console.error('Session check failed:', error);
+      setSession(null);
       setLoading(false);
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      console.log('Auth state change:', { event, session });
       setSession(session);
       setLoading(false);
     });
@@ -25,6 +33,8 @@ export default function App() {
     return () => subscription.unsubscribe();
   }, []);
 
+  console.log('App render:', { loading, session: !!session });
+  
   if (loading) {
     return (
       <div style={{
@@ -35,11 +45,19 @@ export default function App() {
         justifyContent: 'center'
       }}>
         <div style={{ fontSize: '1.2rem', color: '#8b5cf6' }}>Laddar...</div>
+        <div style={{ fontSize: '0.9rem', color: '#6b7280', marginTop: '1rem' }}>
+          Kontrollerar inloggningsstatus...
+        </div>
       </div>
     );
   }
 
-  if (!session) return <Login />;
+  if (!session) {
+    console.log('No session, showing Login');
+    return <Login />;
+  }
+  
+  console.log('Session found, showing main app');
 
   return (
     <div>

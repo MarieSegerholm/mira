@@ -5,7 +5,9 @@ const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'placeholder-k
 
 console.log('Supabase config:', { 
   url: supabaseUrl, 
-  key: supabaseAnonKey ? `${supabaseAnonKey.substring(0, 20)}...` : 'missing'
+  key: supabaseAnonKey ? `${supabaseAnonKey.substring(0, 20)}...` : 'missing',
+  hasUrl: !!supabaseUrl,
+  hasKey: !!supabaseAnonKey
 });
 
 // Create client even if keys are placeholder - will show better error messages
