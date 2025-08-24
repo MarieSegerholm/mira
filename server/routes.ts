@@ -24,7 +24,7 @@ import { z } from "zod";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
-  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_KEY || "sk-fake-key-for-development"
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_KEY || "development-mode-no-api-key"
 });
 
 const SYSTEM_PROMPT = `Du är "Mira – din coach".
@@ -87,7 +87,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Try to use OpenAI if API key is available
-      if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "sk-fake-key-for-development") {
+      if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "development-mode-no-api-key") {
         try {
           const completion = await openai.chat.completions.create({
             model: "gpt-4o-mini",
