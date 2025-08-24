@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card as ShadcnCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/Card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Brain, Clock, Heart, Target, Lightbulb, BookOpen, Headphones } from 'lucide-react';
+import { ArrowLeft, Brain, Clock, Heart, Target, Lightbulb, BookOpen, Headphones, Trophy } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 interface Tool {
@@ -259,7 +260,7 @@ export default function ToolsPage() {
           <div className="lg:col-span-1 space-y-6">
             
             {/* Category Filter */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200">
+            <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
               <CardHeader>
                 <CardTitle className="text-lg text-gray-800">Kategorier</CardTitle>
               </CardHeader>
@@ -295,10 +296,10 @@ export default function ToolsPage() {
                   );
                 })}
               </CardContent>
-            </Card>
+            </ShadcnCard>
 
             {/* Quick Info */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
+            <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
               <CardHeader>
                 <CardTitle className="text-lg text-gray-800">Tips</CardTitle>
               </CardHeader>
@@ -313,13 +314,13 @@ export default function ToolsPage() {
                   <p><strong>🔄 Anpassa:</strong> Modifiera tekniken så den passar dig.</p>
                 </div>
               </CardContent>
-            </Card>
+            </ShadcnCard>
 
           </div>
 
           {/* Main Content - Tools Grid */}
           <div className="lg:col-span-3">
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200">
+            <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
               <CardHeader>
                 <CardTitle className="text-lg text-gray-800">
                   {selectedCategory === 'all' 
@@ -444,7 +445,7 @@ export default function ToolsPage() {
                 )}
 
               </CardContent>
-            </Card>
+            </ShadcnCard>
           </div>
 
         </div>

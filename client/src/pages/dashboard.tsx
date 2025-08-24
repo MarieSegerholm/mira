@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card as ShadcnCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card } from '@/components/Card';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { loadTheme, saveTheme, applyTheme, type Theme } from '@/lib/themeManager';
@@ -182,7 +183,7 @@ export default function DashboardPage() {
         {/* Section 1: Greeting + Dagens fokus */}
         <div className="dashboard-section space-y-6">
           {/* Welcome Header */}
-          <Card className="accent-card bg-white/95 backdrop-blur-sm shadow-lg">
+          <ShadcnCard className="accent-card bg-white/95 backdrop-blur-sm shadow-lg">
             <CardContent className="p-8">
               <div className="flex items-center gap-6">
                 <div className={`w-16 h-16 rounded-full bg-gradient-to-r ${goalInfo.color} flex items-center justify-center text-white shadow-lg`}>
@@ -202,10 +203,10 @@ export default function DashboardPage() {
                 </div>
               </div>
             </CardContent>
-          </Card>
+          </ShadcnCard>
 
           {/* Today's Focus */}
-          <Card className="accent-card bg-white/95 backdrop-blur-sm shadow-lg">
+          <ShadcnCard className="accent-card bg-white/95 backdrop-blur-sm shadow-lg">
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-gradient-to-r from-gul-400 to-rosa-400 rounded-lg flex items-center justify-center text-white shadow-md">
@@ -227,7 +228,7 @@ export default function DashboardPage() {
                 </div>
               </div>
             </CardContent>
-          </Card>
+          </ShadcnCard>
         </div>
 
         {/* Section 2: Primära funktioner */}
@@ -236,76 +237,34 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
           {/* Start Coaching Session */}
-          <Card className="accent-card accent-coach hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
-            <div className="accent-border"></div>
-            <Link href="/chat">
-              <CardHeader className="pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 icon-bg rounded-xl flex items-center justify-center text-white shadow-md">
-                    <MessageCircle className="w-6 h-6" />
-                  </div>
-                  <CardTitle className="text-lg card-title">Personlig Coach</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-gray-600">
-                  Prata med din personliga ADHD-coach som förstår dina utmaningar.
-                </p>
-                <div className="flex items-center gap-2 accent-text">
-                  <span className="text-sm font-medium">Starta session</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </CardContent>
-            </Link>
-          </Card>
+          <Card 
+            title="Personlig Coach"
+            description="Prata med din personliga ADHD-coach som förstår dina utmaningar."
+            icon={<MessageCircle className="w-6 h-6" />}
+            accentColor="#3B82F6"
+            ctaLabel="Starta session"
+            ctaLink="/chat"
+          />
 
           {/* Focus Sessions */}
-          <Card className="accent-card accent-focus hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
-            <div className="accent-border"></div>
-            <Link href="/focus">
-              <CardHeader className="pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 icon-bg rounded-xl flex items-center justify-center text-white shadow-md">
-                    <Target className="w-6 h-6" />
-                  </div>
-                  <CardTitle className="text-lg card-title">Fokussession</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-gray-600">
-                  Strukturerade arbetspass med pauser anpassade för ADHD.
-                </p>
-                <div className="flex items-center gap-2 accent-text">
-                  <span className="text-sm font-medium">Börja fokusera</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </CardContent>
-            </Link>
-          </Card>
+          <Card 
+            title="Fokussession"
+            description="Strukturerade arbetspass med pauser anpassade för ADHD."
+            icon={<Target className="w-6 h-6" />}
+            accentColor="#8B5CF6"
+            ctaLabel="Börja fokusera"
+            ctaLink="/focus"
+          />
 
           {/* Cycle Tracking */}
-          <Card className="accent-card accent-cycle hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
-            <div className="accent-border"></div>
-            <Link href="/cycle">
-              <CardHeader className="pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 icon-bg rounded-xl flex items-center justify-center text-white shadow-md">
-                    <Calendar className="w-6 h-6" />
-                  </div>
-                  <CardTitle className="text-lg card-title">Cykelspegling</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-gray-600">
-                  Spåra din menscykel och hur den påverkar ADHD-symtomen.
-                </p>
-                <div className="flex items-center gap-2 accent-text">
-                  <span className="text-sm font-medium">Visa kalender</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </CardContent>
-            </Link>
-          </Card>
+          <Card 
+            title="Cykelspegling"
+            description="Spåra din menscykel och hur den påverkar ADHD-symtomen."
+            icon={<Calendar className="w-6 h-6" />}
+            accentColor="#06B6D4"
+            ctaLabel="Visa kalender"
+            ctaLink="/cycle"
+          />
 
           </div>
         </div>
@@ -316,76 +275,34 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
           {/* ADHD Quiz */}
-          <Card className="accent-card accent-quiz light-accent-quiz hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
-            <div className="accent-border"></div>
-            <Link href="/quiz">
-              <CardHeader className="pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 icon-bg rounded-xl flex items-center justify-center text-white shadow-md">
-                    <Brain className="w-6 h-6" />
-                  </div>
-                  <CardTitle className="text-lg card-title">ADHD Quiz</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-gray-600">
-                  Lär dig mer om din ADHD-typ och få personliga rekommendationer.
-                </p>
-                <div className="flex items-center gap-2 accent-text">
-                  <span className="text-sm font-medium">Börja quiz</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </CardContent>
-            </Link>
-          </Card>
+          <Card 
+            title="ADHD Quiz"
+            description="Lär dig mer om din ADHD-typ och få personliga rekommendationer."
+            icon={<Brain className="w-6 h-6" />}
+            accentColor="#F59E0B"
+            ctaLabel="Börja quiz"
+            ctaLink="/quiz"
+          />
 
           {/* ADHD Tools */}
-          <Card className="accent-card accent-tools light-accent-tools hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
-            <div className="accent-border"></div>
-            <Link href="/tools">
-              <CardHeader className="pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 icon-bg rounded-xl flex items-center justify-center text-white shadow-md">
-                    <Trophy className="w-6 h-6" />
-                  </div>
-                  <CardTitle className="text-lg card-title">ADHD Verktyg</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-gray-600">
-                  Upptäck praktiska verktyg och tekniker för att hantera ADHD.
-                </p>
-                <div className="flex items-center gap-2 accent-text">
-                  <span className="text-sm font-medium">Utforska verktyg</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </CardContent>
-            </Link>
-          </Card>
+          <Card 
+            title="ADHD Verktyg"
+            description="Upptäck praktiska verktyg och tekniker för att hantera ADHD."
+            icon={<Trophy className="w-6 h-6" />}
+            accentColor="#10B981"
+            ctaLabel="Utforska verktyg"
+            ctaLink="/tools"
+          />
 
           {/* Emergency Support */}
-          <Card className="accent-card accent-emergency light-accent-emergency hover:shadow-xl transition-shadow duration-200 cursor-pointer group">
-            <div className="accent-border"></div>
-            <Link href="/emergency">
-              <CardHeader className="pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 icon-bg rounded-xl flex items-center justify-center text-white shadow-md">
-                    <Heart className="w-6 h-6" />
-                  </div>
-                  <CardTitle className="text-lg card-title">Akutkit</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-gray-600">
-                  Andnings- och jordningstekniker för stressiga stunder.
-                </p>
-                <div className="flex items-center gap-2 accent-text">
-                  <span className="text-sm font-medium">Använd nu</span>
-                  <ArrowRight className="w-4 h-4" />
-                </div>
-              </CardContent>
-            </Link>
-          </Card>
+          <Card 
+            title="Akutkit"
+            description="Andnings- och jordningstekniker för stressiga stunder."
+            icon={<Heart className="w-6 h-6" />}
+            accentColor="#EF4444"
+            ctaLabel="Använd nu"
+            ctaLink="/emergency"
+          />
 
           </div>
         </div>
