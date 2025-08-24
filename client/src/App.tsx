@@ -88,6 +88,7 @@ function Router() {
       <Route path="/cycle" component={() => <CyclePage />} />
       <Route path="/emergency" component={() => <EmergencyPage />} />
       <Route path="/chat" component={() => <ChatPage />} />
+      <Route path="/chatta" component={() => <ChatPage />} />
       <Route path="/quiz" component={() => <QuizPage />} />
       <Route path="/tools" component={() => <ToolsPage />} />
       <Route path="/history" component={() => <HistoryPage />} />
