@@ -873,7 +873,7 @@ export default function MiraChat({
                 }
               }}
               placeholder="Skriv ditt meddelande här..."
-              className="flex-1 glass-card rounded-lg px-4 py-3 pr-20 text-white placeholder-gray-300 border-0 focus:ring-2 focus:ring-fokus-yellow bg-transparent w-full resize-none min-h-[3rem] max-h-32"
+              className="flex-1 glass-card rounded-lg px-4 py-3 pr-20 text-gray-800 placeholder-gray-500 border-0 focus:ring-2 focus:ring-fokus-yellow bg-white/90 w-full resize-none min-h-[3rem] max-h-32"
               rows={1}
               data-testid="input-message"
             />
