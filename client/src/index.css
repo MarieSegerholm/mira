@@ -113,6 +113,113 @@ body.calm {
   backdrop-filter: none !important;
 }
 
+/* ===== CALM MODE: KATEGORI-FÄRGER (ADHD-VÄNLIGA) ===== */
+/* Chat/Coach: Blå */
+.calm .category-chat .icon,
+.calm .category-coach .icon,
+.calm [data-category="chat"] .icon,
+.calm [data-category="coach"] .icon {
+  color: #3B82F6 !important; /* Blå för chat/coach */
+}
+
+.calm .category-chat h3,
+.calm .category-coach h3,
+.calm [data-category="chat"] h3,
+.calm [data-category="coach"] h3 {
+  color: #3B82F6 !important; /* Blå rubriker */
+}
+
+/* Focus: Lila */
+.calm .category-focus .icon,
+.calm [data-category="focus"] .icon {
+  color: #8B5CF6 !important; /* Lila för fokus */
+}
+
+.calm .category-focus h3,
+.calm [data-category="focus"] h3 {
+  color: #8B5CF6 !important; /* Lila rubriker */
+}
+
+/* Calendar: Teal */
+.calm .category-calendar .icon,
+.calm .category-cycle .icon,
+.calm [data-category="calendar"] .icon,
+.calm [data-category="cycle"] .icon {
+  color: #06B6D4 !important; /* Teal för kalender */
+}
+
+.calm .category-calendar h3,
+.calm .category-cycle h3,
+.calm [data-category="calendar"] h3,
+.calm [data-category="cycle"] h3 {
+  color: #06B6D4 !important; /* Teal rubriker */
+}
+
+/* Tools: Grön */
+.calm .category-tools .icon,
+.calm [data-category="tools"] .icon {
+  color: #10B981 !important; /* Grön för verktyg */
+}
+
+.calm .category-tools h3,
+.calm [data-category="tools"] h3 {
+  color: #10B981 !important; /* Grön rubriker */
+}
+
+/* Quiz: Orange */
+.calm .category-quiz .icon,
+.calm [data-category="quiz"] .icon {
+  color: #F59E0B !important; /* Orange för quiz */
+}
+
+.calm .category-quiz h3,
+.calm [data-category="quiz"] h3 {
+  color: #F59E0B !important; /* Orange rubriker */
+}
+
+/* Emergency/Acute: Röd */
+.calm .category-emergency .icon,
+.calm .category-acute .icon,
+.calm [data-category="emergency"] .icon,
+.calm [data-category="acute"] .icon {
+  color: #EF4444 !important; /* Röd för akut */
+}
+
+.calm .category-emergency h3,
+.calm .category-acute h3,
+.calm [data-category="emergency"] h3,
+.calm [data-category="acute"] h3 {
+  color: #EF4444 !important; /* Röd rubriker */
+}
+
+/* Specifika klasser för dashboard-element */
+.calm .chat-icon,
+.calm .coach-icon {
+  color: #3B82F6 !important; /* Blå */
+}
+
+.calm .focus-icon {
+  color: #8B5CF6 !important; /* Lila */
+}
+
+.calm .calendar-icon,
+.calm .cycle-icon {
+  color: #06B6D4 !important; /* Teal */
+}
+
+.calm .tools-icon {
+  color: #10B981 !important; /* Grön */
+}
+
+.calm .quiz-icon {
+  color: #F59E0B !important; /* Orange */
+}
+
+.calm .emergency-icon,
+.calm .acute-icon {
+  color: #EF4444 !important; /* Röd */
+}
+
 /* Calm Mode: Knappar enligt spec */
 .calm .btn-primary,
 .calm button[type="submit"],
@@ -165,7 +272,7 @@ body.calm {
   color: #6B7280 !important; /* Lite ljusare för små texter */
 }
 
-/* Calm Mode: Text på vita kort - svart/mörkgrå */
+/* Calm Mode: Text på vita kort - svart/mörkgrå (för läsbarhet) */
 .calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
   color: #000000 !important; /* Svarta rubriker på kort */
   text-shadow: none !important;
@@ -178,6 +285,13 @@ body.calm {
 /* Text utanför kort kan vara vit */
 .calm .text-white {
   color: #FFFFFF !important;
+}
+
+/* Allmänna ikoner får en neutral färg som fallback */
+.calm .icon,
+.calm svg,
+.calm [class*="icon"] {
+  color: #6B7280 !important; /* Neutral grå som standard */
 }
 
 .calm .text-fokus-pink { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }

@@ -151,11 +151,11 @@ export default function DashboardPage() {
               className="theme-toggle-button text-sm px-4 py-2 rounded-lg bg-white/80 hover:bg-white/95 transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-gray-800"
               aria-label={theme === 'calm' ? 'Växla till normalt läge' : 'Växla till lugnt läge'}
               style={{ 
-                minWidth: '180px',
+                minWidth: '170px',
                 backdropFilter: 'blur(10px)'
               }}
             >
-{theme === 'calm' ? '⚪ Byt till Normal-läge (AAA)' : '🌈 Byt till Calm Mode'}
+{theme === 'calm' ? '⚪ Byt till Normal-läge' : '🌈 Byt till Calm-läge'}
             </button>
             
             <Button
