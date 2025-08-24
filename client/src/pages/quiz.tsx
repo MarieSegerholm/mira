@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { ArrowLeft, Brain, CheckCircle, AlertCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/lib/supabase';
+import { supabase, isSupabaseDemo } from '@/lib/supabase';
 
 interface QuizQuestion {
   id: string;
@@ -34,10 +34,44 @@ export default function QuizPage() {
   const [questionStartTime, setQuestionStartTime] = useState<Date>(new Date());
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load quiz questions from Supabase
+  // Load quiz questions from Supabase or demo data
   useEffect(() => {
     const loadQuestions = async () => {
       try {
+        // In demo mode, use sample questions directly
+        if (isSupabaseDemo) {
+          console.log('📡 Demo mode: Using sample quiz questions');
+          const sampleQuestions: QuizQuestion[] = [
+            {
+              id: 'q1',
+              question: 'Vilken teknik kan hjälpa med ADHD-fokus?',
+              options: ['Pomodoro-teknik', 'Multitasking', 'Långa arbetspass', 'Ingen paus'],
+              correctAnswer: 0,
+              explanation: 'Pomodoro-tekniken med korta fokusblock och pauser är särskilt effektiv för ADHD.',
+              category: 'fokus'
+            },
+            {
+              id: 'q2', 
+              question: 'Vad påverkar ADHD-symtom hos kvinnor?',
+              options: ['Väder', 'Hormoncykeln', 'Årstid', 'Kost'],
+              correctAnswer: 1,
+              explanation: 'Hormoncykeln påverkar kraftigt ADHD-symtom, särskilt under menstruation och PMS.',
+              category: 'hormon'
+            },
+            {
+              id: 'q3',
+              question: 'Bästa sättet att hantera ADHD-stress?',
+              options: ['Ignorera det', 'Andningsövningar', 'Mer kaffe', 'Jobba hårdare'],
+              correctAnswer: 1,
+              explanation: 'Andningsövningar aktiverar parasympatiska nervsystemet och lugnar ADHD-hjärnan.',
+              category: 'stress'
+            }
+          ];
+          setQuestions(sampleQuestions);
+          setIsLoading(false);
+          return;
+        }
+
         console.log('📡 Loading quiz questions from Supabase');
         const { data, error } = await supabase
           .from('quiz_questions')
@@ -47,7 +81,7 @@ export default function QuizPage() {
 
         if (error) {
           console.error('📡 Supabase error loading quiz questions:', error);
-          // Fallback to sample questions if DB is empty
+          // Fallback to sample questions if DB error
           const sampleQuestions: QuizQuestion[] = [
             {
               id: 'q1',
@@ -136,14 +170,32 @@ export default function QuizPage() {
 
   const saveQuizResults = async (results: QuizResult[]) => {
     try {
+      const score = results.filter(r => r.correct).length;
+      const totalTime = Date.now() - quizStartTime.getTime();
+
+      // In demo mode, just save to localStorage
+      if (isSupabaseDemo) {
+        console.log('📡 Demo mode: Saving quiz results to localStorage:', {
+          score,
+          totalQuestions: results.length,
+          totalTime
+        });
+        const quizResult = {
+          date: new Date().toISOString(),
+          score,
+          totalQuestions: results.length,
+          totalTime,
+          results
+        };
+        localStorage.setItem('quiz-results', JSON.stringify(quizResult));
+        return;
+      }
+
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
         console.log('📡 No authenticated user, cannot save quiz results');
         return;
       }
-
-      const score = results.filter(r => r.correct).length;
-      const totalTime = Date.now() - quizStartTime.getTime();
 
       console.log('📡 Saving quiz results to Supabase:', {
         userId: user.id,

@@ -390,8 +390,14 @@ export async function loadEntitlements(): Promise<any> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, returning default entitlements');
-      return { plan: 'free' };
+      console.log('📡 No authenticated user, returning premium entitlements');
+      return { plan: 'premium' };
+    }
+
+    // In demo mode, give full premium access
+    if (isSupabaseDemo) {
+      console.log('📡 Demo mode: Full premium access for user:', userId);
+      return { plan: 'premium', userId, unlimited: true };
     }
 
     // For now, return default entitlements since we don't have a specific table
@@ -400,7 +406,7 @@ export async function loadEntitlements(): Promise<any> {
     return { plan: 'free', userId };
   } catch (error) {
     console.error('📡 Failed to load entitlements:', error);
-    return { plan: 'free' };
+    return { plan: 'premium' }; // Give premium on error in demo
   }
 }
 
