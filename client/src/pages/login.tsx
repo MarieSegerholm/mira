@@ -72,10 +72,10 @@ export default function LoginPage() {
       toast({
         title: "Välkommen tillbaka! 👋",
         description: "Du är nu inloggad och kan använda alla funktioner.",
-        variant: "default"
       });
 
-      // Navigate to dashboard 
+      // Navigate to dashboard immediately
+      console.log('📡 Navigating to dashboard...');
       setLocation('/dashboard');
       
     } catch (error: any) {

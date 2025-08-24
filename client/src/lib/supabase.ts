@@ -3,8 +3,14 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Demo mode fallback
-const isDemoMode = !supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('ngvtctfftrzxbdylemw');
+// Demo mode fallback - force demo for now since Supabase project isn't ready
+const isDemoMode = true; // !supabaseUrl || !supabaseAnonKey;
+
+console.log('🔍 Environment check:', {
+  supabaseUrl,
+  hasKey: !!supabaseAnonKey,
+  isDemoMode
+});
 
 if (isDemoMode) {
   console.log('🔧 Running in DEMO MODE - using fallback auth system');
