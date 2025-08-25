@@ -42,6 +42,14 @@ import {
   type InsertUsageEvent,
   type Integration,
   type InsertIntegration,
+  type Observation,
+  type InsertObservation,
+  type Preference,
+  type InsertPreference,
+  type Interaction,
+  type InsertInteraction,
+  type ConsentAuditEntry,
+  type InsertConsentAuditEntry,
   users,
   chatMessages,
   userStats,
@@ -65,6 +73,10 @@ import {
   miraProfileSeeds,
   usageEvents,
   integrations,
+  observations,
+  preferences,
+  interactions,
+  consentAudit,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, sql, asc } from "drizzle-orm";
@@ -148,6 +160,27 @@ export interface IStorage {
   createIntegration(userId: string, integration: InsertIntegration): Promise<Integration>;
   updateIntegration(integrationId: string, userId: string, updates: Partial<InsertIntegration>): Promise<Integration | undefined>;
   deleteIntegration(integrationId: string, userId: string): Promise<void>;
+
+  // Core Coaching Layer v1.0 - Silent Learning & Behavioral Observations
+  createObservation(userId: string, observation: InsertObservation): Promise<Observation>;
+  getUserObservations(userId: string, source?: string, hintType?: string, limit?: number): Promise<Observation[]>;
+  getObservationCount(userId: string, hintType: string, since?: Date): Promise<number>;
+
+  // User Preferences (learned from observations)
+  getUserPreferences(userId: string): Promise<Preference[]>;
+  getUserPreference(userId: string, key: string): Promise<Preference | null>;
+  upsertPreference(userId: string, preference: InsertPreference): Promise<Preference>;
+  updatePreferenceConfidence(userId: string, key: string, confidence: number): Promise<void>;
+
+  // Interaction Tracking (nudges and responses)
+  createInteraction(userId: string, interaction: InsertInteraction): Promise<Interaction>;
+  getUserInteractions(userId: string, channel?: string, action?: string, limit?: number): Promise<Interaction[]>;
+  getInteractionsByTimeRange(userId: string, startDate: Date, endDate: Date): Promise<Interaction[]>;
+
+  // Consent Audit (GDPR compliance for coaching features)
+  createConsentAuditEntry(userId: string, consentAudit: InsertConsentAuditEntry): Promise<ConsentAuditEntry>;
+  getUserConsentHistory(userId: string, type?: string): Promise<ConsentAuditEntry[]>;
+  getLatestConsent(userId: string, type: string): Promise<ConsentAuditEntry | null>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -672,6 +705,167 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(integrations)
       .where(and(eq(integrations.id, integrationId), eq(integrations.userId, userId)));
+  }
+
+  // Core Coaching Layer v1.0 - Silent Learning & Behavioral Observations
+  async createObservation(userId: string, observation: InsertObservation): Promise<Observation> {
+    const [obs] = await db
+      .insert(observations)
+      .values({ ...observation, userId })
+      .returning();
+    return obs;
+  }
+
+  async getUserObservations(userId: string, source?: string, hintType?: string, limit = 50): Promise<Observation[]> {
+    let conditions = [eq(observations.userId, userId)];
+    
+    if (source) {
+      conditions.push(eq(observations.source, source));
+    }
+    
+    if (hintType) {
+      conditions.push(eq(observations.hintType, hintType));
+    }
+    
+    return await db
+      .select()
+      .from(observations)
+      .where(and(...conditions))
+      .orderBy(desc(observations.createdAt))
+      .limit(limit);
+  }
+
+  async getObservationCount(userId: string, hintType: string, since?: Date): Promise<number> {
+    let conditions = [eq(observations.userId, userId), eq(observations.hintType, hintType)];
+    
+    if (since) {
+      conditions.push(sql`${observations.createdAt} >= ${since}`);
+    }
+    
+    const result = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(observations)
+      .where(and(...conditions));
+    
+    return result[0]?.count || 0;
+  }
+
+  // User Preferences (learned from observations)
+  async getUserPreferences(userId: string): Promise<Preference[]> {
+    return await db
+      .select()
+      .from(preferences)
+      .where(eq(preferences.userId, userId))
+      .orderBy(desc(preferences.confidence), desc(preferences.lastUpdated));
+  }
+
+  async getUserPreference(userId: string, key: string): Promise<Preference | null> {
+    const [preference] = await db
+      .select()
+      .from(preferences)
+      .where(and(eq(preferences.userId, userId), eq(preferences.key, key)))
+      .limit(1);
+    return preference || null;
+  }
+
+  async upsertPreference(userId: string, preference: InsertPreference): Promise<Preference> {
+    const [pref] = await db
+      .insert(preferences)
+      .values({ ...preference, userId })
+      .onConflictDoUpdate({
+        target: [preferences.userId, preferences.key],
+        set: {
+          value: preference.value,
+          confidence: preference.confidence,
+          evidence: preference.evidence,
+          lastUpdated: sql`now()`,
+        },
+      })
+      .returning();
+    return pref;
+  }
+
+  async updatePreferenceConfidence(userId: string, key: string, confidence: number): Promise<void> {
+    await db
+      .update(preferences)
+      .set({ 
+        confidence,
+        lastUpdated: sql`now()`,
+      })
+      .where(and(eq(preferences.userId, userId), eq(preferences.key, key)));
+  }
+
+  // Interaction Tracking (nudges and responses)
+  async createInteraction(userId: string, interaction: InsertInteraction): Promise<Interaction> {
+    const [inter] = await db
+      .insert(interactions)
+      .values({ ...interaction, userId })
+      .returning();
+    return inter;
+  }
+
+  async getUserInteractions(userId: string, channel?: string, action?: string, limit = 100): Promise<Interaction[]> {
+    let conditions = [eq(interactions.userId, userId)];
+    
+    if (channel) {
+      conditions.push(eq(interactions.channel, channel));
+    }
+    
+    if (action) {
+      conditions.push(eq(interactions.action, action));
+    }
+    
+    return await db
+      .select()
+      .from(interactions)
+      .where(and(...conditions))
+      .orderBy(desc(interactions.createdAt))
+      .limit(limit);
+  }
+
+  async getInteractionsByTimeRange(userId: string, startDate: Date, endDate: Date): Promise<Interaction[]> {
+    return await db
+      .select()
+      .from(interactions)
+      .where(and(
+        eq(interactions.userId, userId),
+        sql`${interactions.createdAt} >= ${startDate}`,
+        sql`${interactions.createdAt} <= ${endDate}`
+      ))
+      .orderBy(desc(interactions.createdAt));
+  }
+
+  // Consent Audit (GDPR compliance for coaching features)
+  async createConsentAuditEntry(userId: string, consentAuditData: InsertConsentAuditEntry): Promise<ConsentAuditEntry> {
+    const [audit] = await db
+      .insert(consentAudit)
+      .values({ ...consentAuditData, userId })
+      .returning();
+    return audit;
+  }
+
+  async getUserConsentHistory(userId: string, type?: string): Promise<ConsentAuditEntry[]> {
+    let conditions = [eq(consentAudit.userId, userId)];
+    
+    if (type) {
+      conditions.push(eq(consentAudit.type, type));
+    }
+    
+    return await db
+      .select()
+      .from(consentAudit)
+      .where(and(...conditions))
+      .orderBy(desc(consentAudit.createdAt));
+  }
+
+  async getLatestConsent(userId: string, type: string): Promise<ConsentAuditEntry | null> {
+    const [consent] = await db
+      .select()
+      .from(consentAudit)
+      .where(and(eq(consentAudit.userId, userId), eq(consentAudit.type, type)))
+      .orderBy(desc(consentAudit.createdAt))
+      .limit(1);
+    return consent || null;
   }
 }
 

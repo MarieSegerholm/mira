@@ -488,3 +488,82 @@ export const insertIntegrationSchema = createInsertSchema(integrations).omit({
 
 export type Integration = typeof integrations.$inferSelect;
 export type InsertIntegration = z.infer<typeof insertIntegrationSchema>;
+
+// Core Coaching Layer v1.0 - Silent Learning & Behavioral Observations
+export const observations = pgTable("observations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  source: text("source").notNull(), // "chat", "app", "timer", "interaction"
+  hintType: text("hint_type").notNull(), // "timing", "mood", "energy", "focus_duration", "break_preference"
+  hintValue: text("hint_value").notNull(), // e.g. "morning_person", "needs_breaks", "focus_25min"
+  evidence: jsonb("evidence").default(sql`'{}'::jsonb`), // Supporting data
+  confidence: integer("confidence").default(50), // 0-100
+});
+
+export const preferences = pgTable("preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  key: text("key").notNull(), // "focus_window", "break_frequency", "notification_time"
+  value: text("value").notNull(), // "morning", "15min", "08:00"
+  confidence: integer("confidence").notNull().default(50), // 0-100, updated by nightly aggregation
+  lastUpdated: timestamp("last_updated").notNull().defaultNow(),
+  evidence: jsonb("evidence").default(sql`'{}'::jsonb`), // Supporting observations
+});
+
+export const interactions = pgTable("interactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  channel: text("channel").notNull(), // "chat", "notification", "widget"
+  action: text("action").notNull(), // "nudge_shown", "step_completed", "dismissed"
+  nudgeType: text("nudge_type"), // "checklist", "short_text", "voice"
+  title: text("title"), // The suggested action title
+  payload: jsonb("payload").default(sql`'{}'::jsonb`), // Additional data
+  outcome: jsonb("outcome").default(sql`'{}'::jsonb`), // {completed_step, response_time, rating}
+});
+
+export const consentAudit = pgTable("consent_audit", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull(),
+  type: text("type").notNull(), // "personalization", "location", "cycle", "research"
+  value: boolean("value").notNull(), // true=granted, false=revoked
+  textVersion: text("text_version").notNull(), // Version of consent text shown
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+});
+
+// Insert schemas for new Core Coaching tables
+export const insertObservationSchema = createInsertSchema(observations).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPreferenceSchema = createInsertSchema(preferences).omit({
+  id: true,
+  lastUpdated: true,
+});
+
+export const insertInteractionSchema = createInsertSchema(interactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertConsentAuditSchema = createInsertSchema(consentAudit).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Type exports for Core Coaching tables
+export type Observation = typeof observations.$inferSelect;
+export type InsertObservation = z.infer<typeof insertObservationSchema>;
+
+export type Preference = typeof preferences.$inferSelect;
+export type InsertPreference = z.infer<typeof insertPreferenceSchema>;
+
+export type Interaction = typeof interactions.$inferSelect;
+export type InsertInteraction = z.infer<typeof insertInteractionSchema>;
+
+export type ConsentAuditEntry = typeof consentAudit.$inferSelect;
+export type InsertConsentAuditEntry = z.infer<typeof insertConsentAuditSchema>;
