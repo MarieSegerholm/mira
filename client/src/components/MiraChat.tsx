@@ -57,7 +57,7 @@ export default function MiraChat({
   const [isSpeaking, setIsSpeaking] = useState(false);
   
   // Voice selection state (female/male)
-  const [selectedVoice, setSelectedVoice] = useState<'sv-SE-Wavenet-A' | 'sv-SE-Wavenet-B'>('sv-SE-Wavenet-A'); // Default female
+  const [selectedVoice, setSelectedVoice] = useState<'sv-SE-Neural2-C' | 'sv-SE-Neural2-B'>('sv-SE-Neural2-C'); // Default female
   
   // Offline Mode state
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -110,8 +110,8 @@ export default function MiraChat({
   
   // Voice names for display
   const VOICE_NAMES = {
-    'sv-SE-Wavenet-A': 'Kvinnlig',
-    'sv-SE-Wavenet-B': 'Manlig'
+    'sv-SE-Neural2-C': 'Kvinnlig',
+    'sv-SE-Neural2-B': 'Manlig'
   };
 
   // Feature detection with local-only guards
@@ -279,8 +279,8 @@ export default function MiraChat({
         setConvoSec(prefs.convo?.windowSec ?? 6);
         
         // Load voice preference
-        const savedVoice = localStorage.getItem('mira-voice-selection') as 'sv-SE-Wavenet-A' | 'sv-SE-Wavenet-B';
-        if (savedVoice === 'sv-SE-Wavenet-B' || savedVoice === 'sv-SE-Wavenet-A') {
+        const savedVoice = localStorage.getItem('mira-voice-selection') as 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B';
+        if (savedVoice === 'sv-SE-Neural2-B' || savedVoice === 'sv-SE-Neural2-C') {
           setSelectedVoice(savedVoice);
         }
         
@@ -747,7 +747,7 @@ export default function MiraChat({
   };
   
   // Save voice selection
-  const changeVoiceSelection = (voice: 'sv-SE-Wavenet-A' | 'sv-SE-Wavenet-B') => {
+  const changeVoiceSelection = (voice: 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B') => {
     setSelectedVoice(voice);
     localStorage.setItem('mira-voice-selection', voice);
     console.log(`Voice changed to: ${VOICE_NAMES[voice]}`);
@@ -1546,12 +1546,12 @@ export default function MiraChat({
           </span>
           <button
             type="button"
-            onClick={() => changeVoiceSelection('sv-SE-Wavenet-A')}
+            onClick={() => changeVoiceSelection('sv-SE-Neural2-C')}
             disabled={!ttsOn}
             className={`px-2 py-1 rounded-l text-xs transition-all ${
               !ttsOn 
                 ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                : selectedVoice === 'sv-SE-Wavenet-A'
+                : selectedVoice === 'sv-SE-Neural2-C'
                   ? 'bg-gray-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
@@ -1561,12 +1561,12 @@ export default function MiraChat({
           </button>
           <button
             type="button"
-            onClick={() => changeVoiceSelection('sv-SE-Wavenet-B')}
+            onClick={() => changeVoiceSelection('sv-SE-Neural2-B')}
             disabled={!ttsOn}
             className={`px-2 py-1 rounded-r text-xs transition-all ${
               !ttsOn 
                 ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                : selectedVoice === 'sv-SE-Wavenet-B'
+                : selectedVoice === 'sv-SE-Neural2-B'
                   ? 'bg-gray-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}

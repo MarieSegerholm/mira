@@ -386,11 +386,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Determine which voice to use
-      let voiceName = "sv-SE-Wavenet-A"; // Default female voice
-      if (voice === "sv-SE-Wavenet-B") {
-        voiceName = "sv-SE-Wavenet-B"; // Male voice
-      } else if (voice === "sv-SE-Wavenet-A") {
-        voiceName = "sv-SE-Wavenet-A"; // Female voice
+      let voiceName = "sv-SE-Neural2-C"; // Default female voice
+      if (voice === "sv-SE-Neural2-B") {
+        voiceName = "sv-SE-Neural2-B"; // Male voice
+      } else if (voice === "sv-SE-Neural2-C") {
+        voiceName = "sv-SE-Neural2-C"; // Female voice
       }
       
       console.log(`TTS request with voice ${voiceName} for text (${text.length} chars): ${text.slice(0, 50)}...`);
@@ -404,7 +404,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 0.85, // Fixed calm speaking rate for ADHD
+          speakingRate: 0.80, // Fixed calm speaking rate for ADHD
           pitch: 0.0 // Fixed neutral pitch
         },
       };
@@ -433,9 +433,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
     } catch (error) {
       console.error("TTS API error:", error);
-      // Don't expose internal error details to client
       res.status(500).json({ 
-        error: "Ett fel uppstod vid text-till-tal-konvertering"
+        error: "TTS failed"
       });
     }
   });
