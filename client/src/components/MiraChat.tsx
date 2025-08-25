@@ -425,6 +425,56 @@ export default function MiraChat({
     }
   };
   
+  // Google TTS integration - world-class voice experience
+  const playMiraVoice = async (text: string): Promise<void> => {
+    if (!text || !ttsOn) return;
+    
+    try {
+      console.log('🎤 Requesting Google TTS for:', text.slice(0, 50) + '...');
+      
+      const response = await fetch('/api/tts', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ text }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`TTS API failed: ${response.status}`);
+      }
+
+      const audioBlob = await response.blob();
+      const audioUrl = URL.createObjectURL(audioBlob);
+      const audio = new Audio(audioUrl);
+      
+      setIsSpeaking(true);
+      
+      audio.onplay = () => {
+        console.log('🔊 Playing Google TTS audio (sv-SE-Neural2-B)');
+      };
+      
+      audio.onended = () => {
+        setIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+        console.log('✅ Google TTS playback completed');
+      };
+      
+      audio.onerror = (error) => {
+        console.error('❌ Audio playback error:', error);
+        setIsSpeaking(false);
+        URL.revokeObjectURL(audioUrl);
+      };
+      
+      await audio.play();
+      
+    } catch (error) {
+      console.error('❌ Google TTS error, falling back to text-only:', error);
+      setIsSpeaking(false);
+      // Graceful fallback - no crash, just no audio
+    }
+  };
+
   // TTS functions with Swedish voice (using manager)
   const speakAndRemember = async (text: string): Promise<void> => {
     return ttsManager.speak(text);
@@ -434,9 +484,9 @@ export default function MiraChat({
     ttsManager.cancel();
   };
 
-  // Legacy speak function for compatibility
+  // Legacy speak function for compatibility - now uses Google TTS
   const speak = async (text: string) => {
-    await ttsManager.speak(text);
+    await playMiraVoice(text);
   };
 
   // SSR-safe beep function
@@ -707,10 +757,10 @@ export default function MiraChat({
     // Cancel any ongoing speech before new response
     ttsManager.cancel();
     
-    // Always speak Mira's responses if TTS is on
-    if (ttsOn && ttsSupported && replyText) {
+    // Always speak Mira's responses with Google TTS if enabled
+    if (ttsOn && replyText) {
       try {
-        await ttsManager.speak(replyText);
+        await playMiraVoice(replyText);
         
         // If in conversation mode, restart listening after speaking
         if (convoOn && micOn && sttSupported) {

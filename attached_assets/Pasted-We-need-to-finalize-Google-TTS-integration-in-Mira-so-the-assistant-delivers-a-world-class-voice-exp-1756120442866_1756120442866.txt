@@ -1,0 +1,37 @@
+We need to finalize Google TTS integration in Mira so the assistant delivers a world-class voice experience tailored for women with ADHD. Follow these steps carefully:
+
+1. In server/routes.ts:
+   - Add a new POST /api/tts route at the bottom of the file. Do NOT modify or overwrite existing routes.
+   - The route must:
+     * Accept { "text": "..." } in JSON body.
+     * Call Google Cloud Text-to-Speech API using process.env.GOOGLE_TTS_KEY.
+     * Use fixed voice: { languageCode: "sv-SE", name: "sv-SE-Neural2-B" }.
+     * Use fixed audioConfig: { audioEncoding: "MP3", speakingRate: 0.85, pitch: 0.0 }.
+     * If audioContent is missing, return 500 with JSON { error: "No audio returned" }.
+     * Otherwise, decode Base64 to MP3 buffer and return it with correct headers: Content-Type: audio/mpeg.
+
+2. In Replit Secrets:
+   - Ensure GOOGLE_TTS_KEY is set with the provided API key.
+   - Never hardcode the key in code.
+
+3. In the React frontend:
+   - Locate the component responsible for rendering assistant messages.
+   - Add a helper function playMiraVoice(text) that POSTs to /api/tts and plays the returned MP3 with Audio().
+   - Automatically trigger playMiraVoice(message.content) whenever an assistant message is rendered.
+   - Ensure there are no UI controls for changing voice settings (Lugn, Energisk, Neutral). 
+   - The user should always hear the same calming and stable voice without distractions.
+
+4. Error handling:
+   - If /api/tts fails, log the error and fall back to text-only output, so the user never experiences a crash.
+
+5. Testing:
+   - Run the project in demo mode.
+   - Send the test user message: "Hej Mira, kan du hjälpa mig fokusera idag?"
+   - Verify that:
+     * Mira replies in text.
+     * The reply is spoken aloud with sv-SE-Neural2-B voice.
+     * The voice is calm, stable, and clear at speakingRate 0.85 and pitch 0.0.
+     * No voice profile UI is visible.
+   - Show me the console logs confirming the /api/tts request, successful audio generation, and playback.
+
+6. Do not change any unrelated files.
