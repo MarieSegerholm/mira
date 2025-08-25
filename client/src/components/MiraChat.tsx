@@ -147,7 +147,8 @@ export default function MiraChat({
     if (!analyserRef.current || vadTimerRef.current) return;
     
     const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
-    let hasSpeechStarted = false;
+    let lastActivityTime = Date.now();
+    let hasSpeech = false;
     
     vadTimerRef.current = setInterval(() => {
       if (!analyserRef.current || !listening) return;
@@ -160,8 +161,8 @@ export default function MiraChat({
       // Check if we have speech
       if (average >= VAD_CONFIG.SILENCE_THRESHOLD) {
         // Speech detected
-        hasSpeechStarted = true;
-        lastSpeechTimeRef.current = Date.now();
+        lastActivityTime = Date.now();
+        hasSpeech = true;
         setVadActive(true);
         
         // Clear any existing silence timer
@@ -173,23 +174,25 @@ export default function MiraChat({
         // Silence detected
         setVadActive(false);
         
-        // If we had speech and now have silence, start timer
-        if (hasSpeechStarted && lastSpeechTimeRef.current > 0) {
-          const timeSinceLastSpeech = Date.now() - lastSpeechTimeRef.current;
-          
-          // Start silence timer if not already started
-          if (!silenceTimerRef.current && timeSinceLastSpeech < 500) {
-            silenceTimerRef.current = setTimeout(() => {
-              // Check if we have any text to send
-              const textToSend = (pendingTranscript + interimTranscriptRef.current).trim();
-              if (textToSend && listening) {
-                handleVADTrigger();
-              } else if (listening) {
-                // No text, just stop listening
-                stopListening();
-              }
-            }, silenceTimeout);
-          }
+        // Check if enough silence has passed
+        const silenceDuration = Date.now() - lastActivityTime;
+        
+        // If we had speech and now enough silence, trigger send
+        if (hasSpeech && silenceDuration >= silenceTimeout && !silenceTimerRef.current) {
+          // Use a timer to ensure we don't trigger multiple times
+          silenceTimerRef.current = setTimeout(() => {
+            const finalText = pendingTranscript.trim();
+            const currentInterim = interimTranscriptRef.current.trim();
+            const textToSend = finalText || currentInterim;
+            
+            if (textToSend && listening) {
+              handleVADTrigger();
+            } else if (listening) {
+              // No text, just stop listening after silence
+              stopListening();
+            }
+            silenceTimerRef.current = null;
+          }, 100); // Small delay to ensure transcript is finalized
         }
       }
     }, VAD_CONFIG.SAMPLE_RATE);
@@ -417,10 +420,31 @@ export default function MiraChat({
         
         if (final) {
           setPendingTranscript(prev => prev + final);
-          // Reset silence timer when we get final speech
-          lastSpeechTimeRef.current = Date.now();
         }
-        setInterimTranscript(interim);
+        
+        if (interim || final) {
+          setInterimTranscript(interim);
+          
+          // Clear any existing silence timer when we get new speech
+          if (silenceTimerRef.current) {
+            clearTimeout(silenceTimerRef.current);
+            silenceTimerRef.current = null;
+          }
+          
+          // Start a new silence timer
+          if (!silenceTimerRef.current) {
+            silenceTimerRef.current = setTimeout(() => {
+              const finalText = pendingTranscript.trim();
+              const currentInterim = interim.trim();
+              const textToSend = finalText || currentInterim;
+              
+              if (textToSend && listening) {
+                handleVADTrigger();
+              }
+              silenceTimerRef.current = null;
+            }, silenceTimeout);
+          }
+        }
       };
       
       recognition.onerror = (event: any) => {
@@ -454,6 +478,12 @@ export default function MiraChat({
   
   // Stop listening
   const stopListening = () => {
+    // Clear any pending timers
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+    
     if (recRef.current) {
       recRef.current.stop();
       recRef.current = null;
