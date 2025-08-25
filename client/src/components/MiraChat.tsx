@@ -34,6 +34,9 @@ export default function MiraChat({
   const [volume, setVolume] = useState(0.7);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   
+  // Onboarding state
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  
   // Audio playback
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
@@ -233,6 +236,12 @@ export default function MiraChat({
         const savedTtsEnabled = localStorage.getItem('ttsEnabled');
         if (savedTtsEnabled !== null) {
           setTtsEnabled(savedTtsEnabled === 'true');
+        }
+        
+        // Check if onboarding should be shown
+        const onboardingSeen = localStorage.getItem('onboardingSeen');
+        if (!onboardingSeen) {
+          setShowOnboarding(true);
         }
         
         // Load chat history
@@ -442,6 +451,12 @@ export default function MiraChat({
 
   // Main voice button handler
   const handleVoiceButtonClick = () => {
+    // Hide onboarding on first use
+    if (showOnboarding) {
+      setShowOnboarding(false);
+      localStorage.setItem('onboardingSeen', 'true');
+    }
+    
     if (buttonState === 'speaking') {
       stopTTS();
     } else if (buttonState === 'listening') {
@@ -450,6 +465,19 @@ export default function MiraChat({
       startListening();
     }
   };
+  
+  // Handle Enter key press
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && !e.shiftKey && document.activeElement?.tagName !== 'TEXTAREA') {
+        e.preventDefault();
+        handleVoiceButtonClick();
+      }
+    };
+    
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [buttonState, showOnboarding]);
 
   // Send message mutation
   const sendMessage = useMutation({
@@ -542,6 +570,7 @@ export default function MiraChat({
               onClick={stopTTS}
               className="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-all"
               data-testid="stop-tts-button"
+              aria-label="Stoppa uppspelning"
             >
               ⏹️ Stop
             </button>
@@ -687,7 +716,7 @@ export default function MiraChat({
         )}
         
         {/* Main Voice Button */}
-        <div className="mb-3 text-center">
+        <div className="mb-3 text-center relative">
           <button
             type="button"
             onClick={handleVoiceButtonClick}
@@ -699,9 +728,18 @@ export default function MiraChat({
                 : 'bg-blue-500 text-white hover:bg-blue-600'
             }`}
             data-testid="voice-button"
+            aria-label={buttonState === 'listening' ? 'Stoppa mikrofon' : buttonState === 'speaking' ? 'Stoppa uppspelning' : 'Starta mikrofon'}
           >
             {buttonState === 'listening' ? '🔴' : buttonState === 'speaking' ? '🔊' : '🎤'} {buttonText}
           </button>
+          
+          {/* First-time onboarding tooltip */}
+          {showOnboarding && buttonState === 'idle' && (
+            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-4 py-2 bg-gray-800 text-white text-sm rounded-lg shadow-lg z-50">
+              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 rotate-45 w-2 h-2 bg-gray-800"></div>
+              Prata och sluta när du är klar. Mira skickar automatiskt efter en kort paus.
+            </div>
+          )}
         </div>
         
         {/* Text Input (hidden but available for fallback) */}
@@ -726,8 +764,8 @@ export default function MiraChat({
         
         {/* GDPR Privacy Notice */}
         <div className="mt-3 px-3 py-2">
-          <p className="text-xs text-gray-500 text-center leading-relaxed">
-            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR.
+          <p className="text-sm text-gray-500 text-center leading-relaxed">
+            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-700">Integritetspolicy</a>
           </p>
         </div>
       </section>
