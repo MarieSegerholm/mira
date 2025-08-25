@@ -822,17 +822,6 @@ export default function MiraChat({
           </div>
         )}
 
-        {/* Settings button */}
-        <div className="mb-3 flex justify-end">
-          <button
-            type="button"
-            onClick={() => setShowSettings(!showSettings)}
-            className="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 transition-all"
-            data-testid="settings-button"
-          >
-            ⚙️ Inställningar
-          </button>
-        </div>
 
         {/* Settings Panel */}
         {showSettings && (
