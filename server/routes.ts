@@ -407,8 +407,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         audioConfig: { 
           audioEncoding: "MP3" as const,
           speakingRate: 0.95, // Slower for calm, coaching presence
-          pitch: 0.3, // Warm and soft tone
           volumeGainDb: -0.5 // Softer volume for gentle coaching
+          // Note: Chirp3-HD voices don't support pitch adjustment
         },
       };
 
