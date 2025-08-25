@@ -77,6 +77,8 @@ export default function MiraChat({
   // Initialize state - these will be loaded async in useEffect
   const [micOn, setMicOn] = useState<boolean>(mic ?? true);
   const [ttsOn, setTtsOn] = useState<boolean>(tts ?? true);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [showTtsOffMessage, setShowTtsOffMessage] = useState(false);
   const [voiceCmdOn, setVoiceCmdOn] = useState<boolean>(false);
   const [commandListening, setCommandListening] = useState(false);
   const [lastAssistantMessage, setLastAssistantMessage] = useState<string>("");
@@ -338,7 +340,7 @@ export default function MiraChat({
   
   // Google TTS integration - world-class voice experience
   const playMiraVoice = async (text: string): Promise<void> => {
-    if (!text || !ttsOn) return;
+    if (!text || !ttsOn || !ttsEnabled) return;
     
     try {
       console.log(`🎤 Requesting Google TTS (${selectedVoice}) for:`, text.slice(0, 50) + '...');
@@ -1539,42 +1541,77 @@ export default function MiraChat({
           )}
         </div>
 
-        {/* Voice Selection - always visible but disabled when TTS is off */}
-        <div className="mb-2 flex items-center justify-end">
-          <span className={`text-xs mr-2 ${ttsOn ? 'text-gray-500' : 'text-gray-300'}`}>
-            Röst:
-          </span>
+        {/* TTS Toggle */}
+        <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
-            onClick={() => changeVoiceSelection('sv-SE-Neural2-C')}
-            disabled={!ttsOn}
-            className={`px-2 py-1 rounded-l text-xs transition-all ${
-              !ttsOn 
-                ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                : selectedVoice === 'sv-SE-Neural2-C'
-                  ? 'bg-gray-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-            data-testid="voice-female"
+            onClick={() => {
+              if (ttsEnabled && !localStorage.getItem('mira-tts-off-shown')) {
+                setShowTtsOffMessage(true);
+                localStorage.setItem('mira-tts-off-shown', 'true');
+              }
+              setTtsEnabled(!ttsEnabled);
+            }}
+            className="flex items-center gap-1 px-2 py-1 rounded text-xs text-gray-600 hover:text-gray-800 transition-all"
+            data-testid="tts-toggle"
           >
-            K
+            {ttsEnabled ? '📢' : '🔇'} {ttsEnabled ? 'Röst på' : 'Röst av'}
           </button>
-          <button
-            type="button"
-            onClick={() => changeVoiceSelection('sv-SE-Neural2-B')}
-            disabled={!ttsOn}
-            className={`px-2 py-1 rounded-r text-xs transition-all ${
-              !ttsOn 
-                ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                : selectedVoice === 'sv-SE-Neural2-B'
-                  ? 'bg-gray-600 text-white'
-                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-            }`}
-            data-testid="voice-male"
-          >
-            M
-          </button>
+          
+          {/* Voice Selection - only show when TTS is enabled */}
+          {ttsEnabled && (
+            <div className="flex items-center gap-1">
+              <span className={`text-xs mr-2 ${ttsOn ? 'text-gray-500' : 'text-gray-300'}`}>
+                Röst:
+              </span>
+              <button
+                type="button"
+                onClick={() => changeVoiceSelection('sv-SE-Neural2-C')}
+                disabled={!ttsOn}
+                className={`px-2 py-1 rounded-l text-xs transition-all ${
+                  !ttsOn 
+                    ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                    : selectedVoice === 'sv-SE-Neural2-C'
+                      ? 'bg-gray-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+                data-testid="voice-female"
+              >
+                K
+              </button>
+              <button
+                type="button"
+                onClick={() => changeVoiceSelection('sv-SE-Neural2-B')}
+                disabled={!ttsOn}
+                className={`px-2 py-1 rounded-r text-xs transition-all ${
+                  !ttsOn 
+                    ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                    : selectedVoice === 'sv-SE-Neural2-B'
+                      ? 'bg-gray-600 text-white'
+                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+                data-testid="voice-male"
+              >
+                M
+              </button>
+            </div>
+          )}
         </div>
+        
+        {/* TTS Off First Time Message */}
+        {showTtsOffMessage && (
+          <div className="mb-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+            <p className="text-sm text-blue-800">
+              Jag läser inte upp svaret, men du ser det alltid i text här i chatten.
+            </p>
+            <button
+              onClick={() => setShowTtsOffMessage(false)}
+              className="mt-2 text-xs text-blue-600 hover:text-blue-800 underline"
+            >
+              OK, förstått
+            </button>
+          </div>
+        )}
         
         {/* Chat Input */}
         <div className="relative group mira-composer" data-testid="chat-input-container">
