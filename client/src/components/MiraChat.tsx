@@ -1609,14 +1609,6 @@ export default function MiraChat({
                       ? "opacity-60 cursor-not-allowed" 
                       : "cursor-pointer"
                   } bg-white/10 border-white/25`}
-                  style={{
-                    color: recordingState === 'listening' ? '#E53935' : 
-                           recordingState === 'sending' ? '#1E88E5' : 
-                           '#9E9E9E',
-                    backgroundColor: recordingState === 'listening' ? 'rgba(229, 57, 53, 0.2)' : 
-                                    recordingState === 'sending' ? 'rgba(30, 136, 229, 0.2)' : 
-                                    'transparent'
-                  }}
                 >{recordingState === 'listening' ? '🔴' : recordingState === 'sending' ? '🔵' : '🎤'}</button>
                 <span className="mira-tooltip">Diktera</span>
               </div>
