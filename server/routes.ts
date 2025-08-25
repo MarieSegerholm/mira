@@ -385,12 +385,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "TTS service not configured" });
       }
 
-      // Determine which voice to use
-      let voiceName = "sv-SE-Neural2-C"; // Default female voice
-      if (voice === "sv-SE-Neural2-B") {
-        voiceName = "sv-SE-Neural2-B"; // Male voice
-      } else if (voice === "sv-SE-Neural2-C") {
-        voiceName = "sv-SE-Neural2-C"; // Female voice
+      // Determine which voice to use - using Standard voices for Google TTS
+      let voiceName = "sv-SE-Standard-A"; // Default female voice
+      
+      // Handle both old and new voice names for backwards compatibility
+      if (voice === "sv-SE-Neural2-B" || voice === "sv-SE-Standard-B") {
+        voiceName = "sv-SE-Standard-B"; // Male voice
+      } else if (voice === "sv-SE-Neural2-C" || voice === "sv-SE-Standard-A") {
+        voiceName = "sv-SE-Standard-A"; // Female voice
       }
       
       console.log(`TTS request with voice ${voiceName} for text (${text.length} chars): ${text.slice(0, 50)}...`);
