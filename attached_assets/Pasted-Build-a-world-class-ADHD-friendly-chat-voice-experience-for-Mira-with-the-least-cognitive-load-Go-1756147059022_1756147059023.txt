@@ -1,0 +1,97 @@
+Build a world-class, ADHD-friendly chat/voice experience for Mira with the least cognitive load:
+
+Goals
+
+Two communication paths: type or speak.
+
+When speaking:
+
+Default = press-to-talk (PTT) — most robust in noisy spaces.
+
+Optional hands-free — one tap starts an automatic turn-taking loop (you speak → Mira replies → listens again).
+
+Always offer Silent mode (turns off TTS).
+
+Keep brand voice: user sees “Chatta med Mira” / “Prata med Mira” — never mention “AI”.
+
+UX decisions (optimized for the target group)
+
+Two top-level modes: Skriv | Prata (minimizes decisions).
+
+In Prata:
+
+Large PTT button by default: “🎤 Tryck och prata”.
+
+Small toggle to enable Handsfree (progressive disclosure).
+
+Silent mode visible at all times: “🤫 Tyst läge”.
+
+Default & memory:
+
+Start in Skriv.
+
+TTS off on first run.
+
+Persist choices per device (localStorage).
+
+Short, calming microcopy (Swedish):
+
+Header: “Chatta med Mira” / “Prata med Mira”
+
+Under the voice control: “Tryck och håll för att prata. Aktivera Handsfree om du vill prata utan att hålla.”
+
+Silent mode note: “Mira läser inte upp svar.”
+
+Behavior in noisy environments
+
+If several utterances fail due to noise, Mira briefly suggests switching (in Swedish):
+“Det är lite stökigt runt dig. Vill du växla till Tryck-och-prata eller Skriv?”
+
+System may turn off TTS automatically to avoid blasting audio, but does not switch modes without consent (preserves user control).
+
+Technical implementation (concise)
+
+STT: Drop custom VAD/timers. Use browser MediaRecorder (WEBM/Opus, 48 kHz) → WebSocket → Google Speech-to-Text streamingRecognize with singleUtterance: true (built-in endpointing).
+
+PTT: Stream audio only while pressed; send eos when released.
+
+Hands-free: Single tap starts a client-side loop: listen (single utterance) → send to Mira → TTS reply → listen again.
+
+Echo protection: Temporarily disable mic track while TTS plays; re-enable immediately after.
+
+Mic constraints: noiseSuppression, echoCancellation, autoGainControl, mono, 48 kHz.
+
+Preferences: Store mode, hands-free toggle, and TTS in localStorage.
+
+Replace old controls: Swap existing input/“Tryck och prata” area with the new component that includes:
+
+Segmented control (Skriv/Prata)
+
+PTT button + Handsfree toggle
+
+Tyst läge toggle
+
+Hooks into your sendToMira() and your message renderers
+
+Privacy & safety
+
+Audio is streamed in real time only and not stored.
+
+Text memories are user-controlled (Manage/Rensa).
+
+Short non-medical safety line (Swedish):
+“Mira ger stöd och struktur. Vid akut ohälsa: ring 112 eller vårdgivare.”
+
+Acceptance criteria (“done when”)
+
+ Two top-level choices: Skriv | Prata.
+
+ In Prata: PTT is stable; Hands-free can be enabled via a small switch and runs turn-taking with no extra taps.
+
+ Tyst läge reliably disables all TTS.
+
+ Noise → Mira suggests Tryck-och-prata or Skriv; TTS auto-off without forced mode switch.
+
+ No audio persistence; all UI strings are in Swedish; AA color/contrast met.
+
+This preserves a simple mental model (“write or speak”), while giving power users a seamless hands-free option — all client-visible text and voice remain in Swedish.
