@@ -922,13 +922,8 @@ export default function MiraChat({
       setMessages(prev => [...prev, assistantMessage]);
       setLastAssistantMessage(data.response);
 
-      // Automatically play TTS for assistant response
-      if (ttsOn) {
-        await playMiraVoice(data.response);
-      }
-
-      // Use conversational reply handler instead
-      onAssistantReply(data.response);
+      // Let onAssistantReply handle TTS to avoid duplicate playback
+      await onAssistantReply(data.response);
 
       // Update XP and stats
       try {
