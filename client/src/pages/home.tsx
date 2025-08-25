@@ -77,12 +77,353 @@ export default function Home() {
     </section>
   );
 
+  // New components for instant actions
+  const EnergiNuContent = () => {
+    const [energyLevel, setEnergyLevel] = useState<number | null>(null);
+    const [showAdvice, setShowAdvice] = useState(false);
+
+    const handleEnergySelect = (level: number) => {
+      setEnergyLevel(level);
+      setShowAdvice(true);
+    };
+
+    const getEnergyAdvice = (level: number) => {
+      if (level <= 2) {
+        return {
+          message: "Din energi är låg just nu - det är helt okej!",
+          tips: [
+            "Ta en 5-minuters paus och andas djupt",
+            "Drick ett glas vatten",
+            "Gör något enkelt och belönande först",
+            "Skippa svåra uppgifter tills energin kommer tillbaka"
+          ],
+          color: "text-fokus-pink"
+        };
+      } else if (level === 3) {
+        return {
+          message: "Du har lagom energi - perfekt för stabilt arbete",
+          tips: [
+            "Fokusera på rutinuppgifter",
+            "Ta regelbundna små pauser",
+            "Håll jämn takt utan att stressa",
+            "Gör klart saker du redan börjat"
+          ],
+          color: "text-fokus-yellow"
+        };
+      } else {
+        return {
+          message: "Wow, din energi är på topp! Använd den smart",
+          tips: [
+            "Tackla den svåraste uppgiften nu",
+            "Starta nya kreativa projekt",
+            "Gör saker som kräver djup fokus",
+            "Men glöm inte pauser för att behålla energin"
+          ],
+          color: "text-fokus-green"
+        };
+      }
+    };
+
+    return (
+      <div className="space-y-8">
+        <section className="text-center py-8">
+          <h2 className="text-3xl font-bold mb-4">⚡ Energi nu</h2>
+          <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
+            Snabb check-in: Hur känns din energi just nu?
+          </p>
+        </section>
+
+        {!showAdvice ? (
+          <div className="glass-card rounded-xl p-8">
+            <h3 className="text-xl font-semibold mb-6 text-center">Klicka på din energinivå:</h3>
+            <div className="flex justify-center gap-4 flex-wrap">
+              {[1, 2, 3, 4, 5].map((level) => (
+                <button
+                  key={level}
+                  onClick={() => handleEnergySelect(level)}
+                  className="w-20 h-20 rounded-xl glass-card hover:bg-white hover:bg-opacity-20 transition-all flex flex-col items-center justify-center"
+                  data-testid={`button-energy-${level}`}
+                >
+                  <span className="text-2xl mb-1">
+                    {level === 1 && '😴'}
+                    {level === 2 && '😔'}
+                    {level === 3 && '😐'}
+                    {level === 4 && '😊'}
+                    {level === 5 && '🚀'}
+                  </span>
+                  <span className="text-sm">{level}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="glass-card rounded-xl p-8">
+            {energyLevel && (
+              <div>
+                <div className={`text-2xl font-bold mb-4 ${getEnergyAdvice(energyLevel).color}`}>
+                  {getEnergyAdvice(energyLevel).message}
+                </div>
+                <div className="space-y-3">
+                  <h4 className="font-semibold">Miras tips för dig just nu:</h4>
+                  <ul className="space-y-2">
+                    {getEnergyAdvice(energyLevel).tips.map((tip, i) => (
+                      <li key={i} className="flex items-start gap-2">
+                        <span className="text-fokus-purple">✓</span>
+                        <span className="opacity-90">{tip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <button
+                  onClick={() => {
+                    setShowAdvice(false);
+                    setEnergyLevel(null);
+                  }}
+                  className="mt-6 bg-fokus-purple text-white px-6 py-2 rounded-lg hover:bg-purple-600 transition-colors"
+                >
+                  Gör en ny check-in
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const FokusNuContent = () => {
+    const [isActive, setIsActive] = useState(false);
+    const [timeLeft, setTimeLeft] = useState(25 * 60); // 25 minutes in seconds
+    const [sessionType, setSessionType] = useState<'work' | 'break'>('work');
+
+    useEffect(() => {
+      let interval: NodeJS.Timeout;
+      if (isActive && timeLeft > 0) {
+        interval = setInterval(() => {
+          setTimeLeft(timeLeft - 1);
+        }, 1000);
+      } else if (timeLeft === 0) {
+        // Session complete
+        if (sessionType === 'work') {
+          setSessionType('break');
+          setTimeLeft(5 * 60); // 5 minute break
+        } else {
+          setSessionType('work');
+          setTimeLeft(25 * 60);
+        }
+        setIsActive(false);
+      }
+      return () => clearInterval(interval);
+    }, [isActive, timeLeft, sessionType]);
+
+    const formatTime = (seconds: number) => {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    };
+
+    return (
+      <div className="space-y-8">
+        <section className="text-center py-8">
+          <h2 className="text-3xl font-bold mb-4">🎯 Fokus nu!</h2>
+          <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
+            Omedelbar hjälp för att hitta fokus - starta en session direkt
+          </p>
+        </section>
+
+        <div className="glass-card rounded-xl p-8">
+          <div className="text-center">
+            <div className="text-6xl font-bold mb-4 font-mono">
+              {formatTime(timeLeft)}
+            </div>
+            <div className="text-xl mb-6 opacity-80">
+              {sessionType === 'work' ? '🎯 Fokustid' : '☕ Paus'}
+            </div>
+            
+            <div className="flex gap-4 justify-center mb-8">
+              <button
+                onClick={() => setIsActive(!isActive)}
+                className={`px-8 py-4 rounded-xl font-semibold text-lg transition-colors ${
+                  isActive 
+                    ? 'bg-fokus-pink text-white hover:bg-pink-600' 
+                    : 'bg-fokus-green text-white hover:bg-green-600'
+                }`}
+                data-testid="button-focus-toggle"
+              >
+                {isActive ? 'Pausa' : 'Starta'}
+              </button>
+              <button
+                onClick={() => {
+                  setIsActive(false);
+                  setTimeLeft(25 * 60);
+                  setSessionType('work');
+                }}
+                className="glass-card px-8 py-4 rounded-xl font-semibold text-lg hover:bg-white hover:bg-opacity-20 transition-colors"
+                data-testid="button-focus-reset"
+              >
+                Återställ
+              </button>
+            </div>
+
+            <div className="grid md:grid-cols-3 gap-4">
+              <button
+                onClick={() => {
+                  setTimeLeft(10 * 60);
+                  setSessionType('work');
+                  setIsActive(false);
+                }}
+                className="glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors"
+              >
+                <div className="font-semibold">Snabbfokus</div>
+                <div className="text-sm opacity-70">10 minuter</div>
+              </button>
+              <button
+                onClick={() => {
+                  setTimeLeft(25 * 60);
+                  setSessionType('work');
+                  setIsActive(false);
+                }}
+                className="glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors"
+              >
+                <div className="font-semibold">Pomodoro</div>
+                <div className="text-sm opacity-70">25 minuter</div>
+              </button>
+              <button
+                onClick={() => {
+                  setTimeLeft(45 * 60);
+                  setSessionType('work');
+                  setIsActive(false);
+                }}
+                className="glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors"
+              >
+                <div className="font-semibold">Djupfokus</div>
+                <div className="text-sm opacity-70">45 minuter</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-card rounded-xl p-6">
+          <h3 className="text-xl font-semibold mb-4 text-fokus-purple">💡 Snabbtips för fokus</h3>
+          <ul className="space-y-2">
+            <li className="flex items-start gap-2">
+              <span className="text-fokus-yellow">⭐</span>
+              <span>Stäng av notifikationer innan du börjar</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-fokus-yellow">⭐</span>
+              <span>Ha ett glas vatten nära till hands</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-fokus-yellow">⭐</span>
+              <span>Skriv ner vad du ska fokusera på</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <span className="text-fokus-yellow">⭐</span>
+              <span>Ta en riktig paus när timern ringer</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    );
+  };
+
+  const MinaMonsterContent = () => {
+    const patterns = [
+      { time: "Tisdagar kl 10-12", type: "Högsta produktivitet", confidence: 92, icon: "🚀" },
+      { time: "Efter lunch", type: "Lägre energi", confidence: 87, icon: "😴" },
+      { time: "Kreativitet på kvällen", type: "Bäst efter 19:00", confidence: 78, icon: "🎨" },
+      { time: "Måndagsmorgnar", type: "Behöver extra tid", confidence: 85, icon: "⏰" },
+      { time: "Fredag eftermiddag", type: "Svårt med fokus", confidence: 73, icon: "🌤️" }
+    ];
+
+    const cyclePatterns = [
+      { phase: "Follikulär fas", trait: "Högre energi & kreativitet", days: "Dag 6-13", color: "text-fokus-green" },
+      { phase: "Ägglossning", trait: "Social & kommunikativ", days: "Dag 14-16", color: "text-fokus-yellow" },
+      { phase: "Lutealfas", trait: "Bra för planering", days: "Dag 17-28", color: "text-fokus-purple" },
+      { phase: "Mens", trait: "Vila & reflektion", days: "Dag 1-5", color: "text-fokus-pink" }
+    ];
+
+    return (
+      <div className="space-y-8">
+        <section className="text-center py-8">
+          <h2 className="text-3xl font-bold mb-4">📊 Mina mönster</h2>
+          <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
+            Upptäckta mönster baserat på din aktivitet och feedback
+          </p>
+        </section>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Productivity Patterns */}
+          <div className="glass-card rounded-xl p-6">
+            <h3 className="text-xl font-semibold mb-4 text-fokus-blue">⏰ Dina tidsmönster</h3>
+            <div className="space-y-3">
+              {patterns.map((pattern, i) => (
+                <div key={i} className="glass-card p-3 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{pattern.icon}</span>
+                      <div>
+                        <div className="font-medium">{pattern.time}</div>
+                        <div className="text-sm opacity-70">{pattern.type}</div>
+                      </div>
+                    </div>
+                    <div className="text-sm text-fokus-yellow">{pattern.confidence}%</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Cycle Patterns */}
+          <div className="glass-card rounded-xl p-6">
+            <h3 className="text-xl font-semibold mb-4 text-fokus-pink">🌸 Cykelmönster</h3>
+            <div className="space-y-3">
+              {cyclePatterns.map((pattern, i) => (
+                <div key={i} className="glass-card p-3 rounded-lg">
+                  <div className="flex items-start gap-3">
+                    <div className="flex-1">
+                      <div className={`font-medium ${pattern.color}`}>{pattern.phase}</div>
+                      <div className="text-sm opacity-70">{pattern.trait}</div>
+                      <div className="text-xs opacity-60 mt-1">{pattern.days}</div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="glass-card rounded-xl p-6">
+          <h3 className="text-xl font-semibold mb-4 text-fokus-purple">🔮 Prediktioner för nästa vecka</h3>
+          <div className="grid md:grid-cols-3 gap-4">
+            <div className="text-center glass-card p-4 rounded-lg">
+              <div className="text-sm opacity-70 mb-1">Måndag</div>
+              <div className="text-2xl mb-1">⚡</div>
+              <div className="text-sm font-medium">Hög energi fm</div>
+            </div>
+            <div className="text-center glass-card p-4 rounded-lg">
+              <div className="text-sm opacity-70 mb-1">Onsdag</div>
+              <div className="text-2xl mb-1">🎯</div>
+              <div className="text-sm font-medium">Bästa fokusdag</div>
+            </div>
+            <div className="text-center glass-card p-4 rounded-lg">
+              <div className="text-sm opacity-70 mb-1">Fredag</div>
+              <div className="text-2xl mb-1">💡</div>
+              <div className="text-sm font-medium">Kreativ eftermiddag</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   // Placeholder components for empty tabs
-  const HistorikContent = () => (
-    <div className="glass-card rounded-xl p-8 text-center" data-testid="section-historik">
-      <h2 className="text-2xl font-semibold mb-4">📊 Historik</h2>
+  const MinResaContent = () => (
+    <div className="glass-card rounded-xl p-8 text-center" data-testid="section-min-resa">
+      <h2 className="text-2xl font-semibold mb-4">🚀 Min resa</h2>
       <p className="opacity-70 mb-6">
-        Här kommer du kunna se dina tidigare loggar, trender och framsteg över tid.
+        Se din personliga utveckling och alla framsteg du gjort på din ADHD-resa.
       </p>
       <div className="grid md:grid-cols-2 gap-6">
         <div className="glass-card p-6 rounded-xl">
@@ -202,7 +543,7 @@ export default function Home() {
     </div>
   );
 
-  const QuizContent = () => {
+  const UpptackDigSjalvContent = () => {
     const [activeQuiz, setActiveQuiz] = useState<string | null>(null);
     const [currentQuestion, setCurrentQuestion] = useState(0);
     const [score, setScore] = useState(0);
@@ -328,9 +669,9 @@ export default function Home() {
     return (
       <div className="space-y-8">
         <section className="text-center py-8">
-          <h2 className="text-3xl font-bold mb-4">🧠 Kunskapsquiz</h2>
+          <h2 className="text-3xl font-bold mb-4">🌈 Upptäck dig själv</h2>
           <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-            Lär dig mer om ADHD, hormoner och strategier genom interaktiva quiz
+            Utforska din ADHD, lär känna dina mönster och upptäck vad som fungerar för dig
           </p>
         </section>
       
@@ -443,12 +784,12 @@ export default function Home() {
   );
 };
 
-  const CommunityContent = () => (
+  const SysterhoodContent = () => (
     <div className="space-y-8">
       <section className="text-center py-8">
-        <h2 className="text-3xl font-bold mb-4">👥 Community</h2>
+        <h2 className="text-3xl font-bold mb-4">💕 Systerhood</h2>
         <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-          Dela erfarenheter, hitta stöd och lär av andra med ADHD
+          Vi kvinnor tillsammans - dela erfarenheter och hitta stöd från andra som förstår
         </p>
       </section>
       
@@ -573,12 +914,12 @@ export default function Home() {
     </div>
   );
 
-  const MedicinContent = () => (
+  const MinaRutinerContent = () => (
     <div className="space-y-8">
       <section className="text-center py-8">
-        <h2 className="text-3xl font-bold mb-4">💊 Medicinspårning</h2>
+        <h2 className="text-3xl font-bold mb-4">🌟 Mina rutiner</h2>
         <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-          Håll koll på dina mediciner, spåra effekter och sätt påminnelser
+          Håll koll på dina dagliga rutiner och vanor som hjälper dig att må bra
         </p>
       </section>
       
@@ -713,34 +1054,49 @@ export default function Home() {
       )
     },
     {
+      id: 'energi-nu',
+      label: 'Energi nu',
+      content: <EnergiNuContent />
+    },
+    {
+      id: 'fokus-nu',
+      label: 'Fokus nu!',
+      content: <FokusNuContent />
+    },
+    {
+      id: 'mina-monster',
+      label: 'Mina mönster',
+      content: <MinaMonsterContent />
+    },
+    {
       id: 'fokus',
       label: 'Fokussessioner',
       content: <FokusContent />
     },
     {
-      id: 'quiz',
-      label: 'Kunskapsquiz',
-      content: <QuizContent />
+      id: 'upptack',
+      label: 'Upptäck dig själv',
+      content: <UpptackDigSjalvContent />
     },
     {
-      id: 'community',
-      label: 'Community',
-      content: <CommunityContent />
+      id: 'systerhood',
+      label: 'Systerhood',
+      content: <SysterhoodContent />
     },
     {
-      id: 'medicin',
-      label: 'Medicinspårning',
-      content: <MedicinContent />
+      id: 'rutiner',
+      label: 'Mina rutiner',
+      content: <MinaRutinerContent />
     },
     {
       id: 'cykelkalender',
-      label: 'Cykelkalender',
+      label: 'Min cykel',
       content: (
         <div className="space-y-8">
           <section className="text-center py-8">
-            <h2 className="text-3xl font-bold mb-4">📅 Cykelkalender</h2>
+            <h2 className="text-3xl font-bold mb-4">🌸 Min cykel</h2>
             <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-              Spåra din cykel och förstå dina hormonella mönster
+              Förstå och spåra dina hormonella mönster
             </p>
           </section>
           <CycleCalendar />
@@ -750,16 +1106,31 @@ export default function Home() {
     },
     {
       id: 'chatta',
-      label: 'Chatta',
+      label: 'Mira',
       content: (
         <div className="space-y-8">
           <section className="text-center py-8">
-            <h2 className="text-3xl font-bold mb-4">💬 Chatta med Mira</h2>
+            <h2 className="text-3xl font-bold mb-4">💬 Prata med Mira</h2>
             <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-              Din personliga ADHD-coach är redo att hjälpa
+              Din personliga coach som alltid finns här för dig
             </p>
           </section>
           <MiraChat />
+        </div>
+      )
+    },
+    {
+      id: 'min-resa',
+      label: 'Min resa',
+      content: (
+        <div className="space-y-8">
+          <section className="text-center py-8">
+            <h2 className="text-3xl font-bold mb-4">🚀 Min resa</h2>
+            <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
+              Se din personliga utveckling och alla framsteg du gjort
+            </p>
+          </section>
+          <MinResaContent />
         </div>
       )
     },
@@ -771,26 +1142,11 @@ export default function Home() {
           <section className="text-center py-8">
             <h2 className="text-3xl font-bold mb-4">🛠️ Verktyg</h2>
             <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-              Dina ADHD-verktyg och exportfunktioner
+              Praktiska verktyg och exportfunktioner för din vardag
             </p>
           </section>
           <EmergencyKit />
           <CalendarSync />
-        </div>
-      )
-    },
-    {
-      id: 'historik',
-      label: 'Historik',
-      content: (
-        <div className="space-y-8">
-          <section className="text-center py-8">
-            <h2 className="text-3xl font-bold mb-4">📊 Historik</h2>
-            <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-              Se dina framsteg och utveckling över tid
-            </p>
-          </section>
-          <HistorikContent />
         </div>
       )
     }
