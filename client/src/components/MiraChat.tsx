@@ -54,6 +54,7 @@ export default function MiraChat({
   // TTS Manager state  
   const ttsQueueRef = useRef<SpeechSynthesisUtterance[]>([]);
   const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   
   // Voice selection state (female/male)
@@ -363,6 +364,7 @@ export default function MiraChat({
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
+      currentAudioRef.current = audio;
       
       setIsSpeaking(true);
       
@@ -372,6 +374,7 @@ export default function MiraChat({
       
       audio.onended = () => {
         setIsSpeaking(false);
+        currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         console.log('✅ Google TTS playback completed');
       };
@@ -379,6 +382,7 @@ export default function MiraChat({
       audio.onerror = (error) => {
         console.error('❌ Audio playback error:', error);
         setIsSpeaking(false);
+        currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
       };
       
@@ -387,7 +391,20 @@ export default function MiraChat({
     } catch (error) {
       console.error('❌ Google TTS error, falling back to text-only:', error);
       setIsSpeaking(false);
+      currentAudioRef.current = null;
       // Graceful fallback - no crash, just no audio
+    }
+  };
+
+  // Stop TTS playback
+  const stopTTS = () => {
+    if (currentAudioRef.current) {
+      currentAudioRef.current.pause();
+      currentAudioRef.current.currentTime = 0;
+      URL.revokeObjectURL(currentAudioRef.current.src);
+      currentAudioRef.current = null;
+      setIsSpeaking(false);
+      console.log('⏹️ TTS playback stopped');
     }
   };
 
@@ -1562,14 +1579,28 @@ export default function MiraChat({
             {ttsEnabled ? '📢' : '🔇'} {ttsEnabled ? 'Röst på' : 'Röst av'}
           </button>
           
-          <button
-            type="button"
-            onClick={() => setShowSettings(!showSettings)}
-            className="flex items-center gap-1 px-2 py-1 rounded text-xs text-gray-500 hover:text-gray-700 transition-all"
-            data-testid="settings-button"
-          >
-            ⚙️ Inställningar
-          </button>
+          <div className="flex items-center gap-2">
+            {/* Stop TTS Button - only show when speaking */}
+            {isSpeaking && (
+              <button
+                type="button"
+                onClick={stopTTS}
+                className="flex items-center gap-1 px-2 py-1 rounded text-xs text-red-600 hover:text-red-800 hover:bg-red-50 transition-all"
+                data-testid="stop-tts-button"
+              >
+                ⏹️ Stop
+              </button>
+            )}
+            
+            <button
+              type="button"
+              onClick={() => setShowSettings(!showSettings)}
+              className="flex items-center gap-1 px-2 py-1 rounded text-xs text-gray-500 hover:text-gray-700 transition-all"
+              data-testid="settings-button"
+            >
+              ⚙️ Inställningar
+            </button>
+          </div>
         </div>
 
         {/* Settings Panel */}
