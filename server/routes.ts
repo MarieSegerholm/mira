@@ -406,9 +406,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 1.08, // Optimal for ADHD: clear but not rushed
-          pitch: 0.0, // Natural pitch - WaveNet already has warm tone
-          volumeGainDb: 0.5 // Gentle presence, not overwhelming
+          speakingRate: 1.0, // Natural flow - WaveNet works best at normal speed
+          pitch: 0.2, // Slight warmth without distortion
+          volumeGainDb: 0.0 // Neutral volume for clean audio
         },
       };
 
