@@ -1,7 +1,6 @@
 import { Memory } from "@/lib/memory";
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
 import { loadUserStats, saveUserStats, loadChatHistory, saveChatHistory } from "@/lib/memory";
 import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
@@ -19,8 +18,7 @@ export default function MiraChat({
   const [showPaywall, setShowPaywall] = useState(false);
   const [dailyChats, setDailyChats] = useState(0);
   const [quota] = useState(3); // Free tier quota
-  const [interimTranscript, setInterimTranscript] = useState(""); // Live transcript
-  const [pendingTranscript, setPendingTranscript] = useState(""); // Pending text to send
+  const [transcript, setTranscript] = useState(""); // Current transcript
   const [recognitionError, setRecognitionError] = useState<string>(""); // Error message
   
   // ADHD-friendly voice button state
@@ -41,194 +39,14 @@ export default function MiraChat({
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   
-  // VAD (Voice Activity Detection) state
-  const [vadActive, setVadActive] = useState(false);
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const micStreamRef = useRef<MediaStream | null>(null);
-  const vadTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const interimTranscriptRef = useRef<string>("");
-  
-  // Update ref when interimTranscript changes
-  useEffect(() => {
-    interimTranscriptRef.current = interimTranscript;
-  }, [interimTranscript]);
-  const lastSpeechTimeRef = useRef<number>(0);
-  const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
-  
   const recRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  
-  // VAD Configuration - ADHD-friendly settings
-  const VAD_CONFIG = {
-    SILENCE_THRESHOLD: 35,    // dB threshold for silence detection
-    SAMPLE_RATE: 100        // How often to check audio levels (ms)
-  };
-
-  // Recording safety settings
-  const MAX_RECORDING_TIME = 10000; // 10s safety cutoff
-  
-  // Voice names for display
-  const VOICE_NAMES = {
-    'sv-SE-Neural2-C': 'Kvinnlig',
-    'sv-SE-Neural2-B': 'Manlig'
-  };
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Feature detection
   const sttSupported = typeof window !== "undefined" && 
     (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition));
   const SRCtor: any = sttSupported && (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition));
-  
-  // Initialize Voice Activity Detection
-  const initializeVAD = async () => {
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        console.warn("VAD: getUserMedia not supported");
-        return false;
-      }
-      
-      // Get microphone stream
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        } 
-      });
-      
-      micStreamRef.current = stream;
-      
-      // Create audio context and analyser
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
-      analyserRef.current = audioContextRef.current.createAnalyser();
-      analyserRef.current.fftSize = 256;
-      analyserRef.current.smoothingTimeConstant = 0.8;
-      
-      const source = audioContextRef.current.createMediaStreamSource(stream);
-      source.connect(analyserRef.current);
-      
-      return true;
-    } catch (error) {
-      console.error("VAD initialization error:", error);
-      setRecognitionError("Kunde inte komma åt mikrofonen");
-      setTimeout(() => setRecognitionError(""), 3000);
-      return false;
-    }
-  };
-  
-  // Cleanup VAD resources
-  const cleanupVAD = () => {
-    if (vadTimerRef.current) {
-      clearInterval(vadTimerRef.current);
-      vadTimerRef.current = null;
-    }
-    
-    if (silenceTimerRef.current) {
-      clearTimeout(silenceTimerRef.current);
-      silenceTimerRef.current = null;
-    }
-    
-    if (micStreamRef.current) {
-      micStreamRef.current.getTracks().forEach(track => track.stop());
-      micStreamRef.current = null;
-    }
-    
-    if (audioContextRef.current) {
-      audioContextRef.current.close();
-      audioContextRef.current = null;
-    }
-    
-    analyserRef.current = null;
-    setVadActive(false);
-  };
-  
-  // Monitor audio levels for silence detection
-  const startVADMonitoring = () => {
-    if (!analyserRef.current || vadTimerRef.current) return;
-    
-    const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
-    let lastActivityTime = Date.now();
-    let hasSpeech = false;
-    
-    vadTimerRef.current = setInterval(() => {
-      if (!analyserRef.current || !listening) return;
-      
-      analyserRef.current.getByteFrequencyData(dataArray);
-      
-      // Calculate average volume
-      const average = dataArray.reduce((acc, val) => acc + val, 0) / dataArray.length;
-      
-      // Check if we have speech
-      if (average >= VAD_CONFIG.SILENCE_THRESHOLD) {
-        // Speech detected
-        lastActivityTime = Date.now();
-        hasSpeech = true;
-        setVadActive(true);
-        
-        // Clear any existing silence timer
-        if (silenceTimerRef.current) {
-          clearTimeout(silenceTimerRef.current);
-          silenceTimerRef.current = null;
-        }
-      } else {
-        // Silence detected
-        setVadActive(false);
-        
-        // Check if enough silence has passed
-        const silenceDuration = Date.now() - lastActivityTime;
-        
-        // If we had speech and now enough silence, trigger send
-        if (hasSpeech && silenceDuration >= silenceTimeout && !silenceTimerRef.current) {
-          // Use a timer to ensure we don't trigger multiple times
-          silenceTimerRef.current = setTimeout(() => {
-            const finalText = pendingTranscript.trim();
-            const currentInterim = interimTranscriptRef.current.trim();
-            const textToSend = finalText || currentInterim;
-            
-            if (textToSend && listening) {
-              handleVADTrigger();
-            } else if (listening) {
-              // No text, just stop listening after silence
-              stopListening();
-            }
-            silenceTimerRef.current = null;
-          }, 100); // Small delay to ensure transcript is finalized
-        }
-      }
-    }, VAD_CONFIG.SAMPLE_RATE);
-  };
-  
-  // Handle VAD-triggered send
-  const handleVADTrigger = () => {
-    const finalText = pendingTranscript.trim();
-    const currentInterim = interimTranscript.trim();
-    const text = finalText || currentInterim; // Use final text if available, otherwise interim
-    
-    if (!text) {
-      stopListening();
-      return;
-    }
-    
-    // Stop listening before sending
-    stopListening();
-    
-    // Add message to chat and send
-    const userMessage: Msg = {
-      role: "user",
-      content: text
-    };
-    setMessages(prev => [...prev, userMessage]);
-    setInput(text);
-    
-    // Send the message
-    setTimeout(() => {
-      handleSendMessage();
-      setInput("");
-    }, 100);
-    
-    setPendingTranscript("");
-    setInterimTranscript("");
-  };
 
   // Load initial data
   useEffect(() => {
@@ -381,118 +199,109 @@ export default function MiraChat({
     savePreference('ttsEnabled', enabled);
   };
 
-  // Start listening with Google STT
-  const startListening = async () => {
+  // Simplified listening with auto-send
+  const startListening = () => {
     if (!sttSupported || listening) return;
-    
-    // Initialize VAD
-    const vadInitialized = await initializeVAD();
-    if (!vadInitialized) return;
     
     try {
       const recognition = new SRCtor();
       recognition.lang = 'sv-SE';
-      recognition.continuous = true;
+      recognition.continuous = false; // Will stop automatically after silence
       recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
+      
+      let finalTranscript = '';
+      let lastActivityTime = Date.now();
       
       recognition.onstart = () => {
         setListening(true);
         setButtonState('listening');
         setButtonText('Lyssnar...');
-        setPendingTranscript("");
-        setInterimTranscript("");
-        startVADMonitoring();
+        setTranscript("");
       };
       
       recognition.onresult = (event: any) => {
         let interim = '';
-        let final = '';
         
         for (let i = event.resultIndex; i < event.results.length; i++) {
           const transcript = event.results[i][0].transcript;
           if (event.results[i].isFinal) {
-            final += transcript + ' ';
+            finalTranscript += transcript + ' ';
           } else {
-            interim += transcript;
+            interim = transcript;
           }
         }
         
-        if (final) {
-          setPendingTranscript(prev => prev + final);
+        setTranscript(finalTranscript + interim);
+        lastActivityTime = Date.now();
+        
+        // Clear existing timeout
+        if (timeoutRef.current) {
+          clearTimeout(timeoutRef.current);
         }
         
-        if (interim || final) {
-          setInterimTranscript(interim);
-          
-          // Clear any existing silence timer when we get new speech
-          if (silenceTimerRef.current) {
-            clearTimeout(silenceTimerRef.current);
-            silenceTimerRef.current = null;
+        // Set new timeout for auto-send
+        timeoutRef.current = setTimeout(() => {
+          const text = (finalTranscript + interim).trim();
+          if (text) {
+            recognition.stop();
           }
-          
-          // Start a new silence timer
-          if (!silenceTimerRef.current) {
-            silenceTimerRef.current = setTimeout(() => {
-              const finalText = pendingTranscript.trim();
-              const currentInterim = interim.trim();
-              const textToSend = finalText || currentInterim;
-              
-              if (textToSend && listening) {
-                handleVADTrigger();
-              }
-              silenceTimerRef.current = null;
-            }, silenceTimeout);
-          }
+        }, silenceTimeout);
+      };
+      
+      recognition.onend = () => {
+        const text = transcript.trim();
+        if (text) {
+          // Send the message
+          const userMessage: Msg = {
+            role: "user",
+            content: text
+          };
+          setMessages(prev => [...prev, userMessage]);
+          setInput(text);
+          handleSendMessage(text);
         }
+        stopListening();
       };
       
       recognition.onerror = (event: any) => {
         console.error('Speech recognition error:', event.error);
-        setRecognitionError('Fel med mikrofonen');
-        setTimeout(() => setRecognitionError(""), 3000);
-        stopListening();
-      };
-      
-      recognition.onend = () => {
+        if (event.error !== 'no-speech') {
+          setRecognitionError('Fel med mikrofonen');
+          setTimeout(() => setRecognitionError(""), 3000);
+        }
         stopListening();
       };
       
       recRef.current = recognition;
       recognition.start();
       
-      // Safety timeout
-      setTimeout(() => {
-        if (listening) {
-          stopListening();
-        }
-      }, MAX_RECORDING_TIME);
-      
     } catch (error) {
       console.error('Failed to start recognition:', error);
       setRecognitionError('Kunde inte starta mikrofonen');
       setTimeout(() => setRecognitionError(""), 3000);
-      cleanupVAD();
     }
   };
   
   // Stop listening
   const stopListening = () => {
-    // Clear any pending timers
-    if (silenceTimerRef.current) {
-      clearTimeout(silenceTimerRef.current);
-      silenceTimerRef.current = null;
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
     }
     
     if (recRef.current) {
-      recRef.current.stop();
+      try {
+        recRef.current.stop();
+      } catch (e) {
+        // Already stopped
+      }
       recRef.current = null;
     }
-    cleanupVAD();
+    
     setListening(false);
     setButtonState('idle');
     setButtonText('Tryck och prata');
-    setInterimTranscript("");
+    setTranscript("");
   };
 
   // Main voice button handler
@@ -590,8 +399,8 @@ export default function MiraChat({
   });
 
   // Handle sending message
-  const handleSendMessage = () => {
-    const trimmedInput = input.trim();
+  const handleSendMessage = (text?: string) => {
+    const trimmedInput = text || input.trim();
     if (!trimmedInput || sendMessage.isPending) return;
     
     setInput("");
@@ -662,9 +471,9 @@ export default function MiraChat({
         )}
 
         {/* Live transcript */}
-        {listening && interimTranscript && (
+        {listening && transcript && (
           <div className="mb-3 text-center text-sm text-gray-500 italic">
-            "{interimTranscript}"...
+            "{transcript}"
           </div>
         )}
 
@@ -786,26 +595,6 @@ export default function MiraChat({
               Prata och sluta när du är klar. Mira skickar automatiskt efter en kort paus.
             </div>
           )}
-        </div>
-        
-        {/* Text Input (hidden but available for fallback) */}
-        <div className="relative">
-          <form onSubmit={(e) => { e.preventDefault(); if (input.trim()) handleSendMessage(); }}>
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  if (input.trim()) handleSendMessage();
-                }
-              }}
-              placeholder="Skriv ditt meddelande här..."
-              className="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
-              rows={1}
-              style={{ display: 'none' }}
-            />
-          </form>
         </div>
         
         {/* GDPR Privacy Notice */}
