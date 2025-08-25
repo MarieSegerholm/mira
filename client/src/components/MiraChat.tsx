@@ -47,6 +47,12 @@ export default function MiraChat({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const micStreamRef = useRef<MediaStream | null>(null);
   const vadTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const interimTranscriptRef = useRef<string>("");
+  
+  // Update ref when interimTranscript changes
+  useEffect(() => {
+    interimTranscriptRef.current = interimTranscript;
+  }, [interimTranscript]);
   const lastSpeechTimeRef = useRef<number>(0);
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   
@@ -56,9 +62,7 @@ export default function MiraChat({
   // VAD Configuration - ADHD-friendly settings
   const VAD_CONFIG = {
     SILENCE_THRESHOLD: 35,    // dB threshold for silence detection
-    SILENCE_DURATION: silenceTimeout,   // Dynamic silence duration
-    SAMPLE_RATE: 100,        // How often to check audio levels (ms)
-    MIN_SPEECH_DURATION: 500 // Minimum speech duration to trigger send
+    SAMPLE_RATE: 100        // How often to check audio levels (ms)
   };
 
   // Recording safety settings
@@ -143,7 +147,7 @@ export default function MiraChat({
     if (!analyserRef.current || vadTimerRef.current) return;
     
     const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
-    let consecutiveSilentFrames = 0;
+    let hasSpeechStarted = false;
     
     vadTimerRef.current = setInterval(() => {
       if (!analyserRef.current || !listening) return;
@@ -153,44 +157,54 @@ export default function MiraChat({
       // Calculate average volume
       const average = dataArray.reduce((acc, val) => acc + val, 0) / dataArray.length;
       
-      if (average < VAD_CONFIG.SILENCE_THRESHOLD) {
-        consecutiveSilentFrames++;
-        
-        // Check if we've been silent long enough
-        const silenceDuration = consecutiveSilentFrames * VAD_CONFIG.SAMPLE_RATE;
-        
-        if (silenceDuration >= VAD_CONFIG.SILENCE_DURATION) {
-          const timeSinceLastSpeech = Date.now() - lastSpeechTimeRef.current;
-          
-          // Only trigger if we had recent speech activity
-          if (timeSinceLastSpeech > VAD_CONFIG.MIN_SPEECH_DURATION && 
-              timeSinceLastSpeech < VAD_CONFIG.SILENCE_DURATION * 2) {
-            
-            // Trigger auto-send
-            if (pendingTranscript && listening) {
-              handleVADTrigger();
-            }
-            
-            consecutiveSilentFrames = 0;
-            lastSpeechTimeRef.current = 0;
-          }
-        }
-      } else {
+      // Check if we have speech
+      if (average >= VAD_CONFIG.SILENCE_THRESHOLD) {
         // Speech detected
-        consecutiveSilentFrames = 0;
+        hasSpeechStarted = true;
         lastSpeechTimeRef.current = Date.now();
         setVadActive(true);
+        
+        // Clear any existing silence timer
+        if (silenceTimerRef.current) {
+          clearTimeout(silenceTimerRef.current);
+          silenceTimerRef.current = null;
+        }
+      } else {
+        // Silence detected
+        setVadActive(false);
+        
+        // If we had speech and now have silence, start timer
+        if (hasSpeechStarted && lastSpeechTimeRef.current > 0) {
+          const timeSinceLastSpeech = Date.now() - lastSpeechTimeRef.current;
+          
+          // Start silence timer if not already started
+          if (!silenceTimerRef.current && timeSinceLastSpeech < 500) {
+            silenceTimerRef.current = setTimeout(() => {
+              // Check if we have any text to send
+              const textToSend = (pendingTranscript + interimTranscriptRef.current).trim();
+              if (textToSend && listening) {
+                handleVADTrigger();
+              } else if (listening) {
+                // No text, just stop listening
+                stopListening();
+              }
+            }, silenceTimeout);
+          }
+        }
       }
-      
-      // Update VAD status
-      setVadActive(average >= VAD_CONFIG.SILENCE_THRESHOLD);
     }, VAD_CONFIG.SAMPLE_RATE);
   };
   
   // Handle VAD-triggered send
   const handleVADTrigger = () => {
-    const text = pendingTranscript.trim();
-    if (!text) return;
+    const finalText = pendingTranscript.trim();
+    const currentInterim = interimTranscript.trim();
+    const text = finalText || currentInterim; // Use final text if available, otherwise interim
+    
+    if (!text) {
+      stopListening();
+      return;
+    }
     
     // Stop listening before sending
     stopListening();
@@ -403,6 +417,8 @@ export default function MiraChat({
         
         if (final) {
           setPendingTranscript(prev => prev + final);
+          // Reset silence timer when we get final speech
+          lastSpeechTimeRef.current = Date.now();
         }
         setInterimTranscript(interim);
       };
