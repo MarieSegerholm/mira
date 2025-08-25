@@ -257,26 +257,22 @@ export default function MiraChat({
     
     setRecordingState('sending');
     
-    // Check if text contains multiple sentences
-    const sentences = text.match(/[^.!?]+[.!?]+/g);
+    // Stop listening before sending
+    stopListening();
     
-    if (sentences && sentences.length > 1) {
-      // Send each sentence separately
-      sentences.forEach((sentence, index) => {
-        const trimmed = sentence.trim();
-        if (trimmed) {
-          setTimeout(() => {
-            setInput(trimmed);
-            handleSendMessage();
-          }, index * 200); // 200ms delay between messages
-        }
-      });
-      setInput(""); // Clear after scheduling all sends
-    } else {
-      // Single sentence or no punctuation
-      setInput(text);
+    // Add message to chat and send
+    const userMessage: Msg = {
+      role: "user",
+      content: text
+    };
+    setMessages(prev => [...prev, userMessage]);
+    setInput(text);
+    
+    // Send the message
+    setTimeout(() => {
       handleSendMessage();
-    }
+      setInput("");
+    }, 100);
     
     setPendingTranscript("");
     setInterimTranscript("");
@@ -926,6 +922,11 @@ export default function MiraChat({
       setMessages(prev => [...prev, assistantMessage]);
       setLastAssistantMessage(data.response);
 
+      // Automatically play TTS for assistant response
+      if (ttsOn) {
+        await playMiraVoice(data.response);
+      }
+
       // Use conversational reply handler instead
       onAssistantReply(data.response);
 
@@ -1322,7 +1323,12 @@ export default function MiraChat({
                   content: transcription.trim()
                 };
                 setMessages(prev => [...prev, userMessage]);
-                await handleSendMessage();
+                setInput(transcription.trim());
+                // Send the message
+                setTimeout(() => {
+                  handleSendMessage();
+                  setInput("");
+                }, 100);
               } else {
                 // Show calm ADHD-friendly error message
                 const errorMessage = {
@@ -1330,6 +1336,10 @@ export default function MiraChat({
                   content: "Jag hörde dig inte, vill du prova igen?"
                 };
                 setMessages(prev => [...prev, errorMessage]);
+                // Auto play the error message
+                if (ttsOn) {
+                  await playMiraVoice("Jag hörde dig inte, vill du prova igen?");
+                }
               }
               setRecordingState('idle');
             }
@@ -1586,8 +1596,8 @@ export default function MiraChat({
               <div className="flex items-center justify-center gap-2">
                 {recordingState === 'listening' && (
                   <span className="flex items-center gap-2">
-                    <span className="text-red-500">🎤</span>
-                    <span>Lyssnar…</span>
+                    <span style={{ color: '#E53935', fontSize: '16px' }}>🎤</span>
+                    <span style={{ fontSize: '16px' }}>Lyssnar…</span>
                     {vadActive && (
                       <span className="inline-flex items-center gap-1">
                         <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
@@ -1598,8 +1608,8 @@ export default function MiraChat({
                 )}
                 {recordingState === 'sending' && (
                   <span className="flex items-center gap-2">
-                    <span className="text-blue-500">🎤</span>
-                    <span>Skickar…</span>
+                    <span style={{ color: '#1E88E5', fontSize: '16px' }}>🎤</span>
+                    <span style={{ fontSize: '16px' }}>Skickar…</span>
                   </span>
                 )}
                 <span>{String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}</span>
@@ -1698,13 +1708,15 @@ export default function MiraChat({
                     (!micOn || !sttSupported) 
                       ? "opacity-60 cursor-not-allowed" 
                       : "cursor-pointer"
-                  } bg-white/10 border-white/25 ${
-                    recordingState === 'listening' 
-                      ? 'text-red-500 bg-red-500/20' 
-                      : recordingState === 'sending' 
-                        ? 'text-blue-500 bg-blue-500/20'
-                        : 'text-gray-400'
-                  }`}
+                  } bg-white/10 border-white/25`}
+                  style={{
+                    color: recordingState === 'listening' ? '#E53935' : 
+                           recordingState === 'sending' ? '#1E88E5' : 
+                           '#9E9E9E',
+                    backgroundColor: recordingState === 'listening' ? 'rgba(229, 57, 53, 0.2)' : 
+                                    recordingState === 'sending' ? 'rgba(30, 136, 229, 0.2)' : 
+                                    'transparent'
+                  }}
                 >{recordingState === 'listening' ? '🔴' : recordingState === 'sending' ? '🔵' : '🎤'}</button>
                 <span className="mira-tooltip">Diktera</span>
               </div>

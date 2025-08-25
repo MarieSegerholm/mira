@@ -67,7 +67,8 @@ function detectCrisis(text: string): boolean {
 
 // Local-only environment check
 function getLocalOnly(): boolean {
-  return process.env.VITE_LOCAL_ONLY === "1" || process.env.NODE_ENV === "development";
+  // Disabled for production - TTS/STT should work in all environments
+  return false; // process.env.VITE_LOCAL_ONLY === "1" || process.env.NODE_ENV === "development";
 }
 
 // Middleware for simple user identification (for development)
@@ -391,7 +392,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         input: { text },
         voice: { 
           languageCode: "sv-SE", 
-          name: "sv-SE-Neural2-B" // Fixed Swedish neural voice
+          name: "sv-SE-Wavenet-B" // Fixed Swedish Wavenet voice (male)
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
