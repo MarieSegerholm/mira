@@ -58,6 +58,8 @@ export default function MiraChat({
   
   // Voice selection state (female/male)
   const [selectedVoice, setSelectedVoice] = useState<'sv-SE-Neural2-C' | 'sv-SE-Neural2-B'>('sv-SE-Neural2-C'); // Default female
+  const [showSettings, setShowSettings] = useState(false);
+  const [preferredVoice, setPreferredVoice] = useState<'sv-SE-Neural2-C' | 'sv-SE-Neural2-B'>('sv-SE-Neural2-C');
   
   // Offline Mode state
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -280,10 +282,11 @@ export default function MiraChat({
         setConvoOn(prefs.convo?.on ?? false);
         setConvoSec(prefs.convo?.windowSec ?? 6);
         
-        // Load voice preference
-        const savedVoice = localStorage.getItem('mira-voice-selection') as 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B';
-        if (savedVoice === 'sv-SE-Neural2-B' || savedVoice === 'sv-SE-Neural2-C') {
-          setSelectedVoice(savedVoice);
+        // Load preferred voice from localStorage
+        const savedPreferredVoice = localStorage.getItem('preferredVoice') as 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B';
+        if (savedPreferredVoice === 'sv-SE-Neural2-B' || savedPreferredVoice === 'sv-SE-Neural2-C') {
+          setPreferredVoice(savedPreferredVoice);
+          setSelectedVoice(savedPreferredVoice);
         }
         
         // Load offline queue
@@ -343,14 +346,14 @@ export default function MiraChat({
     if (!text || !ttsOn || !ttsEnabled) return;
     
     try {
-      console.log(`🎤 Requesting Google TTS (${selectedVoice}) for:`, text.slice(0, 50) + '...');
+      console.log(`🎤 Requesting Google TTS (${preferredVoice}) for:`, text.slice(0, 50) + '...');
       
       const response = await fetch('/api/tts', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ text, voice: selectedVoice }),
+        body: JSON.stringify({ text, voice: preferredVoice }),
       });
 
       if (!response.ok) {
@@ -364,7 +367,7 @@ export default function MiraChat({
       setIsSpeaking(true);
       
       audio.onplay = () => {
-        console.log(`🔊 Playing Google TTS audio (${selectedVoice})`);
+        console.log(`🔊 Playing Google TTS audio (${preferredVoice})`);
       };
       
       audio.onended = () => {
@@ -748,11 +751,12 @@ export default function MiraChat({
     setIsSyncing(false);
   };
   
-  // Save voice selection
-  const changeVoiceSelection = (voice: 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B') => {
+  // Save voice preference
+  const changePreferredVoice = (voice: 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B') => {
+    setPreferredVoice(voice);
     setSelectedVoice(voice);
-    localStorage.setItem('mira-voice-selection', voice);
-    console.log(`Voice changed to: ${VOICE_NAMES[voice]}`);
+    localStorage.setItem('preferredVoice', voice);
+    console.log(`Preferred voice changed to: ${VOICE_NAMES[voice]}`);
   };
   
   // Cleanup & safety measures
@@ -1541,7 +1545,7 @@ export default function MiraChat({
           )}
         </div>
 
-        {/* TTS Toggle */}
+        {/* TTS Toggle and Settings */}
         <div className="mb-2 flex items-center justify-between">
           <button
             type="button"
@@ -1558,45 +1562,48 @@ export default function MiraChat({
             {ttsEnabled ? '📢' : '🔇'} {ttsEnabled ? 'Röst på' : 'Röst av'}
           </button>
           
-          {/* Voice Selection - only show when TTS is enabled */}
-          {ttsEnabled && (
-            <div className="flex items-center gap-1">
-              <span className={`text-xs mr-2 ${ttsOn ? 'text-gray-500' : 'text-gray-300'}`}>
-                Röst:
-              </span>
+          <button
+            type="button"
+            onClick={() => setShowSettings(!showSettings)}
+            className="flex items-center gap-1 px-2 py-1 rounded text-xs text-gray-500 hover:text-gray-700 transition-all"
+            data-testid="settings-button"
+          >
+            ⚙️ Inställningar
+          </button>
+        </div>
+
+        {/* Settings Panel */}
+        {showSettings && (
+          <div className="mb-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
+            <h3 className="text-sm font-medium text-gray-700 mb-3">Byt röst</h3>
+            <div className="space-y-2">
               <button
                 type="button"
-                onClick={() => changeVoiceSelection('sv-SE-Neural2-C')}
-                disabled={!ttsOn}
-                className={`px-2 py-1 rounded-l text-xs transition-all ${
-                  !ttsOn 
-                    ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                    : selectedVoice === 'sv-SE-Neural2-C'
-                      ? 'bg-gray-600 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                onClick={() => changePreferredVoice('sv-SE-Neural2-C')}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
+                  preferredVoice === 'sv-SE-Neural2-C'
+                    ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                 }`}
-                data-testid="voice-female"
+                data-testid="voice-option-female"
               >
-                K
+                👩 Kvinnlig
               </button>
               <button
                 type="button"
-                onClick={() => changeVoiceSelection('sv-SE-Neural2-B')}
-                disabled={!ttsOn}
-                className={`px-2 py-1 rounded-r text-xs transition-all ${
-                  !ttsOn 
-                    ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
-                    : selectedVoice === 'sv-SE-Neural2-B'
-                      ? 'bg-gray-600 text-white'
-                      : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                onClick={() => changePreferredVoice('sv-SE-Neural2-B')}
+                className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
+                  preferredVoice === 'sv-SE-Neural2-B'
+                    ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                 }`}
-                data-testid="voice-male"
+                data-testid="voice-option-male"
               >
-                M
+                👨 Manlig
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
         
         {/* TTS Off First Time Message */}
         {showTtsOffMessage && (
