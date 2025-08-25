@@ -403,15 +403,7 @@ export default function MiraChat({
     } catch {}
   };
 
-  // Local-only replay using ttsWeb
-  const replay = async () => {
-    if (!localOnly || !ttsSupported) return;
-    try {
-      await replayLast();
-    } catch (error) {
-      console.error("Replay error:", error);
-    }
-  };
+  // Replay function removed - we only use Google TTS now
 
   // Swedish voice command parser
   const parseVoiceCommand = (text: string): string | null => {
@@ -1430,18 +1422,8 @@ export default function MiraChat({
                 <p className="text-sm text-gray-800">
                   {message.content}
                 </p>
-                <div className="text-xs text-gray-600 mt-1 flex items-center justify-between">
+                <div className="text-xs text-gray-600 mt-1">
                   <span>{new Date().toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' })}</span>
-                  {message.role === 'assistant' && (
-                    <button
-                      onClick={() => speak(message.content)}
-                      className="ml-2 text-xs text-gray-700 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-fokus-yellow rounded"
-                      aria-label="Läs upp detta meddelande"
-                      title="Läs upp detta meddelande"
-                    >
-                      ▶ Läs upp
-                    </button>
-                  )}
                 </div>
               </div>
             </div>
