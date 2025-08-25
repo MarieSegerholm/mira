@@ -99,7 +99,10 @@ export default function MiraChat({
         if (userProfile) {
           try {
             const profile = JSON.parse(userProfile);
-            userName = profile.name || '';
+            // Extract only first name
+            if (profile.name) {
+              userName = profile.name.split(' ')[0] || '';
+            }
           } catch (e) {
             console.error('Failed to parse user profile:', e);
           }
