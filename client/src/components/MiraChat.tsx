@@ -54,9 +54,19 @@ export default function MiraChat({
     const loadInitialData = async () => {
       try {
         // Load all preferences from localStorage
-        const savedPreferredVoice = localStorage.getItem('preferredVoice') as 'sv-SE-Standard-A' | 'sv-SE-Standard-B';
+        let savedPreferredVoice = localStorage.getItem('preferredVoice');
+        
+        // Migrate old voice names to new ones
+        if (savedPreferredVoice === 'sv-SE-Neural2-C') {
+          savedPreferredVoice = 'sv-SE-Standard-A';
+          localStorage.setItem('preferredVoice', savedPreferredVoice);
+        } else if (savedPreferredVoice === 'sv-SE-Neural2-B') {
+          savedPreferredVoice = 'sv-SE-Standard-B';
+          localStorage.setItem('preferredVoice', savedPreferredVoice);
+        }
+        
         if (savedPreferredVoice === 'sv-SE-Standard-B' || savedPreferredVoice === 'sv-SE-Standard-A') {
-          setPreferredVoice(savedPreferredVoice);
+          setPreferredVoice(savedPreferredVoice as 'sv-SE-Standard-A' | 'sv-SE-Standard-B');
         }
         
         const savedSilenceTimeout = localStorage.getItem('silenceTimeout');
