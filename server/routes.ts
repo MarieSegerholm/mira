@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import OpenAI from "openai";
+import { TextToSpeechClient } from '@google-cloud/text-to-speech';
 import { storage } from "./storage";
 import {
   insertChatMessageSchema,
@@ -29,6 +30,11 @@ import { z } from "zod";
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
   apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_KEY || "development-mode-no-api-key"
+});
+
+// Initialize Google Cloud Text-to-Speech client
+const ttsClient = new TextToSpeechClient({
+  apiKey: process.env.GOOGLE_TTS_KEY
 });
 
 const SYSTEM_PROMPT = `Du är "Mira – din coach".
@@ -343,6 +349,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         error: "Ett fel uppstod vid behandling av meddelandet",
         response: "Ursäkta, jag hade tekniska problem. Kan du försöka igen?"
+      });
+    }
+  });
+
+  // Text-to-Speech API endpoint
+  app.post("/api/tts", async (req, res) => {
+    try {
+      const { text } = req.body;
+      
+      if (!text || typeof text !== 'string') {
+        return res.status(400).json({ error: "Text is required" });
+      }
+
+      // Check if Google TTS key is available
+      if (!process.env.GOOGLE_TTS_KEY) {
+        return res.status(500).json({ error: "Google TTS API key not configured" });
+      }
+
+      // Construct the request for Google Cloud TTS
+      const request = {
+        input: { text },
+        voice: { 
+          languageCode: "sv-SE", 
+          name: "sv-SE-Neural2-B" 
+        },
+        audioConfig: { 
+          audioEncoding: "MP3" as const,
+          speakingRate: 0.85,
+          pitch: 0.0 
+        },
+      };
+
+      // Perform the TTS request
+      const [response] = await ttsClient.synthesizeSpeech(request);
+      
+      if (!response.audioContent) {
+        return res.status(500).json({ error: "No audio content received from TTS service" });
+      }
+
+      // Convert base64 audio content to buffer
+      const audioBuffer = Buffer.from(response.audioContent as string, 'base64');
+      
+      // Set proper headers and send the MP3 buffer
+      res.set({
+        'Content-Type': 'audio/mpeg',
+        'Content-Length': audioBuffer.length.toString(),
+      });
+      
+      res.send(audioBuffer);
+      
+    } catch (error) {
+      console.error("TTS API error:", error);
+      res.status(500).json({ 
+        error: "Ett fel uppstod vid text-till-tal-konvertering"
       });
     }
   });
