@@ -67,6 +67,12 @@ export default function MiraChat({
   // Waveform visualization state
   const [audioLevel, setAudioLevel] = useState(0);
   const [showHistory, setShowHistory] = useState(false);
+  
+  // STT and recording state
+  const [recordingState, setRecordingState] = useState<'idle' | 'listening' | 'sending'>('idle');
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [recordedChunks, setRecordedChunks] = useState<Blob[]>([]);
+  const recordingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Initialize state - these will be loaded async in useEffect
   const [micOn, setMicOn] = useState<boolean>(mic ?? true);
@@ -91,13 +97,16 @@ export default function MiraChat({
   const cmdRecRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   
-  // VAD Configuration
+  // VAD Configuration - ADHD-friendly settings
   const VAD_CONFIG = {
-    SILENCE_THRESHOLD: 35,  // dB threshold for silence detection
-    SILENCE_DURATION: 1200, // ms of silence before auto-send
-    SAMPLE_RATE: 100,      // How often to check audio levels (ms)
-    MIN_SPEECH_DURATION: 300 // Minimum speech duration to trigger send
+    SILENCE_THRESHOLD: 35,    // dB threshold for silence detection
+    SILENCE_DURATION: 2000,   // ms of silence before auto-send
+    SAMPLE_RATE: 100,        // How often to check audio levels (ms)
+    MIN_SPEECH_DURATION: 1000 // Minimum speech duration to trigger send
   };
+
+  // Recording safety settings
+  const MAX_RECORDING_TIME = 10000; // 10s safety cutoff
   
   // Voice Profile Configurations
   const VOICE_PROFILES = {
@@ -245,6 +254,8 @@ export default function MiraChat({
   const handleVADTrigger = () => {
     const text = pendingTranscript.trim();
     if (!text) return;
+    
+    setRecordingState('sending');
     
     // Check if text contains multiple sentences
     const sentences = text.match(/[^.!?]+[.!?]+/g);
@@ -1074,41 +1085,43 @@ export default function MiraChat({
       // Permission denied / network errors
       console.error("Speech recognition error:", ev.error);
       
-      let errorMessage = "Röstigenkänning fel";
-      switch(ev.error) {
-        case 'no-speech':
-          errorMessage = "Inget tal upptäckt. Försök igen.";
-          break;
-        case 'audio-capture':
-          errorMessage = "Ingen mikrofon hittades.";
-          break;
-        case 'not-allowed':
-          errorMessage = "Mikrofonåtkomst nekad. Kontrollera inställningar.";
-          break;
-        case 'network':
-          errorMessage = "Nätverksfel. Kontrollera din anslutning.";
-          break;
+      // For network errors or no-speech, try fallback STT
+      if (ev.error === 'network' || ev.error === 'no-speech') {
+        setRecordingState('sending');
+        // MediaRecorder will handle fallback in onstop event
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+      } else {
+        let errorMessage = "Röstigenkänning fel";
+        switch(ev.error) {
+          case 'audio-capture':
+            errorMessage = "Ingen mikrofon hittades.";
+            break;
+          case 'not-allowed':
+            errorMessage = "Mikrofonåtkomst nekad. Kontrollera inställningar.";
+            break;
+          default:
+            errorMessage = "Röstigenkänning fel: " + ev.error;
+            break;
+        }
+        
+        setRecognitionError(errorMessage);
+        setTimeout(() => setRecognitionError(""), 5000);
+        setRecordingState('idle');
       }
       
-      setRecognitionError(errorMessage);
-      setTimeout(() => setRecognitionError(""), 5000);
-      
-      // Stop listening on critical errors
-      if (ev.error === 'not-allowed' || ev.error === 'audio-capture') {
-        setListening(false);
-        setListeningStartTime(null);
-        setElapsedTime(0);
-        setInterimTranscript("");
-        setPendingTranscript("");
-      } else if (listening && micOn) {
-        // Try to restart for recoverable errors
-        setTimeout(() => {
-          if (listening && recRef.current) {
-            try {
-              recRef.current.start();
-            } catch {}
-          }
-        }, 1000);
+      if (listening) {
+        stopListening();
+      }
+    };
+    
+    rec.onnomatch = () => {
+      console.log('No speech match, trying fallback STT');
+      setRecordingState('sending');
+      // MediaRecorder will handle fallback in onstop event
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
       }
     };
     rec.onend = () => {
@@ -1207,6 +1220,19 @@ export default function MiraChat({
   const stopListening = () => {
     if (!listening || !recRef.current) return;
     
+    setRecordingState('idle');
+    
+    // Clear safety timeout
+    if (recordingTimeoutRef.current) {
+      clearTimeout(recordingTimeoutRef.current);
+      recordingTimeoutRef.current = null;
+    }
+    
+    // Stop MediaRecorder
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+    }
+    
     // Stop VAD monitoring
     if (vadTimerRef.current) {
       clearInterval(vadTimerRef.current);
@@ -1232,8 +1258,33 @@ export default function MiraChat({
     cleanupVAD();
   };
 
+  // Fallback STT using /api/stt endpoint
+  const fallbackSTT = async (audioBlob: Blob): Promise<string | null> => {
+    try {
+      const formData = new FormData();
+      formData.append('file', audioBlob, 'audio.webm');
+      
+      const response = await fetch('/api/stt', {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        throw new Error(`STT API failed: ${response.status}`);
+      }
+      
+      const result = await response.json();
+      return result.text || null;
+    } catch (error) {
+      console.error('❌ Fallback STT error:', error);
+      return null;
+    }
+  };
+
   const startListening = async () => {
     if (!micOn || !sttSupported || !recRef.current || listening) return;
+    
+    setRecordingState('listening');
     
     // Initialize VAD if not already active
     if (!audioContextRef.current) {
@@ -1242,6 +1293,64 @@ export default function MiraChat({
         console.warn("VAD initialization failed, falling back to timer-based detection");
       }
     }
+    
+    // Start MediaRecorder for fallback STT
+    if (micStreamRef.current) {
+      try {
+        const recorder = new MediaRecorder(micStreamRef.current, {
+          mimeType: 'audio/webm;codecs=opus'
+        });
+        
+        const chunks: Blob[] = [];
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0) {
+            chunks.push(event.data);
+          }
+        };
+        
+        recorder.onstop = async () => {
+          if (chunks.length > 0) {
+            const audioBlob = new Blob(chunks, { type: 'audio/webm;codecs=opus' });
+            setRecordedChunks([]);
+            
+            // If Speech Recognition failed, use fallback STT
+            if (recordingState === 'sending') {
+              const transcription = await fallbackSTT(audioBlob);
+              if (transcription && transcription.trim()) {
+                const userMessage = {
+                  role: "user" as const,
+                  content: transcription.trim()
+                };
+                setMessages(prev => [...prev, userMessage]);
+                await handleSendMessage();
+              } else {
+                // Show calm ADHD-friendly error message
+                const errorMessage = {
+                  role: "assistant" as const,
+                  content: "Jag hörde dig inte, vill du prova igen?"
+                };
+                setMessages(prev => [...prev, errorMessage]);
+              }
+              setRecordingState('idle');
+            }
+          }
+        };
+        
+        setMediaRecorder(recorder);
+        setRecordedChunks([]);
+        recorder.start(100); // Collect data every 100ms
+      } catch (error) {
+        console.error('MediaRecorder setup failed:', error);
+      }
+    }
+    
+    // Safety cutoff - auto-stop after 10 seconds
+    recordingTimeoutRef.current = setTimeout(() => {
+      if (listening) {
+        console.log('🛑 Auto-stopping recording after 10s safety cutoff');
+        stopListening();
+      }
+    }, MAX_RECORDING_TIME);
     
     setListening(true);
     setListeningStartTime(Date.now());
@@ -1475,11 +1584,22 @@ export default function MiraChat({
           <div className="mb-3 text-center text-sm text-gray-600">
             <div className="flex flex-col items-center gap-2">
               <div className="flex items-center justify-center gap-2">
-                <span>🎤 Lyssnar</span>
-                {vadActive && (
-                  <span className="inline-flex items-center gap-1">
-                    <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
-                    <span className="text-xs text-green-600">Tal upptäckt</span>
+                {recordingState === 'listening' && (
+                  <span className="flex items-center gap-2">
+                    <span className="text-red-500">🎤</span>
+                    <span>Lyssnar…</span>
+                    {vadActive && (
+                      <span className="inline-flex items-center gap-1">
+                        <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                        <span className="text-xs text-green-600">Tal upptäckt</span>
+                      </span>
+                    )}
+                  </span>
+                )}
+                {recordingState === 'sending' && (
+                  <span className="flex items-center gap-2">
+                    <span className="text-blue-500">🎤</span>
+                    <span>Skickar…</span>
                   </span>
                 )}
                 <span>{String(Math.floor(elapsedTime / 60)).padStart(2, '0')}:{String(elapsedTime % 60).padStart(2, '0')}</span>
@@ -1574,8 +1694,18 @@ export default function MiraChat({
                   aria-label={listening ? "Stoppa lyssning" : "Diktera (mikrofon)"}
                   title="Diktera"
                   data-testid="composer-mic"
-                  className={`w-9 h-9 rounded-full border text-base ${(!micOn || !sttSupported) ? "opacity-60 cursor-not-allowed" : "cursor-pointer"} bg-white/10 border-white/25`}
-                >🎤</button>
+                  className={`w-9 h-9 rounded-full border text-base ${
+                    (!micOn || !sttSupported) 
+                      ? "opacity-60 cursor-not-allowed" 
+                      : "cursor-pointer"
+                  } bg-white/10 border-white/25 ${
+                    recordingState === 'listening' 
+                      ? 'text-red-500 bg-red-500/20' 
+                      : recordingState === 'sending' 
+                        ? 'text-blue-500 bg-blue-500/20'
+                        : 'text-gray-400'
+                  }`}
+                >{recordingState === 'listening' ? '🔴' : recordingState === 'sending' ? '🔵' : '🎤'}</button>
                 <span className="mira-tooltip">Diktera</span>
               </div>
 
