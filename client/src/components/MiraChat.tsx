@@ -405,12 +405,12 @@ export default function MiraChat({
       
       const assistantMessage: Msg = {
         role: "assistant",
-        content: data.reply
+        content: data.response || data.reply  // Handle both response and reply
       };
       setMessages(prev => [...prev, assistantMessage]);
       
       // Auto-play response
-      await playMiraVoice(data.reply);
+      await playMiraVoice(data.response || data.reply);
       
       // Save chat history
       const allMessages = [...messages, assistantMessage];
