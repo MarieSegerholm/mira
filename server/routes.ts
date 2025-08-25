@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import { TextToSpeechClient } from '@google-cloud/text-to-speech';
+import { SpeechClient } from '@google-cloud/speech';
+import multer from "multer";
 import { storage } from "./storage";
 import {
   insertChatMessageSchema,
@@ -35,6 +37,17 @@ const openai = new OpenAI({
 // Initialize Google Cloud Text-to-Speech client
 const ttsClient = new TextToSpeechClient({
   apiKey: process.env.GOOGLE_TTS_KEY
+});
+
+// Initialize Google Cloud Speech-to-Text client
+const sttClient = new SpeechClient({
+  apiKey: process.env.GOOGLE_STT_KEY
+});
+
+// Configure multer for handling file uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
 });
 
 const SYSTEM_PROMPT = `Du är "Mira – din coach".
@@ -259,9 +272,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
-  // Block external TTS/STT in local-only mode
+  // Block external TTS/STT in local-only mode (development safety)
+  // Remove or adjust this middleware for production deployment
   app.use("/api/tts*", (req, res, next) => {
     if (getLocalOnly()) {
+      console.log("TTS blocked in local-only mode");
       return res.status(403).json({ error: "Rösttjänsten är inte tillgänglig i denna miljö." });
     }
     next();
@@ -269,6 +284,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.use("/api/stt*", (req, res, next) => {
     if (getLocalOnly()) {
+      console.log("STT blocked in local-only mode");
       return res.status(403).json({ error: "Rösttjänsten är inte tillgänglig i denna miljö." });
     }
     next();
@@ -364,20 +380,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Check if Google TTS key is available
       if (!process.env.GOOGLE_TTS_KEY) {
-        return res.status(500).json({ error: "Google TTS API key not configured" });
+        console.error("Google TTS API key not configured");
+        return res.status(500).json({ error: "TTS service not configured" });
       }
 
-      // Construct the request for Google Cloud TTS
+      console.log(`TTS request for text (${text.length} chars): ${text.slice(0, 50)}...`);
+
+      // Construct the request for Google Cloud TTS with fixed voice settings
       const request = {
         input: { text },
         voice: { 
           languageCode: "sv-SE", 
-          name: "sv-SE-Neural2-B" 
+          name: "sv-SE-Neural2-B" // Fixed Swedish neural voice
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 0.85,
-          pitch: 0.0 
+          speakingRate: 0.85, // Fixed calm speaking rate
+          pitch: 0.0 // Fixed neutral pitch
         },
       };
 
@@ -385,24 +404,89 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const [response] = await ttsClient.synthesizeSpeech(request);
       
       if (!response.audioContent) {
+        console.error("No audio content received from TTS service");
         return res.status(500).json({ error: "No audio content received from TTS service" });
       }
 
       // Convert base64 audio content to buffer
       const audioBuffer = Buffer.from(response.audioContent as string, 'base64');
       
+      console.log(`TTS successful, sending ${audioBuffer.length} bytes of MP3 audio`);
+      
       // Set proper headers and send the MP3 buffer
       res.set({
         'Content-Type': 'audio/mpeg',
         'Content-Length': audioBuffer.length.toString(),
+        'Cache-Control': 'no-cache'
       });
       
       res.send(audioBuffer);
       
     } catch (error) {
       console.error("TTS API error:", error);
+      // Don't expose internal error details to client
       res.status(500).json({ 
         error: "Ett fel uppstod vid text-till-tal-konvertering"
+      });
+    }
+  });
+
+  // Speech-to-Text API endpoint
+  app.post("/api/stt", upload.single('file'), async (req, res) => {
+    try {
+      // Check if file was uploaded
+      if (!req.file) {
+        return res.status(400).json({ error: "No audio file provided" });
+      }
+
+      // Check if Google STT key is available
+      if (!process.env.GOOGLE_STT_KEY) {
+        console.error("Google STT API key not configured");
+        return res.status(500).json({ error: "STT service not configured" });
+      }
+
+      console.log(`STT request for audio file: ${req.file.mimetype}, ${req.file.size} bytes`);
+
+      // Convert audio buffer to base64
+      const audioBytes = req.file.buffer.toString('base64');
+
+      // Construct the request for Google Cloud STT
+      const request = {
+        audio: {
+          content: audioBytes,
+        },
+        config: {
+          encoding: 'WEBM_OPUS' as const, // Expected format from browser MediaRecorder
+          languageCode: 'sv-SE', // Swedish language
+          enableAutomaticPunctuation: true,
+          model: 'latest_long', // Better accuracy for longer utterances
+        },
+      };
+
+      // Perform the speech recognition
+      const [response] = await sttClient.recognize(request);
+      
+      // Extract transcription from response
+      const transcription = response.results
+        ?.map(result => result.alternatives?.[0]?.transcript)
+        .filter(Boolean)
+        .join(' ');
+
+      if (!transcription) {
+        console.log("No transcription received from STT service");
+        return res.status(500).json({ error: "No transcription" });
+      }
+
+      console.log(`STT successful: "${transcription}"`);
+      
+      // Return the transcribed text
+      res.json({ text: transcription });
+      
+    } catch (error) {
+      console.error("STT API error:", error);
+      // Don't expose internal error details to client
+      res.status(500).json({ 
+        error: "No transcription"
       });
     }
   });
