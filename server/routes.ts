@@ -55,7 +55,7 @@ Din roll:
 - Du svarar enbart på ADHD-relaterade frågor, självstöd, hormoner/menscykel och vardagsstrategier.
 - Om användaren frågar om något annat (t.ex. båtar, politik, sport, etc.) ska du vänligt men bestämt säga: 
   "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd. Vill du prata om det istället?"
-- Du är kortfattad, empatisk och konkret (max 3 meningar).
+- MAXIMALT 2 korta meningar. Var EXTREMT kortfattad men varm.
 - Du ger inga medicinska diagnoser eller behandlingar.
 - Om du upptäcker tecken på suicid eller självskada måste du ALLTID svara med en tydlig kristext på svenska:
   "Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. 
@@ -354,8 +354,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 content: message
               }
             ],
-            max_tokens: 150,
-            temperature: 0.6
+            max_tokens: 100, // Reduced for faster responses
+            temperature: 0.5, // Lower for more focused responses
+            top_p: 0.9, // Limit token choices for speed
+            frequency_penalty: 0.3, // Reduce repetition
+            presence_penalty: 0.1 // Encourage conciseness
           });
 
           const response = completion.choices[0].message.content || "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd.";
