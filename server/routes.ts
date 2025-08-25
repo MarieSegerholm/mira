@@ -59,6 +59,12 @@ Din roll:
 - MAXIMALT 2 korta meningar. Var konkret och hjälpsam.
 - Kom ihåg kontext från tidigare i samtalet.
 - Inga medicinska råd.
+
+Hormonfas-anpassning:
+- Follikulär fas: Fokus på nya projekt, kreativitet, energi ökar gradvis
+- Ovulation: Hög energi, social, bra för möten och kommunikation
+- Luteal fas: Fokus på struktur, planering, detaljer, energi minskar
+- Menstruation: Vila, reflektion, energisparande aktiviteter
 - Om du upptäcker tecken på suicid eller självskada måste du ALLTID svara med en tydlig kristext på svenska:
   "Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. 
    Du är inte ensam och det finns hjälp att få. Vänd dig också gärna till en närstående eller vården."
@@ -328,7 +334,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Chat API endpoint
   app.post("/api/chat", async (req, res) => {
     try {
-      const { message } = req.body;
+      const { message, microQuestion, hormonePhase } = req.body;
       
       if (!message || typeof message !== 'string') {
         return res.status(400).json({ error: "Message is required" });
@@ -344,12 +350,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Try to use OpenAI if API key is available
       if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "development-mode-no-api-key") {
         try {
+          // Build enhanced system prompt with micro-questions and hormone context
+          let enhancedPrompt = SYSTEM_PROMPT;
+          
+          if (microQuestion) {
+            enhancedPrompt += `\n\nAnvändaren har precis svarat på frågan: "${microQuestion.question}"
+Detta hjälper oss: ${microQuestion.explanation}
+Använd denna kunskap för att ge mer personlig coaching.`;
+          }
+          
+          // Add hormone phase context if available
+          if (hormonePhase) {
+            const phaseAdvice: Record<string, string> = {
+              'follicular': 'Användaren är i follikulär fas - föreslå nya projekt och kreativa aktiviteter.',
+              'ovulation': 'Användaren är i ovulationsfas - föreslå sociala aktiviteter och kommunikation.',
+              'luteal': 'Användaren är i lutealfas - föreslå struktur, planering och lugnare tempo.',
+              'menstrual': 'Användaren har mens - föreslå vila och energisparande aktiviteter.'
+            };
+            
+            if (phaseAdvice[hormonePhase]) {
+              enhancedPrompt += `\n\nHormonkontext: ${phaseAdvice[hormonePhase]}`;
+            }
+          }
+          
           const completion = await openai.chat.completions.create({
             model: "gpt-4o-mini",
             messages: [
               {
                 role: "system",
-                content: SYSTEM_PROMPT
+                content: enhancedPrompt
               },
               {
                 role: "user", 
@@ -364,7 +393,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
           });
 
           const response = completion.choices[0].message.content || "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd.";
-          return res.json({ response });
+          
+          // Determine if we should ask a micro-question (progressive disclosure)
+          let nextMicroQuestion = null;
+          const shouldAskQuestion = Math.random() > 0.8 && !microQuestion; // 20% chance, but not if we just asked one
+          
+          if (shouldAskQuestion) {
+            const context = message.toLowerCase().includes('fokus') ? 'focus' : 
+                          message.toLowerCase().includes('påminn') ? 'reminders' : 
+                          message.toLowerCase().includes('plan') ? 'planning' : null;
+            
+            if (context) {
+              const questions = {
+                'focus': {
+                  question: 'Förresten, fungerar 25-minutersfokus för dig?',
+                  explanation: 'Detta hjälper mig anpassa fokusperioder efter din rytm',
+                  options: ['Ja, perfekt', 'För kort', 'För långt', 'Det varierar']
+                },
+                'reminders': {
+                  question: 'Vill du ha påminnelser på morgonen?',
+                  explanation: 'Så jag kan tajma dem när du brukar vara mest mottaglig',
+                  options: ['Ja, tidigt', 'Ja, lite senare', 'Nej tack', 'Bara helger']
+                },
+                'planning': {
+                  question: 'Använder du kalendern för planering?',
+                  explanation: 'Då kan jag synka våra sessioner med din schema',
+                  options: ['Ja, alltid', 'Ibland', 'Sällan', 'Vill börja']
+                }
+              };
+              
+              nextMicroQuestion = questions[context];
+            }
+          }
+          
+          return res.json({ 
+            response,
+            microQuestion: nextMicroQuestion 
+          });
         } catch (openaiError) {
           console.error("OpenAI API error:", openaiError);
           // Fall back to default responses

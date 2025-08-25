@@ -4,6 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { loadUserStats, saveUserStats, loadChatHistory, saveChatHistory } from "@/lib/memory";
 import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
+import { userLearning } from "@/lib/userLearning";
+import { getCyclePhase } from "@/lib/cycle";
 
 type Msg = { role: "user"|"assistant"; content: string };
 
@@ -21,6 +23,7 @@ export default function MiraChat({
   const [transcript, setTranscript] = useState(""); // Current transcript
   const [recognitionError, setRecognitionError] = useState<string>(""); // Error message
   const [initialGreeting, setInitialGreeting] = useState<string>(""); // Store greeting for later TTS
+  const [pendingMicroQuestion, setPendingMicroQuestion] = useState<any>(null); // Current micro-question
   
   // ADHD-friendly voice button state
   const [buttonState, setButtonState] = useState<'idle' | 'listening' | 'speaking'>('idle');
@@ -49,6 +52,43 @@ export default function MiraChat({
   const sttSupported = typeof window !== "undefined" && 
     (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition));
   const SRCtor: any = sttSupported && (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition));
+
+  // Get current hormone phase from stored cycle data
+  const getHormonePhase = () => {
+    const cycleData = localStorage.getItem('mira-cycle-data');
+    if (!cycleData) return null;
+    
+    try {
+      const data = JSON.parse(cycleData);
+      const lastPeriodStart = data.lastPeriodStart || data.lastPeriod;
+      const cycleLength = data.cycleLength || 28;
+      const periodLength = data.periodLength || 5;
+      
+      if (!lastPeriodStart) return null;
+      
+      // Calculate current cycle day
+      const today = new Date();
+      const lastPeriod = new Date(lastPeriodStart);
+      const daysSince = Math.floor((today.getTime() - lastPeriod.getTime()) / (1000 * 60 * 60 * 24));
+      const cycleDay = (daysSince % cycleLength) + 1;
+      
+      // Get phase
+      const phase = getCyclePhase(cycleDay, periodLength);
+      
+      // Map Swedish phase names to English for backend
+      const phaseMap: Record<string, string> = {
+        'mens': 'menstrual',
+        'follikulär': 'follicular',
+        'ovulation': 'ovulation',
+        'luteal': 'luteal'
+      };
+      
+      return phaseMap[phase] || phase;
+    } catch (e) {
+      console.error('Failed to get hormone phase:', e);
+      return null;
+    }
+  };
 
   // Load initial data
   useEffect(() => {
@@ -111,6 +151,49 @@ export default function MiraChat({
         // Load chat history
         const chatHistory = await loadChatHistory();
         
+        // Get time-based context
+        const now = new Date();
+        const hour = now.getHours();
+        const dayOfWeek = now.getDay();
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        
+        // Time of day greeting
+        let timeGreeting = "";
+        let contextHint = "";
+        
+        if (hour >= 5 && hour < 10) {
+          timeGreeting = "God morgon";
+          contextHint = "Ska vi starta dagen tillsammans?";
+        } else if (hour >= 10 && hour < 12) {
+          timeGreeting = "God förmiddag";
+          contextHint = "Vad behöver du fokusera på just nu?";
+        } else if (hour >= 12 && hour < 14) {
+          timeGreeting = "Hej";
+          contextHint = "Dags för en lunchpaus snart?";
+        } else if (hour >= 14 && hour < 17) {
+          timeGreeting = "God eftermiddag";
+          contextHint = "Hur går det med dagens uppgifter?";
+        } else if (hour >= 17 && hour < 21) {
+          timeGreeting = "God kväll";
+          contextHint = "Dags att varva ner eller har du mer att göra?";
+        } else if (hour >= 21 || hour < 5) {
+          timeGreeting = "God kväll";
+          contextHint = "Kan jag hjälpa dig förbereda för morgondagen?";
+        }
+        
+        // Weekend adjustment
+        if (isWeekend && hour >= 10 && hour < 14) {
+          contextHint = "Helgmys eller har du något projekt på gång?";
+        }
+        
+        // Track implicit signal - user active at this time
+        userLearning.trackSignal({
+          type: 'time_spent',
+          value: timeGreeting,
+          context: 'session_start',
+          timestamp: new Date().toISOString()
+        });
+        
         // Create personalized greeting
         let personalizedGreeting = "";
         if (chatHistory.length > 0) {
@@ -120,13 +203,22 @@ export default function MiraChat({
             content: msg.message
           }));
           
-          // Get last user message topic for context
-          const lastUserMessage = chatHistory.filter(msg => msg.isUser).pop();
+          // Get last conversation topic
+          const recentTopics = chatHistory.filter(msg => msg.isUser).slice(-3);
+          const hasUnfinishedTask = recentTopics.some(msg => 
+            msg.message.toLowerCase().includes("hjälp") || 
+            msg.message.toLowerCase().includes("fokus") ||
+            msg.message.toLowerCase().includes("svårt")
+          );
           
           if (userName) {
-            personalizedGreeting = `Hej ${userName}! Ska vi fortsätta där vi var sist, eller vill du prata om något annat idag?`;
+            if (hasUnfinishedTask) {
+              personalizedGreeting = `${timeGreeting} ${userName}! Ska vi fortsätta där vi var sist?`;
+            } else {
+              personalizedGreeting = `${timeGreeting} ${userName}! ${contextHint}`;
+            }
           } else {
-            personalizedGreeting = "Välkommen tillbaka! Ska vi fortsätta där vi var sist, eller vill du prata om något annat idag?";
+            personalizedGreeting = `${timeGreeting}! ${contextHint}`;
           }
           
           // Add greeting first, then load history
@@ -140,9 +232,9 @@ export default function MiraChat({
         } else {
           // First time user or no history
           if (userName) {
-            personalizedGreeting = `Hej ${userName}! Vad vill du prata om idag?`;
+            personalizedGreeting = `${timeGreeting} ${userName}! ${contextHint}`;
           } else {
-            personalizedGreeting = greeting || "Hej! Vad vill du ha hjälp med just nu?";
+            personalizedGreeting = greeting || `${timeGreeting}! Vad vill du ha hjälp med just nu?`;
           }
           setMessages([{ role: "assistant", content: personalizedGreeting }]);
           
@@ -468,21 +560,41 @@ export default function MiraChat({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ message: content })
+        body: JSON.stringify({ 
+          message: content,
+          microQuestion: pendingMicroQuestion,
+          hormonePhase: getHormonePhase()
+        })
       });
       return response.json();
     },
     onSuccess: async (data) => {
       if (!data) return;
       
+      let responseText = data.response || data.reply; // Handle both response and reply
+      
+      // Check if there's a micro-question to append
+      if (data.microQuestion) {
+        setPendingMicroQuestion(data.microQuestion);
+        responseText += `\n\n${data.microQuestion.question} (${data.microQuestion.explanation})`;
+        
+        // Save the question as a learning opportunity
+        userLearning.trackSignal({
+          type: 'feedback',
+          value: data.microQuestion,
+          context: 'micro_question_asked',
+          timestamp: new Date().toISOString()
+        });
+      }
+      
       const assistantMessage: Msg = {
         role: "assistant",
-        content: data.response || data.reply  // Handle both response and reply
+        content: responseText
       };
       setMessages(prev => [...prev, assistantMessage]);
       
       // Auto-play response
-      await playMiraVoice(data.response || data.reply);
+      await playMiraVoice(responseText);
       
       // Save chat history
       const allMessages = [...messages, assistantMessage];
@@ -518,6 +630,14 @@ export default function MiraChat({
   const handleSendMessage = (text?: string) => {
     const trimmedInput = text || input.trim();
     if (!trimmedInput || sendMessage.isPending) return;
+    
+    // Track user engagement
+    userLearning.trackSignal({
+      type: 'click',
+      value: trimmedInput,
+      context: 'message_send',
+      timestamp: new Date().toISOString()
+    });
     
     setInput("");
     sendMessage.mutate(trimmedInput);
