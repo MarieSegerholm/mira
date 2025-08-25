@@ -228,14 +228,16 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
         <nav className="space-y-2" data-testid="drawer-nav">
           {[
             { id: 'idag', label: 'Idag', icon: '🏠' },
-            { id: 'fokus', label: 'Fokussessioner', icon: '🎯' },
-            { id: 'quiz', label: 'Kunskapsquiz', icon: '🧠' },
-            { id: 'community', label: 'Community', icon: '👥' },
-            { id: 'medicin', label: 'Medicinspårning', icon: '💊' },
-            { id: 'cykelkalender', label: 'Cykelkalender', icon: '📅' },
-            { id: 'chatta', label: 'Chatta', icon: '💬' },
-            { id: 'verktyg', label: 'Verktyg', icon: '🛠️' },
-            { id: 'historik', label: 'Historik', icon: '📊' }
+            { id: 'energi-nu', label: 'Energi nu', icon: '⚡' },
+            { id: 'fokus-nu', label: 'Fokus nu!', icon: '🎯' },
+            { id: 'mina-monster', label: 'Mina mönster', icon: '📊' },
+            { id: 'upptack', label: 'Upptäck dig själv', icon: '🌈' },
+            { id: 'systerhood', label: 'Systerhood', icon: '💕' },
+            { id: 'rutiner', label: 'Mina rutiner', icon: '🌟' },
+            { id: 'cykelkalender', label: 'Min cykel', icon: '🌸' },
+            { id: 'chatta', label: 'Mira', icon: '💬' },
+            { id: 'min-resa', label: 'Min resa', icon: '🚀' },
+            { id: 'verktyg', label: 'Verktyg', icon: '🛠️' }
           ].map((item) => (
             <button
               key={item.id}
