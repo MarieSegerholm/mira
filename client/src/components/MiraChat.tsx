@@ -27,9 +27,12 @@ export default function MiraChat({
   const [buttonState, setButtonState] = useState<'idle' | 'listening' | 'speaking'>('idle');
   const [buttonText, setButtonText] = useState('Tryck och prata');
   
-  // Voice selection state
+  // Settings state
   const [showSettings, setShowSettings] = useState(false);
   const [preferredVoice, setPreferredVoice] = useState<'sv-SE-Neural2-C' | 'sv-SE-Neural2-B'>('sv-SE-Neural2-C');
+  const [silenceTimeout, setSilenceTimeout] = useState(2000); // milliseconds
+  const [volume, setVolume] = useState(0.7);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
   
   // Audio playback
   const currentAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -50,7 +53,7 @@ export default function MiraChat({
   // VAD Configuration - ADHD-friendly settings
   const VAD_CONFIG = {
     SILENCE_THRESHOLD: 35,    // dB threshold for silence detection
-    SILENCE_DURATION: 2000,   // 2s of silence before auto-send
+    SILENCE_DURATION: silenceTimeout,   // Dynamic silence duration
     SAMPLE_RATE: 100,        // How often to check audio levels (ms)
     MIN_SPEECH_DURATION: 500 // Minimum speech duration to trigger send
   };
@@ -211,10 +214,25 @@ export default function MiraChat({
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        // Load preferred voice from localStorage
+        // Load all preferences from localStorage
         const savedPreferredVoice = localStorage.getItem('preferredVoice') as 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B';
         if (savedPreferredVoice === 'sv-SE-Neural2-B' || savedPreferredVoice === 'sv-SE-Neural2-C') {
           setPreferredVoice(savedPreferredVoice);
+        }
+        
+        const savedSilenceTimeout = localStorage.getItem('silenceTimeout');
+        if (savedSilenceTimeout) {
+          setSilenceTimeout(parseInt(savedSilenceTimeout, 10));
+        }
+        
+        const savedVolume = localStorage.getItem('volume');
+        if (savedVolume) {
+          setVolume(parseFloat(savedVolume));
+        }
+        
+        const savedTtsEnabled = localStorage.getItem('ttsEnabled');
+        if (savedTtsEnabled !== null) {
+          setTtsEnabled(savedTtsEnabled === 'true');
         }
         
         // Load chat history
@@ -243,7 +261,7 @@ export default function MiraChat({
 
   // Google TTS integration
   const playMiraVoice = async (text: string): Promise<void> => {
-    if (!text) return;
+    if (!text || !ttsEnabled) return;
     
     // Stop any ongoing playback
     stopTTS();
@@ -267,7 +285,7 @@ export default function MiraChat({
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
-      audio.volume = 0.7; // calm default
+      audio.volume = volume; // Use user preference
       currentAudioRef.current = audio;
       
       setIsSpeaking(true);
@@ -312,10 +330,29 @@ export default function MiraChat({
     }
   };
 
-  // Save voice preference
+  // Save preferences
+  const savePreference = (key: string, value: any) => {
+    localStorage.setItem(key, value.toString());
+  };
+  
   const changePreferredVoice = (voice: 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B') => {
     setPreferredVoice(voice);
-    localStorage.setItem('preferredVoice', voice);
+    savePreference('preferredVoice', voice);
+  };
+  
+  const changeSilenceTimeout = (timeout: number) => {
+    setSilenceTimeout(timeout);
+    savePreference('silenceTimeout', timeout);
+  };
+  
+  const changeVolume = (vol: number) => {
+    setVolume(vol);
+    savePreference('volume', vol);
+  };
+  
+  const changeTtsEnabled = (enabled: boolean) => {
+    setTtsEnabled(enabled);
+    savePreference('ttsEnabled', enabled);
   };
 
   // Start listening with Google STT
@@ -427,10 +464,14 @@ export default function MiraChat({
       // Update daily usage
       await updateDailyUsage();
       
-      return apiRequest("/api/chat", {
+      const response = await fetch("/api/chat", {
         method: "POST",
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ message: content })
       });
+      return response.json();
     },
     onSuccess: async (data) => {
       if (!data) return;
@@ -445,7 +486,15 @@ export default function MiraChat({
       await playMiraVoice(data.reply);
       
       // Save chat history
-      await saveChatHistory(messages);
+      const allMessages = [...messages, assistantMessage];
+      const formattedHistory = allMessages.map((msg, index) => ({
+        id: `msg-${Date.now()}-${index}`,
+        userId: 'user',
+        message: msg.content,
+        isUser: msg.role === 'user',
+        timestamp: new Date()
+      }));
+      await saveChatHistory(formattedHistory);
       
       // Update stats
       const stats = await loadUserStats();
@@ -559,29 +608,79 @@ export default function MiraChat({
         {/* Settings Panel */}
         {showSettings && (
           <div className="mb-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <h3 className="text-sm font-medium text-gray-700 mb-3">Byt röst</h3>
-            <div className="space-y-2">
+            <h3 className="text-sm font-medium text-gray-700 mb-4">Inställningar</h3>
+            
+            {/* Voice Selection */}
+            <div className="mb-4">
+              <label className="text-xs text-gray-600 mb-2 block">Röst</label>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => changePreferredVoice('sv-SE-Neural2-C')}
+                  className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
+                    preferredVoice === 'sv-SE-Neural2-C'
+                      ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                      : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                  }`}
+                >
+                  👩 Kvinnlig
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changePreferredVoice('sv-SE-Neural2-B')}
+                  className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
+                    preferredVoice === 'sv-SE-Neural2-B'
+                      ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                      : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                  }`}
+                >
+                  👨 Manlig
+                </button>
+              </div>
+            </div>
+            
+            {/* Silence Timeout */}
+            <div className="mb-4">
+              <label className="text-xs text-gray-600 mb-2 block">Tystnadstimeout</label>
+              <select
+                value={silenceTimeout}
+                onChange={(e) => changeSilenceTimeout(parseInt(e.target.value, 10))}
+                className="w-full px-3 py-2 rounded border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="1000">1s</option>
+                <option value="2000">2s (standard)</option>
+                <option value="3000">3s</option>
+              </select>
+            </div>
+            
+            {/* Volume */}
+            <div className="mb-4">
+              <label className="text-xs text-gray-600 mb-2 block">
+                Volym: {Math.round(volume * 100)}%
+              </label>
+              <input
+                type="range"
+                min="0.5"
+                max="1.0"
+                step="0.1"
+                value={volume}
+                onChange={(e) => changeVolume(parseFloat(e.target.value))}
+                className="w-full"
+              />
+            </div>
+            
+            {/* TTS Toggle */}
+            <div className="mb-2">
               <button
                 type="button"
-                onClick={() => changePreferredVoice('sv-SE-Neural2-C')}
-                className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
-                  preferredVoice === 'sv-SE-Neural2-C'
-                    ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                onClick={() => changeTtsEnabled(!ttsEnabled)}
+                className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
+                  ttsEnabled
+                    ? 'bg-green-100 text-green-800 border border-green-300'
+                    : 'bg-gray-100 text-gray-600 border border-gray-300'
                 }`}
               >
-                👩 Kvinnlig
-              </button>
-              <button
-                type="button"
-                onClick={() => changePreferredVoice('sv-SE-Neural2-B')}
-                className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
-                  preferredVoice === 'sv-SE-Neural2-B'
-                    ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                    : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
-                }`}
-              >
-                👨 Manlig
+                {ttsEnabled ? '📢 Uppläsning på' : '🔇 Uppläsning av'}
               </button>
             </div>
           </div>
