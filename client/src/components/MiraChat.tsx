@@ -1539,36 +1539,42 @@ export default function MiraChat({
           )}
         </div>
 
-        {/* Discrete Voice Selection */}
-        {ttsOn && (
-          <div className="mb-2 flex items-center justify-end">
-            <span className="text-xs text-gray-500 mr-2">Röst:</span>
-            <button
-              type="button"
-              onClick={() => changeVoiceSelection('sv-SE-Wavenet-A')}
-              className={`px-2 py-1 rounded-l text-xs transition-all ${
-                selectedVoice === 'sv-SE-Wavenet-A'
+        {/* Voice Selection - always visible but disabled when TTS is off */}
+        <div className="mb-2 flex items-center justify-end">
+          <span className={`text-xs mr-2 ${ttsOn ? 'text-gray-500' : 'text-gray-300'}`}>
+            Röst:
+          </span>
+          <button
+            type="button"
+            onClick={() => changeVoiceSelection('sv-SE-Wavenet-A')}
+            disabled={!ttsOn}
+            className={`px-2 py-1 rounded-l text-xs transition-all ${
+              !ttsOn 
+                ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                : selectedVoice === 'sv-SE-Wavenet-A'
                   ? 'bg-gray-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-              data-testid="voice-female"
-            >
-              K
-            </button>
-            <button
-              type="button"
-              onClick={() => changeVoiceSelection('sv-SE-Wavenet-B')}
-              className={`px-2 py-1 rounded-r text-xs transition-all ${
-                selectedVoice === 'sv-SE-Wavenet-B'
+            }`}
+            data-testid="voice-female"
+          >
+            K
+          </button>
+          <button
+            type="button"
+            onClick={() => changeVoiceSelection('sv-SE-Wavenet-B')}
+            disabled={!ttsOn}
+            className={`px-2 py-1 rounded-r text-xs transition-all ${
+              !ttsOn 
+                ? 'bg-gray-50 text-gray-300 cursor-not-allowed'
+                : selectedVoice === 'sv-SE-Wavenet-B'
                   ? 'bg-gray-600 text-white'
                   : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-              }`}
-              data-testid="voice-male"
-            >
-              M
-            </button>
-          </div>
-        )}
+            }`}
+            data-testid="voice-male"
+          >
+            M
+          </button>
+        </div>
         
         {/* Chat Input */}
         <div className="relative group mira-composer" data-testid="chat-input-container">
