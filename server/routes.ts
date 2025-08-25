@@ -406,7 +406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 0.80, // Fixed calm speaking rate for ADHD
+          speakingRate: 1.0, // Normal speaking rate 
           pitch: 0.0 // Fixed neutral pitch
         },
       };
