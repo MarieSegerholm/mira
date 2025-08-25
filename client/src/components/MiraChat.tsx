@@ -8,11 +8,11 @@ import PaywallModal from "@/components/PaywallModal";
 type Msg = { role: "user"|"assistant"; content: string };
 
 export default function MiraChat({
-  greeting = "Hej! Vad vill du ha hjälp med just nu?",
+  greeting = "",
   chrome = false
 }: { greeting?: string; chrome?: boolean; }) {
 
-  const [messages, setMessages] = useState<Msg[]>([{ role: "assistant", content: greeting }]);
+  const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
@@ -20,6 +20,7 @@ export default function MiraChat({
   const [quota] = useState(3); // Free tier quota
   const [transcript, setTranscript] = useState(""); // Current transcript
   const [recognitionError, setRecognitionError] = useState<string>(""); // Error message
+  const [initialGreeting, setInitialGreeting] = useState<string>(""); // Store greeting for later TTS
   
   // ADHD-friendly voice button state
   const [buttonState, setButtonState] = useState<'idle' | 'listening' | 'speaking'>('idle');
@@ -92,15 +93,58 @@ export default function MiraChat({
           setShowOnboarding(true);
         }
         
+        // Load user profile for personalized greeting
+        const userProfile = localStorage.getItem('user_profile');
+        let userName = '';
+        if (userProfile) {
+          try {
+            const profile = JSON.parse(userProfile);
+            userName = profile.name || '';
+          } catch (e) {
+            console.error('Failed to parse user profile:', e);
+          }
+        }
+        
         // Load chat history
         const chatHistory = await loadChatHistory();
         
+        // Create personalized greeting
+        let personalizedGreeting = "";
         if (chatHistory.length > 0) {
+          // User has previous conversations
           const formattedMessages = chatHistory.map(msg => ({
             role: msg.isUser ? "user" as const : "assistant" as const,
             content: msg.message
           }));
-          setMessages(formattedMessages);
+          
+          // Get last user message topic for context
+          const lastUserMessage = chatHistory.filter(msg => msg.isUser).pop();
+          
+          if (userName) {
+            personalizedGreeting = `Hej ${userName}! Ska vi fortsätta där vi var sist, eller vill du prata om något annat idag?`;
+          } else {
+            personalizedGreeting = "Välkommen tillbaka! Ska vi fortsätta där vi var sist, eller vill du prata om något annat idag?";
+          }
+          
+          // Add greeting first, then load history
+          setMessages([
+            { role: "assistant", content: personalizedGreeting },
+            ...formattedMessages
+          ]);
+          
+          // Store greeting for TTS playback
+          setInitialGreeting(personalizedGreeting);
+        } else {
+          // First time user or no history
+          if (userName) {
+            personalizedGreeting = `Hej ${userName}! Vad vill du prata om idag?`;
+          } else {
+            personalizedGreeting = greeting || "Hej! Vad vill du ha hjälp med just nu?";
+          }
+          setMessages([{ role: "assistant", content: personalizedGreeting }]);
+          
+          // Store greeting for TTS playback
+          setInitialGreeting(personalizedGreeting);
         }
         
         // Load user stats
@@ -110,16 +154,29 @@ export default function MiraChat({
         }
       } catch (error) {
         console.error('Failed to load initial data:', error);
+        // Fallback greeting on error
+        setMessages([{ role: "assistant", content: "Hej! Vad vill du ha hjälp med just nu?" }]);
       }
     };
 
     loadInitialData();
-  }, []);
+  }, [greeting]);
 
   // Update transcript ref
   useEffect(() => {
     transcriptRef.current = transcript;
   }, [transcript]);
+
+  // Play initial greeting with TTS when component mounts
+  useEffect(() => {
+    if (initialGreeting && ttsEnabled) {
+      // Small delay to ensure component is ready
+      const timer = setTimeout(() => {
+        playMiraVoice(initialGreeting);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [initialGreeting, ttsEnabled]);
 
   // Google TTS integration
   const playMiraVoice = async (text: string): Promise<void> => {
