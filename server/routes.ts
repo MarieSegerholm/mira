@@ -406,9 +406,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 1.05, // Slightly more dynamic, like natural conversation
-          pitch: 2.0, // More expressive and warm, less monotone
-          volumeGainDb: 0.0 // Natural volume level
+          speakingRate: 0.98, // Just slightly slower for calm coaching
+          pitch: 0.5, // Gentle warmth without being too high
+          volumeGainDb: -1.0 // Soft and soothing for coaching
         },
       };
 
