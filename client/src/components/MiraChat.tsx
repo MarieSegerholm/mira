@@ -364,6 +364,7 @@ export default function MiraChat({
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
+      audio.volume = 0.7; // calm default
       currentAudioRef.current = audio;
       
       setIsSpeaking(true);
