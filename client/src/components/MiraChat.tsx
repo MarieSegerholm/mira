@@ -1469,31 +1469,6 @@ export default function MiraChat({
           </div>
         ))}
 
-        {/* Voice Profile Selection */}
-        <div className="mb-4 p-3 bg-white/10 rounded-lg">
-          <div className="text-xs text-gray-300 mb-2">🎤 Röstprofil</div>
-          <div className="flex gap-2 justify-center flex-wrap">
-            {Object.entries(VOICE_PROFILES).map(([key, profile]) => (
-              <button
-                key={key}
-                onClick={() => changeVoiceProfile(key as 'calm' | 'energetic' | 'neutral')}
-                className={`px-3 py-1.5 rounded-full text-xs transition-all ${
-                  voiceProfile === key 
-                    ? 'bg-fokus-blue text-white' 
-                    : 'bg-white/10 text-gray-300 hover:bg-white/20'
-                }`}
-                title={profile.description}
-                data-testid={`voice-profile-${key}`}
-              >
-                {profile.name}
-              </button>
-            ))}
-          </div>
-          <div className="text-xs text-gray-400 mt-2 text-center">
-            {VOICE_PROFILES[voiceProfile].description}
-          </div>
-        </div>
-        
         {/* Conversational Voice Mode Toggle & Status */}
         <div className="mb-4 text-center">
           <button
