@@ -65,11 +65,10 @@ export default function MiraChat({
           localStorage.setItem('preferredVoice', savedPreferredVoice);
         }
         
-        if (savedPreferredVoice === 'sv-SE-Standard-B' || savedPreferredVoice === 'sv-SE-Standard-A') {
-          console.log('Loading saved voice preference:', savedPreferredVoice);
-          setPreferredVoice(savedPreferredVoice as 'sv-SE-Standard-A' | 'sv-SE-Standard-B');
-        } else {
-          console.log('No valid saved voice, using default:', 'sv-SE-Standard-A');
+        if (savedPreferredVoice === 'sv-SE-Standard-B') {
+          setPreferredVoice('sv-SE-Standard-B');
+        } else if (savedPreferredVoice === 'sv-SE-Standard-A') {
+          setPreferredVoice('sv-SE-Standard-A');
         }
         
         const savedSilenceTimeout = localStorage.getItem('silenceTimeout');
@@ -133,7 +132,6 @@ export default function MiraChat({
       setButtonState('speaking');
       setButtonText('Mira talar');
       
-      console.log('Sending TTS request with voice:', preferredVoice);
       const response = await fetch('/api/tts', {
         method: 'POST',
         headers: {
@@ -200,10 +198,8 @@ export default function MiraChat({
   };
   
   const changePreferredVoice = (voice: 'sv-SE-Standard-A' | 'sv-SE-Standard-B') => {
-    console.log('Changing voice to:', voice);
     setPreferredVoice(voice);
-    savePreference('preferredVoice', voice);
-    console.log('Voice saved to localStorage:', localStorage.getItem('preferredVoice'));
+    localStorage.setItem('preferredVoice', voice);
   };
   
   const changeSilenceTimeout = (timeout: number) => {
