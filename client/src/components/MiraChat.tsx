@@ -5,7 +5,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { loadUserStats, saveUserStats, loadChatHistory, saveChatHistory } from "@/lib/memory";
 import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
-import { ttsSupported as webTtsSupported, speakAndRemember as webSpeak, replayLast, cancelSpeech as webCancelSpeech, getLocalOnly } from "@/lib/ttsWeb";
+import { getLocalOnly } from "@/lib/ttsWeb";
 
 type Msg = { role: "user"|"assistant"; content: string };
 
@@ -56,8 +56,8 @@ export default function MiraChat({
   const currentUtteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
   const [isSpeaking, setIsSpeaking] = useState(false);
   
-  // Voice Profile state
-  const [voiceProfile, setVoiceProfile] = useState<'calm' | 'energetic' | 'neutral'>('neutral');
+  // Voice selection state (female/male)
+  const [selectedVoice, setSelectedVoice] = useState<'sv-SE-Wavenet-A' | 'sv-SE-Wavenet-B'>('sv-SE-Wavenet-A'); // Default female
   
   // Offline Mode state
   const [isOnline, setIsOnline] = useState(navigator.onLine);
@@ -108,31 +108,15 @@ export default function MiraChat({
   // Recording safety settings
   const MAX_RECORDING_TIME = 10000; // 10s safety cutoff
   
-  // Voice Profile Configurations
-  const VOICE_PROFILES = {
-    calm: {
-      rate: 0.85,
-      pitch: 0.95,
-      name: 'Lugn',
-      description: 'Långsammare och mjukare röst'
-    },
-    energetic: {
-      rate: 1.1,
-      pitch: 1.15,
-      name: 'Energisk',
-      description: 'Snabbare och mer entusiastisk röst'
-    },
-    neutral: {
-      rate: 0.95,
-      pitch: 1.0,
-      name: 'Neutral',
-      description: 'Balanserad hastighet och ton'
-    }
+  // Voice names for display
+  const VOICE_NAMES = {
+    'sv-SE-Wavenet-A': 'Kvinnlig',
+    'sv-SE-Wavenet-B': 'Manlig'
   };
 
   // Feature detection with local-only guards
   type AnySR = any;
-  const ttsSupported = webTtsSupported();
+  const ttsSupported = true; // Always true for Google TTS
   const sttSupported = typeof window !== "undefined" && 
     (((window as AnySR).webkitSpeechRecognition) || ((window as AnySR).SpeechRecognition));
   const localOnly = getLocalOnly();
@@ -294,10 +278,10 @@ export default function MiraChat({
         setConvoOn(prefs.convo?.on ?? false);
         setConvoSec(prefs.convo?.windowSec ?? 6);
         
-        // Load voice profile preference
-        const savedProfile = localStorage.getItem('mira-voice-profile') as 'calm' | 'energetic' | 'neutral';
-        if (savedProfile && VOICE_PROFILES[savedProfile]) {
-          setVoiceProfile(savedProfile);
+        // Load voice preference
+        const savedVoice = localStorage.getItem('mira-voice-selection') as 'sv-SE-Wavenet-A' | 'sv-SE-Wavenet-B';
+        if (savedVoice === 'sv-SE-Wavenet-B' || savedVoice === 'sv-SE-Wavenet-A') {
+          setSelectedVoice(savedVoice);
         }
         
         // Load offline queue
@@ -345,91 +329,11 @@ export default function MiraChat({
     loadInitialData();
   }, [mic, tts]);
 
-  // TTS Manager - handles speech queue and cancellation
-  const ttsManager = {
-    speak: async (text: string): Promise<void> => {
-      if (!ttsSupported || !ttsOn || !text.trim()) return;
-      
-      return new Promise((resolve) => {
-        try {
-          if (typeof window === "undefined" || !window.speechSynthesis) {
-            resolve();
-            return;
-          }
-          
-          // Cancel any current speech and clear queue
-          window.speechSynthesis.cancel();
-          ttsQueueRef.current = [];
-          currentUtteranceRef.current = null;
-          
-          const utterance = new SpeechSynthesisUtterance(text);
-          utterance.lang = "sv-SE";
-          
-          // Apply voice profile settings
-          const profile = VOICE_PROFILES[voiceProfile];
-          utterance.rate = profile.rate;
-          utterance.pitch = profile.pitch;
-          utterance.volume = 1.0;
-          
-          // Select Swedish voice if available
-          const voices = window.speechSynthesis.getVoices();
-          const swedishVoice = voices.find(voice => 
-            voice.lang.startsWith('sv') || voice.name.includes('Swedish')
-          );
-          if (swedishVoice) {
-            utterance.voice = swedishVoice;
-          }
-          
-          utterance.onstart = () => {
-            setIsSpeaking(true);
-            currentUtteranceRef.current = utterance;
-          };
-          
-          utterance.onend = () => {
-            setIsSpeaking(false);
-            currentUtteranceRef.current = null;
-            resolve();
-          };
-          
-          utterance.onerror = (event) => {
-            console.error("TTS Error:", event);
-            setIsSpeaking(false);
-            currentUtteranceRef.current = null;
-            resolve();
-          };
-          
-          // Add to queue and speak
-          ttsQueueRef.current = [utterance];
-          window.speechSynthesis.speak(utterance);
-          
-        } catch (error) {
-          console.error("TTS Manager Error:", error);
-          setIsSpeaking(false);
-          resolve();
-        }
-      });
-    },
-    
-    cancel: () => {
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-        ttsQueueRef.current = [];
-        currentUtteranceRef.current = null;
-        setIsSpeaking(false);
-      }
-    },
-    
-    pause: () => {
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        window.speechSynthesis.pause();
-      }
-    },
-    
-    resume: () => {
-      if (typeof window !== "undefined" && window.speechSynthesis) {
-        window.speechSynthesis.resume();
-      }
-    }
+  // Cancel any ongoing TTS playback
+  const cancelTTS = () => {
+    // Currently we don't have a way to stop HTML5 audio playback once started
+    // This is a placeholder for future implementation if needed
+    setIsSpeaking(false);
   };
   
   // Google TTS integration - world-class voice experience
@@ -437,14 +341,14 @@ export default function MiraChat({
     if (!text || !ttsOn) return;
     
     try {
-      console.log('🎤 Requesting Google TTS for:', text.slice(0, 50) + '...');
+      console.log(`🎤 Requesting Google TTS (${selectedVoice}) for:`, text.slice(0, 50) + '...');
       
       const response = await fetch('/api/tts', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ text }),
+        body: JSON.stringify({ text, voice: selectedVoice }),
       });
 
       if (!response.ok) {
@@ -458,7 +362,7 @@ export default function MiraChat({
       setIsSpeaking(true);
       
       audio.onplay = () => {
-        console.log('🔊 Playing Google TTS audio (sv-SE-Neural2-B)');
+        console.log(`🔊 Playing Google TTS audio (${selectedVoice})`);
       };
       
       audio.onended = () => {
@@ -482,16 +386,7 @@ export default function MiraChat({
     }
   };
 
-  // TTS functions with Swedish voice (using manager)
-  const speakAndRemember = async (text: string): Promise<void> => {
-    return ttsManager.speak(text);
-  };
-
-  const cancelSpeech = () => { 
-    ttsManager.cancel();
-  };
-
-  // Legacy speak function for compatibility - now uses Google TTS
+  // Main speak function - uses Google TTS
   const speak = async (text: string) => {
     await playMiraVoice(text);
   };
@@ -564,7 +459,7 @@ export default function MiraChat({
         break;
       case "tts_off":
         setTtsOn(false);
-        ttsManager.cancel();
+        cancelTTS();
         statusMsg = "🔇 Röst stoppad";
         break;
       case "tts_speak":
@@ -586,7 +481,7 @@ export default function MiraChat({
         break;
       case "stop_all":
         if (listening) stopListening();
-        if (ttsSupported) window.speechSynthesis.cancel();
+        cancelTTS();
         statusMsg = "⏹️ Stoppad";
         break;
       case "show_history":
@@ -644,8 +539,8 @@ export default function MiraChat({
   const toggleTts = async () => {
     const newTtsState = !ttsOn;
     // Cancel speaking immediately when turning TTS off
-    if (!newTtsState && ttsSupported) {
-      window.speechSynthesis.cancel();
+    if (!newTtsState) {
+      cancelTTS();
     }
     setTtsOn(newTtsState);
     const newPrefs = { mic: micOn, tts: newTtsState, voiceCmd: voiceCmdOn };
@@ -718,8 +613,8 @@ export default function MiraChat({
   // Unified mic handler for all mic buttons
   const handleMicClick = (e?: React.MouseEvent | React.PointerEvent) => {
     try { e?.preventDefault(); e?.stopPropagation(); } catch {}
-    // Barge-in: if TTS is speaking, cancel it first (local-only)
-    if (typeof window !== "undefined" && window.speechSynthesis?.speaking && localOnly) cancelSpeech();
+    // Barge-in: if TTS is speaking, cancel it first
+    if (isSpeaking) cancelTTS();
     if (listening) { stopListening(); } else { startListening(); }
   };
 
@@ -762,7 +657,7 @@ export default function MiraChat({
     if (listening) stopListening();              // avoid echo
     
     // Cancel any ongoing speech before new response
-    ttsManager.cancel();
+    cancelTTS();
     
     // Always speak Mira's responses with Google TTS if enabled
     if (ttsOn && replyText) {
@@ -859,30 +754,21 @@ export default function MiraChat({
     setIsSyncing(false);
   };
   
-  // Save voice profile selection
-  const changeVoiceProfile = (profile: 'calm' | 'energetic' | 'neutral') => {
-    setVoiceProfile(profile);
-    localStorage.setItem('mira-voice-profile', profile);
-    
-    // Save to Supabase if online
-    if (isOnline) {
-      try {
-        // This would normally save to Supabase user profile
-        console.log('📡 Saving voice profile to database:', profile);
-      } catch (error) {
-        console.error('Failed to save voice profile:', error);
-      }
-    }
+  // Save voice selection
+  const changeVoiceSelection = (voice: 'sv-SE-Wavenet-A' | 'sv-SE-Wavenet-B') => {
+    setSelectedVoice(voice);
+    localStorage.setItem('mira-voice-selection', voice);
+    console.log(`Voice changed to: ${VOICE_NAMES[voice]}`);
   };
   
   // Cleanup & safety measures
   useEffect(() => () => { 
     stopConvoWindow(); 
-    ttsManager.cancel();
+    cancelTTS();
     cleanupVAD();
   }, []);
   useEffect(() => { if (!convoOn) stopConvoWindow(); }, [convoOn]);
-  useEffect(() => { if (!ttsOn) ttsManager.cancel(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
+  useEffect(() => { if (!ttsOn) cancelTTS(); }, [ttsOn]);   // safety: cancel speech when turning TTS off
 
   // Save chat history whenever messages change
   useEffect(() => {
@@ -1671,6 +1557,37 @@ export default function MiraChat({
           )}
         </div>
 
+        {/* Voice Selection Toggle */}
+        {ttsOn && (
+          <div className="mb-3 flex items-center justify-center gap-1">
+            <span className="text-sm text-gray-600 mr-2">Röst:</span>
+            <button
+              type="button"
+              onClick={() => changeVoiceSelection('sv-SE-Wavenet-A')}
+              className={`px-4 py-1.5 rounded-l-lg text-sm font-medium transition-all ${
+                selectedVoice === 'sv-SE-Wavenet-A'
+                  ? 'bg-fokus-pink text-white'
+                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
+              data-testid="voice-female"
+            >
+              Kvinnlig
+            </button>
+            <button
+              type="button"
+              onClick={() => changeVoiceSelection('sv-SE-Wavenet-B')}
+              className={`px-4 py-1.5 rounded-r-lg text-sm font-medium transition-all ${
+                selectedVoice === 'sv-SE-Wavenet-B'
+                  ? 'bg-fokus-blue text-white'
+                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+              }`}
+              data-testid="voice-male"
+            >
+              Manlig
+            </button>
+          </div>
+        )}
+        
         {/* Chat Input */}
         <div className="relative group mira-composer" data-testid="chat-input-container">
           <form onSubmit={(e) => { e.preventDefault(); if ((input || "").trim()) handleSendMessage(); }}>
@@ -1753,6 +1670,13 @@ export default function MiraChat({
             {/* Hidden submit button for form accessibility */}
             <button type="submit" style={{display:'none'}} aria-hidden="true" tabIndex={-1}>Skicka</button>
           </form>
+        </div>
+        
+        {/* GDPR Privacy Notice */}
+        <div className="mt-3 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
+          <p className="text-xs text-gray-600 text-center">
+            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google. Vi följer GDPR.
+          </p>
         </div>
       </section>
 

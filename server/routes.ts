@@ -373,7 +373,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Text-to-Speech API endpoint
   app.post("/api/tts", async (req, res) => {
     try {
-      const { text } = req.body;
+      const { text, voice } = req.body;
       
       if (!text || typeof text !== 'string') {
         return res.status(400).json({ error: "Text is required" });
@@ -385,18 +385,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "TTS service not configured" });
       }
 
-      console.log(`TTS request for text (${text.length} chars): ${text.slice(0, 50)}...`);
+      // Determine which voice to use
+      let voiceName = "sv-SE-Wavenet-A"; // Default female voice
+      if (voice === "sv-SE-Wavenet-B") {
+        voiceName = "sv-SE-Wavenet-B"; // Male voice
+      } else if (voice === "sv-SE-Wavenet-A") {
+        voiceName = "sv-SE-Wavenet-A"; // Female voice
+      }
+      
+      console.log(`TTS request with voice ${voiceName} for text (${text.length} chars): ${text.slice(0, 50)}...`);
 
-      // Construct the request for Google Cloud TTS with fixed voice settings
+      // Construct the request for Google Cloud TTS with voice settings
       const request = {
         input: { text },
         voice: { 
           languageCode: "sv-SE", 
-          name: "sv-SE-Wavenet-B" // Fixed Swedish Wavenet voice (male)
+          name: voiceName // Selected Swedish Neural2 voice
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 0.85, // Fixed calm speaking rate
+          speakingRate: 0.85, // Fixed calm speaking rate for ADHD
           pitch: 0.0 // Fixed neutral pitch
         },
       };
