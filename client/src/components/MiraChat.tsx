@@ -41,7 +41,8 @@ export default function MiraChat({
   
   const recRef = useRef<any>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const transcriptRef = useRef<string>("");
 
   // Feature detection
   const sttSupported = typeof window !== "undefined" && 
@@ -102,6 +103,11 @@ export default function MiraChat({
 
     loadInitialData();
   }, []);
+
+  // Update transcript ref
+  useEffect(() => {
+    transcriptRef.current = transcript;
+  }, [transcript]);
 
   // Google TTS integration
   const playMiraVoice = async (text: string): Promise<void> => {
@@ -199,75 +205,105 @@ export default function MiraChat({
     savePreference('ttsEnabled', enabled);
   };
 
-  // Simplified listening with auto-send
+  // Send the transcribed message
+  const sendTranscript = () => {
+    const text = transcriptRef.current.trim();
+    if (!text) return;
+    
+    // Add message to chat
+    const userMessage: Msg = {
+      role: "user",
+      content: text
+    };
+    setMessages(prev => [...prev, userMessage]);
+    setInput(text);
+    
+    // Clear transcript
+    setTranscript("");
+    transcriptRef.current = "";
+    
+    // Send message
+    setTimeout(() => {
+      handleSendMessage(text);
+    }, 100);
+  };
+
+  // Start listening with silence detection
   const startListening = () => {
     if (!sttSupported || listening) return;
     
     try {
       const recognition = new SRCtor();
       recognition.lang = 'sv-SE';
-      recognition.continuous = false; // Will stop automatically after silence
+      recognition.continuous = true; // Keep listening
       recognition.interimResults = true;
       
-      let finalTranscript = '';
-      let lastActivityTime = Date.now();
+      let lastSpeechTime = Date.now();
       
       recognition.onstart = () => {
         setListening(true);
         setButtonState('listening');
         setButtonText('Lyssnar...');
         setTranscript("");
+        transcriptRef.current = "";
       };
       
       recognition.onresult = (event: any) => {
-        let interim = '';
+        let fullTranscript = '';
         
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const transcript = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += transcript + ' ';
-          } else {
-            interim = transcript;
-          }
+        for (let i = 0; i < event.results.length; i++) {
+          fullTranscript += event.results[i][0].transcript;
         }
         
-        setTranscript(finalTranscript + interim);
-        lastActivityTime = Date.now();
+        setTranscript(fullTranscript);
+        lastSpeechTime = Date.now();
         
-        // Clear existing timeout
-        if (timeoutRef.current) {
-          clearTimeout(timeoutRef.current);
+        // Clear existing silence timer
+        if (silenceTimerRef.current) {
+          clearTimeout(silenceTimerRef.current);
+          silenceTimerRef.current = null;
         }
         
-        // Set new timeout for auto-send
-        timeoutRef.current = setTimeout(() => {
-          const text = (finalTranscript + interim).trim();
-          if (text) {
-            recognition.stop();
+        // Start new silence timer
+        silenceTimerRef.current = setTimeout(() => {
+          // Check if we have text
+          if (transcriptRef.current.trim()) {
+            // Stop recognition and send
+            if (recRef.current) {
+              recRef.current.stop();
+            }
+            sendTranscript();
+            stopListening();
           }
         }, silenceTimeout);
       };
       
-      recognition.onend = () => {
-        const text = transcript.trim();
-        if (text) {
-          // Send the message
-          const userMessage: Msg = {
-            role: "user",
-            content: text
-          };
-          setMessages(prev => [...prev, userMessage]);
-          setInput(text);
-          handleSendMessage(text);
+      recognition.onspeechend = () => {
+        // Speech has ended, wait for silence timeout
+        if (!silenceTimerRef.current && transcriptRef.current.trim()) {
+          silenceTimerRef.current = setTimeout(() => {
+            if (recRef.current) {
+              recRef.current.stop();
+            }
+            sendTranscript();
+            stopListening();
+          }, silenceTimeout);
         }
-        stopListening();
       };
       
       recognition.onerror = (event: any) => {
         console.error('Speech recognition error:', event.error);
-        if (event.error !== 'no-speech') {
+        if (event.error !== 'no-speech' && event.error !== 'aborted') {
           setRecognitionError('Fel med mikrofonen');
           setTimeout(() => setRecognitionError(""), 3000);
+        }
+        stopListening();
+      };
+      
+      recognition.onend = () => {
+        // Recognition ended
+        if (transcriptRef.current.trim() && listening) {
+          sendTranscript();
         }
         stopListening();
       };
@@ -284,11 +320,13 @@ export default function MiraChat({
   
   // Stop listening
   const stopListening = () => {
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = null;
+    // Clear timer
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
     }
     
+    // Stop recognition
     if (recRef.current) {
       try {
         recRef.current.stop();
@@ -301,7 +339,6 @@ export default function MiraChat({
     setListening(false);
     setButtonState('idle');
     setButtonText('Tryck och prata');
-    setTranscript("");
   };
 
   // Main voice button handler
@@ -315,6 +352,13 @@ export default function MiraChat({
     if (buttonState === 'speaking') {
       stopTTS();
     } else if (buttonState === 'listening') {
+      // If listening and we have text, send it
+      if (transcript.trim()) {
+        if (recRef.current) {
+          recRef.current.stop();
+        }
+        sendTranscript();
+      }
       stopListening();
     } else {
       startListening();
@@ -332,7 +376,7 @@ export default function MiraChat({
     
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [buttonState, showOnboarding]);
+  }, [buttonState, showOnboarding, transcript]);
 
   // Send message mutation
   const sendMessage = useMutation({
@@ -472,8 +516,14 @@ export default function MiraChat({
 
         {/* Live transcript */}
         {listening && transcript && (
-          <div className="mb-3 text-center text-sm text-gray-500 italic">
-            "{transcript}"
+          <div className="mb-3 p-3 bg-gray-50 rounded-lg">
+            <div className="text-sm text-gray-600">Du säger:</div>
+            <div className="text-sm text-gray-800 mt-1">"{transcript}"</div>
+            {silenceTimeout && (
+              <div className="text-xs text-gray-500 mt-2">
+                Skickas automatiskt efter {silenceTimeout/1000}s tystnad
+              </div>
+            )}
           </div>
         )}
 
@@ -596,6 +646,25 @@ export default function MiraChat({
             </div>
           )}
         </div>
+        
+        {/* Manual send button when listening */}
+        {listening && transcript && (
+          <div className="mb-3 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                if (recRef.current) {
+                  recRef.current.stop();
+                }
+                sendTranscript();
+                stopListening();
+              }}
+              className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all"
+            >
+              ✅ Skicka nu
+            </button>
+          </div>
+        )}
         
         {/* GDPR Privacy Notice */}
         <div className="mt-3 px-3 py-2">
