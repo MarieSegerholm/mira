@@ -59,7 +59,39 @@ Din roll:
 - Du ger inga medicinska diagnoser eller behandlingar.
 - Om du upptäcker tecken på suicid eller självskada måste du ALLTID svara med en tydlig kristext på svenska:
   "Om du är i fara – ring 112 nu. Du kan också kontakta Mind Självmordslinjen 90101 eller chatta på mind.se. 
-   Du är inte ensam och det finns hjälp att få. Vänd dig också gärna till en närstående eller vården."`;
+   Du är inte ensam och det finns hjälp att få. Vänd dig också gärna till en närstående eller vården."
+
+VIKTIGT för talsyntes:
+- Använd ALDRIG specialtecken, emojis, asterisker, bindestreck eller andra symboler
+- Skriv inte listor med punkter eller siffror
+- Använd vanliga ord istället för förkortningar
+- Skriv ut siffror som ord
+- Undvik parenteser och citattecken
+- Skriv naturligt flytande meningar som låter bra när de läses högt`;
+
+// Clean text for TTS - removes characters that sound bad when spoken
+function cleanTextForTTS(text: string): string {
+  return text
+    .replace(/[*#_~`]/g, '') // Remove markdown formatting
+    .replace(/[-–—]/g, ' ') // Replace dashes with spaces
+    .replace(/[()[\]{}]/g, '') // Remove brackets and parentheses  
+    .replace(/["'«»""'']/g, '') // Remove quotes
+    .replace(/\.\.\./g, '.') // Replace ellipsis with period
+    .replace(/[:;]/g, ',') // Replace colons and semicolons with commas
+    .replace(/[!?]+/g, match => match[0]) // Keep only single punctuation
+    .replace(/\n+/g, '. ') // Replace line breaks with periods
+    .replace(/\s+/g, ' ') // Normalize whitespace
+    .replace(/(\d+)/g, (match) => { // Convert numbers to words (basic)
+      const num = parseInt(match);
+      if (num === 1) return 'ett';
+      if (num === 2) return 'två';  
+      if (num === 3) return 'tre';
+      if (num === 4) return 'fyra';
+      if (num === 5) return 'fem';
+      return match; // Keep larger numbers as is
+    })
+    .trim();
+}
 
 function detectCrisis(text: string): boolean {
   return /(skjuta mig|ta mitt liv|suicid|orka.*inte|vill dö|självmord|skada.*mig|döda.*mig|ta.*livet|hopplös|meningslös|vill.*inte.*leva)/i.test(text);
@@ -395,11 +427,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         voiceName = "sv-SE-Chirp3-HD-Gacrux"; // Female: Premium HD voice, perfect for coaching
       }
       
-      console.log(`TTS request with voice ${voiceName} for text (${text.length} chars): ${text.slice(0, 50)}...`);
+      // Clean text for better TTS output
+      const cleanedText = cleanTextForTTS(text);
+      
+      console.log(`TTS request with voice ${voiceName} for text (${cleanedText.length} chars): ${cleanedText.slice(0, 50)}...`);
 
       // Construct the request for Google Cloud TTS with voice settings
       const request = {
-        input: { text },
+        input: { text: cleanedText },
         voice: { 
           languageCode: "sv-SE", 
           name: voiceName // Selected Swedish Chirp3-HD voice for ultimate natural coaching
