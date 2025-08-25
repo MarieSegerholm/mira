@@ -385,14 +385,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "TTS service not configured" });
       }
 
-      // Determine which voice to use - WaveNet voices for natural human-like quality
-      let voiceName = "sv-SE-Wavenet-E"; // Default: Soft, friendly female voice perfect for ADHD coaching
+      // Determine which voice to use - Chirp3-HD voices for ultimate natural quality
+      let voiceName = "sv-SE-Chirp3-HD-Gacrux"; // Default: Premium female HD voice for ADHD coaching
       
-      // Handle voice selection with WaveNet upgrade
-      if (voice === "sv-SE-Neural2-B" || voice === "sv-SE-Standard-B" || voice === "sv-SE-Wavenet-B") {
-        voiceName = "sv-SE-Wavenet-B"; // Male: Calm, trustworthy, natural flow
-      } else if (voice === "sv-SE-Neural2-C" || voice === "sv-SE-Standard-A" || voice === "sv-SE-Wavenet-A" || voice === "sv-SE-Wavenet-E") {
-        voiceName = "sv-SE-Wavenet-E"; // Female: Soft, empathetic, ADHD-friendly
+      // Handle voice selection with Chirp3-HD upgrade
+      if (voice === "sv-SE-Neural2-B" || voice === "sv-SE-Standard-B" || voice === "sv-SE-Wavenet-B" || voice === "sv-SE-Chirp3-HD-Umbriel") {
+        voiceName = "sv-SE-Chirp3-HD-Umbriel"; // Male: Premium HD voice with natural flow
+      } else if (voice === "sv-SE-Neural2-C" || voice === "sv-SE-Standard-A" || voice === "sv-SE-Wavenet-A" || voice === "sv-SE-Wavenet-E" || voice === "sv-SE-Chirp3-HD-Gacrux") {
+        voiceName = "sv-SE-Chirp3-HD-Gacrux"; // Female: Premium HD voice, perfect for coaching
       }
       
       console.log(`TTS request with voice ${voiceName} for text (${text.length} chars): ${text.slice(0, 50)}...`);
@@ -402,13 +402,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         input: { text },
         voice: { 
           languageCode: "sv-SE", 
-          name: voiceName // Selected Swedish WaveNet voice for natural coaching
+          name: voiceName // Selected Swedish Chirp3-HD voice for ultimate natural coaching
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 1.0, // Natural flow - WaveNet works best at normal speed
-          pitch: 0.2, // Slight warmth without distortion
-          volumeGainDb: 0.0 // Neutral volume for clean audio
+          speakingRate: 1.05, // Slightly energetic for HD clarity
+          pitch: 0.0, // Natural pitch - HD voices have built-in warmth
+          volumeGainDb: 0.0 // Neutral volume for HD quality
         },
       };
 
