@@ -27,7 +27,13 @@ export default function MiraChat({
   
   // ADHD-friendly voice button state
   const [buttonState, setButtonState] = useState<'idle' | 'listening' | 'speaking'>('idle');
-  const [buttonText, setButtonText] = useState('Tryck och prata');
+  const [buttonText, setButtonText] = useState('Tryck för att prata');
+  
+  // New voice modes according to specification
+  const [quietMode, setQuietMode] = useState(true); // Tyst läge (default)
+  const [handsfreeMode, setHandsfreeMode] = useState(false); // One-tap handsfree
+  const [fewerReminders, setFewerReminders] = useState(false); // Mindre påminnelser
+  const [autoInactivityTimer, setAutoInactivityTimer] = useState<NodeJS.Timeout | null>(null);
   
   // Settings state
   const [showSettings, setShowSettings] = useState(false);
@@ -273,7 +279,7 @@ export default function MiraChat({
     }
   }, [initialGreeting, ttsEnabled]);
 
-  // Google TTS integration
+  // Google TTS integration with barge-in support
   const playMiraVoice = async (text: string): Promise<void> => {
     if (!text || !ttsEnabled) return;
     
@@ -282,7 +288,7 @@ export default function MiraChat({
     
     try {
       setButtonState('speaking');
-      setButtonText('Mira talar');
+      setButtonText(handsfreeMode ? 'Mira talar (tryck för att prata)' : 'Mira talar');
       
       const response = await fetch('/api/tts', {
         method: 'POST',
@@ -307,7 +313,7 @@ export default function MiraChat({
       audio.onended = () => {
         setIsSpeaking(false);
         setButtonState('idle');
-        setButtonText('Tryck och prata');
+        setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
       };
@@ -315,7 +321,7 @@ export default function MiraChat({
       audio.onerror = () => {
         setIsSpeaking(false);
         setButtonState('idle');
-        setButtonText('Tryck och prata');
+        setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
       };
@@ -326,7 +332,7 @@ export default function MiraChat({
       console.error('TTS error:', error);
       setIsSpeaking(false);
       setButtonState('idle');
-      setButtonText('Tryck och prata');
+      setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
       currentAudioRef.current = null;
     }
   };
@@ -386,9 +392,9 @@ export default function MiraChat({
     setTranscript("");
     transcriptRef.current = "";
     
-    // Send message
+    // Send message with voice flag
     setTimeout(() => {
-      handleSendMessage(text);
+      handleSendMessage(text, true);
     }, 100);
   };
 
@@ -544,7 +550,38 @@ export default function MiraChat({
 
   // Send message mutation
   const sendMessage = useMutation({
-    mutationFn: async (content: string) => {
+    mutationFn: async ({ content, isVoice = false }: { content: string; isVoice?: boolean }) => {
+      // Check for voice commands in Swedish
+      const lowerMessage = content.toLowerCase().trim();
+      if (isVoice) {
+        // Voice commands according to specification
+        if (lowerMessage.includes('prata') || lowerMessage === 'prata') {
+          setHandsfreeMode(true);
+          setQuietMode(false);
+          startListening();
+          return { response: "Handsfree-läge aktiverat. Du kan prata nu." };
+        }
+        if (lowerMessage.includes('stoppa') || lowerMessage.includes('tyst') || lowerMessage === 'stoppa') {
+          setHandsfreeMode(false);
+          stopListening();
+          return { response: "Handsfree-läge stoppat." };
+        }
+        if (lowerMessage.includes('textläge') || lowerMessage.includes('text läge')) {
+          setQuietMode(true);
+          setHandsfreeMode(false);
+          stopListening();
+          return { response: "Växlat till tyst textchatt." };
+        }
+        if (lowerMessage.includes('läs upp')) {
+          setTtsEnabled(true);
+          return { response: "Uppläsning aktiverad." };
+        }
+        if (lowerMessage.includes('läs inte upp')) {
+          setTtsEnabled(false);
+          return { response: "Uppläsning avstängd." };
+        }
+      }
+      
       // Check entitlement
       const canSend = await checkEntitlement();
       if (!canSend) {
@@ -562,6 +599,9 @@ export default function MiraChat({
         },
         body: JSON.stringify({ 
           message: content,
+          isVoice,
+          quietMode, // Send quiet mode for shorter responses
+          fewerReminders,
           microQuestion: pendingMicroQuestion,
           hormonePhase: getHormonePhase()
         })
@@ -593,8 +633,10 @@ export default function MiraChat({
       };
       setMessages(prev => [...prev, assistantMessage]);
       
-      // Auto-play response
-      await playMiraVoice(responseText);
+      // Auto-play response in handsfree mode or when TTS is enabled
+      if (handsfreeMode || (!quietMode && ttsEnabled)) {
+        await playMiraVoice(responseText);
+      }
       
       // Save chat history
       const allMessages = [...messages, assistantMessage];
@@ -615,6 +657,15 @@ export default function MiraChat({
         setDailyChats(stats.dailyChats);
         await saveUserStats(stats);
       }
+      
+      // Auto-return to listening in handsfree mode after response
+      if (handsfreeMode && !listening) {
+        setTimeout(() => {
+          if (handsfreeMode && buttonState !== 'speaking') {
+            startListening();
+          }
+        }, 1000); // Small delay to let TTS start
+      }
     },
     onError: (error) => {
       console.error("Chat error:", error);
@@ -627,7 +678,7 @@ export default function MiraChat({
   });
 
   // Handle sending message
-  const handleSendMessage = (text?: string) => {
+  const handleSendMessage = (text?: string, isVoice = false) => {
     const trimmedInput = text || input.trim();
     if (!trimmedInput || sendMessage.isPending) return;
     
@@ -635,12 +686,12 @@ export default function MiraChat({
     userLearning.trackSignal({
       type: 'click',
       value: trimmedInput,
-      context: 'message_send',
+      context: isVoice ? 'voice_message_send' : 'message_send',
       timestamp: new Date().toISOString()
     });
     
     setInput("");
-    sendMessage.mutate(trimmedInput);
+    sendMessage.mutate({ content: trimmedInput, isVoice });
   };
 
   // Auto-scroll to bottom
@@ -716,6 +767,58 @@ export default function MiraChat({
                 Skickas automatiskt efter {silenceTimeout/1000}s tystnad
               </div>
             )}
+          </div>
+        )}
+
+        {/* Mode Chips - Above text field according to specification */}
+        <div className="mb-3 flex flex-wrap gap-2 justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              setQuietMode(!quietMode);
+              if (!quietMode) {
+                setHandsfreeMode(false);
+              }
+            }}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+              quietMode
+                ? 'bg-purple-100 text-purple-800 border border-purple-300'
+                : 'bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50'
+            }`}
+            data-testid="quiet-mode-chip"
+          >
+            {quietMode ? 'Tyst läge' : 'Tal aktivt'}
+          </button>
+          
+          <button
+            type="button"
+            onClick={() => setFewerReminders(!fewerReminders)}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
+              fewerReminders
+                ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                : 'bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50'
+            }`}
+            data-testid="fewer-reminders-chip"
+          >
+            {fewerReminders ? 'Mindre påminnelser' : 'Normala påminnelser'}
+          </button>
+          
+          <button
+            type="button"
+            onClick={() => setShowSettings(!showSettings)}
+            className="px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all"
+            data-testid="menu-chip"
+          >
+            •••
+          </button>
+        </div>
+
+        {/* Quiet Mode Status */}
+        {quietMode && (
+          <div className="mb-3 text-center">
+            <div className="text-xs text-gray-500">
+              Tyst läge på. Kortare, lugnare svar.
+            </div>
           </div>
         )}
 
@@ -812,23 +915,39 @@ export default function MiraChat({
           </div>
         )}
         
-        {/* Main Voice Button */}
+        {/* Enhanced Voice Button with Ring Visual Feedback */}
         <div className="mb-3 text-center relative">
-          <button
-            type="button"
-            onClick={handleVoiceButtonClick}
-            className={`px-6 py-3 rounded-full text-lg font-medium transition-all ${
-              buttonState === 'listening' 
-                ? 'bg-red-500 text-white animate-pulse' 
-                : buttonState === 'speaking'
-                ? 'bg-green-500 text-white'
-                : 'bg-blue-500 text-white hover:bg-blue-600'
-            }`}
-            data-testid="voice-button"
-            aria-label={buttonState === 'listening' ? 'Stoppa mikrofon' : buttonState === 'speaking' ? 'Stoppa uppspelning' : 'Starta mikrofon'}
-          >
-            {buttonState === 'listening' ? '🔴' : buttonState === 'speaking' ? '🔊' : '🎤'} {buttonText}
-          </button>
+          <div className={`relative inline-block ${
+            buttonState === 'listening' ? 'animate-pulse' : ''
+          }`}>
+            {/* Glowing Ring for "ringen lyser" visual feedback */}
+            {buttonState === 'listening' && (
+              <div className="absolute inset-0 rounded-full bg-cyan-400 opacity-50 animate-ping"></div>
+            )}
+            <button
+              type="button"
+              onClick={handleVoiceButtonClick}
+              className={`relative px-8 py-4 rounded-full text-lg font-medium transition-all border-4 ${
+                buttonState === 'listening' 
+                  ? 'bg-gray-800 text-white border-cyan-400 shadow-lg shadow-cyan-400/50' 
+                  : buttonState === 'speaking'
+                  ? 'bg-green-500 text-white border-green-300'
+                  : 'bg-purple-600 text-white hover:bg-purple-700 border-purple-400'
+              }`}
+              data-testid="voice-button"
+              aria-label={buttonState === 'listening' ? 'Stoppa mikrofon' : buttonState === 'speaking' ? 'Stoppa uppspelning' : 'Starta mikrofon'}
+            >
+              <div className="flex items-center gap-2">
+                {/* Enhanced mic icon with ring visualization */}
+                <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                  buttonState === 'listening' ? 'bg-cyan-400 text-gray-800' : ''
+                }`}>
+                  {buttonState === 'listening' ? '🎤' : buttonState === 'speaking' ? '🔊' : '🎤'}
+                </div>
+                <span>{buttonText}</span>
+              </div>
+            </button>
+          </div>
           
           {/* First-time onboarding tooltip */}
           {showOnboarding && buttonState === 'idle' && (
@@ -857,6 +976,13 @@ export default function MiraChat({
             </button>
           </div>
         )}
+        
+        {/* Security Notice - According to specification */}
+        <div className="mt-2 mb-3 text-center">
+          <p className="text-xs text-gray-500">
+            Lyssnar bara när ringen lyser. Ljud sparas inte.
+          </p>
+        </div>
         
         {/* GDPR Privacy Notice */}
         <div className="mt-3 px-3 py-2">
