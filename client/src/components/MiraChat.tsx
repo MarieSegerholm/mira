@@ -27,7 +27,7 @@ export default function MiraChat({
   
   // Settings state
   const [showSettings, setShowSettings] = useState(false);
-  const [preferredVoice, setPreferredVoice] = useState<'sv-SE-Neural2-C' | 'sv-SE-Neural2-B'>('sv-SE-Neural2-C');
+  const [preferredVoice, setPreferredVoice] = useState<'sv-SE-Standard-A' | 'sv-SE-Standard-B'>('sv-SE-Standard-A');
   const [silenceTimeout, setSilenceTimeout] = useState(2000); // milliseconds
   const [volume, setVolume] = useState(0.7);
   const [ttsEnabled, setTtsEnabled] = useState(true);
@@ -54,8 +54,8 @@ export default function MiraChat({
     const loadInitialData = async () => {
       try {
         // Load all preferences from localStorage
-        const savedPreferredVoice = localStorage.getItem('preferredVoice') as 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B';
-        if (savedPreferredVoice === 'sv-SE-Neural2-B' || savedPreferredVoice === 'sv-SE-Neural2-C') {
+        const savedPreferredVoice = localStorage.getItem('preferredVoice') as 'sv-SE-Standard-A' | 'sv-SE-Standard-B';
+        if (savedPreferredVoice === 'sv-SE-Standard-B' || savedPreferredVoice === 'sv-SE-Standard-A') {
           setPreferredVoice(savedPreferredVoice);
         }
         
@@ -185,7 +185,7 @@ export default function MiraChat({
     localStorage.setItem(key, value.toString());
   };
   
-  const changePreferredVoice = (voice: 'sv-SE-Neural2-C' | 'sv-SE-Neural2-B') => {
+  const changePreferredVoice = (voice: 'sv-SE-Standard-A' | 'sv-SE-Standard-B') => {
     setPreferredVoice(voice);
     savePreference('preferredVoice', voice);
   };
@@ -550,9 +550,9 @@ export default function MiraChat({
               <div className="space-y-2">
                 <button
                   type="button"
-                  onClick={() => changePreferredVoice('sv-SE-Neural2-C')}
+                  onClick={() => changePreferredVoice('sv-SE-Standard-A')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
-                    preferredVoice === 'sv-SE-Neural2-C'
+                    preferredVoice === 'sv-SE-Standard-A'
                       ? 'bg-blue-100 text-blue-800 border border-blue-300'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
@@ -561,9 +561,9 @@ export default function MiraChat({
                 </button>
                 <button
                   type="button"
-                  onClick={() => changePreferredVoice('sv-SE-Neural2-B')}
+                  onClick={() => changePreferredVoice('sv-SE-Standard-B')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
-                    preferredVoice === 'sv-SE-Neural2-B'
+                    preferredVoice === 'sv-SE-Standard-B'
                       ? 'bg-blue-100 text-blue-800 border border-blue-300'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
