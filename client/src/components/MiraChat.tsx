@@ -1539,33 +1539,33 @@ export default function MiraChat({
           )}
         </div>
 
-        {/* Voice Selection Toggle */}
+        {/* Discrete Voice Selection */}
         {ttsOn && (
-          <div className="mb-3 flex items-center justify-center gap-1">
-            <span className="text-sm text-gray-600 mr-2">Röst:</span>
+          <div className="mb-2 flex items-center justify-end">
+            <span className="text-xs text-gray-500 mr-2">Röst:</span>
             <button
               type="button"
               onClick={() => changeVoiceSelection('sv-SE-Wavenet-A')}
-              className={`px-4 py-1.5 rounded-l-lg text-sm font-medium transition-all ${
+              className={`px-2 py-1 rounded-l text-xs transition-all ${
                 selectedVoice === 'sv-SE-Wavenet-A'
-                  ? 'bg-fokus-pink text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  ? 'bg-gray-600 text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
               data-testid="voice-female"
             >
-              Kvinnlig
+              K
             </button>
             <button
               type="button"
               onClick={() => changeVoiceSelection('sv-SE-Wavenet-B')}
-              className={`px-4 py-1.5 rounded-r-lg text-sm font-medium transition-all ${
+              className={`px-2 py-1 rounded-r text-xs transition-all ${
                 selectedVoice === 'sv-SE-Wavenet-B'
-                  ? 'bg-fokus-blue text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  ? 'bg-gray-600 text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
               }`}
               data-testid="voice-male"
             >
-              Manlig
+              M
             </button>
           </div>
         )}
