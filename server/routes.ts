@@ -385,14 +385,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: "TTS service not configured" });
       }
 
-      // Determine which voice to use - using Standard voices for Google TTS
-      let voiceName = "sv-SE-Standard-A"; // Default female voice
+      // Determine which voice to use - WaveNet voices for natural human-like quality
+      let voiceName = "sv-SE-Wavenet-E"; // Default: Soft, friendly female voice perfect for ADHD coaching
       
-      // Handle both old and new voice names for backwards compatibility
-      if (voice === "sv-SE-Neural2-B" || voice === "sv-SE-Standard-B") {
-        voiceName = "sv-SE-Standard-B"; // Male voice
-      } else if (voice === "sv-SE-Neural2-C" || voice === "sv-SE-Standard-A") {
-        voiceName = "sv-SE-Standard-A"; // Female voice
+      // Handle voice selection with WaveNet upgrade
+      if (voice === "sv-SE-Neural2-B" || voice === "sv-SE-Standard-B" || voice === "sv-SE-Wavenet-B") {
+        voiceName = "sv-SE-Wavenet-B"; // Male: Calm, trustworthy, natural flow
+      } else if (voice === "sv-SE-Neural2-C" || voice === "sv-SE-Standard-A" || voice === "sv-SE-Wavenet-A" || voice === "sv-SE-Wavenet-E") {
+        voiceName = "sv-SE-Wavenet-E"; // Female: Soft, empathetic, ADHD-friendly
       }
       
       console.log(`TTS request with voice ${voiceName} for text (${text.length} chars): ${text.slice(0, 50)}...`);
@@ -402,13 +402,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         input: { text },
         voice: { 
           languageCode: "sv-SE", 
-          name: voiceName // Selected Swedish Neural2 voice
+          name: voiceName // Selected Swedish WaveNet voice for natural coaching
         },
         audioConfig: { 
           audioEncoding: "MP3" as const,
-          speakingRate: 1.12, // Slightly faster than normal - light positive energy
-          pitch: 0.5, // Subtle lift for warm coaching tone (+0.5 semitones)
-          volumeGainDb: 1.0 // Present and confident (+1dB from neutral)
+          speakingRate: 1.08, // Optimal for ADHD: clear but not rushed
+          pitch: 0.0, // Natural pitch - WaveNet already has warm tone
+          volumeGainDb: 0.5 // Gentle presence, not overwhelming
         },
       };
 
