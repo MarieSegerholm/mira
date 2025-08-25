@@ -1729,9 +1729,9 @@ export default function MiraChat({
         </div>
         
         {/* GDPR Privacy Notice */}
-        <div className="mt-3 px-3 py-2 bg-gray-50 rounded-lg border border-gray-200">
-          <p className="text-xs text-gray-600 text-center">
-            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google. Vi följer GDPR.
+        <div className="mt-3 px-3 py-2">
+          <p className="text-sm text-gray-500 text-center leading-relaxed">
+            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR. <span className="text-gray-600 underline cursor-pointer hover:text-gray-800">Integritetspolicy</span>
           </p>
         </div>
       </section>
