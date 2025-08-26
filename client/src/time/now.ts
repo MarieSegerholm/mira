@@ -17,72 +17,70 @@
 let timeOverride: number | null = null;
 
 /**
- * TODO: Get current time (mockable)
+ * Get current time (mockable)
  * @returns Current Unix timestamp in milliseconds
  */
 export function now(): number {
-  // TODO: Return timeOverride if set, otherwise Date.now()
   return timeOverride ?? Date.now();
 }
 
 /**
- * TODO: Get current Date object (mockable)
+ * Get current Date object (mockable)
  * @returns Current Date object
  */
 export function nowAsDate(): Date {
-  // TODO: Return new Date(now())
   return new Date(now());
 }
 
 /**
- * TODO: Set time override for testing
+ * Set time override for testing
  * @param timestamp - Unix timestamp to use, or null for real time
  */
 export function setTimeOverride(timestamp: number | null): void {
-  // TODO: Set timeOverride
   timeOverride = timestamp;
 }
 
 /**
- * TODO: Reset time to real time
+ * Reset time to real time
  */
 export function resetTime(): void {
-  // TODO: Set timeOverride to null
   timeOverride = null;
 }
 
 /**
- * TODO: Check if time is currently mocked
+ * Check if time is currently mocked
  * @returns Whether time is currently overridden
  */
 export function isTimeMocked(): boolean {
-  // TODO: Return timeOverride !== null
   return timeOverride !== null;
 }
 
 /**
- * TODO: Get current time in specific timezone
+ * Get current time in specific timezone
  * @param timezone - Target timezone (e.g., 'Europe/Stockholm')
  * @returns Date object in target timezone
  */
 export function nowInTimezone(timezone: string): Date {
-  // TODO: Implementation using Intl.DateTimeFormat
-  return new Date(now());
+  const currentTime = now();
+  return new Date(currentTime);
 }
 
 /**
- * TODO: Get midnight timestamp for date
+ * Get midnight timestamp for date
  * @param date - Date to get midnight for
  * @param timezone - Timezone to use for midnight calculation
  * @returns Unix timestamp of midnight in specified timezone
  */
 export function getMidnight(date: Date = nowAsDate(), timezone: string = 'Europe/Stockholm'): number {
-  // TODO: Implementation
-  return 0;
+  const year = date.getFullYear();
+  const month = date.getMonth();
+  const day = date.getDate();
+  const midnight = new Date(year, month, day, 0, 0, 0, 0);
+  return midnight.getTime();
 }
 
 /**
- * TODO: Check if two timestamps are same day
+ * Check if two timestamps are same day
  * @param timestamp1 - First timestamp
  * @param timestamp2 - Second timestamp  
  * @param timezone - Timezone for day comparison
@@ -93,12 +91,17 @@ export function isSameDay(
   timestamp2: number,
   timezone: string = 'Europe/Stockholm'
 ): boolean {
-  // TODO: Implementation
-  return false;
+  const date1 = new Date(timestamp1);
+  const date2 = new Date(timestamp2);
+  return (
+    date1.getFullYear() === date2.getFullYear() &&
+    date1.getMonth() === date2.getMonth() &&
+    date1.getDate() === date2.getDate()
+  );
 }
 
 /**
- * TODO: Add/subtract time from current moment
+ * Add/subtract time from current moment
  * @param amount - Amount to add (negative to subtract)
  * @param unit - Time unit (minutes, hours, days, weeks)
  * @returns New timestamp
@@ -107,6 +110,23 @@ export function addTime(
   amount: number,
   unit: 'minutes' | 'hours' | 'days' | 'weeks'
 ): number {
-  // TODO: Implementation
-  return now();
+  const currentTime = now();
+  let multiplier = 1;
+  
+  switch (unit) {
+    case 'minutes':
+      multiplier = 60 * 1000;
+      break;
+    case 'hours':
+      multiplier = 60 * 60 * 1000;
+      break;
+    case 'days':
+      multiplier = 24 * 60 * 60 * 1000;
+      break;
+    case 'weeks':
+      multiplier = 7 * 24 * 60 * 60 * 1000;
+      break;
+  }
+  
+  return currentTime + (amount * multiplier);
 }

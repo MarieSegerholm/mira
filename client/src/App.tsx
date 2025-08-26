@@ -37,6 +37,7 @@ import SmartPacklista from "@/pages/verktyg/packlista";
 import MikrostegTool from "@/pages/verktyg/mikrosteg";
 import RutinerTool from "@/pages/verktyg/rutiner";
 import { PlaceholderTool } from "@/pages/verktyg/placeholder";
+import { MetricsPanel } from "@/metrics/panel";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -166,6 +167,7 @@ function Router() {
         features={['Vanetracking', 'Smarta påminnelser', 'Visuella streaks', 'Progressmätning']}
         adhdBenefits={['Vanebyggande', 'Positiv förstärkning', 'Långsiktig hälsa', 'ADHD-anpassad nutrition']}
       />} />
+      <Route path="/dev/metrics" component={() => <MetricsPanel />} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
       <Route path="/cookie-policy" component={() => <CookiePolicy />} />
