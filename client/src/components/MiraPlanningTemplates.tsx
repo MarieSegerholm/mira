@@ -72,7 +72,7 @@ export default function MiraPlanningTemplates() {
         </h2>
         <p className="mira-text-muted text-lg max-w-2xl mx-auto">
           Enkla, utskrivbara verktyg som ger dig struktur, fokus och lugn – steg för steg. 
-          Klicka för att ladda ner och skriv ut som PDF.
+          Klicka för att öppna mallen och skriv ut direkt som PDF.
         </p>
       </div>
       
@@ -81,14 +81,15 @@ export default function MiraPlanningTemplates() {
           <a
             key={template.id}
             href={template.url}
-            download={template.filename}
+            target="_blank"
+            rel="noopener noreferrer"
             className="mira-planner-card"
             data-testid={`template-${template.id}`}
           >
             <div className="mira-planner-icon">{template.icon}</div>
             <h3 className="mira-planner-title">{template.name}</h3>
             <p className="mira-planner-description">{template.description}</p>
-            <div className="mira-planner-download">⬇ Klicka för att ladda ner</div>
+            <div className="mira-planner-download">📄 Öppna & skriv ut som PDF</div>
           </a>
         ))}
       </div>
@@ -99,10 +100,10 @@ export default function MiraPlanningTemplates() {
             💡 Så här använder du mallarna
           </h3>
           <div className="space-y-2 text-sm mira-text-muted">
-            <p>1. Klicka på en mall för att ladda ner HTML-filen</p>
-            <p>2. Öppna filen i din webbläsare</p>
-            <p>3. Tryck Ctrl+P (eller Cmd+P på Mac) för att skriva ut som PDF</p>
-            <p>4. Välj "Spara som PDF" för digital version eller skriv ut på papper</p>
+            <p>1. Klicka på en mall för att öppna den i ny flik</p>
+            <p>2. Tryck Ctrl+P (eller Cmd+P på Mac) för att skriva ut som PDF</p>
+            <p>3. Välj "Spara som PDF" för digital version eller skriv ut på papper</p>
+            <p>4. Mallarna är optimerade för A4-format och utskrift</p>
           </div>
         </div>
       </div>
