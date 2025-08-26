@@ -19,7 +19,21 @@ export function useAuth() {
           console.error('🔧 Demo mode: Error parsing stored user:', error);
         }
       } else {
-        console.log('🔧 Demo mode: No stored user found');
+        // Auto-create demo user if none exists
+        console.log('🔧 Demo mode: Creating auto demo user');
+        const autoDemoUser = {
+          id: `demo-user-${Date.now()}`,
+          email: 'demo@mira.se',
+          created_at: new Date().toISOString(),
+          app_metadata: {},
+          user_metadata: { name: 'Demo Användare' },
+          aud: 'authenticated',
+          role: 'authenticated'
+        } as User;
+        
+        localStorage.setItem('demo-user', JSON.stringify(autoDemoUser));
+        setUser(autoDemoUser);
+        console.log('🔧 Demo mode: Auto demo user created:', autoDemoUser.email);
       }
       setLoading(false);
       return;

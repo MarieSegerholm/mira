@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Temporarily enable demo mode until Supabase auth domains are configured
+// Force demo mode for easier testing and development
 const isDemoMode = true;
 
 // Auto-detect would be: !supabaseUrl || !supabaseAnonKey || 
