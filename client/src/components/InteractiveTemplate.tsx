@@ -100,9 +100,9 @@ export function InteractiveTemplate({
                   💬 Chatta med Mira
                 </Button>
               </Link>
-              <Link href="/interaktiva-verktyg">
+              <Link href="/">
                 <Button size="sm" className="bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white">
-                  🎯 Alla verktyg
+                  🏠 Mira Hem
                 </Button>
               </Link>
             </div>
