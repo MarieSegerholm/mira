@@ -71,9 +71,32 @@
                 box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             }
         }
+        
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #D946EF;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-size: 16px;
+        }
+        
+        .print-button:hover {
+            background: #6366F1;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
     </style>
 </head>
 <body>
+    <button class="print-button no-print" onclick="window.print()">🖨️ Skriv ut</button>
     <div class="container">
         <h1>📝 Daglig Planner för ADHD</h1>
         <p style="text-align: center;">FokusNu - Din personliga coach</p>
