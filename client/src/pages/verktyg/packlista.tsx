@@ -248,7 +248,7 @@ export default function SmartPacklista() {
           <div className="flex items-center gap-4">
             <span className="text-sm font-medium text-gray-700">Packlista:</span>
             <Select value={activeProfile.id} onValueChange={(id) => setActiveProfile(profiles.find(p => p.id === id) || null)}>
-              <SelectTrigger className="w-48">
+              <SelectTrigger className="w-48" data-testid="select-profile">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
