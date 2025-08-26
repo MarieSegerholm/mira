@@ -470,7 +470,7 @@ export default function ToolsPage() {
                 {/* Card 1: Veckoschema */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-lila-500 to-rosa-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center text-white text-lg">
                       📅
                     </div>
                     <h3 className="font-semibold text-gray-800">Veckoschema</h3>
@@ -481,7 +481,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/veckoschema.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-lila-500 to-rosa-500 hover:from-lila-600 hover:to-rosa-600 text-white"
+                    className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
                     data-tool="veckoschema"
                     data-action="open"
                   >
@@ -492,7 +492,7 @@ export default function ToolsPage() {
                 {/* Card 2: Daglig planner */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-blå-500 to-lila-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
                       📋
                     </div>
                     <h3 className="font-semibold text-gray-800">Daglig planner</h3>
@@ -503,7 +503,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/dagplanner.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white"
+                    className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
                     data-tool="dagplanner"
                     data-action="open"
                   >
@@ -514,7 +514,7 @@ export default function ToolsPage() {
                 {/* Card 3: Budget */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-gul-500 to-orange-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center text-white text-lg">
                       💰
                     </div>
                     <h3 className="font-semibold text-gray-800">Budget</h3>
@@ -525,7 +525,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/budget.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-gul-500 to-orange-500 hover:from-gul-600 hover:to-orange-600 text-white"
+                    className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white"
                     data-tool="budget"
                     data-action="open"
                   >
@@ -536,7 +536,7 @@ export default function ToolsPage() {
                 {/* Card 4: Matsedel + inköpslista */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blå-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center text-white text-lg">
                       🍽️
                     </div>
                     <h3 className="font-semibold text-gray-800">Matsedel + inköpslista</h3>
@@ -547,7 +547,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/matsedel-inkop.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-green-500 to-blå-500 hover:from-green-600 hover:to-blå-600 text-white"
+                    className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white"
                     data-tool="matsedel-inkop"
                     data-action="open"
                   >
@@ -558,7 +558,7 @@ export default function ToolsPage() {
                 {/* Card 5: Packlista */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-rosa-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
                       🎒
                     </div>
                     <h3 className="font-semibold text-gray-800">Packlista</h3>
@@ -569,7 +569,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/packlista.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-rosa-500 to-purple-500 hover:from-rosa-600 hover:to-purple-600 text-white"
+                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
                     data-tool="packlista"
                     data-action="open"
                   >
@@ -602,7 +602,7 @@ export default function ToolsPage() {
                 {/* Card 7: Morgon- & kvällsrutin */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-rosa-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-pink-500 rounded-lg flex items-center justify-center text-white text-lg">
                       🌅
                     </div>
                     <h3 className="font-semibold text-gray-800">Morgon- & kvällsrutin</h3>
@@ -613,7 +613,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/morgon-kvall.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-orange-500 to-rosa-500 hover:from-orange-600 hover:to-rosa-600 text-white"
+                    className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white"
                     data-tool="morgon-kvall"
                     data-action="open"
                   >
@@ -624,7 +624,7 @@ export default function ToolsPage() {
                 {/* Card 8: Humör- & cykelspårning */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blå-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center text-white text-lg">
                       📊
                     </div>
                     <h3 className="font-semibold text-gray-800">Humör- & cykelspårning</h3>
@@ -635,7 +635,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/humor-cykel.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-purple-500 to-blå-500 hover:from-purple-600 hover:to-blå-600 text-white"
+                    className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
                     data-tool="humor-cykel"
                     data-action="open"
                   >
@@ -668,7 +668,7 @@ export default function ToolsPage() {
                 {/* Card 10: Snabbguide tidsblockering */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blå-500 rounded-lg flex items-center justify-center text-white text-lg">
+                    <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center text-white text-lg">
                       ⏰
                     </div>
                     <h3 className="font-semibold text-gray-800">Snabbguide tidsblockering</h3>
@@ -679,7 +679,7 @@ export default function ToolsPage() {
                   <Button
                     size="sm"
                     onClick={() => window.open('/verktyg/snabbguide-tidsblock.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-cyan-500 to-blå-500 hover:from-cyan-600 hover:to-blå-600 text-white"
+                    className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
                     data-tool="snabbguide-tidsblock"
                     data-action="open"
                   >
