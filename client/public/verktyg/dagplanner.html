@@ -110,8 +110,39 @@
         }
         
         @media print {
+            * {
+                margin: 0;
+                padding: 0;
+                border: none;
+                background: none;
+                color: black;
+                font-family: Arial, sans-serif;
+                font-size: 12pt;
+            }
+            
+            body {
+                margin: 20px;
+            }
+            
             .print-toggle-btn {
                 display: none;
+            }
+            
+            .page-container {
+                width: 100%;
+            }
+            
+            h1, h3 {
+                margin: 10px 0;
+            }
+            
+            input {
+                border-bottom: 1px solid black;
+                width: auto;
+            }
+            
+            .checkbox {
+                border: 1px solid black;
             }
         }
         
@@ -395,11 +426,8 @@
     </style>
 </head>
 <body>
-    <button class="print-toggle-btn" onclick="togglePrintMode()" id="printToggle">
-        📄 Utskriftsläge
-    </button>
-    <button class="print-toggle-btn" onclick="downloadPDF()" id="downloadBtn" style="top: 80px;">
-        📋 Kopiera text
+    <button class="print-toggle-btn" onclick="window.print()" id="printBtn">
+        🖨️ Skriv ut
     </button>
     
     <div class="page-container">
@@ -566,101 +594,9 @@
     </div>
     
     <script>
-        function togglePrintMode() {
-            const body = document.body;
-            const button = document.getElementById('printToggle');
-            
-            if (body.classList.contains('print-mode')) {
-                body.classList.remove('print-mode');
-                button.textContent = '📄 Utskriftsläge';
-                button.style.background = 'linear-gradient(135deg, var(--fokus-green), var(--fokus-blue))';
-            } else {
-                body.classList.add('print-mode');
-                button.textContent = '🎨 Skärmläge';
-                button.style.background = 'linear-gradient(135deg, var(--fokus-pink), var(--fokus-purple))';
-            }
-        }
-        
-        function downloadPDF() {
-            const textContent = `
-═════════════════════════════════════════
-           DAGLIG PLANNER FÖR ADHD
-           FokusNu - Din personliga coach
-═════════════════════════════════════════
-
-📅 DATUM & ENERGI
-──────────────────────────────────────────
-Datum: _______________  Veckodag: _______________
-Energinivå (1-5): Ringa in: 1  2  3  4  5
-Humör idag: _____________________________
-
-⭐ DAGENS 3 VIKTIGASTE SAKER
-──────────────────────────────────────────
-1. ________________________________________
-2. ________________________________________  
-3. ________________________________________
-
-🌅 MORGONRUTIN
-──────────────────────────────────────────
-☐ Vaknat och ut ur sängen
-☐ Medicin/vitaminer  
-☐ Frukost
-☐ Annat: ________________________________
-
-⏰ TIDSPLANERING
-──────────────────────────────────────────
-08:00 ____________________________________
-10:00 ____________________________________
-12:00 ____________________________________
-14:00 ____________________________________
-16:00 ____________________________________
-18:00 ____________________________________
-20:00 ____________________________________
-
-✅ UPPGIFTER & PÅMINNELSER
-──────────────────────────────────────────
-☐ ______________________________________
-☐ ______________________________________
-☐ ______________________________________
-☐ ______________________________________
-☐ ______________________________________
-
-🌟 KVÄLLSREFLEKTION
-──────────────────────────────────────────
-Vad gick bra idag?
-1. ____________________________________
-2. ____________________________________
-
-Vad kan jag förbättra imorgon?
-________________________________________
-
-3 saker jag är tacksam för idag:
-1. ____________________________________
-2. ____________________________________
-3. ____________________________________
-
-═════════════════════════════════════════
-           Mira - Din personliga coach ❤️
-═════════════════════════════════════════
-`;
-            
-            // Kopiera till urklipp
-            navigator.clipboard.writeText(textContent).then(() => {
-                alert('Textversionen är kopierad till urklipp!\n\n✅ Tryck Ctrl+V i Word, Google Docs eller anteckningar\n📄 Formatera som du vill och skriv ut därifrån');
-            }).catch(() => {
-                // Om clipboard inte fungerar, visa i popup
-                const textWindow = window.open('', '_blank', 'width=800,height=600');
-                textWindow.document.write(`
-                    <html>
-                    <head><title>Daglig Planner - Textversion</title></head>
-                    <body style="font-family: monospace; white-space: pre-wrap; padding: 20px; background: white;">
-                        <button onclick="navigator.clipboard.writeText(document.getElementById('content').textContent).then(() => alert('Kopierat till urklipp!'))" style="margin-bottom: 20px; padding: 10px; font-size: 16px;">📋 Kopiera all text</button>
-                        <div id="content">${textContent.replace(/\n/g, '<br>')}</div>
-                    </body>
-                    </html>
-                `);
-                textWindow.document.close();
-            });
+        // Ingen extra JavaScript behövs - enkel print-funktion
+        function simplePrint() {
+            window.print();
         }
     </script>
 </body>
