@@ -223,10 +223,10 @@ export default function ToolsPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-lila-50 via-rosa-50 to-blå-50 flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center">
         <div className="text-center space-y-4">
-          <div className="w-8 h-8 border-4 border-lila-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-lila-600 font-medium">Laddar ADHD-verktyg...</p>
+          <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-purple-600 font-medium">Laddar ADHD-verktyg...</p>
         </div>
       </div>
     );
