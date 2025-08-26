@@ -85,7 +85,7 @@ export function ChoiceGrid({
 
       {/* Selection hint */}
       {maxSelections > 1 && (
-        <div className="text-sm text-gray-600 dark:text-gray-400 text-center">
+        <div className="text-sm text-gray-700 dark:text-gray-800 text-center">
           {minSelections > 0 && selectedChoices.length < minSelections && (
             <span className="text-rosa-600 dark:text-rosa-400">
               Välj minst {minSelections} alternativ
@@ -113,7 +113,7 @@ export function ChoiceGrid({
                 relative h-auto p-6 text-left transition-all duration-200 
                 ${isSelected 
                   ? "bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-lg scale-105" 
-                  : "bg-white/80 dark:bg-gray-800/80 hover:bg-rosa-50 dark:hover:bg-rosa-900/20 hover:scale-102"
+                  : "bg-white/95 dark:bg-white/90 hover:bg-rosa-50 dark:hover:bg-white/95 hover:scale-102 text-gray-900 dark:text-gray-900"
                 }
                 ${!canSelect ? "opacity-50 cursor-not-allowed" : ""}
                 border-2 rounded-xl
@@ -137,7 +137,7 @@ export function ChoiceGrid({
                   </div>
                   {choice.description && (
                     <div className={`text-sm ${
-                      isSelected ? "text-white/80" : "text-gray-600 dark:text-gray-400"
+                      isSelected ? "text-white/80" : "text-gray-700 dark:text-gray-800"
                     }`}>
                       {choice.description}
                     </div>
@@ -161,7 +161,7 @@ export function ChoiceGrid({
                 h-auto p-6 text-left transition-all duration-200 w-full
                 ${isCustomActive 
                   ? "bg-gradient-to-r from-blå-500 to-gul-500 text-white shadow-lg" 
-                  : "bg-white/80 dark:bg-gray-800/80 hover:bg-blå-50 dark:hover:bg-blå-900/20"
+                  : "bg-white/95 dark:bg-white/90 hover:bg-blå-50 dark:hover:bg-white/95 text-gray-900 dark:text-gray-900"
                 }
                 border-2 rounded-xl
               `}
@@ -188,7 +188,7 @@ export function ChoiceGrid({
                 value={customValue}
                 onChange={(e) => onCustomChange?.(e.target.value)}
                 placeholder={customPlaceholder}
-                className="w-full p-4 border-2 border-blå-200 dark:border-blå-800 rounded-xl bg-white/90 dark:bg-gray-800/90 focus:border-blå-400 dark:focus:border-blå-600 focus:ring-0 resize-none text-base"
+                className="w-full p-4 border-2 border-blå-200 dark:border-blå-300 rounded-xl bg-white/95 dark:bg-white/90 focus:border-blå-400 dark:focus:border-blå-500 focus:ring-0 resize-none text-base text-gray-900 dark:text-gray-900"
                 rows={3}
                 data-testid="input-custom"
               />

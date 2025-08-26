@@ -37,7 +37,7 @@ export function StepLayout({
       <div className="max-w-2xl mx-auto">
         {/* Progress Bar */}
         <div className="mb-8">
-          <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+          <div className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-800 mb-2">
             <span className="font-medium">{title} ({currentStep}/{totalSteps})</span>
             <span>~{timeRemaining}s kvar</span>
           </div>
@@ -56,7 +56,7 @@ export function StepLayout({
         </div>
 
         {/* Main Content */}
-        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-3xl p-8 shadow-lg border border-white/20 dark:border-gray-700/20">
+        <div className="bg-white/95 dark:bg-white/90 backdrop-blur-sm rounded-3xl p-8 shadow-lg border border-white/20 dark:border-gray-300/30 text-gray-900 dark:text-gray-900">
           <div className="space-y-6">
             {children}
           </div>
@@ -68,7 +68,7 @@ export function StepLayout({
             <Button
               variant="outline"
               onClick={onBack}
-              className="flex items-center gap-2 text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200"
+              className="flex items-center gap-2 text-gray-700 dark:text-gray-800 hover:text-gray-900 dark:hover:text-gray-900"
               data-testid="button-back"
             >
               <ArrowLeft className="w-4 h-4" />
