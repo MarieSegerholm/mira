@@ -37,6 +37,7 @@ import SmartPacklista from "@/pages/verktyg/packlista";
 import MikrostegTool from "@/pages/verktyg/mikrosteg";
 import RutinerTool from "@/pages/verktyg/rutiner";
 import { PlaceholderTool } from "@/pages/verktyg/placeholder";
+import EtikettMaker from "@/pages/verktyg/etiketter";
 import { MetricsPanel } from "@/metrics/panel";
 
 // Import accessibility check in development
@@ -149,15 +150,7 @@ function Router() {
         features={['Energispårning', 'Heatmap-visualisering', 'Personliga rekommendationer', 'Burnout-varning']}
         adhdBenefits={['Självkännedom', 'Burnout-prevention', 'Energioptimering', 'Mönsterigenkänning']}
       />} />
-      <Route path="/verktyg/etiketter" component={() => <PlaceholderTool 
-        title="Etikett-Maker" 
-        subtitle="Generera snygga etiketter med ikoner"
-        icon="🏷️"
-        toolId="etiketter"
-        description="Etikett-Maker-verktyget är under utveckling. Det kommer hjälpa dig organisera med visuella etiketter."
-        features={['A4-optimering', 'Ikoner och färger', 'Kategorisering', 'Utskriftsvänligt']}
-        adhdBenefits={['Visuell organisation', 'Strukturskapande', 'Färgkodning', 'Snabb igenkänning']}
-      />} />
+      <Route path="/verktyg/etiketter" component={() => <EtikettMaker />} />
       <Route path="/verktyg/matvanor" component={() => <PlaceholderTool 
         title="Matvanor Plus" 
         subtitle="Vanetracker med smarta nudges"
