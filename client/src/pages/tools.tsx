@@ -254,6 +254,76 @@ export default function ToolsPage() {
           </h1>
         </div>
 
+        {/* MEGA SYNLIG PLANERINGSMALLAR SEKTION */}
+        <div className="w-full bg-red-500 text-white p-8 rounded-lg mb-8 border-4 border-yellow-400" style={{fontSize: '20px', fontWeight: 'bold'}}>
+          <h2 className="text-3xl font-black mb-6 text-center">📋 PLANERINGSMALLAR FÖR ADHD</h2>
+          <p className="text-xl mb-6 text-center">Klicka för att öppna utskrivbara mallar:</p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button 
+              onClick={() => {
+                console.log('Opening veckoschema...');
+                window.open('/verktyg/veckoschema.html', '_blank');
+              }}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
+            >
+              📅 VECKOSCHEMA
+            </button>
+            
+            <button 
+              onClick={() => {
+                console.log('Opening dagplanner...');
+                window.open('/verktyg/dagplanner.html', '_blank');
+              }}
+              className="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
+            >
+              📋 DAGPLANNER
+            </button>
+            
+            <button 
+              onClick={() => {
+                console.log('Opening budget...');
+                window.open('/verktyg/budget.html', '_blank');
+              }}
+              className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
+            >
+              💰 BUDGET
+            </button>
+            
+            <button 
+              onClick={() => {
+                console.log('Opening matsedel...');
+                window.open('/verktyg/matsedel-inkop.html', '_blank');
+              }}
+              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
+            >
+              🍽️ MATSEDEL
+            </button>
+            
+            <button 
+              onClick={() => {
+                console.log('Opening packlista...');
+                window.open('/verktyg/packlista.html', '_blank');
+              }}
+              className="bg-pink-600 hover:bg-pink-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
+            >
+              🎒 PACKLISTA
+            </button>
+            
+            <button 
+              onClick={() => {
+                console.log('Opening vanor-tracker...');
+                window.open('/verktyg/vanor-tracker.html', '_blank');
+              }}
+              className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
+            >
+              🎯 VANOR TRACKER
+            </button>
+          </div>
+          
+          <p className="text-center mt-6 text-lg">💡 Mallarna öppnas i nytt fönster. Fyll i och skriv ut!</p>
+        </div>
+
         {/* PLANERINGSMALLAR - Direkt synlig sektion */}
         <div style={{backgroundColor: '#f0f9ff', padding: '24px', marginBottom: '32px', borderRadius: '12px', border: '2px solid #0369a1'}}>
           <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#0c4a6e', marginBottom: '16px'}}>
