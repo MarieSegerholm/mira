@@ -60,11 +60,14 @@ export default function CalendarSync() {
 
   useEffect(() => {
     // Load configuration and cycle data
-    const syncConfig = loadCalendarSyncConfig();
-    const savedCycleData = loadCycleData();
-    
-    setConfig(syncConfig);
-    setCycleData(savedCycleData);
+    const loadData = async () => {
+      const syncConfig = loadCalendarSyncConfig();
+      const savedCycleData = await loadCycleData();
+      
+      setConfig(syncConfig);
+      setCycleData(savedCycleData);
+    };
+    loadData();
   }, []);
 
   const updateConfig = (updates: Partial<CalendarSyncConfig>) => {

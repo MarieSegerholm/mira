@@ -17,8 +17,15 @@ interface HormoneChartProps {
 }
 
 function HormoneChart({ hormones, title }: HormoneChartProps) {
-  const prefs = Memory.getPrefs();
-  const colorBlindSafe = prefs.theme?.colorBlindSafe || false;
+  const [colorBlindSafe, setColorBlindSafe] = useState(false);
+  
+  useEffect(() => {
+    const loadPrefs = async () => {
+      const prefs = await Memory.getPrefs();
+      setColorBlindSafe(prefs.theme?.colorBlindSafe || false);
+    };
+    loadPrefs();
+  }, []);
 
   const hormoneData = [
     { 
@@ -114,8 +121,15 @@ interface InsightCardProps {
 }
 
 function InsightCard({ insight }: InsightCardProps) {
-  const prefs = Memory.getPrefs();
-  const colorBlindSafe = prefs.theme?.colorBlindSafe || false;
+  const [colorBlindSafe, setColorBlindSafe] = useState(false);
+  
+  useEffect(() => {
+    const loadPrefs = async () => {
+      const prefs = await Memory.getPrefs();
+      setColorBlindSafe(prefs.theme?.colorBlindSafe || false);
+    };
+    loadPrefs();
+  }, []);
   
   const getSeverityColor = (severity: string) => {
     const baseClasses = colorBlindSafe ? 'border-4' : 'border-2';
@@ -191,8 +205,8 @@ export default function HormoneInsights() {
   const [selectedTab, setSelectedTab] = useState<'today' | 'insights' | 'forecast' | 'adhd'>('today');
 
   useEffect(() => {
-    const loadData = () => {
-      const savedCycleData = loadCycleData();
+    const loadData = async () => {
+      const savedCycleData = await loadCycleData();
       if (savedCycleData) {
         setCycleData(savedCycleData);
         

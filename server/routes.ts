@@ -1380,7 +1380,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
 
       // Store observations
       for (const obs of observations) {
-        await storage.createObservation(userId, obs);
+        await storage.createObservation(userId, { ...obs, userId });
       }
 
       res.json({ 
@@ -1402,6 +1402,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       // Store app usage patterns
       const observation = {
         source: 'app',
+        userId,
         hintType: event_type,
         hintValue: JSON.stringify(data),
         evidence: { timestamp: new Date().toISOString(), ...data }
@@ -1423,6 +1424,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       const { channel, action, nudgeType, title, payload, outcome } = req.body;
       
       const interactionData = {
+        userId,
         channel,
         action,
         nudgeType,
@@ -1452,6 +1454,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       }
 
       const consentData = {
+        userId,
         type,
         value,
         textVersion: text_version,

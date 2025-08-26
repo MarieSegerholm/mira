@@ -14,8 +14,8 @@ export default function StreakBar() {
   });
 
   useEffect(() => {
-    const loadStats = () => {
-      const savedStats = loadUserStats();
+    const loadStats = async () => {
+      const savedStats = await loadUserStats();
       if (savedStats) {
         setStats(savedStats);
       }

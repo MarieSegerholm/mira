@@ -11,8 +11,10 @@ type Msg = { role: "user"|"assistant"; content: string };
 
 export default function MiraChat({
   greeting = "",
-  chrome = false
-}: { greeting?: string; chrome?: boolean; }) {
+  chrome = false,
+  mic = true,
+  tts = true
+}: { greeting?: string; chrome?: boolean; mic?: boolean; tts?: boolean; }) {
 
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");

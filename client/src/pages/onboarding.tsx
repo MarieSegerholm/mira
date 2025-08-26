@@ -124,7 +124,7 @@ export default function OnboardingPage() {
     if (!tempUserId && localStorage.getItem('supabase_demo_user')) {
       const demoUserData = JSON.parse(localStorage.getItem('supabase_demo_user') || '{}');
       tempUserId = demoUserData.id || `demo-temp-${Date.now()}`;
-      localStorage.setItem('temp_user_id', tempUserId);
+      localStorage.setItem('temp_user_id', tempUserId!);
       console.log('🔧 Demo mode: Created temp_user_id för onboarding:', tempUserId);
     }
     

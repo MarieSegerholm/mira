@@ -30,19 +30,22 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
   });
 
   useEffect(() => {
-    const savedTheme = loadTheme();
-    setTheme(savedTheme);
-    applyTheme(savedTheme);
-    
-    // Load color-blind safe preference
-    const prefs = Memory.getPrefs();
-    const isColorBlindSafe = prefs.theme?.colorBlindSafe || false;
-    setColorBlindSafe(isColorBlindSafe);
-    
-    // Apply color-blind safe class
-    if (isColorBlindSafe) {
-      document.body.classList.add('cb-safe');
-    }
+    const loadPreferences = async () => {
+      const savedTheme = loadTheme();
+      setTheme(savedTheme);
+      applyTheme(savedTheme);
+      
+      // Load color-blind safe preference
+      const prefs = await Memory.getPrefs();
+      const isColorBlindSafe = prefs.theme?.colorBlindSafe || false;
+      setColorBlindSafe(isColorBlindSafe);
+      
+      // Apply color-blind safe class
+      if (isColorBlindSafe) {
+        document.body.classList.add('cb-safe');
+      }
+    };
+    loadPreferences();
 
     // Load current consent preferences
     const storedConsent = localStorage.getItem('mira_cookie_consent');
@@ -56,14 +59,14 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     }
   }, []);
 
-  const handleThemeToggle = () => {
+  const handleThemeToggle = async () => {
     const newTheme = theme === 'normal' ? 'calm' : 'normal';
     setTheme(newTheme);
     saveTheme(newTheme);
     applyTheme(newTheme);
     
     // Update memory preferences
-    const prefs = Memory.getPrefs();
+    const prefs = await Memory.getPrefs();
     Memory.setPrefs({
       ...prefs,
       theme: { 
@@ -73,7 +76,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     });
   };
   
-  const handleColorBlindToggle = () => {
+  const handleColorBlindToggle = async () => {
     const newColorBlindSafe = !colorBlindSafe;
     setColorBlindSafe(newColorBlindSafe);
     
@@ -85,7 +88,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     }
     
     // Update memory preferences
-    const prefs = Memory.getPrefs();
+    const prefs = await Memory.getPrefs();
     Memory.setPrefs({
       ...prefs,
       theme: { 

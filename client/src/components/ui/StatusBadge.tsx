@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { Badge } from "./badge";
 import { Memory } from "@/lib/memory";
 
@@ -31,8 +32,15 @@ const statusConfig = {
 };
 
 export default function StatusBadge({ status, children, className }: StatusBadgeProps) {
-  const prefs = Memory.getPrefs();
-  const colorBlindSafe = prefs.theme?.colorBlindSafe || false;
+  const [colorBlindSafe, setColorBlindSafe] = useState(false);
+  
+  useEffect(() => {
+    const loadPrefs = async () => {
+      const prefs = await Memory.getPrefs();
+      setColorBlindSafe(prefs.theme?.colorBlindSafe || false);
+    };
+    loadPrefs();
+  }, []);
   
   const config = statusConfig[status];
   

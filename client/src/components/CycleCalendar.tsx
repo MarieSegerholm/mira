@@ -23,9 +23,10 @@ export default function CycleCalendar() {
   });
 
   useEffect(() => {
-    const savedCycleData = loadCycleData();
-    if (savedCycleData) {
-      setCycleData(savedCycleData);
+    const loadData = async () => {
+      const savedCycleData = await loadCycleData();
+      if (savedCycleData) {
+        setCycleData(savedCycleData);
     } else {
       // Save default cycle data to localStorage so HormoneInsights can access it
       const defaultData = {
@@ -42,9 +43,11 @@ export default function CycleCalendar() {
         predictions: {},
         lastUpdated: null
       };
-      setCycleData(defaultData);
-      saveCycleData(defaultData);
-    }
+        setCycleData(defaultData);
+        saveCycleData(defaultData);
+      }
+    };
+    loadData();
   }, []);
 
   const today = new Date();

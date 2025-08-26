@@ -3,8 +3,8 @@ import type { ConsentPreferences } from '@/components/CookieBanner';
 
 const DEFAULT_CONSENT: ConsentPreferences = {
   necessary: true,
-  functional: false,
-  analytics: false,
+  analysis: false,
+  personalization: false,
   marketing: false,
   timestamp: Date.now(),
   version: '1.0'
@@ -87,8 +87,8 @@ export function useConsent() {
     updateConsent,
     openCookieSettings,
     // Helper methods for checking specific consents
-    canUseAnalytics: consent.analytics,
+    canUseAnalytics: consent.analysis,
     canUseMarketing: consent.marketing,
-    canUseFunctional: consent.functional
+    canUseFunctional: consent.personalization
   };
 }
