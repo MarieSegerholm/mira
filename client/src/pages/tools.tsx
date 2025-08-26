@@ -174,6 +174,29 @@ export default function ToolsPage() {
     loadTools();
   }, []);
 
+  // Säkerställ planeringsmallar-synlighet
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      console.info('[MIRA-TOOLS] mount', !!document.getElementById('mira-tools-planners'));
+      const el = document.getElementById('mira-tools-planners');
+      if (el) {
+        el.classList.remove('hidden');
+        console.info('[MIRA-TOOLS] planners element visible');
+      } else {
+        console.warn('[MIRA-TOOLS] planners element not found');
+      }
+      
+      // Runtime-check för mallar
+      fetch('/verktyg/veckoschema.html').then(r => {
+        console.info('[MIRA-TOOLS] veckoschema 200?', r.status);
+      }).catch(e => {
+        console.warn('[MIRA-TOOLS] veckoschema fetch failed:', e.message);
+      });
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, []);
+
   const filteredTools = selectedCategory === 'all' 
     ? tools 
     : tools.filter(tool => tool.category === selectedCategory);
@@ -254,186 +277,63 @@ export default function ToolsPage() {
           </h1>
         </div>
 
-        {/* MEGA SYNLIG PLANERINGSMALLAR SEKTION */}
-        <div className="w-full bg-red-500 text-white p-8 rounded-lg mb-8 border-4 border-yellow-400" style={{fontSize: '20px', fontWeight: 'bold'}}>
-          <h2 className="text-3xl font-black mb-6 text-center">📋 PLANERINGSMALLAR FÖR ADHD</h2>
-          <p className="text-xl mb-6 text-center">Klicka för att öppna utskrivbara mallar:</p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button 
-              onClick={() => {
-                console.log('Opening veckoschema...');
-                window.open('/verktyg/veckoschema.html', '_blank');
-              }}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
-            >
-              📅 VECKOSCHEMA
-            </button>
-            
-            <button 
-              onClick={() => {
-                console.log('Opening dagplanner...');
-                window.open('/verktyg/dagplanner.html', '_blank');
-              }}
-              className="bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
-            >
-              📋 DAGPLANNER
-            </button>
-            
-            <button 
-              onClick={() => {
-                console.log('Opening budget...');
-                window.open('/verktyg/budget.html', '_blank');
-              }}
-              className="bg-orange-600 hover:bg-orange-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
-            >
-              💰 BUDGET
-            </button>
-            
-            <button 
-              onClick={() => {
-                console.log('Opening matsedel...');
-                window.open('/verktyg/matsedel-inkop.html', '_blank');
-              }}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
-            >
-              🍽️ MATSEDEL
-            </button>
-            
-            <button 
-              onClick={() => {
-                console.log('Opening packlista...');
-                window.open('/verktyg/packlista.html', '_blank');
-              }}
-              className="bg-pink-600 hover:bg-pink-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
-            >
-              🎒 PACKLISTA
-            </button>
-            
-            <button 
-              onClick={() => {
-                console.log('Opening vanor-tracker...');
-                window.open('/verktyg/vanor-tracker.html', '_blank');
-              }}
-              className="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-4 px-6 rounded-lg text-lg"
-            >
-              🎯 VANOR TRACKER
-            </button>
-          </div>
-          
-          <p className="text-center mt-6 text-lg">💡 Mallarna öppnas i nytt fönster. Fyll i och skriv ut!</p>
-        </div>
-
-        {/* PLANERINGSMALLAR - Direkt synlig sektion */}
-        <div style={{backgroundColor: '#f0f9ff', padding: '24px', marginBottom: '32px', borderRadius: '12px', border: '2px solid #0369a1'}}>
-          <h2 style={{fontSize: '24px', fontWeight: 'bold', color: '#0c4a6e', marginBottom: '16px'}}>
+        {/* Planeringsmallar - Ren produktionsversion */}
+        <div 
+          id="mira-tools-planners"
+          className="bg-gradient-to-br from-violet-50 via-pink-50 to-blue-50 p-6 rounded-xl mb-8 border border-violet-200 shadow-sm"
+        >
+          <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
             📋 Planeringsmallar för ADHD
           </h2>
-          <p style={{color: '#475569', marginBottom: '20px'}}>
+          <p className="text-gray-600 mb-6 text-center">
             Klicka på knapparna för att öppna utskrivbara planeringsmallar:
           </p>
           
-          <div style={{display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px'}}>
-            
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <button 
               onClick={() => window.open('/verktyg/veckoschema.html', '_blank')}
-              style={{
-                backgroundColor: '#3b82f6', 
-                color: 'white', 
-                padding: '16px', 
-                borderRadius: '8px', 
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px',
-                fontWeight: 'bold'
-              }}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
             >
               📅 Veckoschema
             </button>
             
             <button 
               onClick={() => window.open('/verktyg/dagplanner.html', '_blank')}
-              style={{
-                backgroundColor: '#10b981', 
-                color: 'white', 
-                padding: '16px', 
-                borderRadius: '8px', 
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px',
-                fontWeight: 'bold'
-              }}
+              className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
             >
               📋 Daglig planner
             </button>
             
             <button 
               onClick={() => window.open('/verktyg/budget.html', '_blank')}
-              style={{
-                backgroundColor: '#f59e0b', 
-                color: 'white', 
-                padding: '16px', 
-                borderRadius: '8px', 
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px',
-                fontWeight: 'bold'
-              }}
+              className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
             >
               💰 Budget
             </button>
             
             <button 
               onClick={() => window.open('/verktyg/matsedel-inkop.html', '_blank')}
-              style={{
-                backgroundColor: '#8b5cf6', 
-                color: 'white', 
-                padding: '16px', 
-                borderRadius: '8px', 
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px',
-                fontWeight: 'bold'
-              }}
+              className="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
             >
               🍽️ Matsedel & inköp
             </button>
             
             <button 
               onClick={() => window.open('/verktyg/packlista.html', '_blank')}
-              style={{
-                backgroundColor: '#ef4444', 
-                color: 'white', 
-                padding: '16px', 
-                borderRadius: '8px', 
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px',
-                fontWeight: 'bold'
-              }}
+              className="bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
             >
               🎒 Packlista
             </button>
             
             <button 
               onClick={() => window.open('/verktyg/vanor-tracker.html', '_blank')}
-              style={{
-                backgroundColor: '#06b6d4', 
-                color: 'white', 
-                padding: '16px', 
-                borderRadius: '8px', 
-                border: 'none',
-                cursor: 'pointer',
-                fontSize: '16px',
-                fontWeight: 'bold'
-              }}
+              className="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
             >
               🎯 Vanor tracker
             </button>
-            
           </div>
           
-          <p style={{marginTop: '16px', fontSize: '14px', color: '#64748b'}}>
+          <p className="text-gray-500 text-sm text-center mt-4">
             💡 Tips: Mallarna öppnas i nytt fönster. Fyll i och skriv ut som PDF!
           </p>
         </div>
