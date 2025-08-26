@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Veckoschema - FokusNu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 900px; 
+            margin: 0 auto; 
+            padding: 20px;
+        }
+        h1 { 
+            text-align: center; 
+            color: #D946EF; 
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            text-align: center;
+            color: #6366F1;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th {
+            background: linear-gradient(135deg, #D946EF, #6366F1);
+            color: white;
+            padding: 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+        td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            height: 50px;
+            vertical-align: top;
+            font-size: 11px;
+        }
+        .time-col {
+            width: 60px;
+            background: #f5f5f5;
+            font-weight: bold;
+            text-align: center;
+        }
+        .notes {
+            margin-top: 20px;
+            border: 2px solid #0EA5E9;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        @media print {
+            body { padding: 10px; font-size: 10px; }
+            th { background: white; color: black; border: 1px solid black; }
+            .notes { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <h1>📅 Veckoschema</h1>
+    <h2>FokusNu - Vecka: _______</h2>
+    
+    <table>
+        <thead>
+            <tr>
+                <th class="time-col">Tid</th>
+                <th>Måndag</th>
+                <th>Tisdag</th>
+                <th>Onsdag</th>
+                <th>Torsdag</th>
+                <th>Fredag</th>
+                <th>Lördag</th>
+                <th>Söndag</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td class="time-col">07:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">08:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">09:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">10:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">11:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">12:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">13:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">14:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">15:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">16:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">17:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">18:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">19:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">20:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">21:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+        </tbody>
+    </table>
+    
+    <div class="notes">
+        <h3 style="color: #0EA5E9; margin-bottom: 10px;">📝 Veckans mål & anteckningar</h3>
+        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
+        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
+        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
+        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
+    </div>
+</body>
+</html>

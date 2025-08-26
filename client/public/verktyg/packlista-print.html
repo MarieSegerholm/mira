@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Packlista - FokusNu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+        }
+        h1 { 
+            text-align: center; 
+            color: #D946EF; 
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            text-align: center;
+            color: #6366F1;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        h3 { 
+            color: #0EA5E9;
+            border-bottom: 2px solid #0EA5E9;
+            padding: 5px 0;
+            margin: 20px 0 10px 0;
+            font-size: 14px;
+        }
+        .info-box {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #D946EF11, #6366F111);
+            border-radius: 5px;
+        }
+        .checkbox {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 1px solid #333;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .item {
+            margin: 5px 0;
+            padding: 3px 0;
+        }
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .category {
+            border: 1px solid #ccc;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .important {
+            background: #FEF3C7;
+            border: 2px solid #FACC15;
+            padding: 10px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        @media print {
+            body { padding: 10px; }
+            h1, h2, h3 { color: black; }
+            .info-box { background: white; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎒 Packlista för Resa</h1>
+    <h2>FokusNu - Glöm ingenting!</h2>
+    
+    <div class="info-box">
+        <div>
+            <strong>Destination:</strong> _______________________<br>
+            <strong>Avresa:</strong> _______________________
+        </div>
+        <div>
+            <strong>Antal dagar:</strong> _______________________<br>
+            <strong>Hemkomst:</strong> _______________________
+        </div>
+    </div>
+    
+    <div class="important">
+        <h3 style="border: none; color: #FACC15;">⚠️ SUPERKRITISKT - Kolla 3 gånger!</h3>
+        <div class="item"><span class="checkbox"></span> Pass/ID-kort</div>
+        <div class="item"><span class="checkbox"></span> Plånbok/kort</div>
+        <div class="item"><span class="checkbox"></span> Mobilladdare</div>
+        <div class="item"><span class="checkbox"></span> Mediciner</div>
+        <div class="item"><span class="checkbox"></span> Biljetter/bokningar</div>
+        <div class="item"><span class="checkbox"></span> Nycklar</div>
+    </div>
+    
+    <div class="two-column">
+        <div class="category">
+            <h3 style="border: none;">👕 Kläder</h3>
+            <div class="item"><span class="checkbox"></span> Underkläder (_____ st)</div>
+            <div class="item"><span class="checkbox"></span> Strumpor (_____ par)</div>
+            <div class="item"><span class="checkbox"></span> T-shirts/toppar</div>
+            <div class="item"><span class="checkbox"></span> Byxor/kjolar</div>
+            <div class="item"><span class="checkbox"></span> Tröja/jacka</div>
+            <div class="item"><span class="checkbox"></span> Skor</div>
+            <div class="item"><span class="checkbox"></span> Pyjamas</div>
+            <div class="item"><span class="checkbox"></span> _____________________</div>
+        </div>
+        
+        <div class="category">
+            <h3 style="border: none;">🧴 Hygien</h3>
+            <div class="item"><span class="checkbox"></span> Tandborste & tandkräm</div>
+            <div class="item"><span class="checkbox"></span> Schampo & balsam</div>
+            <div class="item"><span class="checkbox"></span> Tvål/duschkräm</div>
+            <div class="item"><span class="checkbox"></span> Deodorant</div>
+            <div class="item"><span class="checkbox"></span> Handduk</div>
+            <div class="item"><span class="checkbox"></span> Solskydd</div>
+            <div class="item"><span class="checkbox"></span> _____________________</div>
+            <div class="item"><span class="checkbox"></span> _____________________</div>
+        </div>
+        
+        <div class="category">
+            <h3 style="border: none;">📱 Elektronik</h3>
+            <div class="item"><span class="checkbox"></span> Mobil & laddare</div>
+            <div class="item"><span class="checkbox"></span> Hörlurar</div>
+            <div class="item"><span class="checkbox"></span> Kamera</div>
+            <div class="item"><span class="checkbox"></span> Powerbank</div>
+            <div class="item"><span class="checkbox"></span> Adapter</div>
+            <div class="item"><span class="checkbox"></span> _____________________</div>
+        </div>
+        
+        <div class="category">
+            <h3 style="border: none;">🎯 Övrigt</h3>
+            <div class="item"><span class="checkbox"></span> Vattenflaska</div>
+            <div class="item"><span class="checkbox"></span> Snacks</div>
+            <div class="item"><span class="checkbox"></span> Bok/tidning</div>
+            <div class="item"><span class="checkbox"></span> Solglasögon</div>
+            <div class="item"><span class="checkbox"></span> Första hjälpen</div>
+            <div class="item"><span class="checkbox"></span> _____________________</div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 30px; padding: 15px; background: #E0E7FF; border-radius: 5px;">
+        <h3 style="border: none; color: #6366F1;">📝 Att göra före avresa:</h3>
+        <div class="item"><span class="checkbox"></span> Stäng av alla apparater</div>
+        <div class="item"><span class="checkbox"></span> Töm sopor</div>
+        <div class="item"><span class="checkbox"></span> Vattna blommor</div>
+        <div class="item"><span class="checkbox"></span> Lås alla fönster & dörrar</div>
+        <div class="item"><span class="checkbox"></span> _____________________</div>
+    </div>
+</body>
+</html>

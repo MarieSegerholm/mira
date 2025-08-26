@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Daglig Planner - FokusNu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+        }
+        h1 { 
+            text-align: center; 
+            color: #D946EF; 
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            text-align: center;
+            color: #6366F1;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        h3 { 
+            color: #0EA5E9;
+            border-bottom: 2px solid #0EA5E9;
+            padding: 5px 0;
+            margin: 20px 0 10px 0;
+            font-size: 14px;
+        }
+        .row {
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #ccc;
+            min-height: 25px;
+        }
+        .checkbox {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 1px solid #333;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .time {
+            display: inline-block;
+            width: 50px;
+            font-weight: bold;
+        }
+        @media print {
+            body { padding: 10px; }
+            h1 { color: black; }
+            h2, h3 { color: black; }
+            h3 { border-bottom: 1px solid black; }
+        }
+    </style>
+</head>
+<body>
+    <h1>📅 Daglig Planner för ADHD</h1>
+    <h2>FokusNu - Din personliga coach</h2>
+    
+    <h3>📆 Datum & Energi</h3>
+    <div class="row">Datum: _________________ Veckodag: _________________</div>
+    <div class="row">Energinivå: ⭕1 ⭕2 ⭕3 ⭕4 ⭕5 | Humör: _____________</div>
+    
+    <h3>⭐ Dagens 3 Viktigaste</h3>
+    <div class="row">1. ________________________________________________</div>
+    <div class="row">2. ________________________________________________</div>
+    <div class="row">3. ________________________________________________</div>
+    
+    <h3>🌅 Morgonrutin</h3>
+    <div class="row"><span class="checkbox"></span> Vaknat och stigit upp</div>
+    <div class="row"><span class="checkbox"></span> Medicin/vitaminer</div>
+    <div class="row"><span class="checkbox"></span> Frukost</div>
+    <div class="row"><span class="checkbox"></span> ___________________________</div>
+    
+    <h3>⏰ Schema</h3>
+    <div class="row"><span class="time">08:00</span> ____________________________________</div>
+    <div class="row"><span class="time">10:00</span> ____________________________________</div>
+    <div class="row"><span class="time">12:00</span> ____________________________________</div>
+    <div class="row"><span class="time">14:00</span> ____________________________________</div>
+    <div class="row"><span class="time">16:00</span> ____________________________________</div>
+    <div class="row"><span class="time">18:00</span> ____________________________________</div>
+    <div class="row"><span class="time">20:00</span> ____________________________________</div>
+    
+    <h3>✅ Att Göra</h3>
+    <div class="row"><span class="checkbox"></span> ________________________________________</div>
+    <div class="row"><span class="checkbox"></span> ________________________________________</div>
+    <div class="row"><span class="checkbox"></span> ________________________________________</div>
+    <div class="row"><span class="checkbox"></span> ________________________________________</div>
+    
+    <h3>🌙 Kvällsreflektion</h3>
+    <div class="row">Bästa med dagen: _____________________________________</div>
+    <div class="row">Imorgon vill jag: ____________________________________</div>
+    <div class="row">Tacksam för: _________________________________________</div>
+</body>
+</html>

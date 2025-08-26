@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Budget - FokusNu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+        }
+        h1 { 
+            text-align: center; 
+            color: #D946EF; 
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            text-align: center;
+            color: #6366F1;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        h3 { 
+            color: #0EA5E9;
+            border-bottom: 2px solid #0EA5E9;
+            padding: 5px 0;
+            margin: 20px 0 10px 0;
+            font-size: 14px;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 5px 0;
+            border-bottom: 1px solid #ccc;
+        }
+        .label {
+            flex: 1;
+        }
+        .amount {
+            width: 100px;
+            text-align: right;
+            border-bottom: 1px dotted #999;
+        }
+        .total {
+            font-weight: bold;
+            background: #f5f5f5;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        .adhd-tips {
+            border: 2px solid #FACC15;
+            background: #FFFBEB;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        @media print {
+            body { padding: 10px; }
+            h1, h2, h3 { color: black; }
+            .adhd-tips { background: white; }
+        }
+    </style>
+</head>
+<body>
+    <h1>💰 Månadsbudget</h1>
+    <h2>FokusNu - Månad: _____________</h2>
+    
+    <h3>📈 Inkomster</h3>
+    <div class="row">
+        <span class="label">Lön/Bidrag:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Övrigt:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row total">
+        <span class="label">TOTAL INKOMST:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    
+    <h3>📉 Fasta utgifter</h3>
+    <div class="row">
+        <span class="label">Hyra/Boende:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">El/Värme:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Internet/Telefon:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Försäkringar:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Lån/Avbetalningar:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Transport:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    
+    <h3>🛒 Rörliga utgifter</h3>
+    <div class="row">
+        <span class="label">Mat/Livsmedel:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Kläder:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Nöje/Fritid:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    <div class="row">
+        <span class="label">Övrigt:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    
+    <div class="row total">
+        <span class="label">TOTALA UTGIFTER:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+    
+    <div class="adhd-tips">
+        <h3 style="color: #FACC15; border: none;">💡 ADHD-Buffert (10%)</h3>
+        <p>Sätt undan 10% för oväntade utgifter: _________ kr</p>
+        <p style="margin-top: 10px;"><strong>Tips:</strong> Automatisk överföring till sparkonto = mindre stress!</p>
+    </div>
+    
+    <div class="row total" style="background: linear-gradient(135deg, #D946EF22, #6366F122);">
+        <span class="label">KVAR ATT SPARA/SPENDERA:</span>
+        <span class="amount">_________ kr</span>
+    </div>
+</body>
+</html>

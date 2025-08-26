@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Matsedel & Inköpslista - FokusNu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+        }
+        h1 { 
+            text-align: center; 
+            color: #D946EF; 
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            text-align: center;
+            color: #6366F1;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        h3 { 
+            color: #0EA5E9;
+            border-bottom: 2px solid #0EA5E9;
+            padding: 5px 0;
+            margin: 20px 0 10px 0;
+            font-size: 14px;
+        }
+        .meal-grid {
+            display: grid;
+            grid-template-columns: 100px 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .day {
+            font-weight: bold;
+            color: #6366F1;
+            padding: 5px;
+        }
+        .meal-box {
+            border: 1px solid #ccc;
+            padding: 8px;
+            min-height: 40px;
+        }
+        .shopping-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .category {
+            border: 2px solid #0EA5E9;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .checkbox {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 1px solid #333;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .item-row {
+            margin: 5px 0;
+            padding: 3px 0;
+        }
+        @media print {
+            body { padding: 10px; }
+            h1, h2, h3 { color: black; }
+            .meal-grid { page-break-inside: avoid; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🥗 Veckans Matsedel & Inköpslista</h1>
+    <h2>FokusNu - Vecka: _______</h2>
+    
+    <h3>📅 Matsedel</h3>
+    <div class="meal-grid">
+        <div class="day">Måndag</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        
+        <div class="day">Tisdag</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        
+        <div class="day">Onsdag</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        
+        <div class="day">Torsdag</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        
+        <div class="day">Fredag</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        
+        <div class="day">Lördag</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        
+        <div class="day">Söndag</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+    </div>
+    
+    <h3>🛒 Inköpslista</h3>
+    <div class="shopping-list">
+        <div class="category">
+            <h4 style="color: #D946EF; margin-bottom: 10px;">🥬 Frukt & Grönt</h4>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+        </div>
+        
+        <div class="category">
+            <h4 style="color: #D946EF; margin-bottom: 10px;">🥛 Mejeri</h4>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+        </div>
+        
+        <div class="category">
+            <h4 style="color: #D946EF; margin-bottom: 10px;">🥩 Kött & Fisk</h4>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+        </div>
+        
+        <div class="category">
+            <h4 style="color: #D946EF; margin-bottom: 10px;">🍞 Torrvaror</h4>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+        </div>
+    </div>
+    
+    <div style="margin-top: 30px; padding: 15px; border: 2px dashed #FACC15; border-radius: 5px;">
+        <h4 style="color: #FACC15;">💡 ADHD-tips:</h4>
+        <p>• Handla efter lista = mindre impulser</p>
+        <p>• Storhandla 1 gång/vecka</p>
+        <p>• Förbered matlådor på söndag</p>
+    </div>
+</body>
+</html>

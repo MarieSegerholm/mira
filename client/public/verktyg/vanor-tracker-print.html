@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Vana-tracker - FokusNu</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: Arial, sans-serif; 
+            max-width: 800px; 
+            margin: 0 auto; 
+            padding: 20px;
+        }
+        h1 { 
+            text-align: center; 
+            color: #D946EF; 
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        h2 {
+            text-align: center;
+            color: #6366F1;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        h3 { 
+            color: #0EA5E9;
+            border-bottom: 2px solid #0EA5E9;
+            padding: 5px 0;
+            margin: 20px 0 10px 0;
+            font-size: 14px;
+        }
+        .habit-grid {
+            margin: 20px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: linear-gradient(135deg, #D946EF, #6366F1);
+            color: white;
+            padding: 8px 4px;
+            font-size: 11px;
+            text-align: center;
+        }
+        td {
+            border: 1px solid #ccc;
+            padding: 8px 4px;
+            text-align: center;
+            height: 35px;
+        }
+        .habit-name {
+            text-align: left;
+            padding-left: 10px;
+            font-weight: bold;
+            background: #f9f9f9;
+            width: 150px;
+        }
+        .day-cell {
+            width: 20px;
+        }
+        .checkbox {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 1px solid #666;
+        }
+        .legend {
+            margin-top: 20px;
+            padding: 15px;
+            background: #FEF3C7;
+            border: 2px solid #FACC15;
+            border-radius: 5px;
+        }
+        .streak-box {
+            margin: 20px 0;
+            padding: 10px;
+            border: 2px solid #10B981;
+            border-radius: 5px;
+        }
+        @media print {
+            body { padding: 10px; font-size: 10px; }
+            h1, h2, h3 { color: black; }
+            th { background: white; color: black; border: 1px solid black; }
+            .legend { background: white; }
+        }
+    </style>
+</head>
+<body>
+    <h1>✅ 30-dagars Vana-tracker</h1>
+    <h2>FokusNu - Bygg starka vanor steg för steg</h2>
+    
+    <h3>📅 Månad: _________________ År: _______</h3>
+    
+    <div class="habit-grid">
+        <table>
+            <thead>
+                <tr>
+                    <th>Vana</th>
+                    <th class="day-cell">1</th>
+                    <th class="day-cell">2</th>
+                    <th class="day-cell">3</th>
+                    <th class="day-cell">4</th>
+                    <th class="day-cell">5</th>
+                    <th class="day-cell">6</th>
+                    <th class="day-cell">7</th>
+                    <th class="day-cell">8</th>
+                    <th class="day-cell">9</th>
+                    <th class="day-cell">10</th>
+                    <th class="day-cell">11</th>
+                    <th class="day-cell">12</th>
+                    <th class="day-cell">13</th>
+                    <th class="day-cell">14</th>
+                    <th class="day-cell">15</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="habit-name">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <table style="margin-top: 10px;">
+            <thead>
+                <tr>
+                    <th>Vana</th>
+                    <th class="day-cell">16</th>
+                    <th class="day-cell">17</th>
+                    <th class="day-cell">18</th>
+                    <th class="day-cell">19</th>
+                    <th class="day-cell">20</th>
+                    <th class="day-cell">21</th>
+                    <th class="day-cell">22</th>
+                    <th class="day-cell">23</th>
+                    <th class="day-cell">24</th>
+                    <th class="day-cell">25</th>
+                    <th class="day-cell">26</th>
+                    <th class="day-cell">27</th>
+                    <th class="day-cell">28</th>
+                    <th class="day-cell">29</th>
+                    <th class="day-cell">30</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="habit-name" style="color: transparent;">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name" style="color: transparent;">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name" style="color: transparent;">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name" style="color: transparent;">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+                <tr>
+                    <td class="habit-name" style="color: transparent;">________________</td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                    <td><span class="checkbox"></span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="streak-box">
+        <h3 style="border: none; color: #10B981;">🔥 Streak-räknare</h3>
+        <p>Längsta streak denna månad: _______ dagar</p>
+        <p>Vana med bäst streak: _______________________</p>
+        <p>Antal perfekta dagar (alla vanor): _______ dagar</p>
+    </div>
+    
+    <div class="legend">
+        <h3 style="border: none; color: #FACC15;">💡 ADHD-tips för vanor:</h3>
+        <p>✓ = Gjort | X = Missat (men det är OK!) | → = Flyttat till nästa dag</p>
+        <p style="margin-top: 10px;"><strong>Kom ihåg:</strong></p>
+        <ul style="margin-left: 20px;">
+            <li>Börja med MAX 3 vanor åt gången</li>
+            <li>Gör vanan så liten som möjligt (2 minuter)</li>
+            <li>Koppla till något du redan gör</li>
+            <li>Fira varje liten vinst!</li>
+        </ul>
+    </div>
+</body>
+</html>

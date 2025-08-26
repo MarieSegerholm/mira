@@ -13,52 +13,52 @@ interface PlanningTemplate {
 // [MIRA-TOOLS] Static data - always available, no async loading
 const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
   {
+    id: 'dagplanner',
+    name: 'Daglig planner',
+    description: 'Prioritera dagens viktigaste uppgifter och energihantering',
+    icon: '📅',
+    url: '/verktyg/dagplanner-print.html',
+    filename: 'dagplanner-print.html'
+  },
+  {
     id: 'veckoschema',
     name: 'Veckoschema',
     description: 'Strukturera veckan timme för timme med ADHD-anpassad layout',
     icon: '📅',
-    url: '/verktyg/veckoschema.html',
-    filename: 'veckoschema.html'
-  },
-  {
-    id: 'dagplanner',
-    name: 'Daglig planner',
-    description: 'Prioritera dagens viktigaste uppgifter och energihantering',
-    icon: '🗒️',
-    url: '/verktyg/dagplanner-minimal.html',
-    filename: 'dagplanner-minimal.html'
+    url: '/verktyg/veckoschema-print.html',
+    filename: 'veckoschema-print.html'
   },
   {
     id: 'budget',
     name: 'Budget',
     description: 'Få koll på inkomster och utgifter med ADHD-buffert',
     icon: '💰',
-    url: '/verktyg/budget.html',
-    filename: 'budget.html'
+    url: '/verktyg/budget-print.html',
+    filename: 'budget-print.html'
   },
   {
     id: 'matsedel-inkop',
     name: 'Matsedel & inköp',
     description: 'Planera måltider och handla smart utan stress',
     icon: '🥗',
-    url: '/verktyg/matsedel-inkop.html',
-    filename: 'matsedel-inkop.html'
+    url: '/verktyg/matsedel-print.html',
+    filename: 'matsedel-print.html'
   },
   {
     id: 'packlista',
     name: 'Packlista',
     description: 'Glöm inget på resor med strukturerad checklista',
     icon: '🎒',
-    url: '/verktyg/packlista.html',
-    filename: 'packlista.html'
+    url: '/verktyg/packlista-print.html',
+    filename: 'packlista-print.html'
   },
   {
     id: 'vanor-tracker',
     name: 'Vana-tracker',
-    description: 'Följ dina vanor i 4 veckor med visuell framsteg',
+    description: 'Följ dina vanor i 30 dagar med visuell framsteg',
     icon: '✅',
-    url: '/verktyg/vanor-tracker.html',
-    filename: 'vanor-tracker.html'
+    url: '/verktyg/vanor-tracker-print.html',
+    filename: 'vanor-tracker-print.html'
   }
 ];
 
