@@ -451,21 +451,21 @@ export default function ToolsPage() {
         </div>
 
         {/* [MIRA-TOOLS] start */}
-        <section className="mira-tools-planners mira-tools-root mt-8" data-section="mira-planners">
+        <section className="mt-8" data-section="mira-planners">
           <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
             <CardHeader>
-              <CardTitle className="text-2xl font-bold bg-gradient-to-r from-lila-600 to-rosa-600 bg-clip-text text-transparent">
+              <CardTitle className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                 Planeringsmallar (Mira ADHD-verktyg)
               </CardTitle>
-              <p className="mira-tools-tagline text-gray-600">Enkla verktyg som ger dig struktur, fokus och lugn – steg för steg.</p>
+              <p className="text-gray-600">Enkla verktyg som ger dig struktur, fokus och lugn – steg för steg.</p>
             </CardHeader>
             <CardContent>
-              <p className="mira-tools-intro text-gray-700 mb-6">
+              <p className="text-gray-700 mb-6">
                 Här hittar du utskrivbara och ifyllbara mallar som hjälper dig planera och få översikt på ett ADHD-vänligt sätt.
                 Alla mallar följer Miras design och kan skrivas ut i A4-format.
               </p>
 
-              <div className="mira-tools-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="list">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="list">
                 
                 {/* Card 1: Veckoschema */}
                 <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
