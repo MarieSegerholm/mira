@@ -79,15 +79,36 @@
             border: 2px solid #10B981;
             border-radius: 5px;
         }
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #D946EF, #6366F1);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            font-size: 16px;
+        }
+        .print-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
         @media print {
             body { padding: 10px; font-size: 10px; }
             h1, h2, h3 { color: black; }
             th { background: white; color: black; border: 1px solid black; }
             .legend { background: white; }
+            .print-button { display: none; }
         }
     </style>
 </head>
 <body>
+    <button class="print-button" onclick="window.print()">🖨️ Skriv ut</button>
     <h1>✅ 30-dagars Vana-tracker</h1>
     <h2>FokusNu - Bygg starka vanor steg för steg</h2>
     
