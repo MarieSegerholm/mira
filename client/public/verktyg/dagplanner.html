@@ -22,22 +22,129 @@
         
         @media print {
             @page {
-                margin: 15mm;
+                margin: 12mm;
                 size: A4;
             }
+            
+            * {
+                -webkit-print-color-adjust: exact !important;
+                color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            
             body { 
-                margin: 0; 
+                margin: 0 !important;
+                padding: 0 !important;
+                background: white !important;
+                font-size: 12pt !important;
+                line-height: 1.4 !important;
+            }
+            
+            .page-container {
+                max-width: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
                 background: white !important;
             }
+            
             .gradient-header {
                 background: linear-gradient(135deg, var(--fokus-pink), var(--fokus-purple)) !important;
-                -webkit-print-color-adjust: exact;
-                color-adjust: exact;
-                print-color-adjust: exact;
+                padding: 20mm 15mm !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
             }
-            .page-container {
-                box-shadow: none;
-                border-radius: 0;
+            
+            .gradient-header::before {
+                display: none !important;
+            }
+            
+            .header-logo img {
+                height: 8mm !important;
+                filter: brightness(0) invert(1) !important;
+            }
+            
+            h1 {
+                font-size: 18pt !important;
+                margin: 0 !important;
+            }
+            
+            .content-area {
+                padding: 15mm !important;
+            }
+            
+            .day-header, .section, .priority-box, .reflection {
+                margin: 8mm 0 !important;
+                padding: 6mm !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                box-shadow: none !important;
+                border: 1px solid #000 !important;
+            }
+            
+            .priority-box {
+                background: #FEF3C7 !important;
+                border: 2px solid #F59E0B !important;
+            }
+            
+            .section h3 {
+                font-size: 14pt !important;
+                margin: 0 0 4mm 0 !important;
+                page-break-after: avoid !important;
+            }
+            
+            .time-label {
+                background: #E5E7EB !important;
+                color: #000 !important;
+                border: 1px solid #9CA3AF !important;
+                font-weight: bold !important;
+            }
+            
+            .task-line {
+                border-bottom: 1px solid #000 !important;
+                height: 8mm !important;
+            }
+            
+            .checkbox {
+                border: 2px solid #000 !important;
+                width: 6mm !important;
+                height: 6mm !important;
+            }
+            
+            .energy-circle {
+                border: 2px solid #000 !important;
+                width: 8mm !important;
+                height: 8mm !important;
+            }
+            
+            .footer {
+                background: #F9FAFB !important;
+                border-top: 1px solid #000 !important;
+                text-align: center !important;
+                font-size: 10pt !important;
+                page-break-inside: avoid !important;
+            }
+            
+            /* Förhindra sidbrytningar på olämpliga ställen */
+            .day-header-grid, .energy-scale, .time-block, .task-item {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+            
+            /* Se till att relaterat innehåll håller ihop */
+            .section.schedule {
+                page-break-before: auto !important;
+            }
+            
+            /* Optimera för A4 */
+            .time-block {
+                margin: 2mm 0 !important;
+            }
+            
+            .day-field input {
+                border: 1px solid #000 !important;
+                background: white !important;
             }
         }
         
