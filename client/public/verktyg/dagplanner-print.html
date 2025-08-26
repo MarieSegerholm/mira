@@ -49,10 +49,15 @@
             width: 50px;
             font-weight: bold;
         }
-        .print-button {
+        .action-buttons {
             position: fixed;
             top: 20px;
             right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .btn {
             background: linear-gradient(135deg, #D946EF, #6366F1);
             color: white;
             border: none;
@@ -61,24 +66,31 @@
             font-weight: 600;
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            z-index: 1000;
             font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
         }
-        .print-button:hover {
+        .btn:hover {
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #6366F1, #0EA5E9);
         }
         @media print {
             body { padding: 10px; }
             h1 { color: black; }
             h2, h3 { color: black; }
             h3 { border-bottom: 1px solid black; }
-            .print-button { display: none; }
+            .action-buttons { display: none; }
         }
     </style>
 </head>
 <body>
-    <button class="print-button" onclick="window.print()">🖨️ Skriv ut</button>
+    <div class="action-buttons">
+        <a href="javascript:history.back()" class="btn btn-back">← Tillbaka</a>
+        <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
+    </div>
     <h1>📅 Daglig Planner för ADHD</h1>
     <h2>FokusNu - Din personliga coach</h2>
     

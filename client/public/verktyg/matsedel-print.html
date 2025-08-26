@@ -69,7 +69,35 @@
             margin: 5px 0;
             padding: 3px 0;
         }
-        .print-button {
+        .action-buttons {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .btn {
+            background: linear-gradient(135deg, #D946EF, #6366F1);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #6366F1, #0EA5E9);
+        }
+        .old-print-button {
             position: fixed;
             top: 20px;
             right: 20px;
@@ -92,12 +120,43 @@
             body { padding: 10px; }
             h1, h2, h3 { color: black; }
             .meal-grid { page-break-inside: avoid; }
-            .print-button { display: none; }
+            .action-buttons {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 1000;
+        }
+        .btn {
+            background: linear-gradient(135deg, #D946EF, #6366F1);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            font-size: 16px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #6366F1, #0EA5E9);
+        }
+        .old.action-buttons { display: none; }
         }
     </style>
 </head>
 <body>
-    <button class="print-button" onclick="window.print()">🖨️ Skriv ut</button>
+    <div class="action-buttons">
+        <a href="javascript:history.back()" class="btn btn-back">← Tillbaka</a>
+        <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
+    </div>
     <h1>🥗 Veckans Matsedel & Inköpslista</h1>
     <h2>FokusNu - Vecka: _______</h2>
     
