@@ -155,8 +155,13 @@ export default function SignupPage() {
         variant: "default"
       });
       
-      // Navigate to onboarding or dashboard
-      setLocation('/onboarding');
+      // Rensa onboarding status och dirigera till onboarding
+      localStorage.removeItem('onboarding_completed');
+      localStorage.setItem('temp_user_id', newUser.id);
+      
+      setTimeout(() => {
+        window.location.href = '/onboarding';
+      }, 500);
       
     } catch (error: any) {
       console.error('📡 Signup error:', error);
