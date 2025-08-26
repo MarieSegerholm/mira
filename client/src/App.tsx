@@ -32,6 +32,8 @@ import QuizPage from "@/pages/quiz";
 import ToolsPage from "@/pages/tools";
 import ToolsDebugPage from "@/pages/tools-debug";
 import HistoryPage from "@/pages/history";
+import InteraktivaVerktyg from "@/pages/interaktiva-verktyg";
+import SmartPacklista from "@/pages/verktyg/packlista";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -94,6 +96,8 @@ function Router() {
       <Route path="/tools" component={() => <ToolsPage />} />
       <Route path="/tools-debug" component={() => <ToolsDebugPage />} />
       <Route path="/history" component={() => <HistoryPage />} />
+      <Route path="/interaktiva-verktyg" component={() => <InteraktivaVerktyg />} />
+      <Route path="/verktyg/packlista" component={() => <SmartPacklista />} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
       <Route path="/cookie-policy" component={() => <CookiePolicy />} />

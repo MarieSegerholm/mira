@@ -197,6 +197,19 @@ export default function Tools() {
           </h1>
         </div>
 
+        {/* Interaktiva Verktyg - Nytt! */}
+        <div className="mb-8 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-blue-500/10 border-2 border-dashed border-purple-300 rounded-xl p-6 text-center">
+          <div className="text-4xl mb-3">🚀</div>
+          <h3 className="text-2xl font-bold text-purple-800 mb-2">Nya! Interaktiva Mira-verktyg</h3>
+          <p className="text-purple-700 mb-4 max-w-2xl mx-auto">
+            Smarta verktyg med drag-&-släpp, sparade profiler, timers och mer! 
+            Fungerar både digitalt och som utskriftsvänliga mallar.
+          </p>
+          <Link href="/interaktiva-verktyg" className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-semibold rounded-lg hover:from-pink-600 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg">
+            ✨ Prova interaktiva verktyg →
+          </Link>
+        </div>
+
         {/* [MIRA-TOOLS] Stable Planning Templates Section */}
         <MiraPlanningTemplates />
 
