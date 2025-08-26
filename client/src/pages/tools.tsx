@@ -231,48 +231,48 @@ export default function ToolsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <a href="/verktyg/veckoschema.html" download="veckoschema.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
               <div className="text-2xl mb-2">📅</div>
-              <h3 className="font-semibold text-gray-800 mb-1">Veckoschema</h3>
-              <p className="text-sm text-gray-600">Strukturera veckan timme för timme</p>
-              <div className="mt-2 text-xs text-blue-600">⬇ Klicka för att ladda ner</div>
+              <h3 className="font-semibold mira-text mb-1">Veckoschema</h3>
+              <p className="text-sm mira-text-muted">Strukturera veckan timme för timme</p>
+              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
             </a>
             
-            <a href="/verktyg/dagplanner.html" download="dagplanner.html" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-green-400 hover:shadow-md transition-all cursor-pointer">
+            <a href="/verktyg/dagplanner.html" download="dagplanner.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
               <div className="text-2xl mb-2">🗒️</div>
-              <h3 className="font-semibold text-gray-800 mb-1">Daglig planner</h3>
-              <p className="text-sm text-gray-600">Prioritera dagens viktigaste</p>
-              <div className="mt-2 text-xs text-green-600">⬇ Klicka för att ladda ner</div>
+              <h3 className="font-semibold mira-text mb-1">Daglig planner</h3>
+              <p className="text-sm mira-text-muted">Prioritera dagens viktigaste</p>
+              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
             </a>
             
-            <a href="/verktyg/budget.html" download="budget.html" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-orange-400 hover:shadow-md transition-all cursor-pointer">
+            <a href="/verktyg/budget.html" download="budget.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
               <div className="text-2xl mb-2">💰</div>
-              <h3 className="font-semibold text-gray-800 mb-1">Budget</h3>
-              <p className="text-sm text-gray-600">Få koll på inkomster och utgifter</p>
-              <div className="mt-2 text-xs text-orange-600">⬇ Klicka för att ladda ner</div>
+              <h3 className="font-semibold mira-text mb-1">Budget</h3>
+              <p className="text-sm mira-text-muted">Få koll på inkomster och utgifter</p>
+              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
             </a>
             
-            <a href="/verktyg/matsedel-inkop.html" download="matsedel-inkop.html" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-purple-400 hover:shadow-md transition-all cursor-pointer">
+            <a href="/verktyg/matsedel-inkop.html" download="matsedel-inkop.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
               <div className="text-2xl mb-2">🥗</div>
-              <h3 className="font-semibold text-gray-800 mb-1">Matsedel & inköp</h3>
-              <p className="text-sm text-gray-600">Planera måltider och handla smart</p>
-              <div className="mt-2 text-xs text-purple-600">⬇ Klicka för att ladda ner</div>
+              <h3 className="font-semibold mira-text mb-1">Matsedel & inköp</h3>
+              <p className="text-sm mira-text-muted">Planera måltider och handla smart</p>
+              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
             </a>
             
-            <a href="/verktyg/packlista.html" download="packlista.html" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-pink-400 hover:shadow-md transition-all cursor-pointer">
+            <a href="/verktyg/packlista.html" download="packlista.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
               <div className="text-2xl mb-2">🎒</div>
-              <h3 className="font-semibold text-gray-800 mb-1">Packlista</h3>
-              <p className="text-sm text-gray-600">Glöm inget på resor</p>
-              <div className="mt-2 text-xs text-pink-600">⬇ Klicka för att ladda ner</div>
+              <h3 className="font-semibold mira-text mb-1">Packlista</h3>
+              <p className="text-sm mira-text-muted">Glöm inget på resor</p>
+              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
             </a>
             
-            <a href="/verktyg/vanor-tracker.html" download="vanor-tracker.html" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-cyan-400 hover:shadow-md transition-all cursor-pointer">
+            <a href="/verktyg/vanor-tracker.html" download="vanor-tracker.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
               <div className="text-2xl mb-2">✅</div>
-              <h3 className="font-semibold text-gray-800 mb-1">Vana-tracker</h3>
-              <p className="text-sm text-gray-600">Följ vanor 4 veckor</p>
-              <div className="mt-2 text-xs text-cyan-600">⬇ Klicka för att ladda ner</div>
+              <h3 className="font-semibold mira-text mb-1">Vana-tracker</h3>
+              <p className="text-sm mira-text-muted">Följ vanor 4 veckor</p>
+              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
             </a>
           </div>
           
-          <p className="text-gray-500 text-sm text-center mt-4">
+          <p className="mira-text-muted text-sm text-center mt-4">
             💡 Tips: Klicka för att ladda ner HTML-mallarna. Öppna i webbläsaren och skriv ut som PDF!
           </p>
         </div>
