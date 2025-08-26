@@ -27,6 +27,7 @@ Preferred communication style: Simple, everyday language.
 - **Gamification**: XP system, daily streaks, and level progression stored in localStorage
 - **Emergency Kit**: Quick access grounding exercises for ADHD management
 - **Widget System**: Embeddable iframe with postMessage communication for third-party integration
+- **Planning Templates**: 6 ADHD-optimized printable templates with FokusNu branding, print buttons, and crash-free functionality
 
 ## Data Storage
 - **Primary Database**: PostgreSQL tables for users, chat messages, user stats, and cycle data
