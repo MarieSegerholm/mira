@@ -38,7 +38,7 @@ const DEFAULT_PROFILES: PackProfile[] = [
       { id: '2', text: 'Plånbok', checked: false, category: 'essentials', essential: true },
       { id: '3', text: 'Mobilladdare', checked: false, category: 'tech', essential: true },
       { id: '4', text: 'Mediciner', checked: false, category: 'essentials', essential: true },
-      { id: '5', text: 'Tandborste & tandkräm', checked: false, category: 'hygiene', essential: false },
+      { id: '5', text: 'Tandborste & tandkräm', checked: false, category: 'personal', essential: false },
       { id: '6', text: 'Extra underkläder (3 st)', checked: false, category: 'clothes', essential: false },
       { id: '7', text: 'Pyjamas', checked: false, category: 'clothes', essential: false },
     ]
@@ -52,8 +52,8 @@ const DEFAULT_PROFILES: PackProfile[] = [
       { id: '2', text: 'Handduk', checked: false, category: 'essentials', essential: true },
       { id: '3', text: 'Vattenflaska', checked: false, category: 'essentials', essential: true },
       { id: '4', text: 'Träningsskor', checked: false, category: 'clothes', essential: true },
-      { id: '5', text: 'Duschtvål', checked: false, category: 'hygiene', essential: false },
-      { id: '6', text: 'Proteinshake', checked: false, category: 'nutrition', essential: false },
+      { id: '5', text: 'Duschtvål', checked: false, category: 'personal', essential: false },
+      { id: '6', text: 'Proteinshake', checked: false, category: 'other', essential: false },
     ]
   },
   {
@@ -63,21 +63,19 @@ const DEFAULT_PROFILES: PackProfile[] = [
     items: [
       { id: '1', text: 'Blöjor (extra)', checked: false, category: 'essentials', essential: true },
       { id: '2', text: 'Våtservetter', checked: false, category: 'essentials', essential: true },
-      { id: '3', text: 'Mellanmål', checked: false, category: 'nutrition', essential: true },
+      { id: '3', text: 'Mellanmål', checked: false, category: 'other', essential: true },
       { id: '4', text: 'Extra kläder', checked: false, category: 'clothes', essential: true },
-      { id: '5', text: 'Leksak/underhållning', checked: false, category: 'entertainment', essential: false },
+      { id: '5', text: 'Leksak/underhållning', checked: false, category: 'other', essential: false },
       { id: '6', text: 'Första hjälpen-kit', checked: false, category: 'essentials', essential: false },
     ]
   }
 ];
 
+// ADHD-optimerat: Färre kategorier för enklare val
 const CATEGORIES = {
-  essentials: { name: '🚨 Kritiskt', color: 'bg-red-50 border-red-200' },
+  essentials: { name: '🚨 MÅSTE ha', color: 'bg-red-50 border-red-200' },
   clothes: { name: '👕 Kläder', color: 'bg-blue-50 border-blue-200' },
-  hygiene: { name: '🧴 Hygien', color: 'bg-green-50 border-green-200' },
-  tech: { name: '📱 Elektronik', color: 'bg-purple-50 border-purple-200' },
-  nutrition: { name: '🍎 Mat & Dryck', color: 'bg-yellow-50 border-yellow-200' },
-  entertainment: { name: '🎯 Underhållning', color: 'bg-pink-50 border-pink-200' },
+  personal: { name: '🧴 Personligt', color: 'bg-green-50 border-green-200' },
   other: { name: '📦 Övrigt', color: 'bg-gray-50 border-gray-200' }
 };
 
@@ -86,6 +84,7 @@ export default function SmartPacklista() {
   const [activeProfile, setActiveProfile] = useState<PackProfile | null>(profiles[0] || null);
   const [newItemText, setNewItemText] = useState('');
   const [newItemCategory, setNewItemCategory] = useState('other');
+  const [simpleMode, setSimpleMode] = useState(true); // ADHD-optimerat: Start enkelt
   
   // Lägg till nytt item
   const addItem = useCallback(() => {
@@ -211,9 +210,42 @@ export default function SmartPacklista() {
       onPrint={handlePrint}
     >
       <div className="space-y-6">
-        {/* Profilväljare och stats */}
-        <div className="no-print flex flex-wrap gap-4 items-center justify-between bg-white p-4 rounded-lg shadow-sm">
+        {/* ADHD-optimerat kontrollpanel */}
+        <div className="no-print bg-white p-4 rounded-lg shadow-sm mb-6">
+          {/* Enkel/Avancerad toggle */}
+          <div className="flex flex-wrap gap-4 items-center justify-between mb-4">
+            <div className="flex items-center gap-4">
+              <Button
+                onClick={() => setSimpleMode(!simpleMode)}
+                variant={simpleMode ? "default" : "outline"}
+                size="sm"
+                className="bg-green-500 hover:bg-green-600 text-white"
+              >
+                {simpleMode ? '✅ Enkelt läge' : '🔧 Avancerat läge'}
+              </Button>
+              {!simpleMode && (
+                <Button onClick={createNewProfile} variant="outline" size="sm">
+                  ➕ Ny profil
+                </Button>
+              )}
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <div className="text-lg font-semibold text-green-600">
+                {checkedCount}/{totalCount} ✅
+              </div>
+              <div className="w-24 h-3 bg-gray-200 rounded-full overflow-hidden">
+                <div 
+                  className="h-full bg-gradient-to-r from-green-400 to-blue-500 transition-all duration-300"
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Profilväljare */}
           <div className="flex items-center gap-4">
+            <span className="text-sm font-medium text-gray-700">Packlista:</span>
             <Select value={activeProfile.id} onValueChange={(id) => setActiveProfile(profiles.find(p => p.id === id) || null)}>
               <SelectTrigger className="w-48">
                 <SelectValue />
@@ -226,49 +258,53 @@ export default function SmartPacklista() {
                 ))}
               </SelectContent>
             </Select>
-            <Button onClick={createNewProfile} variant="outline" size="sm">
-              ➕ Ny profil
-            </Button>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            <div className="text-sm text-gray-600">
-              {checkedCount}/{totalCount} färdigt ({Math.round(progress)}%)
-            </div>
-            <div className="w-32 h-2 bg-gray-200 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-pink-500 to-purple-500 transition-all duration-300"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
+            {progress === 100 && (
+              <span className="text-green-600 font-semibold text-sm animate-pulse">
+                🎉 Allt klart!
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Lägg till nytt item */}
-        <Card className="no-print p-4">
-          <div className="flex gap-2">
-            <Input
-              placeholder="Lägg till något att packa..."
-              value={newItemText}
-              onChange={(e) => setNewItemText(e.target.value)}
-              onKeyPress={(e) => e.key === 'Enter' && addItem()}
-              className="flex-1"
-            />
-            <Select value={newItemCategory} onValueChange={setNewItemCategory}>
-              <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {Object.entries(CATEGORIES).map(([key, cat]) => (
-                  <SelectItem key={key} value={key}>
-                    {cat.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Button onClick={addItem}>➕</Button>
+        {/* Lägg till nytt item - endast i avancerat läge */}
+        {!simpleMode && (
+          <Card className="no-print p-4 border-orange-200 bg-orange-50">
+            <div className="flex gap-2">
+              <Input
+                placeholder="Lägg till något att packa..."
+                value={newItemText}
+                onChange={(e) => setNewItemText(e.target.value)}
+                onKeyPress={(e) => e.key === 'Enter' && addItem()}
+                className="flex-1"
+              />
+              <Select value={newItemCategory} onValueChange={setNewItemCategory}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {Object.entries(CATEGORIES).map(([key, cat]) => (
+                    <SelectItem key={key} value={key}>
+                      {cat.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Button onClick={addItem} className="bg-orange-500 hover:bg-orange-600">➕</Button>
+            </div>
+          </Card>
+        )}
+
+        {/* ADHD-tips för enkelt läge */}
+        {simpleMode && (
+          <div className="no-print bg-green-50 border border-green-200 p-4 rounded-lg">
+            <h3 className="font-semibold text-green-800 mb-2">🧠 ADHD-tips:</h3>
+            <ul className="text-sm text-green-700 space-y-1">
+              <li>• <strong>Bara bocka av</strong> - allt viktigt är redan med</li>
+              <li>• Behöver du lägga till något? Växla till avancerat läge ovan</li>
+              <li>• Röda items = superkritiska, glöm inte dessa!</li>
+            </ul>
           </div>
-        </Card>
+        )}
 
         {/* Packlistans kategorier */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
