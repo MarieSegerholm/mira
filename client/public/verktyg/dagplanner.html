@@ -20,84 +20,97 @@
             --border-color: #D1D5DB;
         }
         
+        /* Utskriftsläge - aktiveras med JS */
+        body.print-mode {
+            background: white !important;
+        }
+        
+        body.print-mode .page-container {
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            max-width: none !important;
+            background: white !important;
+        }
+        
+        body.print-mode .gradient-header {
+            background: white !important;
+            border: 2px solid black !important;
+            color: black !important;
+        }
+        
+        body.print-mode .gradient-header::before {
+            display: none !important;
+        }
+        
+        body.print-mode .header-logo img {
+            filter: none !important;
+        }
+        
+        body.print-mode h1 {
+            color: black !important;
+        }
+        
+        body.print-mode .day-header, 
+        body.print-mode .section, 
+        body.print-mode .priority-box, 
+        body.print-mode .reflection {
+            border: 1px solid black !important;
+            background: white !important;
+            box-shadow: none !important;
+        }
+        
+        body.print-mode .priority-box {
+            border: 2px dashed black !important;
+            background: #f9f9f9 !important;
+        }
+        
+        body.print-mode .time-label {
+            background: white !important;
+            border: 1px solid black !important;
+            color: black !important;
+        }
+        
+        body.print-mode .task-line {
+            border-bottom: 1px solid black !important;
+            background: white !important;
+        }
+        
+        body.print-mode .checkbox {
+            border: 1px solid black !important;
+        }
+        
+        body.print-mode .energy-circle {
+            border: 1px solid black !important;
+        }
+        
+        body.print-mode .footer {
+            background: white !important;
+            border-top: 1px solid black !important;
+        }
+        
+        .print-toggle-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, var(--fokus-green), var(--fokus-blue));
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transition: all 0.2s ease;
+        }
+        
+        .print-toggle-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+        
         @media print {
-            @page {
-                margin: 15mm;
-                size: A4;
-            }
-            
-            body { 
-                margin: 0;
-                background: white;
-                font-size: 12pt;
-            }
-            
-            .page-container {
-                box-shadow: none;
-                border-radius: 0;
-                max-width: none;
-            }
-            
-            .gradient-header {
-                background: white;
-                border: 2px solid black;
-                padding: 15mm;
-            }
-            
-            .gradient-header::before {
-                display: none;
-            }
-            
-            .header-logo img {
-                height: 8mm;
-                filter: none;
-            }
-            
-            h1 {
-                color: black;
-                font-size: 16pt;
-            }
-            
-            .content-area {
-                padding: 10mm;
-            }
-            
-            .day-header, .section, .priority-box, .reflection {
-                border: 1px solid black;
-                background: white;
-                margin: 5mm 0;
-                padding: 5mm;
-            }
-            
-            .priority-box {
-                border: 2px dashed black;
-            }
-            
-            .time-label {
-                background: white;
-                border: 1px solid black;
-                color: black;
-            }
-            
-            .task-line {
-                border-bottom: 1px solid black;
-                background: white;
-            }
-            
-            .checkbox {
-                border: 1px solid black;
-            }
-            
-            .energy-circle {
-                border: 1px solid black;
-            }
-            
-            .footer {
-                background: white;
-                border-top: 1px solid black;
-            }
-            
-            .print-preview-btn {
+            .print-toggle-btn {
                 display: none;
             }
         }
@@ -135,26 +148,6 @@
             justify-content: space-between;
         }
         
-        .print-preview-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: linear-gradient(135deg, var(--fokus-green), var(--fokus-blue));
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-            z-index: 1000;
-            transition: all 0.2s ease;
-        }
-        
-        .print-preview-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
-        }
         
         .gradient-header::before {
             content: '';
@@ -402,8 +395,8 @@
     </style>
 </head>
 <body>
-    <button class="print-preview-btn" onclick="window.print()">
-        📄 Förhandsvisning & Skriv ut
+    <button class="print-toggle-btn" onclick="togglePrintMode()" id="printToggle">
+        📄 Utskriftsläge
     </button>
     
     <div class="page-container">
@@ -570,12 +563,19 @@
     </div>
     
     <script>
-        window.onload = function() {
-            setTimeout(function() {
-                if (confirm('Vill du skriva ut dagplannern nu?')) {
-                    window.print();
-                }
-            }, 500);
+        function togglePrintMode() {
+            const body = document.body;
+            const button = document.getElementById('printToggle');
+            
+            if (body.classList.contains('print-mode')) {
+                body.classList.remove('print-mode');
+                button.textContent = '📄 Utskriftsläge';
+                button.style.background = 'linear-gradient(135deg, var(--fokus-green), var(--fokus-blue))';
+            } else {
+                body.classList.add('print-mode');
+                button.textContent = '🎨 Skärmläge';
+                button.style.background = 'linear-gradient(135deg, var(--fokus-pink), var(--fokus-purple))';
+            }
         }
     </script>
 </body>
