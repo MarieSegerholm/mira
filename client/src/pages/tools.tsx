@@ -450,8 +450,34 @@ export default function ToolsPage() {
 
         </div>
 
+        {/* Planeringsmallar section - moved up for visibility */}
+        <div className="mt-8">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">🗂️ Planeringsmallar</h2>
+          <p className="text-gray-600 mb-6">Testa att klicka på knapparna nedan för att öppna planeringsmallarna:</p>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button 
+              onClick={() => window.open('/verktyg/veckoschema.html', '_blank')}
+              className="p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
+            >
+              📅 Veckoschema
+            </button>
+            <button 
+              onClick={() => window.open('/verktyg/dagplanner.html', '_blank')}
+              className="p-4 bg-green-500 text-white rounded-lg hover:bg-green-600"
+            >
+              📋 Dagplanner
+            </button>
+            <button 
+              onClick={() => window.open('/verktyg/budget.html', '_blank')}
+              className="p-4 bg-purple-500 text-white rounded-lg hover:bg-purple-600"
+            >
+              💰 Budget
+            </button>
+          </div>
+        </div>
+
         {/* [MIRA-TOOLS] start */}
-        <section className="mt-8" data-section="mira-planners">
+        <section className="mt-8 hidden" data-section="mira-planners">
           <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
             <CardHeader>
               <CardTitle className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
