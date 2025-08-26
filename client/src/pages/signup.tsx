@@ -8,8 +8,11 @@ import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { COMPANY } from '@/config/company';
+import { clearAllUserData } from '@/lib/clearUserData';
 
 interface SignupFormData {
+  firstName: string;
+  lastName: string;
   email: string;
   password: string;
   confirmPassword: string;
@@ -20,6 +23,8 @@ export default function SignupPage() {
   const { toast } = useToast();
   const { user, signUp } = useAuth();
   const [formData, setFormData] = useState<SignupFormData>({
+    firstName: '',
+    lastName: '',
     email: '',
     password: '',
     confirmPassword: ''
@@ -28,6 +33,11 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<SignupFormData>>({});
+
+  // Rensa alla data vid start så vi börjar från början  
+  useEffect(() => {
+    clearAllUserData();
+  }, []);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -41,6 +51,22 @@ export default function SignupPage() {
     const errors = { ...validationErrors };
 
     switch (field) {
+      case 'firstName':
+        if (!value.trim()) {
+          errors.firstName = 'Förnamn krävs';
+        } else {
+          delete errors.firstName;
+        }
+        break;
+        
+      case 'lastName':
+        if (!value.trim()) {
+          errors.lastName = 'Efternamn krävs';
+        } else {
+          delete errors.lastName;
+        }
+        break;
+        
       case 'email':
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!value) {
@@ -91,6 +117,8 @@ export default function SignupPage() {
 
   const isFormValid = () => {
     return (
+      formData.firstName &&
+      formData.lastName &&
       formData.email &&
       formData.password &&
       formData.confirmPassword &&
@@ -114,7 +142,9 @@ export default function SignupPage() {
       console.log('📡 Attempting Supabase signup:', { email: formData.email });
       
       const { user: newUser } = await signUp(formData.email, formData.password, {
-        name: formData.email.split('@')[0] || 'Användare'
+        name: `${formData.firstName} ${formData.lastName}`.trim(),
+        firstName: formData.firstName,
+        lastName: formData.lastName
       });
       
       console.log('📡 Signup successful:', newUser);
@@ -206,6 +236,53 @@ export default function SignupPage() {
         </CardHeader>
 
         <CardContent className="space-y-6">
+          {/* Name Fields */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="firstName" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Förnamn
+              </Label>
+              <Input
+                id="firstName"
+                type="text"
+                value={formData.firstName}
+                onChange={(e) => handleInputChange('firstName', e.target.value)}
+                className={`h-12 text-base border-2 rounded-xl transition-colors ${
+                  validationErrors.firstName 
+                    ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
+                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                }`}
+                placeholder="Anna"
+                data-testid="input-firstName"
+              />
+              {validationErrors.firstName && (
+                <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.firstName}</p>
+              )}
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="lastName" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Efternamn
+              </Label>
+              <Input
+                id="lastName"
+                type="text"
+                value={formData.lastName}
+                onChange={(e) => handleInputChange('lastName', e.target.value)}
+                className={`h-12 text-base border-2 rounded-xl transition-colors ${
+                  validationErrors.lastName 
+                    ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
+                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                }`}
+                placeholder="Andersson"
+                data-testid="input-lastName"
+              />
+              {validationErrors.lastName && (
+                <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.lastName}</p>
+              )}
+            </div>
+          </div>
+
           {/* Email Field */}
           <div className="space-y-2">
             <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
