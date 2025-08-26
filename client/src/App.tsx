@@ -30,6 +30,7 @@ import EmergencyPage from "@/pages/emergency";
 import ChatPage from "@/pages/chat";
 import QuizPage from "@/pages/quiz";
 import ToolsPage from "@/pages/tools";
+import ToolsDebugPage from "@/pages/tools-debug";
 import HistoryPage from "@/pages/history";
 
 // Import accessibility check in development
@@ -91,6 +92,7 @@ function Router() {
       <Route path="/chatta" component={() => <ChatPage />} />
       <Route path="/quiz" component={() => <QuizPage />} />
       <Route path="/tools" component={() => <ToolsPage />} />
+      <Route path="/tools-debug" component={() => <ToolsDebugPage />} />
       <Route path="/history" component={() => <HistoryPage />} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
