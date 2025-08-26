@@ -906,6 +906,56 @@ export default function MiraChat({
           </div>
         )}
         
+        {/* Handsfree Mode Indicator */}
+        {handsfreeMode && (
+          <div className="mb-3 text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 rounded-full border-2 border-green-300">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-sm font-medium">🎙️ Handsfree aktivt - Prata när du vill!</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setHandsfreeMode(false);
+                  stopListening();
+                }}
+                className="ml-2 w-5 h-5 bg-green-200 hover:bg-green-300 rounded-full flex items-center justify-center transition-colors"
+                title="Stäng av handsfree"
+              >
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Handsfree Activation Help */}
+        {!handsfreeMode && !listening && (
+          <div className="mb-3 text-center">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
+              <p className="text-sm text-blue-800 font-medium mb-2">
+                💡 ADHD-tips: Slipp trycka på knappar!
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setHandsfreeMode(true);
+                  setQuietMode(false);
+                  startListening();
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                data-testid="activate-handsfree-button"
+              >
+                🎙️ Aktivera Handsfree nu!
+              </button>
+              <p className="mt-2 text-xs text-blue-600">
+                Eller säg bara "prata" så aktiverar Mira handsfree automatiskt
+              </p>
+            </div>
+            <p className="text-xs text-gray-500">
+              Med handsfree pratar du när du vill - Mira startar lyssning automatiskt efter varje svar
+            </p>
+          </div>
+        )}
+
         {/* Enhanced Voice Button with Ring Visual Feedback */}
         <div className="mb-3 text-center relative">
           <div className={`relative inline-block ${
@@ -923,6 +973,8 @@ export default function MiraChat({
                   ? 'bg-gray-800 text-white border-cyan-400 shadow-lg shadow-cyan-400/50' 
                   : buttonState === 'speaking'
                   ? 'bg-green-500 text-white border-green-300'
+                  : handsfreeMode 
+                  ? 'bg-green-600 text-white hover:bg-green-700 border-green-400'
                   : 'bg-purple-600 text-white hover:bg-purple-700 border-purple-400'
               }`}
               data-testid="voice-button"
@@ -935,7 +987,7 @@ export default function MiraChat({
                 }`}>
                   {buttonState === 'listening' ? '🎤' : buttonState === 'speaking' ? '🔊' : '🎤'}
                 </div>
-                <span>{buttonText}</span>
+                <span>{handsfreeMode && buttonState === 'idle' ? 'Handsfree aktivt' : buttonText}</span>
               </div>
             </button>
           </div>
@@ -944,7 +996,10 @@ export default function MiraChat({
           {showOnboarding && buttonState === 'idle' && (
             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-4 py-2 bg-gray-800 text-white text-sm rounded-lg shadow-lg z-50">
               <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 rotate-45 w-2 h-2 bg-gray-800"></div>
-              Prata och sluta när du är klar. Mira skickar automatiskt efter en kort paus.
+              {handsfreeMode ? 
+                'Handsfree aktivt! Prata när du vill, Mira lyssnar kontinuerligt.' :
+                'Prata och sluta när du är klar. Mira skickar automatiskt efter en kort paus.'
+              }
             </div>
           )}
         </div>
@@ -971,9 +1026,27 @@ export default function MiraChat({
         {/* Security Notice - According to specification */}
         <div className="mt-2 mb-3 text-center">
           <p className="text-xs text-gray-500">
-            Lyssnar bara när ringen lyser. Ljud sparas inte.
+            {handsfreeMode ? 
+              'Handsfree: Lyssnar kontinuerligt när aktivt. Ljud sparas aldrig.' :
+              'Lyssnar bara när ringen lyser. Ljud sparas inte.'
+            }
           </p>
         </div>
+
+        {/* Voice Commands Help */}
+        {handsfreeMode && (
+          <div className="mt-2 mb-3 text-center">
+            <details className="text-xs text-gray-500">
+              <summary className="cursor-pointer hover:text-gray-700">Röstkommandon för handsfree</summary>
+              <div className="mt-2 space-y-1">
+                <p>• "stoppa" eller "tyst" - Stäng av handsfree</p>
+                <p>• "textläge" - Växla till tyst textchatt</p>
+                <p>• "läs upp" - Aktivera uppläsning</p>
+                <p>• "läs inte upp" - Stäng av uppläsning</p>
+              </div>
+            </details>
+          </div>
+        )}
         
         {/* GDPR Privacy Notice */}
         <div className="mt-3 px-3 py-2">
