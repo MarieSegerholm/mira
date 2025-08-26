@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daglig Planner - ADHD Planeringsmall</title>
+    <style>
+        @media print {
+            @page {
+                margin: 20mm;
+                size: A4;
+            }
+            body { margin: 0; }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        
+        h1 {
+            color: #10B981;
+            text-align: center;
+            border-bottom: 3px solid #10B981;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .day-header {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 18px;
+            border: 2px solid #10B981;
+            padding: 10px;
+            border-radius: 8px;
+            background-color: #ECFDF5;
+        }
+        
+        .section {
+            margin: 20px 0;
+            border: 2px solid #10B981;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .section h3 {
+            color: #10B981;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        
+        .priority-box {
+            background-color: #FEF3C7;
+            border: 2px solid #F59E0B;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .priority-box h3 {
+            color: #F59E0B;
+            margin-top: 0;
+        }
+        
+        .time-block {
+            display: flex;
+            margin: 10px 0;
+            align-items: center;
+        }
+        
+        .time-label {
+            background-color: #10B981;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            width: 80px;
+            text-align: center;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .task-line {
+            border-bottom: 1px solid #D1D5DB;
+            height: 25px;
+            margin: 8px 0;
+            flex-grow: 1;
+        }
+        
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #10B981;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            margin: 8px 0;
+        }
+        
+        .energy-scale {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .energy-circle {
+            width: 30px;
+            height: 30px;
+            border: 2px solid #10B981;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .reflection {
+            background-color: #EDE9FE;
+            border: 2px solid #8B5CF6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .reflection h3 {
+            color: #8B5CF6;
+            margin-top: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>🗒️ Daglig Planner för ADHD</h1>
+    
+    <div class="day-header">
+        <strong>Datum:</strong> _________________ &nbsp;&nbsp;&nbsp; <strong>Dag:</strong> _________________
+    </div>
+    
+    <div class="priority-box">
+        <h3>🎯 Dagens 3 viktigaste uppgifter (MITs - Most Important Tasks)</h3>
+        <div class="task-item">
+            <div class="checkbox">1</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="task-item">
+            <div class="checkbox">2</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="task-item">
+            <div class="checkbox">3</div>
+            <div class="task-line"></div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>⚡ Morgon energi-check</h3>
+        <p>Hur känns din energi just nu? (ringa in)</p>
+        <div class="energy-scale">
+            <span>Låg</span>
+            <div class="energy-circle">1</div>
+            <div class="energy-circle">2</div>
+            <div class="energy-circle">3</div>
+            <div class="energy-circle">4</div>
+            <div class="energy-circle">5</div>
+            <span>Hög</span>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>⏰ Tidsplanering</h3>
+        
+        <div class="time-block">
+            <div class="time-label">06:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">07:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">08:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">09:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">10:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">11:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">12:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">13:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">14:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">15:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">16:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">17:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">18:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">19:00</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="time-block">
+            <div class="time-label">20:00</div>
+            <div class="task-line"></div>
+        </div>
+    </div>
+    
+    <div class="section">
+        <h3>✅ Övriga uppgifter & påminnelser</h3>
+        <div class="task-item">
+            <div class="checkbox">☐</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="task-item">
+            <div class="checkbox">☐</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="task-item">
+            <div class="checkbox">☐</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="task-item">
+            <div class="checkbox">☐</div>
+            <div class="task-line"></div>
+        </div>
+        <div class="task-item">
+            <div class="checkbox">☐</div>
+            <div class="task-line"></div>
+        </div>
+    </div>
+    
+    <div class="reflection">
+        <h3>🌟 Kvällsreflektion</h3>
+        <p><strong>Vad gick bra idag?</strong></p>
+        <div class="task-line"></div>
+        <div class="task-line"></div>
+        
+        <p><strong>Vad kan jag förbättra imorgon?</strong></p>
+        <div class="task-line"></div>
+        <div class="task-line"></div>
+        
+        <p><strong>Tacksamhet - 3 saker jag är tacksam för idag:</strong></p>
+        <div class="task-line"></div>
+        <div class="task-line"></div>
+        <div class="task-line"></div>
+    </div>
+    
+    <script>
+        window.onload = function() {
+            setTimeout(function() {
+                if (confirm('Vill du skriva ut dagplannern nu?')) {
+                    window.print();
+                }
+            }, 500);
+        }
+    </script>
+</body>
+</html>
