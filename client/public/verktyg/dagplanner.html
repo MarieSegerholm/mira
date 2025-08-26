@@ -104,6 +104,8 @@
             .task-line {
                 border-bottom: 1px solid #000 !important;
                 height: 8mm !important;
+                background: white !important;
+                padding: 0 2mm !important;
             }
             
             .checkbox {
@@ -324,15 +326,26 @@
         }
         
         .task-line {
+            border: none;
             border-bottom: 1px solid var(--border-color);
             height: 32px;
             margin: 10px 0;
             flex-grow: 1;
             position: relative;
+            background: transparent;
+            font-family: inherit;
+            font-size: 16px;
+            padding: 4px 0;
+            outline: none;
         }
         
         .task-line:hover {
             border-bottom-color: var(--fokus-purple);
+        }
+        
+        .task-line:focus {
+            border-bottom-color: var(--fokus-purple);
+            border-bottom-width: 2px;
         }
         
         .checkbox {
@@ -442,15 +455,15 @@
                 <h3>🎯 Dagens 3 viktigaste uppgifter (MITs)</h3>
                 <div class="task-item">
                     <div class="checkbox">1</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Viktigaste uppgift idag...">
                 </div>
                 <div class="task-item">
                     <div class="checkbox">2</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Andra viktigaste uppgift...">
                 </div>
                 <div class="task-item">
                     <div class="checkbox">3</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Tredje viktigaste uppgift...">
                 </div>
             </div>
             
@@ -473,63 +486,63 @@
                 
                 <div class="time-block">
                     <div class="time-label">06:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 06:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">07:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 07:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">08:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 08:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">09:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 09:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">10:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 10:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">11:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 11:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">12:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 12:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">13:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 13:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">14:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 14:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">15:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 15:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">16:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 16:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">17:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 17:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">18:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 18:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">19:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 19:00?">
                 </div>
                 <div class="time-block">
                     <div class="time-label">20:00</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Vad gör du klockan 20:00?">
                 </div>
             </div>
             
@@ -537,40 +550,40 @@
                 <h3>✅ Övriga uppgifter & påminnelser</h3>
                 <div class="task-item">
                     <div class="checkbox">☐</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Uppgift eller påminnelse...">
                 </div>
                 <div class="task-item">
                     <div class="checkbox">☐</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Uppgift eller påminnelse...">
                 </div>
                 <div class="task-item">
                     <div class="checkbox">☐</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Uppgift eller påminnelse...">
                 </div>
                 <div class="task-item">
                     <div class="checkbox">☐</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Uppgift eller påminnelse...">
                 </div>
                 <div class="task-item">
                     <div class="checkbox">☐</div>
-                    <div class="task-line"></div>
+                    <input class="task-line" type="text" placeholder="Uppgift eller påminnelse...">
                 </div>
             </div>
             
             <div class="reflection">
                 <h3>🌟 Kvällsreflektion</h3>
                 <p><strong>Vad gick bra idag?</strong></p>
-                <div class="task-line"></div>
-                <div class="task-line"></div>
+                <input class="task-line" type="text" placeholder="Något positivt som hände idag...">
+                <input class="task-line" type="text" placeholder="En annan bra sak...">
                 
                 <p><strong>Vad kan jag förbättra imorgon?</strong></p>
-                <div class="task-line"></div>
-                <div class="task-line"></div>
+                <input class="task-line" type="text" placeholder="Vad kan göras bättre imorgon...">
+                <input class="task-line" type="text" placeholder="En annan förbättring...">
                 
                 <p><strong>Tacksamhet - 3 saker jag är tacksam för idag:</strong></p>
-                <div class="task-line"></div>
-                <div class="task-line"></div>
-                <div class="task-line"></div>
+                <input class="task-line" type="text" placeholder="Jag är tacksam för...">
+                <input class="task-line" type="text" placeholder="Jag är också tacksam för...">
+                <input class="task-line" type="text" placeholder="Och jag är tacksam för...">
             </div>
         </div>
         
