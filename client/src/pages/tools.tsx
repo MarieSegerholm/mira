@@ -174,36 +174,6 @@ export default function ToolsPage() {
     loadTools();
   }, []);
 
-  // Ladda robust mount script för Mira tools
-  useEffect(() => {
-    // Aktivera debug-loggning för utveckling
-    localStorage.setItem('MIRA_TOOLS_DEBUG', '1');
-    
-    // Kontrollera om scriptet redan är laddat
-    if (document.getElementById('mira-tools-script')) return;
-    
-    // Ladda script via DOM för att undvika Vite-problem
-    const script = document.createElement('script');
-    script.id = 'mira-tools-script';
-    script.src = '/scripts/verktyg/mount-mira-tools.js';
-    script.defer = true;
-    script.onload = () => {
-      console.log('[TOOLS] Mira tools script loaded successfully');
-    };
-    script.onerror = () => {
-      console.warn('[TOOLS] Could not load Mira tools script');
-    };
-    
-    document.head.appendChild(script);
-    
-    return () => {
-      // Cleanup om komponenten unmountas
-      const existingScript = document.getElementById('mira-tools-script');
-      if (existingScript) {
-        existingScript.remove();
-      }
-    };
-  }, []);
 
   const filteredTools = selectedCategory === 'all' 
     ? tools 
@@ -283,6 +253,58 @@ export default function ToolsPage() {
           <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
             ADHD Verktygskit
           </h1>
+        </div>
+
+        {/* Planeringsmallar - ENKEL LÖSNING */}
+        <div className="mb-8 p-6 bg-gradient-to-br from-violet-50 via-pink-50 to-blue-50 rounded-xl border border-violet-200 shadow-sm">
+          <h2 className="text-2xl font-bold text-gray-800 mb-3 text-center">
+            📋 Planeringsmallar för ADHD
+          </h2>
+          <p className="text-gray-600 mb-6 text-center">
+            Enkla verktyg som ger dig struktur, fokus och lugn – steg för steg. Klicka för att öppna utskrivbara mallar:
+          </p>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <a href="/verktyg/veckoschema.html" target="_blank" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-400 hover:shadow-md transition-all">
+              <div className="text-2xl mb-2">📅</div>
+              <h3 className="font-semibold text-gray-800 mb-1">Veckoschema</h3>
+              <p className="text-sm text-gray-600">Strukturera veckan timme för timme</p>
+            </a>
+            
+            <a href="/verktyg/dagplanner.html" target="_blank" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-green-400 hover:shadow-md transition-all">
+              <div className="text-2xl mb-2">🗒️</div>
+              <h3 className="font-semibold text-gray-800 mb-1">Daglig planner</h3>
+              <p className="text-sm text-gray-600">Prioritera dagens viktigaste</p>
+            </a>
+            
+            <a href="/verktyg/budget.html" target="_blank" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-orange-400 hover:shadow-md transition-all">
+              <div className="text-2xl mb-2">💰</div>
+              <h3 className="font-semibold text-gray-800 mb-1">Budget</h3>
+              <p className="text-sm text-gray-600">Få koll på inkomster och utgifter</p>
+            </a>
+            
+            <a href="/verktyg/matsedel-inkop.html" target="_blank" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-purple-400 hover:shadow-md transition-all">
+              <div className="text-2xl mb-2">🥗</div>
+              <h3 className="font-semibold text-gray-800 mb-1">Matsedel & inköp</h3>
+              <p className="text-sm text-gray-600">Planera måltider och handla smart</p>
+            </a>
+            
+            <a href="/verktyg/packlista.html" target="_blank" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-pink-400 hover:shadow-md transition-all">
+              <div className="text-2xl mb-2">🎒</div>
+              <h3 className="font-semibold text-gray-800 mb-1">Packlista</h3>
+              <p className="text-sm text-gray-600">Glöm inget på resor</p>
+            </a>
+            
+            <a href="/verktyg/vanor-tracker.html" target="_blank" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-cyan-400 hover:shadow-md transition-all">
+              <div className="text-2xl mb-2">✅</div>
+              <h3 className="font-semibold text-gray-800 mb-1">Vana-tracker</h3>
+              <p className="text-sm text-gray-600">Följ vanor 4 veckor</p>
+            </a>
+          </div>
+          
+          <p className="text-gray-500 text-sm text-center mt-4">
+            💡 Tips: Mallarna öppnas i nytt fönster. Fyll i och skriv ut som PDF!
+          </p>
         </div>
 
 
