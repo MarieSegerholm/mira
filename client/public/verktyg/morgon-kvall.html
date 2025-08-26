@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Morgon- & kvällsrutin - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Morgon- & kvällsrutin</h1>
+            <label for="date">Datum</label>
+            <input id="date" name="date" type="date" aria-label="Datum för denna rutin" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Morning Routine -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>🌅 Morgonrutin</h2>
+            <p style="margin-bottom: 1.5rem; color: var(--mira-text-secondary); font-style: italic;">
+                Skapa en lugn start på dagen med en strukturerad morgonrutin
+            </p>
+            
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="wake-time">Tid att vakna</label>
+                    <input type="time" id="wake-time" aria-label="Tid att vakna">
+                </div>
+                <div>
+                    <label for="morning-mood">Morgonhumör</label>
+                    <select id="morning-mood" aria-label="Morgonhumör">
+                        <option value="">Välj...</option>
+                        <option value="fresh">😊 Pigg & utvilad</option>
+                        <option value="tired">😴 Trött</option>
+                        <option value="stressed">😰 Stressad</option>
+                        <option value="neutral">😐 Neutral</option>
+                        <option value="excited">🌟 Taggad</option>
+                    </select>
+                </div>
+            </div>
+
+            <h3 style="margin: 1.5rem 0 1rem 0;">Morgonsteg</h3>
+            <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #fff8e1;">
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Väckarklocka & sträck dig</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Börja dagen med en djup andetag</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för väckning">
+                </div>
+                
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Drick ett glas vatten</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Rehydrera kroppen efter natten</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för vatten">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Morgonhygien</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Tvätta ansiktet, borsta tänderna</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för hygien">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Ta medicin/vitaminer</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Om det ingår i din rutin</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för medicin">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Frukost</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Näring för att starta dagen rätt</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för frukost">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Kläder & gör dig redo</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Förbered dig för dagen</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för att klä sig">
+                </div>
+
+                <div style="display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">5 min mindfulness/positivt</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Andning, tacksamhet eller intention för dagen</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för mindfulness">
+                </div>
+            </div>
+
+            <div class="mira-tools-form-group" style="margin-top: 1rem;">
+                <label for="morning-intention">Dagens intention</label>
+                <input type="text" id="morning-intention" placeholder="Vad vill du fokusera på idag?" aria-label="Dagens intention">
+            </div>
+        </section>
+
+        <!-- Evening Routine -->
+        <section class="mira-tools-section mira-tools-page-break">
+            <h2>🌙 Kvällsrutin</h2>
+            <p style="margin-bottom: 1.5rem; color: var(--mira-text-secondary); font-style: italic;">
+                Avsluta dagen lugnt och förbered dig för en god natts sömn
+            </p>
+
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="routine-start">Börja rutinen</label>
+                    <input type="time" id="routine-start" aria-label="Tid att börja kvällsrutin">
+                </div>
+                <div>
+                    <label for="bedtime">Läggdags</label>
+                    <input type="time" id="bedtime" aria-label="Tid att gå och lägga sig">
+                </div>
+            </div>
+
+            <h3 style="margin: 1.5rem 0 1rem 0;">Kvällssteg</h3>
+            <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #f3e5f5;">
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Stäng av skärmar</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Mobil, TV, dator - minst 1h före sänggåendet</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid att stänga skärmar">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Förbered imorgon</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Lägg fram kläder, packa väska</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid att förbereda">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Kvällshygien</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Borsta tänderna, ansiktsrengöring</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för kvällshygien">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Lugn aktivitet</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Läsa, meditera, stretcha, skriva dagbok</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för lugn aktivitet">
+                </div>
+
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Reflektion över dagen</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">3 saker som gick bra idag</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för reflektion">
+                </div>
+
+                <div style="display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <div style="flex-grow: 1;">
+                        <span style="font-weight: 500;">Skapa lugn atmosfär</span>
+                        <div style="font-size: 0.85em; color: var(--mira-text-secondary); margin-top: 0.25rem;">Dämpa lampor, kanske tända ljus</div>
+                    </div>
+                    <input type="time" style="width: 80px; font-size: 0.8em;" aria-label="Tid för atmosfär">
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Reflection -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Dagsreflektion</h2>
+            <div class="mira-tools-form-group">
+                <label for="three-good">Tre bra saker idag</label>
+                <textarea id="three-good" rows="3" placeholder="1. 
+2.
+3." aria-label="Tre bra saker idag"></textarea>
+            </div>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="energy-evening">Energi på kvällen (1-5)</label>
+                    <select id="energy-evening" aria-label="Energinivå på kvällen">
+                        <option value="">Välj...</option>
+                        <option value="1">1 - Mycket låg</option>
+                        <option value="2">2 - Låg</option>
+                        <option value="3">3 - Medel</option>
+                        <option value="4">4 - Hög</option>
+                        <option value="5">5 - Mycket hög</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="sleep-goal">Sovmål</label>
+                    <select id="sleep-goal" aria-label="Sovmål">
+                        <option value="">Välj...</option>
+                        <option value="7h">7 timmar</option>
+                        <option value="8h">8 timmar</option>
+                        <option value="9h">9 timmar</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="tomorrow-priority">Imorgons viktigaste uppgift</label>
+                <input type="text" id="tomorrow-priority" placeholder="Vad är allra viktigast att göra imorgon?" aria-label="Imorgons prioritet">
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matsedel + inköpslista - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Matsedel + inköpslista</h1>
+            <label for="date">Vecka</label>
+            <input id="date" name="date" type="week" aria-label="Vecka för denna matsedel" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Weekly Menu -->
+        <section class="mira-tools-section">
+            <h2>Veckans matsedel</h2>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Dag</th>
+                        <th>Frukost</th>
+                        <th>Lunch</th>
+                        <th>Middag</th>
+                        <th>Mellanmål</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight: 600; background-color: var(--mira-gray-50);">Måndag</td>
+                        <td><input type="text" aria-label="Frukost måndag" placeholder="Yoghurt & müsli"></td>
+                        <td><input type="text" aria-label="Lunch måndag" placeholder="Sallad med kyckling"></td>
+                        <td><input type="text" aria-label="Middag måndag" placeholder="Pasta med köttfärs"></td>
+                        <td><input type="text" aria-label="Mellanmål måndag" placeholder="Frukt"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600; background-color: var(--mira-gray-50);">Tisdag</td>
+                        <td><input type="text" aria-label="Frukost tisdag"></td>
+                        <td><input type="text" aria-label="Lunch tisdag"></td>
+                        <td><input type="text" aria-label="Middag tisdag"></td>
+                        <td><input type="text" aria-label="Mellanmål tisdag"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600; background-color: var(--mira-gray-50);">Onsdag</td>
+                        <td><input type="text" aria-label="Frukost onsdag"></td>
+                        <td><input type="text" aria-label="Lunch onsdag"></td>
+                        <td><input type="text" aria-label="Middag onsdag"></td>
+                        <td><input type="text" aria-label="Mellanmål onsdag"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600; background-color: var(--mira-gray-50);">Torsdag</td>
+                        <td><input type="text" aria-label="Frukost torsdag"></td>
+                        <td><input type="text" aria-label="Lunch torsdag"></td>
+                        <td><input type="text" aria-label="Middag torsdag"></td>
+                        <td><input type="text" aria-label="Mellanmål torsdag"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600; background-color: var(--mira-gray-50);">Fredag</td>
+                        <td><input type="text" aria-label="Frukost fredag"></td>
+                        <td><input type="text" aria-label="Lunch fredag"></td>
+                        <td><input type="text" aria-label="Middag fredag"></td>
+                        <td><input type="text" aria-label="Mellanmål fredag"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600; background-color: var(--mira-gray-50);">Lördag</td>
+                        <td><input type="text" aria-label="Frukost lördag"></td>
+                        <td><input type="text" aria-label="Lunch lördag"></td>
+                        <td><input type="text" aria-label="Middag lördag"></td>
+                        <td><input type="text" aria-label="Mellanmål lördag"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600; background-color: var(--mira-gray-50);">Söndag</td>
+                        <td><input type="text" aria-label="Frukost söndag"></td>
+                        <td><input type="text" aria-label="Lunch söndag"></td>
+                        <td><input type="text" aria-label="Middag söndag"></td>
+                        <td><input type="text" aria-label="Mellanmål söndag"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Shopping List -->
+        <section class="mira-tools-section mira-tools-page-break">
+            <h2>Inköpslista</h2>
+            
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <h3>Kött & Fisk</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Kyckling" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Köttfärs" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Lax" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Mejeri</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Mjölk" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Yoghurt" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Ost" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Frukt & Grönt</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Bananer" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Äpplen" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Sallad" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Morötter" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Torrvaror</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Pasta" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Ris" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Bröd" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Müsli" style="width: 80%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem;">
+                <h3>Extra att komma ihåg</h3>
+                <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Tvättmedel" style="width: 80%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Diskmedel" style="width: 80%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 80%; margin-left: 0.5rem;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Budget & Notes -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Budget & anteckningar</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="planned-budget">Planerad budget</label>
+                    <input type="number" id="planned-budget" aria-label="Planerad budget för mat">
+                </div>
+                <div>
+                    <label for="actual-cost">Faktisk kostnad</label>
+                    <input type="number" id="actual-cost" aria-label="Faktisk kostnad">
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="meal-notes">Anteckningar</label>
+                <textarea id="meal-notes" rows="3" placeholder="Vad funkade bra? Vilka måltider ska sparas till nästa vecka?"></textarea>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

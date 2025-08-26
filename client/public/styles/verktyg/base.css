@@ -1,0 +1,112 @@
+/* [MIRA-TOOLS] Base styles for planning templates */
+.mira-tools-root {
+  /* Brand colors from existing design system */
+  --mira-lila: #8B5CF6;
+  --mira-rosa: #EC4899;
+  --mira-blå: #3B82F6;
+  --mira-gul: #EAB308;
+  --mira-green: #10B981;
+  --mira-orange: #F97316;
+  --mira-gray-50: #F9FAFB;
+  --mira-gray-100: #F3F4F6;
+  --mira-gray-200: #E5E7EB;
+  --mira-gray-600: #4B5563;
+  --mira-gray-800: #1F2937;
+  --mira-gray-900: #111827;
+  
+  /* High contrast tokens for accessibility */
+  --mira-text-primary: #1F2937;
+  --mira-text-secondary: #4B5563;
+  --mira-border: #E5E7EB;
+  --mira-bg-white: #FFFFFF;
+  --mira-focus-ring: 0 0 0 3px rgba(139, 92, 246, 0.3);
+}
+
+/* Typography */
+.mira-tools-root h1 {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: var(--mira-text-primary);
+  margin: 0 0 1rem 0;
+}
+
+.mira-tools-root h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--mira-text-primary);
+  margin: 0 0 0.75rem 0;
+}
+
+.mira-tools-root h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--mira-text-primary);
+  margin: 0 0 0.5rem 0;
+}
+
+.mira-tools-root p {
+  color: var(--mira-text-secondary);
+  margin: 0 0 1rem 0;
+  line-height: 1.6;
+}
+
+.mira-tools-root label {
+  display: block;
+  font-weight: 500;
+  color: var(--mira-text-primary);
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+}
+
+/* Form elements */
+.mira-tools-root input,
+.mira-tools-root textarea,
+.mira-tools-root select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid var(--mira-border);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--mira-text-primary);
+  background-color: var(--mira-bg-white);
+}
+
+.mira-tools-root input:focus,
+.mira-tools-root textarea:focus,
+.mira-tools-root select:focus {
+  outline: none;
+  border-color: var(--mira-lila);
+  box-shadow: var(--mira-focus-ring);
+}
+
+.mira-tools-root input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.5rem;
+  accent-color: var(--mira-lila);
+}
+
+/* Tables */
+.mira-tools-root table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+}
+
+.mira-tools-root th,
+.mira-tools-root td {
+  border: 1px solid var(--mira-border);
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.mira-tools-root th {
+  background-color: var(--mira-gray-50);
+  font-weight: 600;
+  color: var(--mira-text-primary);
+}
+
+.mira-tools-root tr:nth-child(even) {
+  background-color: var(--mira-gray-50);
+}

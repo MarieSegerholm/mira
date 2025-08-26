@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Packlista - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Packlista</h1>
+            <label for="destination">Destination & datum</label>
+            <input id="destination" name="destination" type="text" aria-label="Destination och datum för resan" placeholder="Paris, 15-22 augusti" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Trip Info -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Reseinformation</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="trip-type">Typ av resa</label>
+                    <select id="trip-type" aria-label="Typ av resa">
+                        <option value="">Välj...</option>
+                        <option value="weekend">Weekendresa (1-3 dagar)</option>
+                        <option value="week">Veckoresa (4-7 dagar)</option>
+                        <option value="long">Längre resa (8+ dagar)</option>
+                        <option value="business">Affärsresa</option>
+                        <option value="adventure">Äventyr/Outdoor</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="weather">Väder/Säsong</label>
+                    <select id="weather" aria-label="Väder och säsong">
+                        <option value="">Välj...</option>
+                        <option value="summer">Sommar/Varmt</option>
+                        <option value="winter">Vinter/Kallt</option>
+                        <option value="spring">Vår/Mild</option>
+                        <option value="autumn">Höst/Sval</option>
+                        <option value="rainy">Regnigt</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="activities">Planerade aktiviteter</label>
+                <textarea id="activities" rows="2" placeholder="Vad ska du göra? Middagar, hiking, stranddag, museums..."></textarea>
+            </div>
+        </section>
+
+        <!-- Clothing -->
+        <section class="mira-tools-section">
+            <h2>Kläder</h2>
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <h3>Grundkläder</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Underkläder (x dagar)" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Strumpor (x par)" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="T-shirts/Toppar" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Byxor/Shorts" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Tröja/Cardigan" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Jacka" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Pyjamas" style="width: 75%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Skor & Accessoarer</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Bekväma skor" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Fina skor" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Solglasögon" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Mössa/Keps" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Smycken" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Klocka" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 75%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Toiletries & Personal -->
+        <section class="mira-tools-section">
+            <h2>Hygien & personligt</h2>
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <h3>Hygienartiklar</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Tandborste & tandkräm" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Schampo & balsam" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Duschgel/Tvål" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Deodorant" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Handduk(ar)" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Rakdrejor" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Solkräm" style="width: 70%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Medicin & Hälsa</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Receptbelagda mediciner" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Vitaminer/Kosttillskott" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Plåster" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Huvudvärksmedel" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Magmedel" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Kontaktlinser" style="width: 70%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 70%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Electronics & Documents -->
+        <section class="mira-tools-section">
+            <h2>Teknik & dokument</h2>
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <h3>Elektronik</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Mobilladdare" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Powerbank" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Kamera" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Hörlurar" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Adapter (utlands)" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 75%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Dokument & Rese</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Pass/ID-kort" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Biljetter" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Försäkringskort" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Hotellbekräftelse" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Bankkort" style="width: 75%; margin-left: 0.5rem;"></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Kontanter" style="width: 75%; margin-left: 0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Extra Items -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Extra saker att komma ihåg</h2>
+            <div class="mira-tools-form-group">
+                <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Bok/E-bok för resan" style="width: 85%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Snacks för resan" style="width: 85%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Vattenflaska" style="width: 85%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" placeholder="Present från hemstaden" style="width: 85%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 85%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 85%; margin-left: 0.5rem;"></div>
+                    <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <input type="text" style="width: 85%; margin-left: 0.5rem;"></div>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="packing-notes">Anteckningar</label>
+                <textarea id="packing-notes" rows="2" placeholder="Saker att komma ihåg inför hemresan eller till nästa resa..."></textarea>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

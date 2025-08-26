@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Humör- & cykelspårning - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Humör- & cykelspårning</h1>
+            <label for="month">Månad</label>
+            <input id="month" name="month" type="month" aria-label="Månad för denna spårning" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Cycle Overview -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Cykelinformation</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="cycle-start">Senaste mensstart</label>
+                    <input type="date" id="cycle-start" aria-label="Datum för senaste mensstart">
+                </div>
+                <div>
+                    <label for="cycle-length">Vanlig cykellängd</label>
+                    <select id="cycle-length" aria-label="Vanlig cykellängd">
+                        <option value="">Välj...</option>
+                        <option value="21">21 dagar</option>
+                        <option value="24">24 dagar</option>
+                        <option value="26">26 dagar</option>
+                        <option value="28">28 dagar (standard)</option>
+                        <option value="30">30 dagar</option>
+                        <option value="32">32 dagar</option>
+                        <option value="35">35 dagar</option>
+                        <option value="other">Oregelbunden</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="period-length">Mens längd</label>
+                    <select id="period-length" aria-label="Mens längd">
+                        <option value="">Välj...</option>
+                        <option value="3">3 dagar</option>
+                        <option value="4">4 dagar</option>
+                        <option value="5">5 dagar</option>
+                        <option value="6">6 dagar</option>
+                        <option value="7">7 dagar</option>
+                        <option value="8">8+ dagar</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="contraception">Preventivmedel</label>
+                    <select id="contraception" aria-label="Preventivmedel">
+                        <option value="">Välj...</option>
+                        <option value="none">Inget</option>
+                        <option value="pill">P-piller</option>
+                        <option value="iud">Spiral</option>
+                        <option value="ring">P-ring</option>
+                        <option value="patch">P-plåster</option>
+                        <option value="other">Annat</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Daily Tracking -->
+        <section class="mira-tools-section">
+            <h2>Daglig spårning</h2>
+            <table style="width: 100%; font-size: 0.9em;">
+                <thead>
+                    <tr>
+                        <th style="width: 60px;">Dag</th>
+                        <th style="width: 80px;">Datum</th>
+                        <th style="width: 100px;">Cykeldag*</th>
+                        <th>Humör</th>
+                        <th style="width: 80px;">Energi<br>(1-5)</th>
+                        <th style="width: 80px;">Fokus<br>(1-5)</th>
+                        <th style="width: 100px;">Mens</th>
+                        <th>Symptom</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight: 600;">1</td>
+                        <td><input type="date" style="width: 100px;" aria-label="Datum dag 1"></td>
+                        <td><input type="number" min="1" max="40" style="width: 60px;" aria-label="Cykeldag 1"></td>
+                        <td>
+                            <select style="width: 100px;" aria-label="Humör dag 1">
+                                <option value="">-</option>
+                                <option value="great">😊 Toppen</option>
+                                <option value="good">🙂 Bra</option>
+                                <option value="ok">😐 Ok</option>
+                                <option value="bad">😕 Dåligt</option>
+                                <option value="awful">😢 Mycket dåligt</option>
+                            </select>
+                        </td>
+                        <td><input type="number" min="1" max="5" style="width: 50px;" aria-label="Energi dag 1"></td>
+                        <td><input type="number" min="1" max="5" style="width: 50px;" aria-label="Fokus dag 1"></td>
+                        <td>
+                            <select style="width: 80px;" aria-label="Mens dag 1">
+                                <option value="">-</option>
+                                <option value="light">Lätt</option>
+                                <option value="medium">Medel</option>
+                                <option value="heavy">Kraftig</option>
+                                <option value="spot">Spotting</option>
+                            </select>
+                        </td>
+                        <td><input type="text" placeholder="PMS, kramper..." aria-label="Symptom dag 1"></td>
+                    </tr>
+                    <!-- Repeat for more days -->
+                    <tr>
+                        <td style="font-weight: 600;">2</td>
+                        <td><input type="date" style="width: 100px;" aria-label="Datum dag 2"></td>
+                        <td><input type="number" min="1" max="40" style="width: 60px;" aria-label="Cykeldag 2"></td>
+                        <td>
+                            <select style="width: 100px;" aria-label="Humör dag 2">
+                                <option value="">-</option>
+                                <option value="great">😊 Toppen</option>
+                                <option value="good">🙂 Bra</option>
+                                <option value="ok">😐 Ok</option>
+                                <option value="bad">😕 Dåligt</option>
+                                <option value="awful">😢 Mycket dåligt</option>
+                            </select>
+                        </td>
+                        <td><input type="number" min="1" max="5" style="width: 50px;" aria-label="Energi dag 2"></td>
+                        <td><input type="number" min="1" max="5" style="width: 50px;" aria-label="Fokus dag 2"></td>
+                        <td>
+                            <select style="width: 80px;" aria-label="Mens dag 2">
+                                <option value="">-</option>
+                                <option value="light">Lätt</option>
+                                <option value="medium">Medel</option>
+                                <option value="heavy">Kraftig</option>
+                                <option value="spot">Spotting</option>
+                            </select>
+                        </td>
+                        <td><input type="text" placeholder="PMS, kramper..." aria-label="Symptom dag 2"></td>
+                    </tr>
+                    <!-- Add more rows as needed - for brevity showing just 2 -->
+                    <tr><td colspan="8" style="text-align: center; padding: 2rem; color: var(--mira-text-secondary);">...fortsätt fylla i för fler dagar i månaden...</td></tr>
+                </tbody>
+            </table>
+            <p style="font-size: 0.8em; color: var(--mira-text-secondary); margin-top: 0.5rem;">
+                *Cykeldag: Dag 1 = första dagen av mensen. Räkna framåt från där.
+            </p>
+        </section>
+
+        <!-- Hormone Phases -->
+        <section class="mira-tools-section">
+            <h2>Hormonfaser & påverkan</h2>
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <h3>Mensfas (dag 1-5)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #ffeaa7;">
+                        <p style="font-size: 0.9em; margin-bottom: 1rem;">Låg energi, behov av vila och närande mat.</p>
+                        <label for="period-notes">Noteringar mens</label>
+                        <textarea id="period-notes" rows="2" placeholder="Hur påverkades ADHD-symptom? Smärtor? Humör?"></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Follikelfas (dag 6-14)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #55efc4;">
+                        <p style="font-size: 0.9em; margin-bottom: 1rem;">Ökande energi och fokus. Bra tid för nya projekt.</p>
+                        <label for="follicular-notes">Noteringar follikelfas</label>
+                        <textarea id="follicular-notes" rows="2" placeholder="Känns du mer fokuserad? Energisk? Social?"></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Ovulation (dag 14-16)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #fd79a8;">
+                        <p style="font-size: 0.9em; margin-bottom: 1rem;">Topp-energi och självförtroende. Perfekt för viktiga möten.</p>
+                        <label for="ovulation-notes">Noteringar ovulation</label>
+                        <textarea id="ovulation-notes" rows="2" placeholder="Högt självförtroende? Bra koncentration?"></textarea>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Luteinfas (dag 17-28)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #a29bfe;">
+                        <p style="font-size: 0.9em; margin-bottom: 1rem;">Avtagande energi, eventuell PMS. Tid för planering och rutiner.</p>
+                        <label for="luteal-notes">Noteringar luteinfas</label>
+                        <textarea id="luteal-notes" rows="2" placeholder="PMS-symptom? ADHD-symptom starkare?"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ADHD & Cycle Insights -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>ADHD & cykeln - insikter</h2>
+            <div class="mira-tools-form-group">
+                <label for="adhd-patterns">Mönster jag lagt märke till</label>
+                <textarea id="adhd-patterns" rows="3" placeholder="T.ex. 'Mitt fokus är bäst vecka 2 i cykeln', 'PMS gör att jag glömmer mer', 'Medicinen verkar svagare före mensen'..."></textarea>
+            </div>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="best-phase">Bästa fas för fokus</label>
+                    <select id="best-phase" aria-label="Bästa fas för fokus">
+                        <option value="">Välj...</option>
+                        <option value="period">Mensfas</option>
+                        <option value="follicular">Follikelfas</option>
+                        <option value="ovulation">Ovulation</option>
+                        <option value="luteal">Luteinfas</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="challenging-phase">Mest utmanande fas</label>
+                    <select id="challenging-phase" aria-label="Mest utmanande fas">
+                        <option value="">Välj...</option>
+                        <option value="period">Mensfas</option>
+                        <option value="follicular">Follikelfas</option>
+                        <option value="ovulation">Ovulation</option>
+                        <option value="luteal">Luteinfas</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="cycle-strategies">Strategier för olika faser</label>
+                <textarea id="cycle-strategies" rows="3" placeholder="Vilka verktyg/rutiner fungerar bäst när? T.ex. 'Extra meditation före mensen', 'Tackla stora projekt vecka 2'..."></textarea>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

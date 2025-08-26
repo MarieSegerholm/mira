@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Allt-i-ett - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Allt-i-ett</h1>
+            <label for="date">Datum</label>
+            <input id="date" name="date" type="date" aria-label="Datum för denna allt-i-ett planner" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Daily Overview -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>🌅 Dagsöversikt</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="wake-time">Vaknade</label>
+                    <input type="time" id="wake-time" aria-label="Tid jag vaknade">
+                </div>
+                <div>
+                    <label for="sleep-quality">Sovkvalitet (1-5)</label>
+                    <select id="sleep-quality" aria-label="Sovkvalitet">
+                        <option value="">Välj...</option>
+                        <option value="1">1 - Mycket dålig</option>
+                        <option value="2">2 - Dålig</option>
+                        <option value="3">3 - Ok</option>
+                        <option value="4">4 - Bra</option>
+                        <option value="5">5 - Utmärkt</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="energy-morning">Energi på morgonen (1-5)</label>
+                    <select id="energy-morning" aria-label="Energi på morgonen">
+                        <option value="">Välj...</option>
+                        <option value="1">1 - Mycket låg</option>
+                        <option value="2">2 - Låg</option>
+                        <option value="3">3 - Medel</option>
+                        <option value="4">4 - Hög</option>
+                        <option value="5">5 - Mycket hög</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="mood-morning">Humör</label>
+                    <select id="mood-morning" aria-label="Humör på morgonen">
+                        <option value="">Välj...</option>
+                        <option value="great">😊 Toppen</option>
+                        <option value="good">🙂 Bra</option>
+                        <option value="neutral">😐 Neutral</option>
+                        <option value="anxious">😰 Orolig</option>
+                        <option value="sad">😢 Ledsen</option>
+                        <option value="tired">😴 Trött</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="daily-intention">Dagens intention</label>
+                <input type="text" id="daily-intention" placeholder="Vad vill du fokusera på idag?" aria-label="Dagens intention">
+            </div>
+        </section>
+
+        <!-- Time Blocking -->
+        <section class="mira-tools-section">
+            <h2>⏰ Tidsplanering</h2>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Tid</th>
+                        <th>Planerad aktivitet</th>
+                        <th style="width: 80px;">Prioritet</th>
+                        <th style="width: 60px;">✓</th>
+                        <th>Faktisk aktivitet/Notering</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>06:00</td>
+                        <td><input type="text" placeholder="Morgonrutin" aria-label="Aktivitet 06:00"></td>
+                        <td><select aria-label="Prioritet 06:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 06:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 06:00"></td>
+                    </tr>
+                    <tr>
+                        <td>08:00</td>
+                        <td><input type="text" aria-label="Aktivitet 08:00"></td>
+                        <td><select aria-label="Prioritet 08:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 08:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 08:00"></td>
+                    </tr>
+                    <tr>
+                        <td>10:00</td>
+                        <td><input type="text" aria-label="Aktivitet 10:00"></td>
+                        <td><select aria-label="Prioritet 10:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 10:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 10:00"></td>
+                    </tr>
+                    <tr>
+                        <td>12:00</td>
+                        <td><input type="text" aria-label="Aktivitet 12:00"></td>
+                        <td><select aria-label="Prioritet 12:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 12:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 12:00"></td>
+                    </tr>
+                    <tr>
+                        <td>14:00</td>
+                        <td><input type="text" aria-label="Aktivitet 14:00"></td>
+                        <td><select aria-label="Prioritet 14:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 14:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 14:00"></td>
+                    </tr>
+                    <tr>
+                        <td>16:00</td>
+                        <td><input type="text" aria-label="Aktivitet 16:00"></td>
+                        <td><select aria-label="Prioritet 16:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 16:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 16:00"></td>
+                    </tr>
+                    <tr>
+                        <td>18:00</td>
+                        <td><input type="text" aria-label="Aktivitet 18:00"></td>
+                        <td><select aria-label="Prioritet 18:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 18:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 18:00"></td>
+                    </tr>
+                    <tr>
+                        <td>20:00</td>
+                        <td><input type="text" aria-label="Aktivitet 20:00"></td>
+                        <td><select aria-label="Prioritet 20:00"><option value="">-</option><option value="H">H</option><option value="M">M</option><option value="L">L</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 20:00"></td>
+                        <td><input type="text" aria-label="Faktisk aktivitet 20:00"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Habits & Wellness -->
+        <section class="mira-tools-section">
+            <h2>🎯 Vanor & välmående</h2>
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <h3>Dagliga vanor</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem;">Tagit medicin</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem;">Druckit 2L vatten</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem;">Ätit näring mat</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem;">Rört på kroppen</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem;">5 min mindfulness</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem;">Kontakt med vän/familj</span></div>
+                        <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Sovrutin påbörjad</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Fysisk & mental hälsa</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.75rem;">
+                            <label for="stress-level">Stressnivå (1-5)</label>
+                            <select id="stress-level" aria-label="Stressnivå">
+                                <option value="">Välj...</option>
+                                <option value="1">1 - Mycket lugn</option>
+                                <option value="2">2 - Lugn</option>
+                                <option value="3">3 - Balanserad</option>
+                                <option value="4">4 - Stressad</option>
+                                <option value="5">5 - Mycket stressad</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 0.75rem;">
+                            <label for="focus-today">Fokus idag (1-5)</label>
+                            <select id="focus-today" aria-label="Fokus idag">
+                                <option value="">Välj...</option>
+                                <option value="1">1 - Ingen fokus</option>
+                                <option value="2">2 - Dålig fokus</option>
+                                <option value="3">3 - Ok fokus</option>
+                                <option value="4">4 - Bra fokus</option>
+                                <option value="5">5 - Utmärkt fokus</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="exercise">Motion/rörelse</label>
+                            <input type="text" id="exercise" placeholder="T.ex. 30 min promenad" aria-label="Motion idag">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cycle Tracking -->
+        <section class="mira-tools-section">
+            <h2>🌸 Cykelspårning</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="cycle-day">Cykeldag</label>
+                    <input type="number" id="cycle-day" min="1" max="40" placeholder="T.ex. 14" aria-label="Cykeldag">
+                </div>
+                <div>
+                    <label for="period-flow">Mens</label>
+                    <select id="period-flow" aria-label="Mensflöde">
+                        <option value="">Ingen</option>
+                        <option value="spotting">Spotting</option>
+                        <option value="light">Lätt</option>
+                        <option value="medium">Medel</option>
+                        <option value="heavy">Kraftig</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="symptoms">Symptom & känslor</label>
+                <input type="text" id="symptoms" placeholder="T.ex. PMS, kramper, känslosam, energisk..." aria-label="Symptom">
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="hormone-notes">Hormoner & ADHD-symptom</label>
+                <textarea id="hormone-notes" rows="2" placeholder="Påverkar cykeln ditt fokus, energi eller humör idag?"></textarea>
+            </div>
+        </section>
+
+        <!-- Gratitude & Wins -->
+        <section class="mira-tools-section">
+            <h2>🌟 Tacksamhet & framgångar</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="win1">Framgång 1</label>
+                    <input type="text" id="win1" placeholder="Något du är stolt över idag" aria-label="Framgång 1">
+                </div>
+                <div>
+                    <label for="win2">Framgång 2</label>
+                    <input type="text" id="win2" placeholder="Liten eller stor vinst" aria-label="Framgång 2">
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="grateful">Tacksam för</label>
+                <textarea id="grateful" rows="2" placeholder="Tre saker du är tacksam för idag..."></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="kind-to-myself">Snäll mot mig själv</label>
+                <input type="text" id="kind-to-myself" placeholder="Hur var du snäll mot dig själv idag?" aria-label="Snäll mot mig själv">
+            </div>
+        </section>
+
+        <!-- Learning & Growth -->
+        <section class="mira-tools-section">
+            <h2>🌱 Lärande & reflektion</h2>
+            <div class="mira-tools-form-group">
+                <label for="learned">Vad lärde jag mig?</label>
+                <textarea id="learned" rows="2" placeholder="Om mig själv, om ADHD, om livet..."></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="challenging">Vad var utmanande?</label>
+                <textarea id="challenging" rows="2" placeholder="Vad var svårt och varför?"></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="tomorrow-focus">Imorgon vill jag fokusera på...</label>
+                <input type="text" id="tomorrow-focus" placeholder="En huvudsak för imorgon" aria-label="Imorgon fokus">
+            </div>
+        </section>
+
+        <!-- Evening Summary -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>🌙 Kvällssammanfattning</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="energy-evening">Energi på kvällen (1-5)</label>
+                    <select id="energy-evening" aria-label="Energi på kvällen">
+                        <option value="">Välj...</option>
+                        <option value="1">1 - Utmattad</option>
+                        <option value="2">2 - Trött</option>
+                        <option value="3">3 - Ok</option>
+                        <option value="4">4 - Bra</option>
+                        <option value="5">5 - Full energi</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="day-rating">Helhetsbetyg på dagen (1-5)</label>
+                    <select id="day-rating" aria-label="Betyg på dagen">
+                        <option value="">Välj...</option>
+                        <option value="1">1 - Mycket dålig</option>
+                        <option value="2">2 - Dålig</option>
+                        <option value="3">3 - Ok</option>
+                        <option value="4">4 - Bra</option>
+                        <option value="5">5 - Fantastisk</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="bedtime-goal">Mål läggdags</label>
+                    <input type="time" id="bedtime-goal" aria-label="Mål läggdags">
+                </div>
+                <div>
+                    <label for="sleep-hours-goal">Mål sovtimmar</label>
+                    <select id="sleep-hours-goal" aria-label="Mål sovtimmar">
+                        <option value="">Välj...</option>
+                        <option value="7">7 timmar</option>
+                        <option value="8">8 timmar</option>
+                        <option value="9">9 timmar</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="random-thoughts">Tankar & anteckningar</label>
+                <textarea id="random-thoughts" rows="3" placeholder="Allt som behöver komma ur huvudet..."></textarea>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

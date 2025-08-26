@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Snabbguide tidsblockering - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Snabbguide tidsblockering</h1>
+            <label for="date">Datum</label>
+            <input id="date" name="date" type="date" aria-label="Datum för denna guide" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- What is Time Blocking -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Vad är tidsblockering?</h2>
+            <p style="font-size: 1.1em; margin-bottom: 1rem;">
+                Tidsblockering är en teknik där du delar upp din dag i specifika tidsblock för olika aktiviteter. 
+                Istället för en oändlig att-göra-lista får varje uppgift en fast tid och plats i kalendern.
+            </p>
+            
+            <div style="background-color: #e3f2fd; border: 2px solid #2196f3; border-radius: 0.5rem; padding: 1.5rem; margin: 1rem 0;">
+                <h3 style="color: #1976d2; margin-bottom: 1rem;">🎯 Varför fungerar det för ADHD?</h3>
+                <ul style="margin: 0; padding-left: 1.5rem;">
+                    <li><strong>Struktur:</strong> Ger en tydlig ram för dagen</li>
+                    <li><strong>Fokus:</strong> Ett block = en uppgift (ingen multitasking)</li>
+                    <li><strong>Realistisk tid:</strong> Tvingar dig uppskatta hur lång tid saker tar</li>
+                    <li><strong>Mindre stress:</strong> Du vet vad som händer när</li>
+                    <li><strong>Mindre prokrastinering:</strong> Tydliga start- och sluttider</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Step by Step Guide -->
+        <section class="mira-tools-section">
+            <h2>Så här gör du - steg för steg</h2>
+            
+            <div style="margin-bottom: 2rem;">
+                <h3 style="background-color: var(--mira-gray-100); padding: 0.75rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                    Steg 1: Lista vad du behöver göra
+                </h3>
+                <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                    <p>Skriv ner allt du vill hinna med idag:</p>
+                    <textarea rows="4" placeholder="T.ex.
+• Morgonrutin (30 min)
+• E-post (45 min)  
+• Projektarbete (2 tim)
+• Lunch (1 tim)
+• Möte med Maria (1 tim)
+• Handla mat (45 min)
+• Kvällsrutin (30 min)" style="width: 100%; font-family: monospace; font-size: 0.9em;"></textarea>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3 style="background-color: var(--mira-gray-100); padding: 0.75rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                    Steg 2: Uppskatta hur lång tid varje uppgift tar
+                </h3>
+                <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                    <div style="background-color: #fff3cd; border: 1px solid #ffecb3; padding: 1rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                        <strong>💡 ADHD-tips:</strong> Lägg till 25-50% extra tid! Vi underskattar ofta hur lång tid saker tar.
+                    </div>
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Uppgift</th>
+                                <th style="width: 120px;">Min uppskattning</th>
+                                <th style="width: 120px;">+ 25% buffert</th>
+                                <th style="width: 80px;">✓ Klar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="text" placeholder="E-post" aria-label="Uppgift 1"></td>
+                                <td><input type="text" placeholder="30 min" aria-label="Uppskattning 1"></td>
+                                <td><input type="text" placeholder="40 min" aria-label="Med buffert 1"></td>
+                                <td><input type="checkbox" aria-label="Klar 1"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="text" aria-label="Uppgift 2"></td>
+                                <td><input type="text" aria-label="Uppskattning 2"></td>
+                                <td><input type="text" aria-label="Med buffert 2"></td>
+                                <td><input type="checkbox" aria-label="Klar 2"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="text" aria-label="Uppgift 3"></td>
+                                <td><input type="text" aria-label="Uppskattning 3"></td>
+                                <td><input type="text" aria-label="Med buffert 3"></td>
+                                <td><input type="checkbox" aria-label="Klar 3"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="text" aria-label="Uppgift 4"></td>
+                                <td><input type="text" aria-label="Uppskattning 4"></td>
+                                <td><input type="text" aria-label="Med buffert 4"></td>
+                                <td><input type="checkbox" aria-label="Klar 4"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="text" aria-label="Uppgift 5"></td>
+                                <td><input type="text" aria-label="Uppskattning 5"></td>
+                                <td><input type="text" aria-label="Med buffert 5"></td>
+                                <td><input type="checkbox" aria-label="Klar 5"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h3 style="background-color: var(--mira-gray-100); padding: 0.75rem; border-radius: 0.375rem; margin-bottom: 1rem;">
+                    Steg 3: Planera in blocken i din kalender
+                </h3>
+                <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                    <p style="margin-bottom: 1rem;">Lägg in varje uppgift som ett "möte" med dig själv:</p>
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th style="width: 100px;">Starttid</th>
+                                <th style="width: 100px;">Sluttid</th>
+                                <th>Aktivitet</th>
+                                <th style="width: 100px;">Prioritet</th>
+                                <th style="width: 60px;">✓</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><input type="time" aria-label="Starttid 1"></td>
+                                <td><input type="time" aria-label="Sluttid 1"></td>
+                                <td><input type="text" placeholder="Morgonrutin" aria-label="Aktivitet 1"></td>
+                                <td>
+                                    <select aria-label="Prioritet 1">
+                                        <option value="">-</option>
+                                        <option value="high">Hög</option>
+                                        <option value="medium">Medel</option>
+                                        <option value="low">Låg</option>
+                                    </select>
+                                </td>
+                                <td><input type="checkbox" aria-label="Genomfört 1"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="time" aria-label="Starttid 2"></td>
+                                <td><input type="time" aria-label="Sluttid 2"></td>
+                                <td><input type="text" aria-label="Aktivitet 2"></td>
+                                <td>
+                                    <select aria-label="Prioritet 2">
+                                        <option value="">-</option>
+                                        <option value="high">Hög</option>
+                                        <option value="medium">Medel</option>
+                                        <option value="low">Låg</option>
+                                    </select>
+                                </td>
+                                <td><input type="checkbox" aria-label="Genomfört 2"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="time" aria-label="Starttid 3"></td>
+                                <td><input type="time" aria-label="Sluttid 3"></td>
+                                <td><input type="text" aria-label="Aktivitet 3"></td>
+                                <td>
+                                    <select aria-label="Prioritet 3">
+                                        <option value="">-</option>
+                                        <option value="high">Hög</option>
+                                        <option value="medium">Medel</option>
+                                        <option value="low">Låg</option>
+                                    </select>
+                                </td>
+                                <td><input type="checkbox" aria-label="Genomfört 3"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="time" aria-label="Starttid 4"></td>
+                                <td><input type="time" aria-label="Sluttid 4"></td>
+                                <td><input type="text" aria-label="Aktivitet 4"></td>
+                                <td>
+                                    <select aria-label="Prioritet 4">
+                                        <option value="">-</option>
+                                        <option value="high">Hög</option>
+                                        <option value="medium">Medel</option>
+                                        <option value="low">Låg</option>
+                                    </select>
+                                </td>
+                                <td><input type="checkbox" aria-label="Genomfört 4"></td>
+                            </tr>
+                            <tr>
+                                <td><input type="time" aria-label="Starttid 5"></td>
+                                <td><input type="time" aria-label="Sluttid 5"></td>
+                                <td><input type="text" aria-label="Aktivitet 5"></td>
+                                <td>
+                                    <select aria-label="Prioritet 5">
+                                        <option value="">-</option>
+                                        <option value="high">Hög</option>
+                                        <option value="medium">Medel</option>
+                                        <option value="low">Låg</option>
+                                    </select>
+                                </td>
+                                <td><input type="checkbox" aria-label="Genomfört 5"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pro Tips -->
+        <section class="mira-tools-section">
+            <h2>ADHD-anpassade pro-tips</h2>
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #e8f5e8;">
+                    <h3 style="color: #2e7d32;">✅ Gör så här</h3>
+                    <ul style="font-size: 0.9em; margin: 0; padding-left: 1.2rem;">
+                        <li>Blockera även pauser och måltider</li>
+                        <li>Använd färgkoder för olika typer av uppgifter</li>
+                        <li>Sätt timers för varje block</li>
+                        <li>Lägg svåra uppgifter när du har mest energi</li>
+                        <li>Ha alltid 2-3 bufferttimmar per dag</li>
+                        <li>Blockera "djuparbete" i 90-min block max</li>
+                        <li>Gruppera liknande uppgifter (e-post, samtal)</li>
+                    </ul>
+                </div>
+
+                <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: #ffeaa7;">
+                    <h3 style="color: #d63031;">⚠️ Undvik detta</h3>
+                    <ul style="font-size: 0.9em; margin: 0; padding-left: 1.2rem;">
+                        <li>Planera varenda minut - lämna utrymme</li>
+                        <li>Boka för långa block (över 2 tim)</li>
+                        <li>Ignorer dina naturliga energitopper</li>
+                        <li>Glöm att planera övergångar mellan uppgifter</li>
+                        <li>Försöka multitaska inom ett block</li>
+                        <li>Vara för hård mot dig själv om det inte går perfekt</li>
+                        <li>Planera omöjligt mycket på en dag</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Example Day -->
+        <section class="mira-tools-section">
+            <h2>Exempel: En tidsblockerad dag</h2>
+            <div style="border: 2px solid var(--mira-lila); padding: 1.5rem; border-radius: 0.5rem; background-color: #f8f4ff;">
+                <h3 style="color: var(--mira-lila); margin-bottom: 1rem;">Sarah's ADHD-vänliga schema</h3>
+                <div style="font-family: monospace; background-color: white; padding: 1rem; border-radius: 0.375rem; white-space: pre-line;">06:30-07:00  🌅 Morgonrutin + medicin
+07:00-08:00  🍳 Frukost + skrolla (planned scrolling!)
+08:00-09:30  💻 Djuparbete: Projekt X (90 min max)
+09:30-09:45  ☕ Paus + sträck
+09:45-10:30  📧 E-post + admin (grupperat)
+10:30-11:00  ☕ Paus + promenad 
+11:00-12:30  💻 Kreativt arbete (hög energi-tid)
+12:30-13:30  🍽️ Lunch + promenad
+13:30-14:00  📞 Samtal (grupperat)
+14:00-15:30  📋 Routine-uppgifter (lägre energi)
+15:30-16:00  ☕ Paus + snack
+16:00-17:00  📈 Planering + reflektion
+17:00-18:00  🛒 Bufferttid (handla/okej att vara ledig)
+18:00-19:00  🍽️ Middag
+19:00-21:00  🏠 Egen tid
+21:00-22:00  🌙 Kvällsrutin</div>
+            </div>
+        </section>
+
+        <!-- Daily Reflection -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Dagens reflektion</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="completed-blocks">Antal block genomfört</label>
+                    <input type="number" id="completed-blocks" min="0" aria-label="Antal block genomfört">
+                </div>
+                <div>
+                    <label for="total-blocks">Totalt antal block</label>
+                    <input type="number" id="total-blocks" min="0" aria-label="Totalt antal block">
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="what-worked">Vad fungerade bra?</label>
+                <textarea id="what-worked" rows="2" placeholder="Vilka block flöt smidigt? Varför?"></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="what-challenging">Vad var utmanande?</label>
+                <textarea id="what-challenging" rows="2" placeholder="Vilka block tog längre tid? Vad störde koncentrationen?"></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="tomorrow-adjustment">Justeringar för imorgon</label>
+                <textarea id="tomorrow-adjustment" rows="2" placeholder="Hur kan du förbättra tidsplaneringen imorgon?"></textarea>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

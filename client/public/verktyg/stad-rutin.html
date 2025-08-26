@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Städ- & rutinchecklista - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Städ- & rutinchecklista</h1>
+            <label for="date">Datum</label>
+            <input id="date" name="date" type="date" aria-label="Datum för denna checklista" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Daily Cleaning -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Daglig städning (10-15 min)</h2>
+            <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem; background-color: var(--mira-gray-50);">
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <span style="font-weight: 500;">Bädda sängen</span>
+                </div>
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <span style="font-weight: 500;">Diska eller ställ in diskmaskinen</span>
+                </div>
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <span style="font-weight: 500;">Torka av köksbänk och spis</span>
+                </div>
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <span style="font-weight: 500;">Plocka undan kläder (hängare eller tvätt)</span>
+                </div>
+                <div style="margin-bottom: 0.75rem; display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <span style="font-weight: 500;">5-minutersrunt: plocka undan saker</span>
+                </div>
+                <div style="display: flex; align-items: center;">
+                    <input type="checkbox" style="margin-right: 0.75rem; width: 18px; height: 18px;">
+                    <span style="font-weight: 500;">Töm papperskorgar vid behov</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Weekly Cleaning -->
+        <section class="mira-tools-section">
+            <h2>Veckovis städning</h2>
+            <div class="mira-tools-grid" style="grid-template-columns: 1fr 1fr;">
+                <div>
+                    <h3>Kök (20-30 min)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Rengör spis & ugn</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Torka utsida kylskåp</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Torka skåpluckor</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Damma fönsterbrädan</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Sopa & moppa golvet</span></div>
+                        <div><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Töm sopor & återvinning</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Badrum (15-20 min)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Rengör toalett</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Skrubba dusch/badkar</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Rengör handfat</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Putsa spegel</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Sopa & moppa golvet</span></div>
+                        <div><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Byt handdukar</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Sovrum (10-15 min)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Byt sängkläder</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Damma nattduksbord</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Organisera byrålådor</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Dammsuga under sängen</span></div>
+                        <div><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Dammsuga mattan</span></div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3>Vardagsrum (15-20 min)</h3>
+                    <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Damma TV-bänk & bord</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Fluffa upp sofkuddar</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Organisera fjärrkontroller</span></div>
+                        <div style="margin-bottom: 0.5rem;"><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Dammsuga soffa</span></div>
+                        <div><input type="checkbox"> <span style="margin-left: 0.5rem; font-size: 0.9em;">Dammsuga golvet</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monthly Deep Clean -->
+        <section class="mira-tools-section">
+            <h2>Månadsvis djupstädning</h2>
+            <div style="border: 1px solid var(--mira-border); padding: 1rem; border-radius: 0.375rem;">
+                <div class="mira-tools-form-row">
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Rensa garderob</span></div>
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Damma lampor & takfläktar</span></div>
+                </div>
+                <div class="mira-tools-form-row">
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Putsa fönster</span></div>
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Rengör kylskåp inne</span></div>
+                </div>
+                <div class="mira-tools-form-row">
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Organisera förråd</span></div>
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Damma bokhyllor</span></div>
+                </div>
+                <div class="mira-tools-form-row">
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Tvätta gardiner</span></div>
+                    <div><input type="checkbox"> <span style="margin-left: 0.5rem;">Rensa läkarvårdsapotek</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Laundry Routine -->
+        <section class="mira-tools-section">
+            <h2>Tvättrutin</h2>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="width: 120px;">Dag</th>
+                        <th>Vad</th>
+                        <th style="width: 80px;">Tvättat</th>
+                        <th style="width: 80px;">Hängt</th>
+                        <th style="width: 80px;">Vikta/Hängts</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-weight: 600;">Måndag</td>
+                        <td><input type="text" placeholder="Mörka kläder" aria-label="Tvätt måndag"></td>
+                        <td><input type="checkbox" aria-label="Tvättat måndag"></td>
+                        <td><input type="checkbox" aria-label="Hängt måndag"></td>
+                        <td><input type="checkbox" aria-label="Vikta måndag"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600;">Onsdag</td>
+                        <td><input type="text" placeholder="Ljusa kläder" aria-label="Tvätt onsdag"></td>
+                        <td><input type="checkbox" aria-label="Tvättat onsdag"></td>
+                        <td><input type="checkbox" aria-label="Hängt onsdag"></td>
+                        <td><input type="checkbox" aria-label="Vikta onsdag"></td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight: 600;">Lördag</td>
+                        <td><input type="text" placeholder="Handdukar & lakan" aria-label="Tvätt lördag"></td>
+                        <td><input type="checkbox" aria-label="Tvättat lördag"></td>
+                        <td><input type="checkbox" aria-label="Hängt lördag"></td>
+                        <td><input type="checkbox" aria-label="Vikta lördag"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Notes & Rewards -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Anteckningar & belöningar</h2>
+            <div class="mira-tools-form-group">
+                <label for="notes">Vad fungerade bra denna vecka?</label>
+                <textarea id="notes" rows="2" placeholder="Vilka rutiner flöt smidigt? Vad kan förbättras?"></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="reward">Belöning när allt är klart</label>
+                <input type="text" id="reward" placeholder="Mysfilm, bubbelbad, kaffe på café..." aria-label="Belöning">
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

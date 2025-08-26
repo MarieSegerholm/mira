@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veckoschema - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Veckoschema</h1>
+            <label for="date">Datum</label>
+            <input id="date" name="date" type="date" aria-label="Datum för denna vecka" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Weekly Overview -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Veckans fokus & mål</h2>
+            <div class="mira-tools-form-group">
+                <label for="week-goal">Huvudmål för veckan</label>
+                <textarea id="week-goal" rows="2" placeholder="Vad vill du uppnå denna vecka?"></textarea>
+            </div>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="priority-1">Prioritet 1</label>
+                    <input type="text" id="priority-1" placeholder="Viktigaste uppgiften">
+                </div>
+                <div>
+                    <label for="priority-2">Prioritet 2</label>
+                    <input type="text" id="priority-2" placeholder="Näst viktigaste">
+                </div>
+            </div>
+        </section>
+
+        <!-- Weekly Schedule Grid -->
+        <section class="mira-tools-section">
+            <h2>Veckoplanering</h2>
+            <div class="mira-tools-week-grid">
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Tid</div>
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Måndag</div>
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Tisdag</div>
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Onsdag</div>
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Torsdag</div>
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Fredag</div>
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Lördag</div>
+                <div style="background: var(--mira-gray-100); padding: 0.5rem; font-weight: 600;">Söndag</div>
+                
+                <!-- Time slots -->
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">06:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 06:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 06:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 06:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 06:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 06:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 06:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 06:00">
+
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">08:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 08:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 08:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 08:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 08:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 08:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 08:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 08:00">
+
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">10:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 10:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 10:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 10:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 10:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 10:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 10:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 10:00">
+
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">12:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 12:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 12:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 12:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 12:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 12:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 12:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 12:00">
+
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">14:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 14:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 14:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 14:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 14:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 14:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 14:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 14:00">
+
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">16:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 16:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 16:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 16:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 16:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 16:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 16:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 16:00">
+
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">18:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 18:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 18:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 18:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 18:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 18:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 18:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 18:00">
+
+                <div style="background: var(--mira-gray-50); padding: 0.5rem; font-weight: 500;">20:00</div>
+                <input type="text" style="min-height: 2rem;" aria-label="Måndag 20:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Tisdag 20:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Onsdag 20:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Torsdag 20:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Fredag 20:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Lördag 20:00">
+                <input type="text" style="min-height: 2rem;" aria-label="Söndag 20:00">
+            </div>
+        </section>
+
+        <!-- Weekly Review -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Veckoreflection</h2>
+            <div class="mira-tools-form-group">
+                <label for="week-wins">Veckans framgångar</label>
+                <textarea id="week-wins" rows="2" placeholder="Vad gick bra denna vecka?"></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="week-challenges">Utmaningar & lärdomar</label>
+                <textarea id="week-challenges" rows="2" placeholder="Vad kan förbättras till nästa vecka?"></textarea>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

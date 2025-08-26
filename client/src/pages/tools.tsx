@@ -449,6 +449,272 @@ export default function ToolsPage() {
           </div>
 
         </div>
+
+        {/* [MIRA-TOOLS] start */}
+        <section className="mira-tools-planners mira-tools-root mt-8" data-section="mira-planners">
+          <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
+            <CardHeader>
+              <CardTitle className="text-2xl font-bold bg-gradient-to-r from-lila-600 to-rosa-600 bg-clip-text text-transparent">
+                Planeringsmallar (Mira ADHD-verktyg)
+              </CardTitle>
+              <p className="mira-tools-tagline text-gray-600">Enkla verktyg som ger dig struktur, fokus och lugn – steg för steg.</p>
+            </CardHeader>
+            <CardContent>
+              <p className="mira-tools-intro text-gray-700 mb-6">
+                Här hittar du utskrivbara och ifyllbara mallar som hjälper dig planera och få översikt på ett ADHD-vänligt sätt.
+                Alla mallar följer Miras design och kan skrivas ut i A4-format.
+              </p>
+
+              <div className="mira-tools-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="list">
+                
+                {/* Card 1: Veckoschema */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-lila-500 to-rosa-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      📅
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Veckoschema</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Strukturera veckan timme för timme och följ upp ditt mående. Med Miras veckoschema får du en tydlig överblick över hela veckan. Här finns plats för fokusmål, rutiner och humör.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/veckoschema.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-lila-500 to-rosa-500 hover:from-lila-600 hover:to-rosa-600 text-white"
+                    data-tool="veckoschema"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 2: Daglig planner */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-blå-500 to-lila-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      📋
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Daglig planner</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Planera dagen med tidsblock, prioriteringar och energispårning. Perfekt för att hålla fokus och få struktur på vardagen.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/dagplanner.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white"
+                    data-tool="dagplanner"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 3: Budget */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-gul-500 to-orange-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      💰
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Budget</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Få koll på ekonomin med enkla kategorier och spårning. ADHD-vänlig budgetmall som gör det lätt att hålla ordning på pengar.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/budget.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-gul-500 to-orange-500 hover:from-gul-600 hover:to-orange-600 text-white"
+                    data-tool="budget"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 4: Matsedel + inköpslista */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blå-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      🍽️
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Matsedel + inköpslista</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Planera veckomeny och skapa automatisk inköpslista. Sparar tid och minskar stress kring mat och handla.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/matsedel-inkop.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-green-500 to-blå-500 hover:from-green-600 hover:to-blå-600 text-white"
+                    data-tool="matsedel-inkop"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 5: Packlista */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-rosa-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      🎒
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Packlista</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Checklista för resor och utflykter. Aldrig mer glömma viktiga saker hemma – allt organiserat och tydligt.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/packlista.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-rosa-500 to-purple-500 hover:from-rosa-600 hover:to-purple-600 text-white"
+                    data-tool="packlista"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 6: Städ- & rutinchecklista */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-green-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      ✨
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Städ- & rutinchecklista</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Bryt ner stora uppgifter i små steg. Enkel checklista som gör städning och rutiner hanterbart och överskådligt.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/stad-rutin.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white"
+                    data-tool="stad-rutin"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 7: Morgon- & kvällsrutin */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-rosa-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      🌅
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Morgon- & kvällsrutin</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Skapa lugna och strukturerade rutiner för morgon och kväll. Hjälper dig starta och avsluta dagen på bästa sätt.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/morgon-kvall.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-orange-500 to-rosa-500 hover:from-orange-600 hover:to-rosa-600 text-white"
+                    data-tool="morgon-kvall"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 8: Humör- & cykelspårning */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blå-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      📊
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Humör- & cykelspårning</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Spåra humör, energi och menscykel. Hjälper dig förstå mönster och planera efter din naturliga rytm.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/humor-cykel.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-purple-500 to-blå-500 hover:from-purple-600 hover:to-blå-600 text-white"
+                    data-tool="humor-cykel"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 9: Vana-tracker */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      🎯
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Vana-tracker</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Bygg nya bra vanor och bryt dåliga. Enkel daglig spårning som hjälper dig skapa varaktiga förändringar.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/vanor-tracker.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
+                    data-tool="vanor-tracker"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 10: Snabbguide tidsblockering */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blå-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      ⏰
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Snabbguide tidsblockering</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Lär dig tidsblockering steg för steg. Praktisk guide med exempel och mallar för bättre tidsplanering.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/snabbguide-tidsblock.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-cyan-500 to-blå-500 hover:from-cyan-600 hover:to-blå-600 text-white"
+                    data-tool="snabbguide-tidsblock"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+                {/* Card 11: Allt-i-ett */}
+                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center text-white text-lg">
+                      📝
+                    </div>
+                    <h3 className="font-semibold text-gray-800">Allt-i-ett</h3>
+                  </div>
+                  <p className="text-sm text-gray-600 mb-4">
+                    Kombinerad dagbok med alla funktioner. Veckoplanering, humörspårning, vanor och anteckningar på samma ställe.
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => window.open('/verktyg/allt-i-ett.html', '_blank')}
+                    className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white"
+                    data-tool="allt-i-ett"
+                    data-action="open"
+                  >
+                    Öppna
+                  </Button>
+                </div>
+
+              </div>
+            </CardContent>
+          </ShadcnCard>
+        </section>
+        {/* [MIRA-TOOLS] end */}
+
       </div>
     </div>
   );

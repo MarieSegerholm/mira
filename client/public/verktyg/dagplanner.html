@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daglig planner - Mira ADHD-verktyg</title>
+    <link rel="stylesheet" href="../styles/verktyg/app.css">
+    <link rel="stylesheet" href="../styles/verktyg/print.css">
+</head>
+<body class="mira-tools-root">
+    <!-- [MIRA-TOOLS] start -->
+    <header class="mira-tools-header">
+        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
+        <div class="mira-tools-title">
+            <h1>Daglig planner</h1>
+            <label for="date">Datum</label>
+            <input id="date" name="date" type="date" aria-label="Datum för denna dag" />
+        </div>
+        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
+            Skriv ut
+        </button>
+    </header>
+
+    <main>
+        <!-- Morning Setup -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Morgonstart</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="energy-level">Energinivå (1-5)</label>
+                    <select id="energy-level" aria-label="Välj din energinivå">
+                        <option value="">Välj...</option>
+                        <option value="1">1 - Mycket låg</option>
+                        <option value="2">2 - Låg</option>
+                        <option value="3">3 - Medel</option>
+                        <option value="4">4 - Hög</option>
+                        <option value="5">5 - Mycket hög</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="mood">Humör</label>
+                    <select id="mood" aria-label="Välj ditt humör">
+                        <option value="">Välj...</option>
+                        <option value="glad">😊 Glad</option>
+                        <option value="neutral">😐 Neutral</option>
+                        <option value="trött">😴 Trött</option>
+                        <option value="stressad">😰 Stressad</option>
+                        <option value="fokuserad">🎯 Fokuserad</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="daily-intention">Dagens intention</label>
+                <textarea id="daily-intention" rows="2" placeholder="Vad vill du uppnå idag? Vad är viktigast?"></textarea>
+            </div>
+        </section>
+
+        <!-- Daily Schedule -->
+        <section class="mira-tools-section">
+            <h2>Tidsblockering</h2>
+            <table style="width: 100%;">
+                <thead>
+                    <tr>
+                        <th style="width: 80px;">Tid</th>
+                        <th>Aktivitet/Uppgift</th>
+                        <th style="width: 60px;">Prioritet</th>
+                        <th style="width: 60px;">Klart ✓</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>06:00</td>
+                        <td><input type="text" aria-label="Aktivitet 06:00"></td>
+                        <td><select aria-label="Prioritet 06:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 06:00"></td>
+                    </tr>
+                    <tr>
+                        <td>07:00</td>
+                        <td><input type="text" aria-label="Aktivitet 07:00"></td>
+                        <td><select aria-label="Prioritet 07:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 07:00"></td>
+                    </tr>
+                    <tr>
+                        <td>08:00</td>
+                        <td><input type="text" aria-label="Aktivitet 08:00"></td>
+                        <td><select aria-label="Prioritet 08:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 08:00"></td>
+                    </tr>
+                    <tr>
+                        <td>09:00</td>
+                        <td><input type="text" aria-label="Aktivitet 09:00"></td>
+                        <td><select aria-label="Prioritet 09:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 09:00"></td>
+                    </tr>
+                    <tr>
+                        <td>10:00</td>
+                        <td><input type="text" aria-label="Aktivitet 10:00"></td>
+                        <td><select aria-label="Prioritet 10:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 10:00"></td>
+                    </tr>
+                    <tr>
+                        <td>11:00</td>
+                        <td><input type="text" aria-label="Aktivitet 11:00"></td>
+                        <td><select aria-label="Prioritet 11:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 11:00"></td>
+                    </tr>
+                    <tr>
+                        <td>12:00</td>
+                        <td><input type="text" aria-label="Aktivitet 12:00"></td>
+                        <td><select aria-label="Prioritet 12:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 12:00"></td>
+                    </tr>
+                    <tr>
+                        <td>13:00</td>
+                        <td><input type="text" aria-label="Aktivitet 13:00"></td>
+                        <td><select aria-label="Prioritet 13:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 13:00"></td>
+                    </tr>
+                    <tr>
+                        <td>14:00</td>
+                        <td><input type="text" aria-label="Aktivitet 14:00"></td>
+                        <td><select aria-label="Prioritet 14:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 14:00"></td>
+                    </tr>
+                    <tr>
+                        <td>15:00</td>
+                        <td><input type="text" aria-label="Aktivitet 15:00"></td>
+                        <td><select aria-label="Prioritet 15:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 15:00"></td>
+                    </tr>
+                    <tr>
+                        <td>16:00</td>
+                        <td><input type="text" aria-label="Aktivitet 16:00"></td>
+                        <td><select aria-label="Prioritet 16:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 16:00"></td>
+                    </tr>
+                    <tr>
+                        <td>17:00</td>
+                        <td><input type="text" aria-label="Aktivitet 17:00"></td>
+                        <td><select aria-label="Prioritet 17:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 17:00"></td>
+                    </tr>
+                    <tr>
+                        <td>18:00</td>
+                        <td><input type="text" aria-label="Aktivitet 18:00"></td>
+                        <td><select aria-label="Prioritet 18:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 18:00"></td>
+                    </tr>
+                    <tr>
+                        <td>19:00</td>
+                        <td><input type="text" aria-label="Aktivitet 19:00"></td>
+                        <td><select aria-label="Prioritet 19:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 19:00"></td>
+                    </tr>
+                    <tr>
+                        <td>20:00</td>
+                        <td><input type="text" aria-label="Aktivitet 20:00"></td>
+                        <td><select aria-label="Prioritet 20:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
+                        <td><input type="checkbox" aria-label="Klart 20:00"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Evening Review -->
+        <section class="mira-tools-section mira-tools-no-break">
+            <h2>Kvällsreflektion</h2>
+            <div class="mira-tools-form-row">
+                <div>
+                    <label for="completed-tasks">Antal uppgifter klara</label>
+                    <input type="number" id="completed-tasks" min="0" aria-label="Antal uppgifter klara">
+                </div>
+                <div>
+                    <label for="evening-energy">Energi på kvällen (1-5)</label>
+                    <select id="evening-energy" aria-label="Energinivå på kvällen">
+                        <option value="">Välj...</option>
+                        <option value="1">1 - Mycket låg</option>
+                        <option value="2">2 - Låg</option>
+                        <option value="3">3 - Medel</option>
+                        <option value="4">4 - Hög</option>
+                        <option value="5">5 - Mycket hög</option>
+                    </select>
+                </div>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="day-wins">Dagens framgångar</label>
+                <textarea id="day-wins" rows="2" placeholder="Vad gick bra idag?"></textarea>
+            </div>
+            <div class="mira-tools-form-group">
+                <label for="tomorrow-focus">Imorgon vill jag fokusera på...</label>
+                <textarea id="tomorrow-focus" rows="2" placeholder="Vad är viktigast imorgon?"></textarea>
+            </div>
+        </section>
+    </main>
+
+    <footer class="mira-tools-footer">
+        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
+    </footer>
+    <!-- [MIRA-TOOLS] end -->
+</body>
+</html>

@@ -1,0 +1,160 @@
+/* [MIRA-TOOLS] Print-optimized styles for A4 templates */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  
+  * {
+    -webkit-print-color-adjust: exact !important;
+    color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  body {
+    background: white !important;
+    color: black !important;
+    font-size: 11pt;
+    line-height: 1.4;
+  }
+  
+  /* Hide interactive elements in print */
+  .mira-tools-button,
+  .mira-tools-button-print,
+  button,
+  [onclick] {
+    display: none !important;
+  }
+  
+  /* Ensure page breaks */
+  .mira-tools-page-break {
+    page-break-before: always;
+  }
+  
+  .mira-tools-no-break {
+    page-break-inside: avoid;
+  }
+  
+  /* Header styling for print */
+  .mira-tools-header {
+    border-bottom: 2pt solid #000;
+    margin-bottom: 16pt;
+    padding-bottom: 8pt;
+  }
+  
+  .mira-tools-logo {
+    height: 20pt;
+  }
+  
+  /* Table styling for print */
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  th, td {
+    border: 1pt solid #000;
+    padding: 4pt;
+    font-size: 10pt;
+  }
+  
+  th {
+    background-color: #f0f0f0 !important;
+    font-weight: bold;
+  }
+  
+  /* Typography for print */
+  h1 {
+    font-size: 16pt;
+    margin-bottom: 8pt;
+  }
+  
+  h2 {
+    font-size: 14pt;
+    margin-bottom: 6pt;
+  }
+  
+  h3 {
+    font-size: 12pt;
+    margin-bottom: 4pt;
+  }
+  
+  p {
+    margin-bottom: 6pt;
+  }
+  
+  /* Form elements for print */
+  input[type="text"],
+  input[type="date"],
+  textarea,
+  select {
+    border: 1pt solid #000;
+    background: transparent;
+    color: black;
+    padding: 2pt;
+    min-height: 14pt;
+  }
+  
+  input[type="checkbox"] {
+    width: 12pt;
+    height: 12pt;
+    margin-right: 4pt;
+    border: 1pt solid #000;
+  }
+  
+  /* Footer for print */
+  .mira-tools-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 8pt;
+    color: #666;
+    border-top: 1pt solid #ccc;
+    padding-top: 4pt;
+  }
+  
+  /* Grid layouts for print */
+  .mira-tools-week-grid {
+    font-size: 8pt;
+    border: 1pt solid #000;
+  }
+  
+  .mira-tools-week-grid th,
+  .mira-tools-week-grid td {
+    border: 1pt solid #000;
+    padding: 2pt;
+    min-height: 20pt;
+  }
+  
+  /* Section spacing for print */
+  .mira-tools-section {
+    margin-bottom: 16pt;
+    border: 1pt solid #000;
+    padding: 8pt;
+  }
+  
+  /* Avoid orphans and widows */
+  h1, h2, h3 {
+    orphans: 3;
+    widows: 3;
+  }
+  
+  p {
+    orphans: 2;
+    widows: 2;
+  }
+  
+  /* Ensure links are visible */
+  a {
+    color: black !important;
+    text-decoration: underline;
+  }
+  
+  /* Form field styling to show empty fields clearly */
+  input:not([value]):not([placeholder]) {
+    border-bottom: 1pt solid #000;
+    background: linear-gradient(to right, transparent 98%, #ccc 98%);
+  }
+}
