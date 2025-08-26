@@ -488,13 +488,13 @@ export default function ToolsPage() {
                 <CardTitle className="text-lg text-gray-800">Tips</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3 text-sm text-gray-700">
-                <div className="p-3 bg-gradient-to-r from-lila-50 to-rosa-50 rounded-lg border border-lila-200">
+                <div className="p-3 bg-gradient-to-r from-violet-50 to-pink-50 rounded-lg border border-violet-200">
                   <p><strong>💡 Börja enkelt:</strong> Välj verktyg märkta "Nybörjare" först.</p>
                 </div>
-                <div className="p-3 bg-gradient-to-r from-rosa-50 to-blå-50 rounded-lg border border-rosa-200">
+                <div className="p-3 bg-gradient-to-r from-pink-50 to-blue-50 rounded-lg border border-pink-200">
                   <p><strong>🎯 Var konsekvent:</strong> Testa ett verktyg i minst en vecka.</p>
                 </div>
-                <div className="p-3 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
+                <div className="p-3 bg-gradient-to-r from-blue-50 to-violet-50 rounded-lg border border-blue-200">
                   <p><strong>🔄 Anpassa:</strong> Modifiera tekniken så den passar dig.</p>
                 </div>
               </CardContent>
@@ -525,7 +525,7 @@ export default function ToolsPage() {
                     <p className="text-gray-600 mb-4">Välj "Alla verktyg" för att se alla tillgängliga verktyg.</p>
                     <Button
                       onClick={() => setSelectedCategory('all')}
-                      className="bg-gradient-to-r from-lila-500 to-rosa-500 hover:from-lila-600 hover:to-rosa-600 text-white"
+                      className="bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white"
                     >
                       Visa alla verktyg
                     </Button>
@@ -581,7 +581,7 @@ export default function ToolsPage() {
                               <Button
                                 size="sm"
                                 onClick={() => useTool(tool)}
-                                className="bg-gradient-to-r from-lila-500 to-rosa-500 hover:from-lila-600 hover:to-rosa-600 text-white"
+                                className="bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white"
                                 data-testid={`button-use-${tool.id}`}
                               >
                                 Använd verktyg
