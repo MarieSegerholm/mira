@@ -1,0 +1,111 @@
+// [MIRA-TOOLS] Stable SSR Component for Mira Planning Templates
+import React from 'react';
+
+interface PlanningTemplate {
+  id: string;
+  name: string;
+  description: string;
+  icon: string;
+  url: string;
+  filename: string;
+}
+
+// [MIRA-TOOLS] Static data - always available, no async loading
+const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
+  {
+    id: 'veckoschema',
+    name: 'Veckoschema',
+    description: 'Strukturera veckan timme för timme med ADHD-anpassad layout',
+    icon: '📅',
+    url: '/verktyg/veckoschema.html',
+    filename: 'veckoschema.html'
+  },
+  {
+    id: 'dagplanner',
+    name: 'Daglig planner',
+    description: 'Prioritera dagens viktigaste uppgifter och energihantering',
+    icon: '🗒️',
+    url: '/verktyg/dagplanner.html',
+    filename: 'dagplanner.html'
+  },
+  {
+    id: 'budget',
+    name: 'Budget',
+    description: 'Få koll på inkomster och utgifter med ADHD-buffert',
+    icon: '💰',
+    url: '/verktyg/budget.html',
+    filename: 'budget.html'
+  },
+  {
+    id: 'matsedel-inkop',
+    name: 'Matsedel & inköp',
+    description: 'Planera måltider och handla smart utan stress',
+    icon: '🥗',
+    url: '/verktyg/matsedel-inkop.html',
+    filename: 'matsedel-inkop.html'
+  },
+  {
+    id: 'packlista',
+    name: 'Packlista',
+    description: 'Glöm inget på resor med strukturerad checklista',
+    icon: '🎒',
+    url: '/verktyg/packlista.html',
+    filename: 'packlista.html'
+  },
+  {
+    id: 'vanor-tracker',
+    name: 'Vana-tracker',
+    description: 'Följ dina vanor i 4 veckor med visuell framsteg',
+    icon: '✅',
+    url: '/verktyg/vanor-tracker.html',
+    filename: 'vanor-tracker.html'
+  }
+];
+
+// [MIRA-TOOLS] Main Component
+export default function MiraPlanningTemplates() {
+  return (
+    <section className="mira-planners-section" data-section="mira-planners">
+      <div className="text-center mb-8">
+        <h2 className="text-3xl font-bold mira-text mb-4">
+          📋 Planeringsmallar för ADHD
+        </h2>
+        <p className="mira-text-muted text-lg max-w-2xl mx-auto">
+          Enkla, utskrivbara verktyg som ger dig struktur, fokus och lugn – steg för steg. 
+          Klicka för att ladda ner och skriv ut som PDF.
+        </p>
+      </div>
+      
+      <div className="mira-tools-grid">
+        {MIRA_PLANNING_TEMPLATES.map((template) => (
+          <a
+            key={template.id}
+            href={template.url}
+            download={template.filename}
+            className="mira-planner-card"
+            data-testid={`template-${template.id}`}
+          >
+            <div className="mira-planner-icon">{template.icon}</div>
+            <h3 className="mira-planner-title">{template.name}</h3>
+            <p className="mira-planner-description">{template.description}</p>
+            <div className="mira-planner-download">⬇ Klicka för att ladda ner</div>
+          </a>
+        ))}
+      </div>
+      
+      <div className="text-center mt-8">
+        <div className="mira-card p-6 max-w-2xl mx-auto">
+          <h3 className="text-lg font-semibold mira-text mb-3">
+            💡 Så här använder du mallarna
+          </h3>
+          <div className="space-y-2 text-sm mira-text-muted">
+            <p>1. Klicka på en mall för att ladda ner HTML-filen</p>
+            <p>2. Öppna filen i din webbläsare</p>
+            <p>3. Tryck Ctrl+P (eller Cmd+P på Mac) för att skriva ut som PDF</p>
+            <p>4. Välj "Spara som PDF" för digital version eller skriv ut på papper</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

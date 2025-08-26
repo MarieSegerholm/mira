@@ -6,6 +6,7 @@ import { Card } from '@/components/Card';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Brain, Clock, Heart, Target, Lightbulb, BookOpen, Headphones, Trophy } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import MiraPlanningTemplates from '@/components/MiraPlanningTemplates'; // [MIRA-TOOLS]
 
 interface Tool {
   id: string;
@@ -126,71 +127,48 @@ const SAMPLE_TOOLS: Tool[] = [
   }
 ];
 
-export default function ToolsPage() {
-  console.log('🔧 TOOLS PAGE LADDAR');
-  
-  // FÖRENKLA - ingen async loading för nu
-  const tools = SAMPLE_TOOLS;
+export default function Tools() {
+  const [tools, setTools] = useState<Tool[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [expandedTool, setExpandedTool] = useState<string | null>(null);
-  const isLoading = false;
 
-  // Ingen komplicerad loading - bara visa direkt
-  console.log('📡 Using sample tools directly:', SAMPLE_TOOLS.length);
+  // Calculate category statistics
+  const categoryStats = tools.reduce((acc, tool) => {
+    acc[tool.category] = (acc[tool.category] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
 
-
+  // Filter tools based on selected category
   const filteredTools = selectedCategory === 'all' 
     ? tools 
     : tools.filter(tool => tool.category === selectedCategory);
 
-  const useTool = async (tool: Tool) => {
-    try {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) {
-        console.log('📡 No authenticated user, cannot log tool usage');
-        return;
-      }
+  useEffect(() => {
+    // Use sample tools directly
+    console.log('📡 Using sample tools directly:', SAMPLE_TOOLS.length);
+    setTools(SAMPLE_TOOLS);
+    setIsLoading(false);
+  }, []);
 
-      console.log('📡 Logging tool usage to history:', tool.name);
-      const { error } = await supabase
-        .from('history')
-        .insert({
-          user_id: user.id,
-          action_type: 'tool_used',
-          action_data: {
-            toolId: tool.id,
-            toolName: tool.name,
-            category: tool.category,
-            difficulty: tool.difficulty
-          },
-          created_at: new Date().toISOString()
-        });
+  const toggleTool = (toolId: string) => {
+    setExpandedTool(expandedTool === toolId ? null : toolId);
+  };
 
-      if (error) {
-        console.error('📡 Failed to log tool usage:', error);
-      } else {
-        console.log('✅ Tool usage logged successfully');
-      }
-    } catch (error) {
-      console.error('📡 Failed to log tool usage:', error);
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'Nybörjare': return 'bg-green-100 text-green-800';
+      case 'Medel': return 'bg-yellow-100 text-yellow-800';
+      case 'Avancerad': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
     }
   };
 
-  const getCategoryStats = () => {
-    const stats: Record<string, number> = {};
-    tools.forEach(tool => {
-      stats[tool.category] = (stats[tool.category] || 0) + 1;
-    });
-    return stats;
-  };
-
-  const categoryStats = getCategoryStats();
-
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mx-auto mb-4"></div>
           <p className="text-purple-600 font-medium">Laddar ADHD-verktyg...</p>
         </div>
       </div>
@@ -219,64 +197,8 @@ export default function ToolsPage() {
           </h1>
         </div>
 
-        {/* Planeringsmallar - ENKEL LÖSNING */}
-        <div id="mira-tools-planners" className="mb-8 p-6 mira-card mira-surface-gradient shadow-sm">
-          <h2 className="text-2xl font-bold mira-text mb-3 text-center">
-            📋 Planeringsmallar för ADHD
-          </h2>
-          <p className="mira-text-muted mb-6 text-center">
-            Enkla verktyg som ger dig struktur, fokus och lugn – steg för steg. Klicka för att öppna utskrivbara mallar:
-          </p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <a href="/verktyg/veckoschema.html" download="veckoschema.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
-              <div className="text-2xl mb-2">📅</div>
-              <h3 className="font-semibold mira-text mb-1">Veckoschema</h3>
-              <p className="text-sm mira-text-muted">Strukturera veckan timme för timme</p>
-              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
-            </a>
-            
-            <a href="/verktyg/dagplanner.html" download="dagplanner.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
-              <div className="text-2xl mb-2">🗒️</div>
-              <h3 className="font-semibold mira-text mb-1">Daglig planner</h3>
-              <p className="text-sm mira-text-muted">Prioritera dagens viktigaste</p>
-              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
-            </a>
-            
-            <a href="/verktyg/budget.html" download="budget.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
-              <div className="text-2xl mb-2">💰</div>
-              <h3 className="font-semibold mira-text mb-1">Budget</h3>
-              <p className="text-sm mira-text-muted">Få koll på inkomster och utgifter</p>
-              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
-            </a>
-            
-            <a href="/verktyg/matsedel-inkop.html" download="matsedel-inkop.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
-              <div className="text-2xl mb-2">🥗</div>
-              <h3 className="font-semibold mira-text mb-1">Matsedel & inköp</h3>
-              <p className="text-sm mira-text-muted">Planera måltider och handla smart</p>
-              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
-            </a>
-            
-            <a href="/verktyg/packlista.html" download="packlista.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
-              <div className="text-2xl mb-2">🎒</div>
-              <h3 className="font-semibold mira-text mb-1">Packlista</h3>
-              <p className="text-sm mira-text-muted">Glöm inget på resor</p>
-              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
-            </a>
-            
-            <a href="/verktyg/vanor-tracker.html" download="vanor-tracker.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
-              <div className="text-2xl mb-2">✅</div>
-              <h3 className="font-semibold mira-text mb-1">Vana-tracker</h3>
-              <p className="text-sm mira-text-muted">Följ vanor 4 veckor</p>
-              <div className="mt-2 text-xs" style={{color: 'var(--primary)'}}>⬇ Klicka för att ladda ner</div>
-            </a>
-          </div>
-          
-          <p className="mira-text-muted text-sm text-center mt-4">
-            💡 Tips: Klicka för att ladda ner HTML-mallarna. Öppna i webbläsaren och skriv ut som PDF!
-          </p>
-        </div>
-
+        {/* [MIRA-TOOLS] Stable Planning Templates Section */}
+        <MiraPlanningTemplates />
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           
@@ -322,110 +244,82 @@ export default function ToolsPage() {
               </CardContent>
             </ShadcnCard>
 
-            {/* Quick Info */}
+            {/* Stats */}
             <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
               <CardHeader>
-                <CardTitle className="text-lg text-gray-800">Tips</CardTitle>
+                <CardTitle className="text-lg text-gray-800">Statistik</CardTitle>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm text-gray-700">
-                <div className="p-3 bg-gradient-to-r from-violet-50 to-pink-50 rounded-lg border border-violet-200">
-                  <p><strong>💡 Börja enkelt:</strong> Välj verktyg märkta "Nybörjare" först.</p>
+              <CardContent className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <Trophy className="w-5 h-5 text-yellow-500" />
+                  <span className="text-sm text-gray-700">{tools.length} verktyg tillgängliga</span>
                 </div>
-                <div className="p-3 bg-gradient-to-r from-pink-50 to-blue-50 rounded-lg border border-pink-200">
-                  <p><strong>🎯 Var konsekvent:</strong> Testa ett verktyg i minst en vecka.</p>
-                </div>
-                <div className="p-3 bg-gradient-to-r from-blue-50 to-violet-50 rounded-lg border border-blue-200">
-                  <p><strong>🔄 Anpassa:</strong> Modifiera tekniken så den passar dig.</p>
+                <div className="flex items-center gap-3">
+                  <Target className="w-5 h-5 text-purple-500" />
+                  <span className="text-sm text-gray-700">{filteredTools.length} verktyg just nu</span>
                 </div>
               </CardContent>
             </ShadcnCard>
 
           </div>
 
-          {/* Main Content - Tools Grid */}
+          {/* Main Content - Tools */}
           <div className="lg:col-span-3">
             <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
               <CardHeader>
-                <CardTitle className="text-lg text-gray-800">
+                <CardTitle className="text-xl text-gray-800">
                   {selectedCategory === 'all' 
                     ? 'Alla ADHD-verktyg' 
                     : TOOL_CATEGORIES[selectedCategory as keyof typeof TOOL_CATEGORIES]?.name
                   }
-                  <span className="text-sm font-normal text-gray-600 ml-2">
-                    ({filteredTools.length} verktyg)
-                  </span>
                 </CardTitle>
+                <p className="text-gray-600">
+                  Praktiska tekniker för att hantera ADHD-utmaningar i vardagen.
+                </p>
               </CardHeader>
               <CardContent>
-                
+
                 {filteredTools.length === 0 ? (
-                  <div className="text-center py-12">
+                  <div className="text-center py-8">
                     <Brain className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">Inga verktyg i denna kategori</h3>
-                    <p className="text-gray-600 mb-4">Välj "Alla verktyg" för att se alla tillgängliga verktyg.</p>
-                    <Button
-                      onClick={() => setSelectedCategory('all')}
-                      className="bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white"
-                    >
-                      Visa alla verktyg
-                    </Button>
+                    <p className="text-gray-500">Inga verktyg hittades för denna kategori.</p>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-4">
                     {filteredTools.map((tool) => {
-                      const category = TOOL_CATEGORIES[tool.category as keyof typeof TOOL_CATEGORIES];
                       const isExpanded = expandedTool === tool.id;
+                      const category = TOOL_CATEGORIES[tool.category as keyof typeof TOOL_CATEGORIES];
                       
                       return (
-                        <div 
-                          key={tool.id}
-                          className="border border-gray-200 rounded-lg hover:shadow-md transition-all"
-                          data-testid={`tool-${tool.id}`}
-                        >
-                          {/* Tool Header */}
-                          <div className="p-4">
-                            <div className="flex items-start justify-between mb-3">
+                        <div key={tool.id} className="border border-gray-200 rounded-xl overflow-hidden">
+                          
+                          {/* Header */}
+                          <div 
+                            className="p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                            onClick={() => toggleTool(tool.id)}
+                            data-testid={`tool-${tool.id}`}
+                          >
+                            <div className="flex items-center justify-between">
                               <div className="flex items-center gap-3">
-                                {category && (
-                                  <div className={`w-8 h-8 rounded-lg ${category.color} flex items-center justify-center text-white flex-shrink-0`}>
-                                    <category.icon className="w-4 h-4" />
-                                  </div>
-                                )}
+                                <div 
+                                  className="w-10 h-10 rounded-lg flex items-center justify-center text-white"
+                                  style={{ backgroundColor: category.color }}
+                                >
+                                  <category.icon className="w-5 h-5" />
+                                </div>
                                 <div>
                                   <h3 className="font-semibold text-gray-800">{tool.name}</h3>
-                                  <p className="text-xs text-gray-600">{category?.name}</p>
+                                  <p className="text-sm text-gray-600">{tool.description}</p>
                                 </div>
                               </div>
-                              <div className="flex flex-col gap-1">
-                                <Badge variant="outline" className="text-xs">
+                              <div className="flex items-center gap-2">
+                                <Badge className={getDifficultyColor(tool.difficulty)}>
                                   {tool.difficulty}
                                 </Badge>
-                                <Badge variant="outline" className="text-xs">
+                                <Badge variant="outline">
                                   {tool.timeRequired}
                                 </Badge>
                               </div>
-                            </div>
-                            
-                            <p className="text-sm text-gray-600 mb-3">{tool.description}</p>
-                            
-                            <div className="flex gap-2">
-                              <Button
-                                size="sm"
-                                onClick={() => setExpandedTool(isExpanded ? null : tool.id)}
-                                variant="outline"
-                                className="flex-1"
-                                data-testid={`button-expand-${tool.id}`}
-                              >
-                                {isExpanded ? 'Dölj' : 'Visa instruktioner'}
-                              </Button>
-                              <Button
-                                size="sm"
-                                onClick={() => useTool(tool)}
-                                className="bg-gradient-to-r from-violet-500 to-pink-500 hover:from-violet-600 hover:to-pink-600 text-white"
-                                data-testid={`button-use-${tool.id}`}
-                              >
-                                Använd verktyg
-                              </Button>
                             </div>
                           </div>
 
@@ -473,297 +367,6 @@ export default function ToolsPage() {
           </div>
 
         </div>
-
-        {/* Planeringsmallar section - moved up for visibility */}
-        <div className="mt-8">
-          <h2 className="text-2xl font-bold text-gray-800 mb-4">🗂️ Planeringsmallar</h2>
-          <p className="text-gray-600 mb-6">Testa att klicka på knapparna nedan för att öppna planeringsmallarna:</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button 
-              onClick={() => window.open('/verktyg/veckoschema.html', '_blank')}
-              className="p-4 bg-blue-500 text-white rounded-lg hover:bg-blue-600"
-            >
-              📅 Veckoschema
-            </button>
-            <button 
-              onClick={() => window.open('/verktyg/dagplanner.html', '_blank')}
-              className="p-4 bg-green-500 text-white rounded-lg hover:bg-green-600"
-            >
-              📋 Dagplanner
-            </button>
-            <button 
-              onClick={() => window.open('/verktyg/budget.html', '_blank')}
-              className="p-4 bg-purple-500 text-white rounded-lg hover:bg-purple-600"
-            >
-              💰 Budget
-            </button>
-          </div>
-        </div>
-
-        {/* [MIRA-TOOLS] start */}
-        <section className="mt-8 hidden" data-section="mira-planners">
-          <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
-            <CardHeader>
-              <CardTitle className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
-                Planeringsmallar (Mira ADHD-verktyg)
-              </CardTitle>
-              <p className="text-gray-600">Enkla verktyg som ger dig struktur, fokus och lugn – steg för steg.</p>
-            </CardHeader>
-            <CardContent>
-              <p className="text-gray-700 mb-6">
-                Här hittar du utskrivbara och ifyllbara mallar som hjälper dig planera och få översikt på ett ADHD-vänligt sätt.
-                Alla mallar följer Miras design och kan skrivas ut i A4-format.
-              </p>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" role="list">
-                
-                {/* Card 1: Veckoschema */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      📅
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Veckoschema</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Strukturera veckan timme för timme och följ upp ditt mående. Med Miras veckoschema får du en tydlig överblick över hela veckan. Här finns plats för fokusmål, rutiner och humör.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/veckoschema.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
-                    data-tool="veckoschema"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 2: Daglig planner */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      📋
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Daglig planner</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Planera dagen med tidsblock, prioriteringar och energispårning. Perfekt för att hålla fokus och få struktur på vardagen.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/dagplanner.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white"
-                    data-tool="dagplanner"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 3: Budget */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      💰
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Budget</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Få koll på ekonomin med enkla kategorier och spårning. ADHD-vänlig budgetmall som gör det lätt att hålla ordning på pengar.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/budget.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white"
-                    data-tool="budget"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 4: Matsedel + inköpslista */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-blue-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      🍽️
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Matsedel + inköpslista</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Planera veckomeny och skapa automatisk inköpslista. Sparar tid och minskar stress kring mat och handla.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/matsedel-inkop.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white"
-                    data-tool="matsedel-inkop"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 5: Packlista */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-pink-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      🎒
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Packlista</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Checklista för resor och utflykter. Aldrig mer glömma viktiga saker hemma – allt organiserat och tydligt.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/packlista.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white"
-                    data-tool="packlista"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 6: Städ- & rutinchecklista */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-green-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      ✨
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Städ- & rutinchecklista</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Bryt ner stora uppgifter i små steg. Enkel checklista som gör städning och rutiner hanterbart och överskådligt.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/stad-rutin.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-teal-500 to-green-500 hover:from-teal-600 hover:to-green-600 text-white"
-                    data-tool="stad-rutin"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 7: Morgon- & kvällsrutin */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-pink-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      🌅
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Morgon- & kvällsrutin</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Skapa lugna och strukturerade rutiner för morgon och kväll. Hjälper dig starta och avsluta dagen på bästa sätt.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/morgon-kvall.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white"
-                    data-tool="morgon-kvall"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 8: Humör- & cykelspårning */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      📊
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Humör- & cykelspårning</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Spåra humör, energi och menscykel. Hjälper dig förstå mönster och planera efter din naturliga rytm.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/humor-cykel.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-purple-500 to-blue-500 hover:from-purple-600 hover:to-blue-600 text-white"
-                    data-tool="humor-cykel"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 9: Vana-tracker */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      🎯
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Vana-tracker</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Bygg nya bra vanor och bryt dåliga. Enkel daglig spårning som hjälper dig skapa varaktiga förändringar.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/vanor-tracker.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white"
-                    data-tool="vanor-tracker"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 10: Snabbguide tidsblockering */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      ⏰
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Snabbguide tidsblockering</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Lär dig tidsblockering steg för steg. Praktisk guide med exempel och mallar för bättre tidsplanering.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/snabbguide-tidsblock.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-white"
-                    data-tool="snabbguide-tidsblock"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-                {/* Card 11: Allt-i-ett */}
-                <div className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all" role="listitem">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center text-white text-lg">
-                      📝
-                    </div>
-                    <h3 className="font-semibold text-gray-800">Allt-i-ett</h3>
-                  </div>
-                  <p className="text-sm text-gray-600 mb-4">
-                    Kombinerad dagbok med alla funktioner. Veckoplanering, humörspårning, vanor och anteckningar på samma ställe.
-                  </p>
-                  <Button
-                    size="sm"
-                    onClick={() => window.open('/verktyg/allt-i-ett.html', '_blank')}
-                    className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white"
-                    data-tool="allt-i-ett"
-                    data-action="open"
-                  >
-                    Öppna
-                  </Button>
-                </div>
-
-              </div>
-            </CardContent>
-          </ShadcnCard>
-        </section>
-        {/* [MIRA-TOOLS] end */}
 
       </div>
     </div>

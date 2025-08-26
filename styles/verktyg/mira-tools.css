@@ -1,0 +1,159 @@
+/* [MIRA-TOOLS] Mira ADHD Verktyg Styling */
+
+/* Surface & Gradient Backgrounds */
+.mira-surface-gradient {
+  background: linear-gradient(135deg, 
+    hsl(var(--primary)/0.05) 0%, 
+    hsl(var(--secondary)/0.05) 50%, 
+    hsl(var(--accent)/0.05) 100%);
+}
+
+/* Card Components */
+.mira-card {
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid hsl(var(--border)/0.3);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s ease;
+}
+
+.mira-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  border-color: hsl(var(--primary)/0.5);
+}
+
+/* Button Styles */
+.mira-btn-primary {
+  background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+  color: hsl(var(--primary-foreground));
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.mira-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px hsl(var(--primary)/0.3);
+}
+
+.mira-btn-secondary {
+  background: hsl(var(--secondary)/0.1);
+  color: hsl(var(--secondary));
+  border: 2px solid hsl(var(--secondary)/0.3);
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.mira-btn-secondary:hover {
+  background: hsl(var(--secondary)/0.2);
+  border-color: hsl(var(--secondary)/0.6);
+}
+
+/* Text Styles */
+.mira-text {
+  color: hsl(var(--foreground));
+}
+
+.mira-text-muted {
+  color: hsl(var(--muted-foreground));
+}
+
+.mira-text-primary {
+  color: hsl(var(--primary));
+}
+
+/* Planning Templates Section */
+.mira-planners-section {
+  background: linear-gradient(135deg, 
+    hsl(var(--primary)/0.08) 0%, 
+    hsl(var(--secondary)/0.08) 100%);
+  border: 2px solid hsl(var(--primary)/0.2);
+  border-radius: 16px;
+  padding: 32px;
+  margin: 24px 0;
+}
+
+.mira-planner-card {
+  background: rgba(255, 255, 255, 0.98);
+  border: 2px solid hsl(var(--primary)/0.15);
+  border-radius: 12px;
+  padding: 20px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  text-decoration: none;
+  display: block;
+  height: 100%;
+}
+
+.mira-planner-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px hsl(var(--primary)/0.15);
+  border-color: hsl(var(--primary)/0.4);
+  text-decoration: none;
+}
+
+.mira-planner-icon {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.mira-planner-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+  margin-bottom: 8px;
+}
+
+.mira-planner-description {
+  font-size: 0.9rem;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.mira-planner-download {
+  font-size: 0.8rem;
+  color: hsl(var(--primary));
+  font-weight: 600;
+  margin-top: auto;
+}
+
+/* Grid Layouts */
+.mira-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin: 24px 0;
+}
+
+@media (min-width: 768px) {
+  .mira-tools-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .mira-tools-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Utility Classes */
+.mira-shadow-soft {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.mira-border-primary {
+  border-color: hsl(var(--primary)/0.3);
+}
+
+.mira-bg-primary-soft {
+  background: hsl(var(--primary)/0.08);
+}
