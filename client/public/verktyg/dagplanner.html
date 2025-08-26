@@ -50,7 +50,8 @@
             }
             
             .gradient-header {
-                background: linear-gradient(135deg, var(--fokus-pink), var(--fokus-purple)) !important;
+                background: white !important;
+                border: 3px solid #000 !important;
                 padding: 20mm 15mm !important;
                 page-break-after: avoid !important;
                 break-after: avoid !important;
@@ -62,12 +63,13 @@
             
             .header-logo img {
                 height: 8mm !important;
-                filter: brightness(0) invert(1) !important;
+                filter: none !important;
             }
             
             h1 {
                 font-size: 18pt !important;
                 margin: 0 !important;
+                color: #000 !important;
             }
             
             .content-area {
@@ -80,12 +82,30 @@
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
                 box-shadow: none !important;
-                border: 1px solid #000 !important;
+                border: 2px solid #000 !important;
+                background: white !important;
+            }
+            
+            .section.morning {
+                border-left: 6px solid #000 !important;
+            }
+            
+            .section.schedule {
+                border-left: 6px double #000 !important;
+            }
+            
+            .section.tasks {
+                border-left: 6px dotted #000 !important;
+            }
+            
+            .reflection {
+                border: 3px double #000 !important;
             }
             
             .priority-box {
-                background: #FEF3C7 !important;
-                border: 2px solid #F59E0B !important;
+                background: #F9F9F9 !important;
+                border: 3px solid #000 !important;
+                border-style: dashed !important;
             }
             
             .section h3 {
@@ -95,9 +115,9 @@
             }
             
             .time-label {
-                background: #E5E7EB !important;
+                background: white !important;
                 color: #000 !important;
-                border: 1px solid #9CA3AF !important;
+                border: 2px solid #000 !important;
                 font-weight: bold !important;
             }
             
@@ -121,8 +141,8 @@
             }
             
             .footer {
-                background: #F9FAFB !important;
-                border-top: 1px solid #000 !important;
+                background: white !important;
+                border-top: 2px solid #000 !important;
                 text-align: center !important;
                 font-size: 10pt !important;
                 page-break-inside: avoid !important;
