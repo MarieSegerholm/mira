@@ -105,8 +105,8 @@ export default function DashboardPage() {
   if (!userProfile) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md bg-white/95 backdrop-blur-sm shadow-xl border border-rosa-200">
-          <CardContent className="p-8 text-center space-y-4">
+        <div className="w-full max-w-md bg-white/95 backdrop-blur-sm shadow-xl border border-rosa-200 rounded-xl p-8">
+          <div className="text-center space-y-4">
             <h2 className="text-lg font-semibold">Välkommen till FokusNu!</h2>
             <p className="text-gray-600">Börja med att skapa ditt konto.</p>
             <Link href="/signup">
@@ -114,8 +114,8 @@ export default function DashboardPage() {
                 Kom igång
               </Button>
             </Link>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     );
   }

@@ -127,52 +127,16 @@ const SAMPLE_TOOLS: Tool[] = [
 ];
 
 export default function ToolsPage() {
-  const [tools, setTools] = useState<Tool[]>([]);
+  console.log('🔧 TOOLS PAGE LADDAR');
+  
+  // FÖRENKLA - ingen async loading för nu
+  const tools = SAMPLE_TOOLS;
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [expandedTool, setExpandedTool] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const isLoading = false;
 
-  // Load tools from Supabase (fallback to sample data)
-  useEffect(() => {
-    const loadTools = async () => {
-      try {
-        console.log('📡 Loading ADHD tools from Supabase');
-        const { data, error } = await supabase
-          .from('tools')
-          .select('*')
-          .eq('active', true);
-
-        if (error) {
-          console.error('📡 Supabase error loading tools:', error);
-          console.log('📡 Using sample tools as fallback');
-          setTools(SAMPLE_TOOLS);
-        } else if (data && data.length > 0) {
-          console.log('📡 Loaded tools from database:', data.length);
-          const formattedTools = data.map(tool => ({
-            id: tool.id,
-            name: tool.name,
-            description: tool.description,
-            category: tool.category,
-            instructions: tool.instructions,
-            difficulty: tool.difficulty,
-            timeRequired: tool.time_required,
-            benefits: tool.benefits
-          }));
-          setTools(formattedTools);
-        } else {
-          console.log('📡 No tools in database, using sample tools');
-          setTools(SAMPLE_TOOLS);
-        }
-      } catch (error) {
-        console.error('📡 Failed to load tools:', error);
-        setTools(SAMPLE_TOOLS);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadTools();
-  }, []);
+  // Ingen komplicerad loading - bara visa direkt
+  console.log('📡 Using sample tools directly:', SAMPLE_TOOLS.length);
 
 
   const filteredTools = selectedCategory === 'all' 
