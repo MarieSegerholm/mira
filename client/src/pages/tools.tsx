@@ -233,7 +233,7 @@ export default function ToolsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-lila-50 via-rosa-50 to-blå-50">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         
         {/* Header */}

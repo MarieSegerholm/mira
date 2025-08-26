@@ -13,10 +13,13 @@ export function useAuth() {
       if (storedUser) {
         try {
           const demoUser = JSON.parse(storedUser) as User;
+          console.log('🔧 Demo mode: Found stored user:', demoUser.email);
           setUser(demoUser);
         } catch (error) {
           console.error('🔧 Demo mode: Error parsing stored user:', error);
         }
+      } else {
+        console.log('🔧 Demo mode: No stored user found');
       }
       setLoading(false);
       return;
