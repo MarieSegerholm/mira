@@ -1,6 +1,7 @@
 // Bas-komponent för alla interaktiva Mira-mallar
 import React, { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Link } from 'wouter';
 
 interface InteractiveTemplateProps {
   title: string;
@@ -11,7 +12,16 @@ interface InteractiveTemplateProps {
   onExport?: () => void;
   className?: string;
   printClassName?: string;
+  toolId?: string; // För smart navigation
 }
+
+// Smart navigation data
+const TOOL_NAVIGATION = [
+  { id: 'packlista', name: '🎒 Packlista', path: '/verktyg/packlista' },
+  { id: 'mikrosteg', name: '🚀 2-Minuters Start', path: '/verktyg/mikrosteg' },
+  { id: 'rutiner', name: '⏰ Rutiner', path: '/verktyg/rutiner' },
+  { id: 'stadning', name: '🧹 Städning', path: '/verktyg/stadning' }
+];
 
 export function InteractiveTemplate({ 
   title, 
@@ -21,13 +31,20 @@ export function InteractiveTemplate({
   onPrint, 
   onExport,
   className = "",
-  printClassName = ""
+  printClassName = "",
+  toolId = ""
 }: InteractiveTemplateProps) {
   
   const handlePrint = () => {
     if (onPrint) onPrint();
     window.print();
   };
+
+  // Hitta nästa verktyg för smart navigation
+  const currentIndex = TOOL_NAVIGATION.findIndex(tool => tool.id === toolId);
+  const nextTool = currentIndex >= 0 && currentIndex < TOOL_NAVIGATION.length - 1 
+    ? TOOL_NAVIGATION[currentIndex + 1] 
+    : TOOL_NAVIGATION[0]; // Loop tillbaka till första
 
   return (
     <>
@@ -60,8 +77,42 @@ export function InteractiveTemplate({
       `}</style>
       
       <div className={`min-h-screen bg-gradient-to-br from-pink-50 via-violet-50 to-blue-50 ${className}`}>
-        {/* Skärmversion - kontroller */}
-        <div className="no-print fixed top-4 right-4 z-50 flex gap-2">
+        
+        {/* Navigation Panel - ADHD-vänligt */}
+        <div className="no-print bg-white/90 backdrop-blur-sm border-b border-purple-200 sticky top-0 z-40 px-4 py-3">
+          <div className="container mx-auto flex items-center justify-between max-w-4xl">
+            {/* Vänster - Tillbaka navigation */}
+            <div className="flex items-center gap-4">
+              <Link href="/interaktiva-verktyg">
+                <Button variant="outline" size="sm" className="text-purple-700 border-purple-300 hover:bg-purple-50">
+                  ← Alla verktyg
+                </Button>
+              </Link>
+              <div className="text-sm text-gray-600">
+                {icon} <strong>{title}</strong>
+              </div>
+            </div>
+
+            {/* Höger - Snabb-navigation */}
+            <div className="flex items-center gap-2">
+              <Link href="/">
+                <Button variant="outline" size="sm" className="text-pink-700 border-pink-300 hover:bg-pink-50">
+                  💬 Chatta med Mira
+                </Button>
+              </Link>
+              {nextTool && (
+                <Link href={nextTool.path}>
+                  <Button size="sm" className="bg-gradient-to-r from-green-500 to-blue-500 hover:from-green-600 hover:to-blue-600 text-white">
+                    Nästa: {nextTool.name} →
+                  </Button>
+                </Link>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Skärmversion - print kontroller */}
+        <div className="no-print fixed top-20 right-4 z-50 flex flex-col gap-2">
           <Button 
             onClick={handlePrint}
             className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"

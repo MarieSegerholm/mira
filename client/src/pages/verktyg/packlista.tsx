@@ -208,6 +208,7 @@ export default function SmartPacklista() {
       subtitle={activeProfile.name}
       icon="🎒"
       onPrint={handlePrint}
+      toolId="packlista"
     >
       <div className="space-y-6">
         {/* ADHD-optimerat kontrollpanel */}
