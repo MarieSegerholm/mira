@@ -28,15 +28,39 @@
   const path = (p) => new URL(p.replace(/^\/+/, ''), location.origin + BASE).pathname;
 
   function findVerktygPanel() {
-    return document.querySelector('[data-tab-panel="verktyg"]')
+    // Först försök hitta via specifika ID:n och data-attribut
+    let panel = document.getElementById('verktyg-page')
+        || document.querySelector('[data-tab-panel="verktyg"]')
         || document.querySelector('[data-tab="verktyg"]')
         || document.getElementById('verktyg')
-        || document.querySelector('.tab-panel.verktyg')
-        || (() => {
-             const h = Array.from(document.querySelectorAll('h1,h2'))
-               .find(el => /verktyg/i.test(el.textContent || ''));
-             return h ? h.closest('section,main,div,article') : null;
-           })();
+        || document.querySelector('.tab-panel.verktyg');
+    
+    if (panel) {
+      LOG('found panel via selector', panel.id || panel.className);
+      return panel;
+    }
+    
+    // Hitta baserat på h1-text som innehåller "ADHD Verktygskit" eller "Verktyg"
+    const h = Array.from(document.querySelectorAll('h1,h2'))
+      .find(el => {
+        const text = el.textContent || '';
+        return /verktyg|ADHD\s*Verktygskit/i.test(text);
+      });
+    
+    if (h) {
+      // Hitta närmaste container
+      panel = h.closest('section,main,div,article') || h.parentElement;
+      LOG('found via heading', h.textContent, panel);
+      return panel;
+    }
+    
+    // Fallback: leta efter container-klasser
+    panel = document.querySelector('.container, .page-container, main, #root > div, [class*="page"]');
+    if (panel) {
+      LOG('fallback container found', panel.className);
+    }
+    
+    return panel;
   }
 
   function ensureCssLinked() {
@@ -101,12 +125,36 @@
   }
 
   function insertAfter(panel) {
-    // Försök placera efter "Kalendersynkronisering" om den finns
+    const sec = createSection();
+    
+    // Specifik logik för React Tools-sidan
+    if (panel.id === 'verktyg-page' || panel.classList.contains('container')) {
+      // Sätt in direkt efter header-sektionen med h1
+      const header = panel.querySelector('h1');
+      if (header) {
+        const headerContainer = header.closest('div');
+        if (headerContainer) {
+          headerContainer.insertAdjacentElement('afterend', sec);
+          LOG('inserted after header');
+          return;
+        }
+      }
+      
+      // Fallback: lägg in före första grid/main content
+      const grid = panel.querySelector('.grid, .lg\\:col-span-3, [class*="grid"]');
+      if (grid) {
+        grid.insertAdjacentElement('beforebegin', sec);
+        LOG('inserted before grid');
+        return;
+      }
+    }
+    
+    // Ursprunglig logik för andra sidor
     const anchor = Array.from(panel.querySelectorAll('h2,h3'))
       .find(el => /kalendersynkronisering/i.test(el.textContent || ''));
     const target = anchor?.closest('section,div,article') || panel;
-    const sec = createSection();
     target.insertAdjacentElement(anchor ? 'afterend' : 'beforeend', sec);
+    LOG('inserted with fallback logic');
   }
 
   function mount() {
