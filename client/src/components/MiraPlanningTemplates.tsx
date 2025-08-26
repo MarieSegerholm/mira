@@ -25,8 +25,8 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     name: 'Daglig planner',
     description: 'Prioritera dagens viktigaste uppgifter och energihantering',
     icon: '🗒️',
-    url: '/verktyg/dagplanner-simple.html',
-    filename: 'dagplanner-simple.html'
+    url: '/verktyg/dagplanner-minimal.html',
+    filename: 'dagplanner-minimal.html'
   },
   {
     id: 'budget',
