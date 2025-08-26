@@ -105,6 +105,21 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
         }
+        .budget-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px 5px;
+            outline: none;
+            width: 100px;
+            text-align: right;
+        }
+        .budget-input:focus {
+            border-bottom: 2px solid #10B981;
+            background: #f0fdf4;
+        }
         @media print {
             body { padding: 10px; }
             h1, h2, h3 { color: black; }
@@ -143,7 +158,7 @@
 </head>
 <body>
     <div class="action-buttons">
-        <a href="javascript:history.back()" class="btn btn-back">← Tillbaka</a>
+        <a href="../" class="btn btn-back">← Tillbaka</a>
         <button class="btn" onclick="clearData()" style="background: linear-gradient(135deg, #FACC15, #F59E0B);">🗑️ Rensa</button>
         <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
     </div>
@@ -153,75 +168,75 @@
     <h3>📈 Inkomster</h3>
     <div class="row">
         <span class="label">Lön/Bidrag:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Övrigt:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row total">
         <span class="label">TOTAL INKOMST:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     
     <h3>📉 Fasta utgifter</h3>
     <div class="row">
         <span class="label">Hyra/Boende:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">El/Värme:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Internet/Telefon:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Försäkringar:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Lån/Avbetalningar:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Transport:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     
     <h3>🛒 Rörliga utgifter</h3>
     <div class="row">
         <span class="label">Mat/Livsmedel:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Kläder:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Nöje/Fritid:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     <div class="row">
         <span class="label">Övrigt:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     
     <div class="row total">
         <span class="label">TOTALA UTGIFTER:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
     
     <div class="adhd-tips">
         <h3 style="color: #FACC15; border: none;">💡 ADHD-Buffert (10%)</h3>
-        <p>Sätt undan 10% för oväntade utgifter: _________ kr</p>
+        <p>Sätt undan 10% för oväntade utgifter: <input type="number" class="budget-input" placeholder="0" style="width: 80px;"> kr</p>
         <p style="margin-top: 10px;"><strong>Tips:</strong> Automatisk överföring till sparkonto = mindre stress!</p>
     </div>
     
     <div class="row total" style="background: linear-gradient(135deg, #D946EF22, #6366F122);">
         <span class="label">KVAR ATT SPARA/SPENDERA:</span>
-        <span class="amount">_________ kr</span>
+        <input type="number" class="budget-input" placeholder="0"> kr
     </div>
 
     <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 12px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">

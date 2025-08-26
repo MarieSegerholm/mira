@@ -48,6 +48,52 @@
             font-weight: bold;
             text-align: center;
         }
+        .editable-cell {
+            background: white;
+            position: relative;
+        }
+        .cell-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 11px;
+            padding: 4px;
+            outline: none;
+            resize: none;
+        }
+        .cell-input:focus {
+            background: #f0f9ff;
+            border: 1px solid #0EA5E9;
+        }
+        .week-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px;
+            outline: none;
+            width: 80px;
+        }
+        .week-input:focus {
+            border-bottom: 2px solid #0EA5E9;
+        }
+        .notes-input {
+            width: 100%;
+            border: none;
+            border-bottom: 1px solid #ccc;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 5px 0;
+            outline: none;
+            min-height: 25px;
+        }
+        .notes-input:focus {
+            border-bottom: 2px solid #0EA5E9;
+        }
         .notes {
             margin-top: 20px;
             border: 2px solid #0EA5E9;
@@ -92,12 +138,12 @@
 </head>
 <body>
     <div class="action-buttons">
-        <a href="javascript:history.back()" class="btn btn-back">← Tillbaka</a>
+        <a href="../" class="btn btn-back">← Tillbaka</a>
         <button class="btn" onclick="clearData()" style="background: linear-gradient(135deg, #FACC15, #F59E0B);">🗑️ Rensa</button>
         <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
     </div>
     <h1>📅 Veckoschema</h1>
-    <h2>FokusNu - Vecka: _______</h2>
+    <h2>FokusNu - Vecka: <input type="text" class="week-input" id="vecka" placeholder="52"></h2>
     
     <table>
         <thead>
@@ -113,30 +159,30 @@
             </tr>
         </thead>
         <tbody>
-            <tr><td class="time-col">07:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">08:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">09:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">10:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">11:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">12:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">13:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">14:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">15:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">16:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">17:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">18:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">19:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">20:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-            <tr><td class="time-col">21:00</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            <tr><td class="time-col">07:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">08:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">09:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">10:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">11:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">12:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">13:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">14:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">15:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">16:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">17:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">18:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">19:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">20:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
+            <tr><td class="time-col">21:00</td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td><td class="editable-cell"><textarea class="cell-input" placeholder="Aktivitet"></textarea></td></tr>
         </tbody>
     </table>
     
     <div class="notes">
         <h3 style="color: #0EA5E9; margin-bottom: 10px;">📝 Veckans mål & anteckningar</h3>
-        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
-        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
-        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
-        <div style="border-bottom: 1px solid #ccc; margin: 5px 0; min-height: 25px;"></div>
+        <input type="text" class="notes-input" placeholder="Skriv ditt första veckans mål här...">
+        <input type="text" class="notes-input" placeholder="Skriv ditt andra veckans mål här...">
+        <input type="text" class="notes-input" placeholder="Skriv dina anteckningar här...">
+        <input type="text" class="notes-input" placeholder="Ytterligare anteckningar...">
     </div>
 
     <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 12px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">

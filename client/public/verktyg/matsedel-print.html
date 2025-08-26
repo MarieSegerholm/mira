@@ -116,6 +116,48 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
         }
+        .meal-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px 5px;
+            outline: none;
+            width: 200px;
+        }
+        .meal-input:focus {
+            border-bottom: 2px solid #0EA5E9;
+            background: #f0f9ff;
+        }
+        .week-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px;
+            outline: none;
+            width: 80px;
+        }
+        .week-input:focus {
+            border-bottom: 2px solid #0EA5E9;
+        }
+        .ingredient-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: 13px;
+            padding: 2px 5px;
+            outline: none;
+            width: 180px;
+            margin-left: 8px;
+        }
+        .ingredient-input:focus {
+            border-bottom: 2px solid #0EA5E9;
+            background: #f0f9ff;
+        }
         @media print {
             body { padding: 10px; }
             h1, h2, h3 { color: black; }
@@ -154,80 +196,80 @@
 </head>
 <body>
     <div class="action-buttons">
-        <a href="javascript:history.back()" class="btn btn-back">← Tillbaka</a>
+        <a href="../" class="btn btn-back">← Tillbaka</a>
         <button class="btn" onclick="clearData()" style="background: linear-gradient(135deg, #FACC15, #F59E0B);">🗑️ Rensa</button>
         <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
     </div>
     <h1>🥗 Veckans Matsedel & Inköpslista</h1>
-    <h2>FokusNu - Vecka: _______</h2>
+    <h2>FokusNu - Vecka: <input type="text" class="week-input" placeholder="52"></h2>
     
     <h3>📅 Matsedel</h3>
     <div class="meal-grid">
         <div class="day">Måndag</div>
-        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
-        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: <input type="text" class="meal-input" placeholder="Skriv din lunch här..."></div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: <input type="text" class="meal-input" placeholder="Skriv din middag här..."></div>
         
         <div class="day">Tisdag</div>
-        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
-        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: <input type="text" class="meal-input" placeholder="Skriv din lunch här..."></div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: <input type="text" class="meal-input" placeholder="Skriv din middag här..."></div>
         
         <div class="day">Onsdag</div>
-        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
-        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: <input type="text" class="meal-input" placeholder="Skriv din lunch här..."></div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: <input type="text" class="meal-input" placeholder="Skriv din middag här..."></div>
         
         <div class="day">Torsdag</div>
-        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
-        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: <input type="text" class="meal-input" placeholder="Skriv din lunch här..."></div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: <input type="text" class="meal-input" placeholder="Skriv din middag här..."></div>
         
         <div class="day">Fredag</div>
-        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
-        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: <input type="text" class="meal-input" placeholder="Skriv din lunch här..."></div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: <input type="text" class="meal-input" placeholder="Skriv din middag här..."></div>
         
         <div class="day">Lördag</div>
-        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
-        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: <input type="text" class="meal-input" placeholder="Skriv din lunch här..."></div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: <input type="text" class="meal-input" placeholder="Skriv din middag här..."></div>
         
         <div class="day">Söndag</div>
-        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: _______________</div>
-        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: ______________</div>
+        <div class="meal-box" style="border-left: 3px solid #FACC15;">Lunch: <input type="text" class="meal-input" placeholder="Skriv din lunch här..."></div>
+        <div class="meal-box" style="border-left: 3px solid #10B981;">Middag: <input type="text" class="meal-input" placeholder="Skriv din middag här..."></div>
     </div>
     
     <h3>🛒 Inköpslista</h3>
     <div class="shopping-list">
         <div class="category">
             <h4 style="color: #D946EF; margin-bottom: 10px;">🥬 Frukt & Grönt</h4>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
         </div>
         
         <div class="category">
             <h4 style="color: #D946EF; margin-bottom: 10px;">🥛 Mejeri</h4>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
         </div>
         
         <div class="category">
             <h4 style="color: #D946EF; margin-bottom: 10px;">🥩 Kött & Fisk</h4>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
         </div>
         
         <div class="category">
             <h4 style="color: #D946EF; margin-bottom: 10px;">🍞 Torrvaror</h4>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
-            <div class="item-row"><span class="checkbox"></span>_____________________</div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
+            <div class="item-row"><span class="checkbox"></span><input type="text" class="ingredient-input" placeholder="Lägg till vara..."></div>
         </div>
     </div>
     

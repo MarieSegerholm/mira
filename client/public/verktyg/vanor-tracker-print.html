@@ -126,6 +126,33 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
         }
+        .habit-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px 5px;
+            outline: none;
+            width: 140px;
+        }
+        .habit-input:focus {
+            border-bottom: 2px solid #10B981;
+            background: #f0fdf4;
+        }
+        .month-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px;
+            outline: none;
+            width: 80px;
+        }
+        .month-input:focus {
+            border-bottom: 2px solid #10B981;
+        }
         @media print {
             body { padding: 10px; font-size: 10px; }
             h1, h2, h3 { color: black; }
@@ -165,14 +192,14 @@
 </head>
 <body>
     <div class="action-buttons">
-        <a href="javascript:history.back()" class="btn btn-back">← Tillbaka</a>
+        <a href="../" class="btn btn-back">← Tillbaka</a>
         <button class="btn" onclick="clearData()" style="background: linear-gradient(135deg, #FACC15, #F59E0B);">🗑️ Rensa</button>
         <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
     </div>
     <h1>✅ 30-dagars Vana-tracker</h1>
     <h2>FokusNu - Bygg starka vanor steg för steg</h2>
     
-    <h3>📅 Månad: _________________ År: _______</h3>
+    <h3>📅 Månad: <input type="text" class="month-input" placeholder="Januari"> År: <input type="number" class="month-input" placeholder="2025" style="width: 60px;"></h3>
     
     <div class="habit-grid">
         <table>
@@ -198,7 +225,7 @@
             </thead>
             <tbody>
                 <tr>
-                    <td class="habit-name">________________</td>
+                    <td class="habit-name"><input type="text" class="habit-input" placeholder="T.ex. Träna 30min"></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
@@ -216,7 +243,7 @@
                     <td><span class="checkbox"></span></td>
                 </tr>
                 <tr>
-                    <td class="habit-name">________________</td>
+                    <td class="habit-name"><input type="text" class="habit-input" placeholder="T.ex. Träna 30min"></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
@@ -234,7 +261,7 @@
                     <td><span class="checkbox"></span></td>
                 </tr>
                 <tr>
-                    <td class="habit-name">________________</td>
+                    <td class="habit-name"><input type="text" class="habit-input" placeholder="T.ex. Träna 30min"></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
@@ -252,7 +279,7 @@
                     <td><span class="checkbox"></span></td>
                 </tr>
                 <tr>
-                    <td class="habit-name">________________</td>
+                    <td class="habit-name"><input type="text" class="habit-input" placeholder="T.ex. Träna 30min"></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
@@ -270,7 +297,7 @@
                     <td><span class="checkbox"></span></td>
                 </tr>
                 <tr>
-                    <td class="habit-name">________________</td>
+                    <td class="habit-name"><input type="text" class="habit-input" placeholder="T.ex. Träna 30min"></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>
                     <td><span class="checkbox"></span></td>

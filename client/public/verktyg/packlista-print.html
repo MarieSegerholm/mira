@@ -115,6 +115,39 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
         }
+        .pack-input {
+            border: none;
+            border-bottom: 1px dotted #999;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px 5px;
+            outline: none;
+            width: 120px;
+        }
+        .pack-input:focus {
+            border-bottom: 2px solid #6366F1;
+            background: #f0f9ff;
+        }
+        .pack-input-wide {
+            width: 200px;
+        }
+        .pack-input-num {
+            width: 40px;
+            text-align: center;
+        }
+        .checkbox {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 1px solid #333;
+            margin-right: 8px;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+        .checkbox:hover {
+            background: #f0f9ff;
+        }
         @media print {
             body { padding: 10px; }
             h1, h2, h3 { color: black; }
@@ -153,7 +186,7 @@
 </head>
 <body>
     <div class="action-buttons">
-        <a href="javascript:history.back()" class="btn btn-back">← Tillbaka</a>
+        <a href="../" class="btn btn-back">← Tillbaka</a>
         <button class="btn" onclick="clearData()" style="background: linear-gradient(135deg, #FACC15, #F59E0B);">🗑️ Rensa</button>
         <button class="btn" onclick="window.print()">🖨️ Skriv ut</button>
     </div>
@@ -162,12 +195,12 @@
     
     <div class="info-box">
         <div>
-            <strong>Destination:</strong> _______________________<br>
-            <strong>Avresa:</strong> _______________________
+            <strong>Destination:</strong> <input type="text" class="pack-input pack-input-wide" placeholder="T.ex. Stockholm"><br>
+            <strong>Avresa:</strong> <input type="date" class="pack-input">
         </div>
         <div>
-            <strong>Antal dagar:</strong> _______________________<br>
-            <strong>Hemkomst:</strong> _______________________
+            <strong>Antal dagar:</strong> <input type="number" class="pack-input pack-input-num" placeholder="3"><br>
+            <strong>Hemkomst:</strong> <input type="date" class="pack-input">
         </div>
     </div>
     
@@ -184,14 +217,14 @@
     <div class="two-column">
         <div class="category">
             <h3 style="border: none;">👕 Kläder</h3>
-            <div class="item"><span class="checkbox"></span> Underkläder (_____ st)</div>
-            <div class="item"><span class="checkbox"></span> Strumpor (_____ par)</div>
+            <div class="item"><span class="checkbox"></span> Underkläder (<input type="number" class="pack-input pack-input-num" placeholder="3"> st)</div>
+            <div class="item"><span class="checkbox"></span> Strumpor (<input type="number" class="pack-input pack-input-num" placeholder="3"> par)</div>
             <div class="item"><span class="checkbox"></span> T-shirts/toppar</div>
             <div class="item"><span class="checkbox"></span> Byxor/kjolar</div>
             <div class="item"><span class="checkbox"></span> Tröja/jacka</div>
             <div class="item"><span class="checkbox"></span> Skor</div>
             <div class="item"><span class="checkbox"></span> Pyjamas</div>
-            <div class="item"><span class="checkbox"></span> _____________________</div>
+            <div class="item"><span class="checkbox"></span> <input type="text" class="pack-input pack-input-wide" placeholder="Lägg till egen vara..."></div>
         </div>
         
         <div class="category">
@@ -202,8 +235,8 @@
             <div class="item"><span class="checkbox"></span> Deodorant</div>
             <div class="item"><span class="checkbox"></span> Handduk</div>
             <div class="item"><span class="checkbox"></span> Solskydd</div>
-            <div class="item"><span class="checkbox"></span> _____________________</div>
-            <div class="item"><span class="checkbox"></span> _____________________</div>
+            <div class="item"><span class="checkbox"></span> <input type="text" class="pack-input pack-input-wide" placeholder="Lägg till egen vara..."></div>
+            <div class="item"><span class="checkbox"></span> <input type="text" class="pack-input pack-input-wide" placeholder="Lägg till egen vara..."></div>
         </div>
         
         <div class="category">
@@ -213,7 +246,7 @@
             <div class="item"><span class="checkbox"></span> Kamera</div>
             <div class="item"><span class="checkbox"></span> Powerbank</div>
             <div class="item"><span class="checkbox"></span> Adapter</div>
-            <div class="item"><span class="checkbox"></span> _____________________</div>
+            <div class="item"><span class="checkbox"></span> <input type="text" class="pack-input pack-input-wide" placeholder="Lägg till egen vara..."></div>
         </div>
         
         <div class="category">
@@ -223,7 +256,7 @@
             <div class="item"><span class="checkbox"></span> Bok/tidning</div>
             <div class="item"><span class="checkbox"></span> Solglasögon</div>
             <div class="item"><span class="checkbox"></span> Första hjälpen</div>
-            <div class="item"><span class="checkbox"></span> _____________________</div>
+            <div class="item"><span class="checkbox"></span> <input type="text" class="pack-input pack-input-wide" placeholder="Lägg till egen vara..."></div>
         </div>
     </div>
     
