@@ -1,12 +1,15 @@
+import { useState } from 'react';
 import { useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { RefreshCcw, ArrowRight, CheckCircle } from 'lucide-react';
+import { RefreshCcw, ArrowRight, CheckCircle, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { clearAllUserData } from '@/lib/clearUserData';
 
 export default function DemoResetPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const [isResetting, setIsResetting] = useState(false);
 
   const resetDemo = () => {
     // Clear all localStorage data
@@ -25,6 +28,33 @@ export default function DemoResetPage() {
     setTimeout(() => {
       setLocation('/signup');
     }, 1000);
+  };
+
+  const completeReset = async () => {
+    setIsResetting(true);
+    
+    toast({
+      title: "Fullständig reset påbörjad! 🧹",
+      description: "Rensar ALLT - cookies, cache och all data...",
+      variant: "default"
+    });
+    
+    // Rensa allt med den kraftfulla funktionen
+    clearAllUserData();
+    
+    // Vänta lite för att låta allt rensas
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    
+    toast({
+      title: "Komplett reset klar! ✨",
+      description: "Du är nu en helt ny besökare. Omdirigerar...",
+      variant: "default"
+    });
+    
+    // Omdirigera till startsidan
+    setTimeout(() => {
+      window.location.href = '/';
+    }, 1500);
   };
 
   const goToDashboard = () => {
@@ -75,10 +105,31 @@ export default function DemoResetPage() {
                 Återställ & Testa Igen
               </span>
             </Button>
+
+            <div className="border-t border-gray-200 dark:border-gray-600 pt-3 mt-4">
+              <Button
+                onClick={completeReset}
+                disabled={isResetting}
+                className="w-full h-12 text-lg font-medium bg-red-600 hover:bg-red-700 text-white rounded-xl shadow-lg transition-all duration-200"
+                data-testid="button-complete-reset"
+              >
+                <span className="flex items-center justify-center gap-2">
+                  {isResetting ? (
+                    <RefreshCcw className="w-5 h-5 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-5 h-5" />
+                  )}
+                  {isResetting ? 'Rensar ALLT...' : 'FULLSTÄNDIG RESET'}
+                </span>
+              </Button>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-2 text-center">
+                Rensar cookies, cache, alla användare och ALLT data
+              </p>
+            </div>
           </div>
 
           <div className="text-center text-xs text-gray-500 dark:text-gray-400 pt-2">
-            <p>Återställning rensar all demo-data från localStorage</p>
+            <p>Enkel återställning rensar bara demo-data från localStorage</p>
           </div>
         </CardContent>
       </Card>
