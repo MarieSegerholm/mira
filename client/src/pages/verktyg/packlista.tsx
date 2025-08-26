@@ -36,7 +36,7 @@ const DEFAULT_PROFILES: PackProfile[] = [
     items: [
       { id: '1', text: 'Pass/ID-kort', checked: false, category: 'essentials', essential: true },
       { id: '2', text: 'Plånbok', checked: false, category: 'essentials', essential: true },
-      { id: '3', text: 'Mobilladdare', checked: false, category: 'tech', essential: true },
+      { id: '3', text: 'Mobilladdare', checked: false, category: 'other', essential: true },
       { id: '4', text: 'Mediciner', checked: false, category: 'essentials', essential: true },
       { id: '5', text: 'Tandborste & tandkräm', checked: false, category: 'personal', essential: false },
       { id: '6', text: 'Extra underkläder (3 st)', checked: false, category: 'clothes', essential: false },
@@ -217,7 +217,7 @@ export default function SmartPacklista() {
             <div className="flex items-center gap-4">
               <Button
                 onClick={() => setSimpleMode(!simpleMode)}
-                variant={simpleMode ? "default" : "outline"}
+                variant={simpleMode ? "primary" : "outline"}
                 size="sm"
                 className="bg-green-500 hover:bg-green-600 text-white"
               >
