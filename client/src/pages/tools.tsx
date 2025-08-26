@@ -242,16 +242,42 @@ export default function ToolsPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-lila-200 hover:bg-lila-50"
+              className="bg-white/80 border-purple-200 hover:bg-purple-50"
               data-testid="button-back-dashboard"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Tillbaka
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-lila-600 to-rosa-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
             ADHD Verktygskit
           </h1>
+        </div>
+
+        {/* DEBUG: Enkel test för planeringsmallar */}
+        <div className="mb-8 p-6 bg-red-100 border-2 border-red-500 rounded-lg">
+          <h2 className="text-xl font-bold text-red-800 mb-4">🔧 DEBUG: Planeringsmallar Test</h2>
+          <p className="text-red-700 mb-4">Om du ser denna röda ruta så fungerar renderingen. Testa knapparna:</p>
+          <div className="flex gap-4">
+            <button 
+              onClick={() => {
+                console.log('Trying to open veckoschema...');
+                window.open('/verktyg/veckoschema.html', '_blank');
+              }}
+              className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-700 font-bold"
+            >
+              🗓️ TESTA VECKOSCHEMA
+            </button>
+            <button 
+              onClick={() => {
+                console.log('Trying to open dagplanner...');
+                window.open('/verktyg/dagplanner.html', '_blank');
+              }}
+              className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold"
+            >
+              📋 TESTA DAGPLANNER
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
