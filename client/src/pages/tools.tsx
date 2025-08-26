@@ -174,27 +174,35 @@ export default function ToolsPage() {
     loadTools();
   }, []);
 
-  // Säkerställ planeringsmallar-synlighet
+  // Ladda robust mount script för Mira tools
   useEffect(() => {
-    const timer = setTimeout(() => {
-      console.info('[MIRA-TOOLS] mount', !!document.getElementById('mira-tools-planners'));
-      const el = document.getElementById('mira-tools-planners');
-      if (el) {
-        el.classList.remove('hidden');
-        console.info('[MIRA-TOOLS] planners element visible');
-      } else {
-        console.warn('[MIRA-TOOLS] planners element not found');
+    // Aktivera debug-loggning för utveckling
+    localStorage.setItem('MIRA_TOOLS_DEBUG', '1');
+    
+    // Kontrollera om scriptet redan är laddat
+    if (document.getElementById('mira-tools-script')) return;
+    
+    // Ladda script via DOM för att undvika Vite-problem
+    const script = document.createElement('script');
+    script.id = 'mira-tools-script';
+    script.src = '/scripts/verktyg/mount-mira-tools.js';
+    script.defer = true;
+    script.onload = () => {
+      console.log('[TOOLS] Mira tools script loaded successfully');
+    };
+    script.onerror = () => {
+      console.warn('[TOOLS] Could not load Mira tools script');
+    };
+    
+    document.head.appendChild(script);
+    
+    return () => {
+      // Cleanup om komponenten unmountas
+      const existingScript = document.getElementById('mira-tools-script');
+      if (existingScript) {
+        existingScript.remove();
       }
-      
-      // Runtime-check för mallar
-      fetch('/verktyg/veckoschema.html').then(r => {
-        console.info('[MIRA-TOOLS] veckoschema 200?', r.status);
-      }).catch(e => {
-        console.warn('[MIRA-TOOLS] veckoschema fetch failed:', e.message);
-      });
-    }, 100);
-
-    return () => clearTimeout(timer);
+    };
   }, []);
 
   const filteredTools = selectedCategory === 'all' 
@@ -277,66 +285,6 @@ export default function ToolsPage() {
           </h1>
         </div>
 
-        {/* Planeringsmallar - Ren produktionsversion */}
-        <div 
-          id="mira-tools-planners"
-          className="bg-gradient-to-br from-violet-50 via-pink-50 to-blue-50 p-6 rounded-xl mb-8 border border-violet-200 shadow-sm"
-        >
-          <h2 className="text-2xl font-bold text-gray-800 mb-4 text-center">
-            📋 Planeringsmallar för ADHD
-          </h2>
-          <p className="text-gray-600 mb-6 text-center">
-            Klicka på knapparna för att öppna utskrivbara planeringsmallar:
-          </p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <button 
-              onClick={() => window.open('/verktyg/veckoschema.html', '_blank')}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
-            >
-              📅 Veckoschema
-            </button>
-            
-            <button 
-              onClick={() => window.open('/verktyg/dagplanner.html', '_blank')}
-              className="bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
-            >
-              📋 Daglig planner
-            </button>
-            
-            <button 
-              onClick={() => window.open('/verktyg/budget.html', '_blank')}
-              className="bg-orange-600 hover:bg-orange-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
-            >
-              💰 Budget
-            </button>
-            
-            <button 
-              onClick={() => window.open('/verktyg/matsedel-inkop.html', '_blank')}
-              className="bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
-            >
-              🍽️ Matsedel & inköp
-            </button>
-            
-            <button 
-              onClick={() => window.open('/verktyg/packlista.html', '_blank')}
-              className="bg-pink-600 hover:bg-pink-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
-            >
-              🎒 Packlista
-            </button>
-            
-            <button 
-              onClick={() => window.open('/verktyg/vanor-tracker.html', '_blank')}
-              className="bg-cyan-600 hover:bg-cyan-700 text-white font-semibold py-3 px-4 rounded-lg transition-colors"
-            >
-              🎯 Vanor tracker
-            </button>
-          </div>
-          
-          <p className="text-gray-500 text-sm text-center mt-4">
-            💡 Tips: Mallarna öppnas i nytt fönster. Fyll i och skriv ut som PDF!
-          </p>
-        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           
