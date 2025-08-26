@@ -67,9 +67,11 @@
         .gradient-header {
             background: linear-gradient(135deg, var(--fokus-pink) 0%, var(--fokus-purple) 100%);
             padding: 32px 40px;
-            text-align: center;
             position: relative;
             overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
         
         .gradient-header::before {
@@ -84,9 +86,9 @@
         }
         
         .header-logo {
-            margin-bottom: 16px;
             position: relative;
             z-index: 2;
+            margin-left: auto;
         }
         
         .header-logo img {
@@ -309,10 +311,10 @@
 <body>
     <div class="page-container">
         <div class="gradient-header">
+            <h1>🗒️ Daglig Planner för ADHD</h1>
             <div class="header-logo">
                 <img src="/fokusnu-logo.png" alt="FokusNu" />
             </div>
-            <h1>🗒️ Daglig Planner för ADHD</h1>
         </div>
         
         <div class="content-area">
