@@ -3,202 +3,481 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daglig planner - Mira ADHD-verktyg</title>
-    <link rel="stylesheet" href="../styles/verktyg/app.css">
-    <link rel="stylesheet" href="../styles/verktyg/print.css">
-    <!-- [MIRA-TOOLS] Global tema-stöd -->
-    <script src="/scripts/verktyg/theme-boot.js"></script>
-    <link id="mira-contrast" rel="stylesheet" href="/styles/verktyg/contrast.css" />
+    <title>Daglig Planner - ADHD Planeringsmall</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --fokus-pink: #D946EF;
+            --fokus-purple: #6366F1;
+            --fokus-blue: #0EA5E9;
+            --fokus-yellow: #FACC15;
+            --fokus-green: #10B981;
+            --text-primary: #1F2937;
+            --text-secondary: #6B7280;
+            --surface: #FFFFFF;
+            --surface-elevated: #F9FAFB;
+            --border-light: #E5E7EB;
+            --border-color: #D1D5DB;
+        }
+        
+        @media print {
+            @page {
+                margin: 15mm;
+                size: A4;
+            }
+            body { 
+                margin: 0; 
+                background: white !important;
+            }
+            .gradient-header {
+                background: linear-gradient(135deg, var(--fokus-pink), var(--fokus-purple)) !important;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .page-container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 24px;
+            line-height: 1.6;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        
+        .page-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+        }
+        
+        .gradient-header {
+            background: linear-gradient(135deg, var(--fokus-pink) 0%, var(--fokus-purple) 100%);
+            padding: 32px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gradient-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        
+        .header-logo {
+            margin-bottom: 16px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header-logo img {
+            height: 48px;
+            filter: brightness(0) invert(1);
+        }
+        
+        h1 {
+            color: white;
+            margin: 0;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .content-area {
+            padding: 40px;
+        }
+        
+        .day-header {
+            background: linear-gradient(135deg, var(--surface-elevated) 0%, white 100%);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .day-header-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        .day-field {
+            text-align: left;
+        }
+        
+        .day-field label {
+            display: block;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .day-field input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 16px;
+            background: white;
+            transition: border-color 0.2s ease;
+        }
+        
+        .day-field input:focus {
+            outline: none;
+            border-color: var(--fokus-purple);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+        
+        .section {
+            background: white;
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 24px 0;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .section h3 {
+            margin: 0 0 20px 0;
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section.morning h3 { color: var(--fokus-yellow); }
+        .section.priorities h3 { color: var(--fokus-pink); }
+        .section.schedule h3 { color: var(--fokus-blue); }
+        .section.tasks h3 { color: var(--fokus-green); }
+        .section.reflection h3 { color: var(--fokus-purple); }
+        
+        .priority-box {
+            background: linear-gradient(135deg, var(--fokus-yellow), #FCD34D);
+            border-radius: 12px;
+            padding: 24px;
+            margin: 20px 0;
+            color: #92400E;
+            font-weight: 500;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .priority-box h3 {
+            color: #92400E;
+            margin-top: 0;
+            font-weight: 600;
+        }
+        
+        .time-block {
+            display: flex;
+            margin: 12px 0;
+            align-items: center;
+        }
+        
+        .time-label {
+            background: linear-gradient(135deg, var(--fokus-blue), var(--fokus-purple));
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            width: 85px;
+            text-align: center;
+            margin-right: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-line {
+            border-bottom: 1px solid var(--border-color);
+            height: 32px;
+            margin: 10px 0;
+            flex-grow: 1;
+            position: relative;
+        }
+        
+        .task-line:hover {
+            border-bottom-color: var(--fokus-purple);
+        }
+        
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--fokus-green);
+            border-radius: 4px;
+            margin-right: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--fokus-green);
+        }
+        
+        .task-item {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        
+        .energy-scale {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            margin: 16px 0;
+            justify-content: center;
+        }
+        
+        .energy-circle {
+            width: 32px;
+            height: 32px;
+            border: 2px solid var(--fokus-green);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .energy-circle:hover {
+            background: var(--fokus-green);
+            color: white;
+        }
+        
+        .reflection {
+            background: linear-gradient(135deg, #F9FAFB 0%, #F3F4F6 100%);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 32px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+        
+        .reflection h3 {
+            color: var(--fokus-purple);
+            margin-top: 0;
+            font-weight: 600;
+        }
+        
+        .reflection p {
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin: 16px 0 8px 0;
+        }
+        
+        .footer {
+            background: var(--surface-elevated);
+            border-top: 1px solid var(--border-light);
+            padding: 24px 40px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+        }
+    </style>
 </head>
-<body class="mira-tools-root">
-    <!-- [MIRA-TOOLS] start -->
-    <header class="mira-tools-header">
-        <img src="../assets/fokusnu-logo.png" alt="FokusNu" class="mira-tools-logo" />
-        <div class="mira-tools-title">
-            <h1>Daglig planner</h1>
-            <label for="date">Datum</label>
-            <input id="date" name="date" type="date" aria-label="Datum för denna dag" />
+<body>
+    <div class="page-container">
+        <div class="gradient-header">
+            <div class="header-logo">
+                <img src="/fokusnu-logo.png" alt="FokusNu" />
+            </div>
+            <h1>🗒️ Daglig Planner för ADHD</h1>
         </div>
-        <button class="mira-tools-button mira-tools-button-print" onclick="window.print()">
-            Skriv ut
-        </button>
-    </header>
-
-    <main>
-        <!-- Morning Setup -->
-        <section class="mira-tools-section mira-tools-no-break">
-            <h2>Morgonstart</h2>
-            <div class="mira-tools-form-row">
-                <div>
-                    <label for="energy-level">Energinivå (1-5)</label>
-                    <select id="energy-level" aria-label="Välj din energinivå">
-                        <option value="">Välj...</option>
-                        <option value="1">1 - Mycket låg</option>
-                        <option value="2">2 - Låg</option>
-                        <option value="3">3 - Medel</option>
-                        <option value="4">4 - Hög</option>
-                        <option value="5">5 - Mycket hög</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="mood">Humör</label>
-                    <select id="mood" aria-label="Välj ditt humör">
-                        <option value="">Välj...</option>
-                        <option value="glad">😊 Glad</option>
-                        <option value="neutral">😐 Neutral</option>
-                        <option value="trött">😴 Trött</option>
-                        <option value="stressad">😰 Stressad</option>
-                        <option value="fokuserad">🎯 Fokuserad</option>
-                    </select>
+        
+        <div class="content-area">
+            <div class="day-header">
+                <div class="day-header-grid">
+                    <div class="day-field">
+                        <label>Datum</label>
+                        <input type="text" placeholder="ÅÅÅÅ-MM-DD">
+                    </div>
+                    <div class="day-field">
+                        <label>Dag</label>
+                        <input type="text" placeholder="Måndag">
+                    </div>
                 </div>
             </div>
-            <div class="mira-tools-form-group">
-                <label for="daily-intention">Dagens intention</label>
-                <textarea id="daily-intention" rows="2" placeholder="Vad vill du uppnå idag? Vad är viktigast?"></textarea>
-            </div>
-        </section>
 
-        <!-- Daily Schedule -->
-        <section class="mira-tools-section">
-            <h2>Tidsblockering</h2>
-            <table style="width: 100%;">
-                <thead>
-                    <tr>
-                        <th style="width: 80px;">Tid</th>
-                        <th>Aktivitet/Uppgift</th>
-                        <th style="width: 60px;">Prioritet</th>
-                        <th style="width: 60px;">Klart ✓</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>06:00</td>
-                        <td><input type="text" aria-label="Aktivitet 06:00"></td>
-                        <td><select aria-label="Prioritet 06:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 06:00"></td>
-                    </tr>
-                    <tr>
-                        <td>07:00</td>
-                        <td><input type="text" aria-label="Aktivitet 07:00"></td>
-                        <td><select aria-label="Prioritet 07:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 07:00"></td>
-                    </tr>
-                    <tr>
-                        <td>08:00</td>
-                        <td><input type="text" aria-label="Aktivitet 08:00"></td>
-                        <td><select aria-label="Prioritet 08:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 08:00"></td>
-                    </tr>
-                    <tr>
-                        <td>09:00</td>
-                        <td><input type="text" aria-label="Aktivitet 09:00"></td>
-                        <td><select aria-label="Prioritet 09:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 09:00"></td>
-                    </tr>
-                    <tr>
-                        <td>10:00</td>
-                        <td><input type="text" aria-label="Aktivitet 10:00"></td>
-                        <td><select aria-label="Prioritet 10:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 10:00"></td>
-                    </tr>
-                    <tr>
-                        <td>11:00</td>
-                        <td><input type="text" aria-label="Aktivitet 11:00"></td>
-                        <td><select aria-label="Prioritet 11:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 11:00"></td>
-                    </tr>
-                    <tr>
-                        <td>12:00</td>
-                        <td><input type="text" aria-label="Aktivitet 12:00"></td>
-                        <td><select aria-label="Prioritet 12:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 12:00"></td>
-                    </tr>
-                    <tr>
-                        <td>13:00</td>
-                        <td><input type="text" aria-label="Aktivitet 13:00"></td>
-                        <td><select aria-label="Prioritet 13:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 13:00"></td>
-                    </tr>
-                    <tr>
-                        <td>14:00</td>
-                        <td><input type="text" aria-label="Aktivitet 14:00"></td>
-                        <td><select aria-label="Prioritet 14:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 14:00"></td>
-                    </tr>
-                    <tr>
-                        <td>15:00</td>
-                        <td><input type="text" aria-label="Aktivitet 15:00"></td>
-                        <td><select aria-label="Prioritet 15:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 15:00"></td>
-                    </tr>
-                    <tr>
-                        <td>16:00</td>
-                        <td><input type="text" aria-label="Aktivitet 16:00"></td>
-                        <td><select aria-label="Prioritet 16:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 16:00"></td>
-                    </tr>
-                    <tr>
-                        <td>17:00</td>
-                        <td><input type="text" aria-label="Aktivitet 17:00"></td>
-                        <td><select aria-label="Prioritet 17:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 17:00"></td>
-                    </tr>
-                    <tr>
-                        <td>18:00</td>
-                        <td><input type="text" aria-label="Aktivitet 18:00"></td>
-                        <td><select aria-label="Prioritet 18:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 18:00"></td>
-                    </tr>
-                    <tr>
-                        <td>19:00</td>
-                        <td><input type="text" aria-label="Aktivitet 19:00"></td>
-                        <td><select aria-label="Prioritet 19:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 19:00"></td>
-                    </tr>
-                    <tr>
-                        <td>20:00</td>
-                        <td><input type="text" aria-label="Aktivitet 20:00"></td>
-                        <td><select aria-label="Prioritet 20:00"><option value="">-</option><option value="1">Hög</option><option value="2">Medel</option><option value="3">Låg</option></select></td>
-                        <td><input type="checkbox" aria-label="Klart 20:00"></td>
-                    </tr>
-                </tbody>
-            </table>
-        </section>
-
-        <!-- Evening Review -->
-        <section class="mira-tools-section mira-tools-no-break">
-            <h2>Kvällsreflektion</h2>
-            <div class="mira-tools-form-row">
-                <div>
-                    <label for="completed-tasks">Antal uppgifter klara</label>
-                    <input type="number" id="completed-tasks" min="0" aria-label="Antal uppgifter klara">
+            <div class="priority-box">
+                <h3>🎯 Dagens 3 viktigaste uppgifter (MITs)</h3>
+                <div class="task-item">
+                    <div class="checkbox">1</div>
+                    <div class="task-line"></div>
                 </div>
-                <div>
-                    <label for="evening-energy">Energi på kvällen (1-5)</label>
-                    <select id="evening-energy" aria-label="Energinivå på kvällen">
-                        <option value="">Välj...</option>
-                        <option value="1">1 - Mycket låg</option>
-                        <option value="2">2 - Låg</option>
-                        <option value="3">3 - Medel</option>
-                        <option value="4">4 - Hög</option>
-                        <option value="5">5 - Mycket hög</option>
-                    </select>
+                <div class="task-item">
+                    <div class="checkbox">2</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="task-item">
+                    <div class="checkbox">3</div>
+                    <div class="task-line"></div>
                 </div>
             </div>
-            <div class="mira-tools-form-group">
-                <label for="day-wins">Dagens framgångar</label>
-                <textarea id="day-wins" rows="2" placeholder="Vad gick bra idag?"></textarea>
+            
+            <div class="section morning">
+                <h3>⚡ Morgon energi-check</h3>
+                <p>Hur känns din energi just nu? (ringa in)</p>
+                <div class="energy-scale">
+                    <span>Låg</span>
+                    <div class="energy-circle">1</div>
+                    <div class="energy-circle">2</div>
+                    <div class="energy-circle">3</div>
+                    <div class="energy-circle">4</div>
+                    <div class="energy-circle">5</div>
+                    <span>Hög</span>
+                </div>
             </div>
-            <div class="mira-tools-form-group">
-                <label for="tomorrow-focus">Imorgon vill jag fokusera på...</label>
-                <textarea id="tomorrow-focus" rows="2" placeholder="Vad är viktigast imorgon?"></textarea>
+            
+            <div class="section schedule">
+                <h3>⏰ Tidsplanering</h3>
+                
+                <div class="time-block">
+                    <div class="time-label">06:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">07:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">08:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">09:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">10:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">11:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">12:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">13:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">14:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">15:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">16:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">17:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">18:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">19:00</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="time-block">
+                    <div class="time-label">20:00</div>
+                    <div class="task-line"></div>
+                </div>
             </div>
-        </section>
-    </main>
-
-    <footer class="mira-tools-footer">
-        <p>Skapad med ❤️ av Mira för att ge dig struktur och lugn</p>
-    </footer>
-    <!-- [MIRA-TOOLS] end -->
+            
+            <div class="section tasks">
+                <h3>✅ Övriga uppgifter & påminnelser</h3>
+                <div class="task-item">
+                    <div class="checkbox">☐</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="task-item">
+                    <div class="checkbox">☐</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="task-item">
+                    <div class="checkbox">☐</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="task-item">
+                    <div class="checkbox">☐</div>
+                    <div class="task-line"></div>
+                </div>
+                <div class="task-item">
+                    <div class="checkbox">☐</div>
+                    <div class="task-line"></div>
+                </div>
+            </div>
+            
+            <div class="reflection">
+                <h3>🌟 Kvällsreflektion</h3>
+                <p><strong>Vad gick bra idag?</strong></p>
+                <div class="task-line"></div>
+                <div class="task-line"></div>
+                
+                <p><strong>Vad kan jag förbättra imorgon?</strong></p>
+                <div class="task-line"></div>
+                <div class="task-line"></div>
+                
+                <p><strong>Tacksamhet - 3 saker jag är tacksam för idag:</strong></p>
+                <div class="task-line"></div>
+                <div class="task-line"></div>
+                <div class="task-line"></div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            Mira - Din personliga coach ❤️
+        </div>
+    </div>
+    
+    <script>
+        window.onload = function() {
+            setTimeout(function() {
+                if (confirm('Vill du skriva ut dagplannern nu?')) {
+                    window.print();
+                }
+            }, 500);
+        }
+    </script>
 </body>
 </html>
