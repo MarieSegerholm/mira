@@ -220,7 +220,7 @@ export default function ToolsPage() {
         </div>
 
         {/* Planeringsmallar - ENKEL LÖSNING */}
-        <div className="mb-8 p-6 bg-gradient-to-br from-violet-50 via-pink-50 to-blue-50 rounded-xl border border-violet-200 shadow-sm">
+        <div id="mira-tools-planners" className="mb-8 p-6 bg-gradient-to-br from-violet-50 via-pink-50 to-blue-50 rounded-xl border border-violet-200 shadow-sm">
           <h2 className="text-2xl font-bold text-gray-800 mb-3 text-center">
             📋 Planeringsmallar för ADHD
           </h2>
