@@ -398,8 +398,8 @@
     <button class="print-toggle-btn" onclick="togglePrintMode()" id="printToggle">
         📄 Utskriftsläge
     </button>
-    <button class="print-toggle-btn" onclick="openPrintWindow()" id="printWindow" style="top: 80px;">
-        🖨️ Enkel utskrift
+    <button class="print-toggle-btn" onclick="downloadPDF()" id="downloadBtn" style="top: 80px;">
+        📋 Kopiera text
     </button>
     
     <div class="page-container">
@@ -581,104 +581,86 @@
             }
         }
         
-        function openPrintWindow() {
-            const printContent = `
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Daglig Planner för ADHD</title>
-    <style>
-        @page { margin: 20mm; size: A4; }
-        body { font-family: Arial, sans-serif; font-size: 12pt; line-height: 1.4; margin: 0; background: white; }
-        .header { border: 2px solid black; padding: 15mm; text-align: center; margin-bottom: 10mm; }
-        .header h1 { margin: 0; font-size: 18pt; }
-        .section { border: 1px solid black; margin: 5mm 0; padding: 5mm; background: white; }
-        .priority-box { border: 2px dashed black; background: #f9f9f9; }
-        .task-line { border-bottom: 1px solid black; height: 8mm; width: 100%; background: white; border-left: none; border-right: none; border-top: none; }
-        .time-label { background: white; border: 1px solid black; padding: 2mm; margin: 2mm 0; display: inline-block; font-weight: bold; }
-        .checkbox { border: 1px solid black; width: 5mm; height: 5mm; display: inline-block; margin-right: 3mm; }
-        .energy-circle { border: 1px solid black; width: 6mm; height: 6mm; border-radius: 50%; display: inline-block; margin: 0 2mm; }
-        h3 { margin: 0 0 3mm 0; font-size: 14pt; }
-        p { margin: 3mm 0; font-weight: bold; }
-        .footer { text-align: center; margin-top: 10mm; border-top: 1px solid black; padding-top: 5mm; }
-    </style>
-</head>
-<body>
-    <div class="header">
-        <h1>🗒️ Daglig Planner för ADHD</h1>
-        <p>FokusNu - Din personliga coach</p>
-    </div>
-    
-    <div class="section">
-        <h3>📅 Datum & Energi</h3>
-        <p>Datum: _______________  Veckodag: _______________</p>
-        <p>Energinivå (1-5): <span class="energy-circle">1</span><span class="energy-circle">2</span><span class="energy-circle">3</span><span class="energy-circle">4</span><span class="energy-circle">5</span></p>
-        <p>Humör idag: _______________</p>
-    </div>
-    
-    <div class="section priority-box">
-        <h3>⭐ Dagens 3 viktigaste saker</h3>
-        <p>1. <input class="task-line" type="text"></p>
-        <p>2. <input class="task-line" type="text"></p>
-        <p>3. <input class="task-line" type="text"></p>
-    </div>
-    
-    <div class="section">
-        <h3>🌅 Morgonrutin</h3>
-        <p><span class="checkbox">☐</span> Vaknat och ut ur sängen</p>
-        <p><span class="checkbox">☐</span> Medicin/vitaminer</p>
-        <p><span class="checkbox">☐</span> Frukost</p>
-        <p><span class="checkbox">☐</span> Annat: _______________</p>
-    </div>
-    
-    <div class="section">
-        <h3>⏰ Tidsplanering</h3>
-        <div class="time-label">08:00</div> <input class="task-line" type="text"><br><br>
-        <div class="time-label">10:00</div> <input class="task-line" type="text"><br><br>
-        <div class="time-label">12:00</div> <input class="task-line" type="text"><br><br>
-        <div class="time-label">14:00</div> <input class="task-line" type="text"><br><br>
-        <div class="time-label">16:00</div> <input class="task-line" type="text"><br><br>
-        <div class="time-label">18:00</div> <input class="task-line" type="text"><br><br>
-        <div class="time-label">20:00</div> <input class="task-line" type="text"><br><br>
-    </div>
-    
-    <div class="section">
-        <h3>✅ Uppgifter & Påminnelser</h3>
-        <p><span class="checkbox">☐</span> <input class="task-line" type="text"></p>
-        <p><span class="checkbox">☐</span> <input class="task-line" type="text"></p>
-        <p><span class="checkbox">☐</span> <input class="task-line" type="text"></p>
-        <p><span class="checkbox">☐</span> <input class="task-line" type="text"></p>
-        <p><span class="checkbox">☐</span> <input class="task-line" type="text"></p>
-    </div>
-    
-    <div class="section">
-        <h3>🌟 Kvällsreflektion</h3>
-        <p><strong>Vad gick bra idag?</strong></p>
-        <input class="task-line" type="text"><br><br>
-        <input class="task-line" type="text"><br><br>
-        
-        <p><strong>Vad kan jag förbättra imorgon?</strong></p>
-        <input class="task-line" type="text"><br><br>
-        
-        <p><strong>3 saker jag är tacksam för idag:</strong></p>
-        <p>1. <input class="task-line" type="text"></p>
-        <p>2. <input class="task-line" type="text"></p>
-        <p>3. <input class="task-line" type="text"></p>
-    </div>
-    
-    <div class="footer">
-        Mira - Din personliga coach ❤️
-    </div>
-</body>
-</html>`;
+        function downloadPDF() {
+            const textContent = `
+═════════════════════════════════════════
+           DAGLIG PLANNER FÖR ADHD
+           FokusNu - Din personliga coach
+═════════════════════════════════════════
+
+📅 DATUM & ENERGI
+──────────────────────────────────────────
+Datum: _______________  Veckodag: _______________
+Energinivå (1-5): Ringa in: 1  2  3  4  5
+Humör idag: _____________________________
+
+⭐ DAGENS 3 VIKTIGASTE SAKER
+──────────────────────────────────────────
+1. ________________________________________
+2. ________________________________________  
+3. ________________________________________
+
+🌅 MORGONRUTIN
+──────────────────────────────────────────
+☐ Vaknat och ut ur sängen
+☐ Medicin/vitaminer  
+☐ Frukost
+☐ Annat: ________________________________
+
+⏰ TIDSPLANERING
+──────────────────────────────────────────
+08:00 ____________________________________
+10:00 ____________________________________
+12:00 ____________________________________
+14:00 ____________________________________
+16:00 ____________________________________
+18:00 ____________________________________
+20:00 ____________________________________
+
+✅ UPPGIFTER & PÅMINNELSER
+──────────────────────────────────────────
+☐ ______________________________________
+☐ ______________________________________
+☐ ______________________________________
+☐ ______________________________________
+☐ ______________________________________
+
+🌟 KVÄLLSREFLEKTION
+──────────────────────────────────────────
+Vad gick bra idag?
+1. ____________________________________
+2. ____________________________________
+
+Vad kan jag förbättra imorgon?
+________________________________________
+
+3 saker jag är tacksam för idag:
+1. ____________________________________
+2. ____________________________________
+3. ____________________________________
+
+═════════════════════════════════════════
+           Mira - Din personliga coach ❤️
+═════════════════════════════════════════
+`;
             
-            const printWindow = window.open('', '_blank');
-            printWindow.document.write(printContent);
-            printWindow.document.close();
-            
-            setTimeout(() => {
-                printWindow.print();
-            }, 500);
+            // Kopiera till urklipp
+            navigator.clipboard.writeText(textContent).then(() => {
+                alert('Textversionen är kopierad till urklipp!\n\n✅ Tryck Ctrl+V i Word, Google Docs eller anteckningar\n📄 Formatera som du vill och skriv ut därifrån');
+            }).catch(() => {
+                // Om clipboard inte fungerar, visa i popup
+                const textWindow = window.open('', '_blank', 'width=800,height=600');
+                textWindow.document.write(`
+                    <html>
+                    <head><title>Daglig Planner - Textversion</title></head>
+                    <body style="font-family: monospace; white-space: pre-wrap; padding: 20px; background: white;">
+                        <button onclick="navigator.clipboard.writeText(document.getElementById('content').textContent).then(() => alert('Kopierat till urklipp!'))" style="margin-bottom: 20px; padding: 10px; font-size: 16px;">📋 Kopiera all text</button>
+                        <div id="content">${textContent.replace(/\n/g, '<br>')}</div>
+                    </body>
+                    </html>
+                `);
+                textWindow.document.close();
+            });
         }
     </script>
 </body>
