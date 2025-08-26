@@ -7,6 +7,7 @@ import HormoneInsights from "@/components/HormoneInsights";
 import CalendarSync from "@/components/CalendarSync";
 import MiraChat from "@/components/MiraChat";
 import EmergencyKit from "@/components/EmergencyKit";
+import MiraPlanningTemplates from "@/components/MiraPlanningTemplates"; // [MIRA-TOOLS]
 import { loadActiveTab, saveActiveTab } from "@/lib/themeManager";
 import fokusNuLogo from "@/assets/fokusnu-logo.png";
 
@@ -1139,11 +1140,9 @@ export default function Home() {
       label: 'Verktyg',
       content: (
         <div className="space-y-8">
-          <section className="text-center py-8">
-            <h2 className="text-3xl font-bold mb-4">🛠️ Verktyg</h2>
-            <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-              Praktiska verktyg och exportfunktioner för din vardag
-            </p>
+          {/* [MIRA-TOOLS] Planning Templates Section */}
+          <section className="mira-container mt-6">
+            <MiraPlanningTemplates />
           </section>
           <EmergencyKit />
           <CalendarSync />
