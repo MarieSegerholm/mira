@@ -113,11 +113,13 @@ export default function DashboardPage() {
           <div className="text-center space-y-4">
             <h2 className="text-lg font-semibold">Välkommen till FokusNu!</h2>
             <p className="text-gray-600">Börja med att skapa ditt konto.</p>
-            <Link href="/signup">
-              <Button className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white">
-                Kom igång
-              </Button>
-            </Link>
+            <Button 
+              className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+              onClick={() => window.location.href = '/signup'}
+              data-testid="button-create-account"
+            >
+              Kom igång
+            </Button>
           </div>
         </div>
       </div>
