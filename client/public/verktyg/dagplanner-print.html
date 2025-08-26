@@ -291,6 +291,22 @@
 
         // Rensa all data
         function clearData() {
+
+        // Enter-navigation
+        document.addEventListener("DOMContentLoaded", function() {
+            const inputs = document.querySelectorAll("input[type="number"], input[type="text"], input[type="date"], textarea");
+            inputs.forEach((input, index) => {
+                input.addEventListener("keydown", function(e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        const nextIndex = index + 1;
+                        if (nextIndex < inputs.length) {
+                            inputs[nextIndex].focus();
+                        }
+                    }
+                });
+            });
+        });
             if (confirm('Planeringsmallar\n\nÄr du säker på att du vill rensa all data från dagplannern?')) {
                 localStorage.removeItem('dagplanner_data');
                 location.reload();

@@ -120,6 +120,10 @@
             border-bottom: 2px solid #10B981;
             background: #f0fdf4;
         }
+        .budget-total {
+            background: #f0fdf4 !important;
+            font-weight: bold;
+        }
         @media print {
             body { padding: 10px; }
             h1, h2, h3 { color: black; }
@@ -168,75 +172,75 @@
     <h3>📈 Inkomster</h3>
     <div class="row">
         <span class="label">Lön/Bidrag:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input income" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Övrigt:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input income" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row total">
         <span class="label">TOTAL INKOMST:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input budget-total" id="totalIncome" placeholder="0" readonly> kr
     </div>
     
     <h3>📉 Fasta utgifter</h3>
     <div class="row">
         <span class="label">Hyra/Boende:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">El/Värme:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Internet/Telefon:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Försäkringar:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Lån/Avbetalningar:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Transport:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     
     <h3>🛒 Rörliga utgifter</h3>
     <div class="row">
         <span class="label">Mat/Livsmedel:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Kläder:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Nöje/Fritid:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     <div class="row">
         <span class="label">Övrigt:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input expense" placeholder="0" oninput="calculateBudget()"> kr
     </div>
     
     <div class="row total">
         <span class="label">TOTALA UTGIFTER:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input budget-total" id="totalExpenses" placeholder="0" readonly> kr
     </div>
     
     <div class="adhd-tips">
         <h3 style="color: #FACC15; border: none;">💡 ADHD-Buffert (10%)</h3>
-        <p>Sätt undan 10% för oväntade utgifter: <input type="number" class="budget-input" placeholder="0" style="width: 80px;"> kr</p>
+        <p>Sätt undan 10% för oväntade utgifter: <input type="number" class="budget-input budget-total" id="buffer" placeholder="0" readonly style="width: 80px;"> kr</p>
         <p style="margin-top: 10px;"><strong>Tips:</strong> Automatisk överföring till sparkonto = mindre stress!</p>
     </div>
     
     <div class="row total" style="background: linear-gradient(135deg, #D946EF22, #6366F122);">
         <span class="label">KVAR ATT SPARA/SPENDERA:</span>
-        <input type="number" class="budget-input" placeholder="0"> kr
+        <input type="number" class="budget-input budget-total" id="remaining" placeholder="0" readonly> kr
     </div>
 
     <div style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #ddd; text-align: center; color: #666; font-size: 12px; text-shadow: 1px 1px 2px rgba(0,0,0,0.1);">
@@ -248,6 +252,48 @@
                 location.reload();
             }
         }
+
+        function calculateBudget() {
+            // Beräkna totala inkomster
+            const incomeInputs = document.querySelectorAll('.income');
+            let totalIncome = 0;
+            incomeInputs.forEach(input => {
+                totalIncome += parseFloat(input.value) || 0;
+            });
+            document.getElementById('totalIncome').value = totalIncome;
+
+            // Beräkna totala utgifter
+            const expenseInputs = document.querySelectorAll('.expense');
+            let totalExpenses = 0;
+            expenseInputs.forEach(input => {
+                totalExpenses += parseFloat(input.value) || 0;
+            });
+            document.getElementById('totalExpenses').value = totalExpenses;
+
+            // Beräkna kvar att spara/spendera
+            const remaining = totalIncome - totalExpenses;
+            document.getElementById('remaining').value = remaining;
+
+            // Beräkna ADHD-buffert (10%)
+            const buffer = Math.round(totalIncome * 0.1);
+            document.getElementById('buffer').value = buffer;
+        }
+
+        // Enter-navigation
+        document.addEventListener('DOMContentLoaded', function() {
+            const inputs = document.querySelectorAll('input[type="number"], input[type="text"], textarea');
+            inputs.forEach((input, index) => {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const nextIndex = index + 1;
+                        if (nextIndex < inputs.length) {
+                            inputs[nextIndex].focus();
+                        }
+                    }
+                });
+            });
+        });
     </script>
 </body>
 </html>
