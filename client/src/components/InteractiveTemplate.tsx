@@ -98,6 +98,13 @@ export function InteractiveTemplate({
 
           {/* Mallens innehåll */}
           {children}
+
+          {/* FokusNu Branding Footer */}
+          <div className="print-only mt-12 pt-6 border-t border-gray-200 text-center">
+            <div className="text-gray-500 text-sm" style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.1)' }}>
+              <strong>www.fokusnu.se</strong> • Mira - Din coach i vardagen ❤️
+            </div>
+          </div>
         </div>
       </div>
     </>
