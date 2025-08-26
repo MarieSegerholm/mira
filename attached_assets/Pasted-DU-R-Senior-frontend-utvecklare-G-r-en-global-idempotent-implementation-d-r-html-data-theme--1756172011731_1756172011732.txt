@@ -1,0 +1,185 @@
+DU ÄR: Senior frontend-utvecklare. Gör en global, idempotent implementation där:
+- html[data-theme="normal"] uppfyller WCAG AAA för brödtext mot ytor.
+- html[data-theme="calm"] uppfyller minst WCAG AA.
+Gäller HELA projektet: ramverkssidor + statiska HTML-filer. Rör inte befintliga komponenter i onödan. Märk all ny kod med [MIRA-TOOLS].
+
+========================
+1) Skapa global CSS med tema-variabler
+========================
+Skapa fil: /styles/verktyg/contrast.css
+
+/* [MIRA-TOOLS] Global WCAG-tema */
+:root {
+  /* Fallbacks – påverkas av teman nedan */
+  --surface: #ffffff;
+  --fg: #0b1020;        /* mörk text (hög kontrast) */
+  --fg-muted: #273142;  /* sekundär text */
+  --primary: #1e40af;   /* blå-800 */
+  --on-primary: #ffffff;
+  --accent: #065f46;    /* grön-800 */
+}
+
+/* NORMAL = AAA */
+html[data-theme="normal"] {
+  --surface: #ffffff;
+  --fg: #0b1020;        /* ~12:1 mot vit */
+  --fg-muted: #273142;
+  --primary: #1e40af;   /* vit text ≈8+:1 */
+  --on-primary: #ffffff;
+  --accent: #065f46;
+}
+
+/* CALM = AA (mjukare, men ≥4.5:1 för brödtext) */
+html[data-theme="calm"] {
+  --surface: #f7f8fb;
+  --fg: #374151;        /* ~6:1 mot ytan → AA+ */
+  --fg-muted: #4b5563;
+  --primary: #2563eb;   /* vit text ≈4.6:1 → AA */
+  --on-primary: #ffffff;
+  --accent: #0ea5e9;
+}
+
+/* Bas utan att krocka med befintlig Tailwind */
+@layer base {
+  html { color-scheme: light; }
+  body { color: var(--fg); background: var(--surface); }
+  a { color: var(--primary); }
+}
+
+/* Hjälpklasser – kan appliceras successivt */
+.mira-text        { color: var(--fg); }
+.mira-text-muted  { color: var(--fg-muted); }
+.mira-bg-surface  { background-color: var(--surface); }
+.mira-btn-primary { background: var(--primary); color: var(--on-primary); }
+.mira-card        {
+  background: var(--surface); color: var(--fg);
+  border:1px solid #e5e7eb; border-radius:12px;
+}
+
+/* Säker gradient som funkar i båda teman */
+.mira-surface-gradient {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--surface) 90%, #eef2ff 10%),
+    color-mix(in srgb, var(--surface) 80%, #fde7f3 20%) 50%,
+    color-mix(in srgb, var(--surface) 80%, #dbeafe 20%)
+  );
+}
+
+/* Tydlig fokusmarkering (accessibility) */
+:where(a,button,[role="button"],input,select,textarea):focus-visible {
+  outline: 3px solid #2563eb; outline-offset: 2px;
+}
+
+========================
+2) Länka CSS globalt – både ramverk och statiska HTML
+========================
+A) I global layout (_app.tsx/_document.tsx/layout.html eller motsv.) — lägg till om saknas:
+<link id="mira-contrast" rel="stylesheet" href="/styles/verktyg/contrast.css" />
+
+B) Injektera samma <link> i ALLA statiska HTML-filer under /public (inkl. /public/verktyg/*.html) om den saknas.
+(Sök efter </head> och sätt in länken precis före.)
+
+========================
+3) Tema-boot före hydration (ingen FOUC/tema-blink)
+========================
+Skapa fil: /scripts/verktyg/theme-boot.js
+
+// [MIRA-TOOLS] tidig theme-boot (körs i <head>)
+(function(){
+  try {
+    var calm = localStorage.getItem('MIRA_CALM_MODE') === '1';
+    document.documentElement.setAttribute('data-theme', calm ? 'calm' : 'normal');
+  } catch(e) {
+    document.documentElement.setAttribute('data-theme', 'normal');
+  }
+})();
+
+Länka i <head> på ramverkets layout OCH injektera i alla statiska HTML-filer om saknas:
+<script src="/scripts/verktyg/theme-boot.js"></script>
+
+========================
+4) Tema-toggle i appen (koppla ert “calm”-läge)
+========================
+Skapa/uppdatera: /scripts/verktyg/theme.ts
+
+// [MIRA-TOOLS] setCalmMode
+export function setCalmMode(isCalm) {
+  const el = document.documentElement;
+  el.setAttribute('data-theme', isCalm ? 'calm' : 'normal');
+  try { localStorage.setItem('MIRA_CALM_MODE', isCalm ? '1' : '0'); } catch {}
+}
+
+// [MIRA-TOOLS] init (om inte theme-boot används i denna vy)
+if (typeof window !== 'undefined' && !document.documentElement.hasAttribute('data-theme')) {
+  const saved = localStorage.getItem('MIRA_CALM_MODE');
+  setCalmMode(saved === '1');
+}
+
+Kalla setCalmMode(calmBoolean) i ert befintliga toggle/kontext.
+
+========================
+5) Knyt Tailwind till variabler (utan att bryta något)
+========================
+// [MIRA-TOOLS] tailwind.config.js
+const plugin = require('tailwindcss/plugin');
+
+module.exports = {
+  content: ['./**/*.{ts,tsx,js,jsx,html}'],
+  theme: {
+    extend: {
+      colors: {
+        'm-fg': 'var(--fg)',
+        'm-fg-muted': 'var(--fg-muted)',
+        'm-surface': 'var(--surface)',
+        'm-primary': 'var(--primary)',
+        'm-on-primary': 'var(--on-primary)',
+      },
+    },
+  },
+  plugins: [
+    plugin(({ addBase }) => {
+      // [MIRA-TOOLS] bind basen försiktigt till variablerna
+      addBase({
+        'body': { color: 'var(--fg)', backgroundColor: 'var(--surface)' },
+        'a': { color: 'var(--primary)' },
+      });
+    })
+  ],
+};
+
+========================
+6) Rensa ogiltiga gradient-klasser globalt (idempotent)
+========================
+- Sök/ersätt i projektet:
+  from-lila-50|via-rosa-50|to-blå-50  →  from-violet-50 via-pink-50 to-blue-50
+ELLER
+- Ta bort gradient-klasser på wrappers och sätt class="mira-surface-gradient".
+
+========================
+7) Applicera minimalt på UI (utan stora refactors)
+========================
+- Lägg på wrappers där det behövs:
+  class="mira-surface-gradient rounded-2xl p-6"
+- Kort/tiles: class="mira-card p-4"
+- Primärknapp: class="mira-btn-primary px-3 py-1 rounded-md font-medium"
+- Textblock som saknar tydlig färgklass: class="mira-text" / "mira-text-muted"
+
+(Valfritt – kan göras successivt, resten löses av bas-variablerna.)
+
+========================
+8) Säkerställ statiska sidor lyder temat
+========================
+- I alla /public/*.html & /public/verktyg/*.html:
+  - Om <html> saknar data-theme: lämna, theme-boot sätter det vid load.
+  - Lägg in <link id="mira-contrast" ...> och <script src="/scripts/verktyg/theme-boot.js"> om de saknas.
+
+========================
+9) Acceptans (måste uppfyllas)
+========================
+- Default: html[data-theme="normal"] → brödtext mot ytor mäter ≥ 7:1 (AAA).
+- Calm:   html[data-theme="calm"]   → brödtext mot ytor mäter ≥ 4.5:1 (AA).
+- Primärknapp: vit text mot --primary uppfyller AA (och ofta AAA för stor text).
+- Inga globala regressioner; Tailwind utilities fungerar som tidigare.
+- Statiska /public-sidor följer temat (link + theme-boot finns).
+- Ogiltiga gradient-klasser är korrigerade eller ersatta av .mira-surface-gradient.

@@ -83,6 +83,10 @@ export default function DashboardPage() {
     setTheme(newTheme);
     saveTheme(newTheme);
     applyTheme(newTheme);
+    
+    // [MIRA-TOOLS] Synka med nya tema-systemet
+    document.documentElement.setAttribute('data-theme', newTheme);
+    localStorage.setItem('MIRA_CALM_MODE', newTheme === 'calm' ? '1' : '0');
   };
 
   useEffect(() => {
@@ -104,7 +108,7 @@ export default function DashboardPage() {
 
   if (!userProfile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 flex items-center justify-center p-4">
+      <div className="min-h-screen mira-surface-gradient mira-text flex items-center justify-center p-4">
         <div className="w-full max-w-md bg-white/95 backdrop-blur-sm shadow-xl border border-rosa-200 rounded-xl p-8">
           <div className="text-center space-y-4">
             <h2 className="text-lg font-semibold">Välkommen till FokusNu!</h2>
@@ -123,7 +127,7 @@ export default function DashboardPage() {
   const goalInfo = GOAL_INFO[userProfile.primaryGoal as keyof typeof GOAL_INFO] || GOAL_INFO.focus;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50">
+    <div className="min-h-screen mira-surface-gradient mira-text">
       {/* Header with logout */}
       <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">

@@ -198,7 +198,7 @@ export default function ToolsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-blue-50">
+    <div className="min-h-screen mira-surface-gradient mira-text">
       <div id="verktyg-page" className="container mx-auto px-4 py-6 max-w-6xl">
         
         {/* Header */}
@@ -220,16 +220,16 @@ export default function ToolsPage() {
         </div>
 
         {/* Planeringsmallar - ENKEL LÖSNING */}
-        <div id="mira-tools-planners" className="mb-8 p-6 bg-gradient-to-br from-violet-50 via-pink-50 to-blue-50 rounded-xl border border-violet-200 shadow-sm">
-          <h2 className="text-2xl font-bold text-gray-800 mb-3 text-center">
+        <div id="mira-tools-planners" className="mb-8 p-6 mira-card mira-surface-gradient shadow-sm">
+          <h2 className="text-2xl font-bold mira-text mb-3 text-center">
             📋 Planeringsmallar för ADHD
           </h2>
-          <p className="text-gray-600 mb-6 text-center">
+          <p className="mira-text-muted mb-6 text-center">
             Enkla verktyg som ger dig struktur, fokus och lugn – steg för steg. Klicka för att öppna utskrivbara mallar:
           </p>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <a href="/verktyg/veckoschema.html" download="veckoschema.html" className="block p-4 bg-white rounded-lg border border-gray-200 hover:border-blue-400 hover:shadow-md transition-all cursor-pointer">
+            <a href="/verktyg/veckoschema.html" download="veckoschema.html" className="block p-4 mira-card hover:shadow-md transition-all cursor-pointer">
               <div className="text-2xl mb-2">📅</div>
               <h3 className="font-semibold text-gray-800 mb-1">Veckoschema</h3>
               <p className="text-sm text-gray-600">Strukturera veckan timme för timme</p>

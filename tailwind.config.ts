@@ -57,6 +57,13 @@ export default {
         'fokus-blue': '#3b82f6',
         'fokus-yellow': '#facc15',
         
+        // [MIRA-TOOLS] WCAG tema-variabler
+        'm-fg': 'var(--fg)',
+        'm-fg-muted': 'var(--fg-muted)',
+        'm-surface': 'var(--surface)',
+        'm-primary': 'var(--primary)',
+        'm-on-primary': 'var(--on-primary)',
+        
         // Swedish color names (blå = blue, rosa = pink, lila = purple)
         'blå': {
           50: '#eff6ff',

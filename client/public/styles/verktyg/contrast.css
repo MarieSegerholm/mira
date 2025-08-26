@@ -1,0 +1,62 @@
+/* [MIRA-TOOLS] Global WCAG-tema */
+:root {
+  /* Fallbacks – påverkas av teman nedan */
+  --surface: #ffffff;
+  --fg: #0b1020;        /* mörk text (hög kontrast) */
+  --fg-muted: #273142;  /* sekundär text */
+  --primary: #1e40af;   /* blå-800 */
+  --on-primary: #ffffff;
+  --accent: #065f46;    /* grön-800 */
+}
+
+/* NORMAL = AAA */
+html[data-theme="normal"] {
+  --surface: #ffffff;
+  --fg: #0b1020;        /* ~12:1 mot vit */
+  --fg-muted: #273142;
+  --primary: #1e40af;   /* vit text ≈8+:1 */
+  --on-primary: #ffffff;
+  --accent: #065f46;
+}
+
+/* CALM = AA (mjukare, men ≥4.5:1 för brödtext) */
+html[data-theme="calm"] {
+  --surface: #f7f8fb;
+  --fg: #374151;        /* ~6:1 mot ytan → AA+ */
+  --fg-muted: #4b5563;
+  --primary: #2563eb;   /* vit text ≈4.6:1 → AA */
+  --on-primary: #ffffff;
+  --accent: #0ea5e9;
+}
+
+/* Bas utan att krocka med befintlig Tailwind */
+@layer base {
+  html { color-scheme: light; }
+  body { color: var(--fg); background: var(--surface); }
+  a { color: var(--primary); }
+}
+
+/* Hjälpklasser – kan appliceras successivt */
+.mira-text        { color: var(--fg); }
+.mira-text-muted  { color: var(--fg-muted); }
+.mira-bg-surface  { background-color: var(--surface); }
+.mira-btn-primary { background: var(--primary); color: var(--on-primary); }
+.mira-card        {
+  background: var(--surface); color: var(--fg);
+  border:1px solid #e5e7eb; border-radius:12px;
+}
+
+/* Säker gradient som funkar i båda teman */
+.mira-surface-gradient {
+  background-image: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--surface) 90%, #eef2ff 10%),
+    color-mix(in srgb, var(--surface) 80%, #fde7f3 20%) 50%,
+    color-mix(in srgb, var(--surface) 80%, #dbeafe 20%)
+  );
+}
+
+/* Tydlig fokusmarkering (accessibility) */
+:where(a,button,[role="button"],input,select,textarea):focus-visible {
+  outline: 3px solid #2563eb; outline-offset: 2px;
+}
