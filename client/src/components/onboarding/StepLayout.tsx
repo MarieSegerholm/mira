@@ -41,7 +41,7 @@ export function StepLayout({
             <span className="font-medium">{title} ({currentStep}/{totalSteps})</span>
             <span>~{timeRemaining}s kvar</span>
           </div>
-          <div className="h-3 bg-white/50 dark:bg-gray-800/50 rounded-full overflow-hidden shadow-inner">
+          <div className="h-3 bg-white/50 dark:bg-white/40 rounded-full overflow-hidden shadow-inner">
             <div 
               className="h-full bg-gradient-to-r from-rosa-400 to-lila-400 rounded-full transition-all duration-700 ease-out"
               style={{ width: `${progress}%` }}

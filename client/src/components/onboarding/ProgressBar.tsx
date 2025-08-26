@@ -19,7 +19,7 @@ export function ProgressBar({
     <div className={`w-full ${className}`}>
       {/* Progress bar */}
       <div className="relative">
-        <div className="h-2 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
+        <div className="h-2 bg-white/60 dark:bg-white/50 rounded-full overflow-hidden">
           <div 
             className="h-full bg-gradient-to-r from-rosa-500 to-lila-500 rounded-full transition-all duration-700 ease-out"
             style={{ width: `${progress}%` }}
@@ -43,7 +43,7 @@ export function ProgressBar({
                       ? "bg-green-500 text-white shadow-lg" 
                       : isCurrent 
                         ? "bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-lg scale-110" 
-                        : "bg-gray-200 dark:bg-gray-600 text-gray-600 dark:text-gray-400"
+                        : "bg-white/80 dark:bg-white/70 text-gray-800 dark:text-gray-900"
                     }
                   `}
                 >
@@ -60,7 +60,7 @@ export function ProgressBar({
                     ? "text-rosa-600 dark:text-rosa-400 font-medium" 
                     : isCompleted
                       ? "text-green-600 dark:text-green-400"
-                      : "text-gray-500 dark:text-gray-400"
+                      : "text-gray-700 dark:text-gray-800"
                   }
                 `}>
                   {stepLabel}

@@ -27,6 +27,49 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { StepLayout } from '@/components/onboarding/StepLayout';
 import { ChoiceGrid } from '@/components/onboarding/ChoiceGrid';
+import { fixDemoOnboarding } from '@/utils/demoFix';
+
+// Debug verktyg som körs när komponenten laddas
+if (typeof window !== 'undefined') {
+  setTimeout(() => {
+    console.log('🎨 FÄRGANALYS - ONBOARDING LADDAD');
+    
+    // Kontrollera alla text element
+    const textElements = document.querySelectorAll('p, h1, h2, h3, label, button, span, div');
+    let problemElements = 0;
+    
+    textElements.forEach((el, i) => {
+      if ((el as HTMLElement).offsetParent && el.textContent?.trim()) {
+        const styles = window.getComputedStyle(el as HTMLElement);
+        const color = styles.color;
+        const bg = styles.backgroundColor;
+        
+        // Leta efter låg kontrast
+        if (color.includes('rgba(156') || color.includes('rgb(156') || 
+            color.includes('gray-400') || bg.includes('gray-800')) {
+          problemElements++;
+          console.log(`❌ Låg kontrast: ${el.tagName} "${el.textContent?.slice(0, 30)}..." - färg: ${color}, bg: ${bg}`);
+        }
+      }
+    });
+    
+    console.log(`📊 Analys klar: ${problemElements} element med potentiell kontrastproblem`);
+    console.log('🧪 FUNKTIONSTEST KÖRS...');
+    
+    // Testa kritiska funktioner
+    const tests = {
+      'Valkort funkar': document.querySelectorAll('[data-testid^="choice-"]').length > 0,
+      'Nästa-knapp finns': !!document.querySelector('[data-testid="button-next"]'),
+      'Formulärfält finns': !!document.querySelector('input, textarea'),
+      'Tema aktivt': document.documentElement.getAttribute('data-theme') !== null
+    };
+    
+    Object.entries(tests).forEach(([test, passed]) => {
+      console.log(`${passed ? '✅' : '❌'} ${test}`);
+    });
+    
+  }, 1500);
+}
 
 interface OnboardingData {
   // Step 1: Goals
@@ -74,8 +117,17 @@ export default function OnboardingPage() {
   });
 
   useEffect(() => {
-    // Get user ID from consent process
-    const tempUserId = localStorage.getItem('temp_user_id');
+    // Get user ID from consent process or demo user
+    let tempUserId = localStorage.getItem('temp_user_id');
+    
+    // Demo mode fallback - if no temp_user_id but we have a demo user, create one
+    if (!tempUserId && localStorage.getItem('supabase_demo_user')) {
+      const demoUserData = JSON.parse(localStorage.getItem('supabase_demo_user') || '{}');
+      tempUserId = demoUserData.id || `demo-temp-${Date.now()}`;
+      localStorage.setItem('temp_user_id', tempUserId);
+      console.log('🔧 Demo mode: Created temp_user_id för onboarding:', tempUserId);
+    }
+    
     if (!tempUserId) {
       // Redirect to signup if no user ID
       setLocation('/signup');
