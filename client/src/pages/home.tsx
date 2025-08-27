@@ -31,7 +31,7 @@ export default function Home() {
         <span className="text-fokus-yellow">ADHD-coach</span><br />
         som förstår dig
       </h1>
-      <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
+      <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto new-theme-enabled:text-[var(--text-xl)] new-theme-enabled:text-[var(--color-muted)]">
         Få personlig vägledning, spåra dina framsteg och upptäck strategier som fungerar för dig. Mira är här för att stötta dig varje dag.
       </p>
       <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">

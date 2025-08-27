@@ -44,10 +44,10 @@
   --color-success: #059669;
   --color-warning: #D97706;
   
-  /* Animationer */
-  --transition-fast: 150ms ease-in-out;
-  --transition-base: 250ms ease-in-out;
-  --transition-slow: 350ms ease-in-out;
+  /* Animationer (fixed för Tailwind compatibility) */
+  --transition-fast: all 150ms ease-in-out;
+  --transition-base: all 250ms ease-in-out;
+  --transition-slow: all 350ms ease-in-out;
   
   /* Z-index skala */
   --z-dropdown: 1000;

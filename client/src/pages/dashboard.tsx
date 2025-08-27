@@ -131,8 +131,8 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen mira-surface-gradient mira-text">
       {/* Header with logout */}
-      <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between">
+      <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
+        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)]">
           <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <img 
               src={fokusNuLogo} 
@@ -155,7 +155,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleThemeToggle}
-              className="theme-toggle-button text-sm px-4 py-2 rounded-lg bg-white/80 hover:bg-white/95 transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-gray-800"
+              className="theme-toggle-button text-sm px-4 py-2 rounded-lg bg-white/80 hover:bg-white/95 transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-gray-800 new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-white new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:hover:bg-[var(--color-accent-2)] new-theme-enabled:rounded-[calc(var(--radius)/2)]"
               aria-label={theme === 'calm' ? 'Växla till normalt läge' : 'Växla till lugnt läge'}
               style={{ 
                 minWidth: '170px',
@@ -189,17 +189,17 @@ export default function DashboardPage() {
         {/* Section 1: Greeting + Dagens fokus */}
         <div className="dashboard-section space-y-6">
           {/* Welcome Header */}
-          <ShadcnCard className="accent-card bg-white/95 backdrop-blur-sm shadow-lg">
-            <CardContent className="p-8">
+          <ShadcnCard className="accent-card bg-white/95 backdrop-blur-sm shadow-lg new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
+            <CardContent className="p-8 new-theme-enabled:p-[var(--spacing)]">
               <div className="flex items-center gap-6">
                 <div className={`w-16 h-16 rounded-full bg-gradient-to-r ${goalInfo.color} flex items-center justify-center text-white shadow-lg`}>
                   {goalInfo.icon}
                 </div>
                 <div className="flex-1">
-                  <h1 className="text-3xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent mb-2">
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent mb-2 new-theme-enabled:text-[var(--text-3xl)] new-theme-enabled:text-[var(--color-fg)]">
                     Hej {userProfile.name}! 👋
                   </h1>
-                  <p className="text-gray-600 text-lg">
+                  <p className="text-gray-600 text-lg new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:text-[var(--color-muted)]">
                     Redo att jobba mot ditt mål: <span className="font-semibold text-gray-800">{goalInfo.title}</span>?
                   </p>
                 </div>

@@ -306,6 +306,45 @@ export default function DesignSystem() {
           </CardContent>
         </Card>
         
+        {/* Dialog & Navigation sektion */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Dialog & Navigation</CardTitle>
+            <CardDescription>
+              Modaler och navigation med design tokens
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+              <p className="text-sm font-medium text-green-800 mb-2">✅ Uppdaterade komponenter:</p>
+              <div className="grid grid-cols-2 gap-2 text-sm text-green-700">
+                <div>• Dialog</div>
+                <div>• AlertDialog</div>
+                <div>• NavigationMenu</div>
+                <div>• Touch targets</div>
+              </div>
+            </div>
+            
+            <p className="text-sm text-gray-600">
+              📝 Design tokens för modaler och navigation:
+            </p>
+            <div className="grid grid-cols-2 gap-4 text-sm text-gray-700">
+              <ul className="space-y-1">
+                <li>• <code>var(--color-bg)</code> - Modal bakgrund</li>
+                <li>• <code>var(--color-muted)</code> - Border färg</li>
+                <li>• <code>var(--spacing)</code> - Padding</li>
+                <li>• <code>var(--radius)</code> - Border radius</li>
+              </ul>
+              <ul className="space-y-1">
+                <li>• <code>var(--shadow-card)</code> - Skuggor</li>
+                <li>• <code>var(--touch-target)</code> - Min höjd</li>
+                <li>• <code>var(--transition-fast)</code> - Animationer</li>
+                <li>• <code>var(--text-lg/sm)</code> - Typografi</li>
+              </ul>
+            </div>
+          </CardContent>
+        </Card>
+        
         {/* Info Box */}
         <div className="mt-8 p-4 bg-white/10 rounded-lg">
           <h3 className="font-semibold text-white mb-2">Om Design Tokens</h3>
