@@ -11,6 +11,7 @@ import {
   registerNecessaryScript 
 } from "@/lib/scriptGating";
 import { useEffect } from "react";
+import { applyThemeFeatureFlag } from "@/lib/featureFlags";
 import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
@@ -39,6 +40,7 @@ import RutinerTool from "@/pages/verktyg/rutiner";
 import { PlaceholderTool } from "@/pages/verktyg/placeholder";
 import EtikettMaker from "@/pages/verktyg/etiketter";
 import { MetricsPanel } from "@/metrics/panel";
+import Settings from "@/pages/settings";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -123,6 +125,7 @@ function Router() {
         features={['7-dagars planering', 'Auto-inköpslista', 'Näringskoll', 'Rester-hantering']}
         adhdBenefits={['Färre måltidsbeslut', 'Struktur i vardagen', 'Mindre stress', 'Budget-kontroll']}
       />} />
+      <Route path="/settings" component={() => <Settings />} />
       <Route path="/verktyg/ekonomi" component={() => <PlaceholderTool 
         title="Kassabok Enkelt" 
         subtitle="Enkel kassabok med kategorier och summering"
@@ -171,6 +174,8 @@ function Router() {
 
 function App() {
   useEffect(() => {
+    // Apply feature flags on mount
+    applyThemeFeatureFlag();
     // Register scripts that should only load with appropriate consent
     
     // Analytics scripts (require 'analysis' consent)

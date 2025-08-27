@@ -1,0 +1,233 @@
+/**
+ * Design tokens enligt FokusNu/Mira specifikation
+ * Används endast när UI_THEMING_ENABLED=true
+ */
+
+/* Original tema (bevaras intakt när feature flag är OFF) */
+.original-theme {
+  /* Behåller alla nuvarande färger och stilar */
+}
+
+/* Nya design tokens (aktiveras med feature flag) */
+.new-theme-enabled {
+  /* Bas tokens */
+  --color-bg: #FFFFFF;
+  --color-fg: #1A1A1A;
+  --color-muted: #6B7280;      /* sekundär text */
+  --color-accent: #7C6FF6;     /* lila (primär CTA) */
+  --color-accent-2: #6ED1E8;   /* turkos */
+  --color-accent-3: #F5A1C1;   /* rosa */
+  --radius: 16px;              /* 2xl-känsla */
+  --shadow-card: 0 6px 24px rgba(0,0,0,0.08);
+  --font-base: system-ui, "Inter", "Nunito", ui-sans-serif, sans-serif;
+  --spacing: 24px;             /* min padding i kort/sektioner */
+  
+  /* Storlekar */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+  
+  /* Touch targets & spacing */
+  --touch-target: 44px;
+  --line-height: 1.5;
+  --line-height-tight: 1.25;
+  --line-height-loose: 1.75;
+  
+  /* Kontrast-justerade färger för AA compliance */
+  --color-link: #5E5AE6;       /* justerad för 4.5:1 mot vit */
+  --color-error: #DC2626;
+  --color-success: #059669;
+  --color-warning: #D97706;
+  
+  /* Animationer */
+  --transition-fast: 150ms ease-in-out;
+  --transition-base: 250ms ease-in-out;
+  --transition-slow: 350ms ease-in-out;
+  
+  /* Z-index skala */
+  --z-dropdown: 1000;
+  --z-sticky: 1020;
+  --z-modal: 1030;
+  --z-popover: 1040;
+  --z-toast: 1050;
+}
+
+/* Lugnt läge ("calm") - högre kontrast */
+.new-theme-enabled[data-theme="calm"],
+.new-theme-enabled .calm {
+  --color-bg: #FFFFFF;
+  --color-fg: #111827;         /* mörkare för kontrast */
+  --color-accent: #5E5AE6;     /* högre kontrastvariant */
+  --color-accent-2: #0891B2;   /* mörkare turkos */
+  --color-accent-3: #BE185D;   /* mörkare rosa */
+  --color-muted: #4B5563;      /* mörkare sekundär text */
+  
+  /* Reducerade animationer */
+  --transition-fast: 0ms;
+  --transition-base: 0ms;
+  --transition-slow: 0ms;
+}
+
+/* Mörkt läge (dark mode) */
+.new-theme-enabled.dark {
+  --color-bg: #0F172A;
+  --color-fg: #F1F5F9;
+  --color-muted: #94A3B8;
+  --color-accent: #A5A3FF;     /* ljusare lila för mörk bakgrund */
+  --color-accent-2: #67E8F9;
+  --color-accent-3: #FCA5A5;
+  --shadow-card: 0 6px 24px rgba(0,0,0,0.3);
+  
+  /* Justerade för AA på mörk bakgrund */
+  --color-link: #A5A3FF;
+  --color-error: #F87171;
+  --color-success: #34D399;
+  --color-warning: #FBBF24;
+}
+
+/* Respektera reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .new-theme-enabled {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+    --transition-slow: 0ms;
+  }
+  
+  /* Stäng av parallax och animationer */
+  .new-theme-enabled * {
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+/* Utility classes som använder tokens */
+.new-theme-enabled .mira-card {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: var(--spacing);
+}
+
+.new-theme-enabled .mira-text-muted {
+  color: var(--color-muted);
+}
+
+.new-theme-enabled .mira-button-primary {
+  background-color: var(--color-accent);
+  color: white;
+  min-height: var(--touch-target);
+  border-radius: calc(var(--radius) / 2);
+  padding: 12px 24px;
+  font-weight: 600;
+  transition: background-color var(--transition-fast);
+}
+
+.new-theme-enabled .mira-button-primary:hover {
+  background-color: color-mix(in srgb, var(--color-accent) 90%, black);
+}
+
+.new-theme-enabled .mira-button-primary:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Gradient för hero/header (med solid overlay för text) */
+.new-theme-enabled .mira-gradient-bg {
+  background: linear-gradient(135deg, #F5A1C1 0%, #7C6FF6 50%, #6ED1E8 100%);
+  position: relative;
+}
+
+.new-theme-enabled .mira-gradient-overlay {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius);
+  padding: var(--spacing);
+}
+
+/* Typography scale */
+.new-theme-enabled h1 {
+  font-size: var(--text-3xl);
+  line-height: var(--line-height-tight);
+  font-weight: 700;
+  color: var(--color-fg);
+}
+
+.new-theme-enabled h2 {
+  font-size: var(--text-2xl);
+  line-height: var(--line-height-tight);
+  font-weight: 600;
+  color: var(--color-fg);
+  margin-top: 2rem;
+  margin-bottom: 1rem;
+}
+
+.new-theme-enabled h3 {
+  font-size: var(--text-xl);
+  line-height: var(--line-height);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+.new-theme-enabled p {
+  font-size: var(--text-base);
+  line-height: var(--line-height);
+  color: var(--color-fg);
+  max-width: 65ch; /* Optimal läslängd */
+}
+
+.new-theme-enabled .mira-text-large {
+  font-size: var(--text-lg);
+  line-height: var(--line-height-loose);
+}
+
+/* Forms med AA compliance */
+.new-theme-enabled label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.5rem;
+  color: var(--color-fg);
+}
+
+.new-theme-enabled input,
+.new-theme-enabled textarea,
+.new-theme-enabled select {
+  min-height: var(--touch-target);
+  padding: 12px;
+  border: 2px solid var(--color-muted);
+  border-radius: calc(var(--radius) / 2);
+  font-size: var(--text-base);
+  background: var(--color-bg);
+  color: var(--color-fg);
+  transition: border-color var(--transition-fast);
+}
+
+.new-theme-enabled input:focus,
+.new-theme-enabled textarea:focus,
+.new-theme-enabled select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 20%, transparent);
+}
+
+/* Error states */
+.new-theme-enabled .mira-error {
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  margin-top: 0.5rem;
+}
+
+.new-theme-enabled input[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+/* Focus visible för alla interaktiva element */
+.new-theme-enabled *:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}
