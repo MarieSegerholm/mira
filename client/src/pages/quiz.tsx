@@ -253,10 +253,10 @@ export default function QuizPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-8 h-8 border-4 border-blå-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-blå-600 font-medium">Laddar quiz...</p>
+      <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50 flex items-center justify-center new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:p-[var(--spacing)]">
+        <div className="text-center space-y-4 new-theme-enabled:text-center new-theme-enabled:space-y-[var(--spacing)]">
+          <div className="w-8 h-8 border-4 border-blå-500 border-t-transparent rounded-full animate-spin mx-auto new-theme-enabled:w-[32px] new-theme-enabled:h-[32px] new-theme-enabled:border-4 new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:border-t-transparent new-theme-enabled:rounded-full new-theme-enabled:animate-spin new-theme-enabled:mx-auto"></div>
+          <p className="text-blå-600 font-medium new-theme-enabled:text-[var(--text-base)] new-theme-enabled:text-[var(--color-accent)] new-theme-enabled:font-[var(--font-medium)]">Laddar quiz...</p>
         </div>
       </div>
     );
@@ -267,8 +267,8 @@ export default function QuizPage() {
     const percentage = Math.round((score / questions.length) * 100);
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50">
-        <div className="container mx-auto px-4 py-6 max-w-4xl">
+      <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50 new-theme-enabled:bg-[var(--color-bg)]">
+        <div className="container mx-auto px-4 py-6 max-w-4xl new-theme-enabled:max-w-[600px] new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[var(--spacing)]">
           
           {/* Header */}
           <div className="flex items-center gap-4 mb-6">
@@ -276,35 +276,35 @@ export default function QuizPage() {
               <Button 
                 variant="outline" 
                 size="sm"
-                className="bg-white/80 border-blå-200 hover:bg-blå-50"
+                className="bg-white/80 border-blå-200 hover:bg-blå-50 new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:hover:bg-[var(--color-muted)] new-theme-enabled:hover:bg-opacity-10"
                 data-testid="button-back-dashboard"
               >
-                <ArrowLeft className="w-4 h-4 mr-2" />
+                <ArrowLeft className="w-4 h-4 mr-2 new-theme-enabled:w-[16px] new-theme-enabled:h-[16px] new-theme-enabled:mr-[calc(var(--spacing)/4)]" />
                 Tillbaka
               </Button>
             </Link>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent new-theme-enabled:text-[var(--text-2xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:bg-none">
               Quiz Resultat
             </h1>
           </div>
 
           {/* Results */}
-          <Card className="bg-white/95 backdrop-blur-sm shadow-xl border border-blå-200">
+          <Card className="bg-white/95 backdrop-blur-sm shadow-xl border border-blå-200 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:backdrop-blur-none new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20 new-theme-enabled:rounded-[var(--radius)]">
             <CardHeader className="text-center pb-4">
               <div className="w-20 h-20 bg-gradient-to-r from-blå-500 to-lila-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">
                 {percentage}%
               </div>
-              <CardTitle className="text-2xl text-gray-800">Quiz Slutfört!</CardTitle>
-              <p className="text-gray-600">{getScoreMessage()}</p>
+              <CardTitle className="text-2xl text-gray-800 new-theme-enabled:text-[var(--text-2xl)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:font-[var(--font-bold)]">Quiz Slutfört!</CardTitle>
+              <p className="text-gray-600 new-theme-enabled:text-[var(--text-base)] new-theme-enabled:text-[var(--color-muted)]">{getScoreMessage()}</p>
             </CardHeader>
             
             <CardContent className="space-y-6">
               
               {/* Score Summary */}
               <div className="grid grid-cols-3 gap-4 text-center">
-                <div className="p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
-                  <div className="text-2xl font-bold text-blå-600">{score}</div>
-                  <div className="text-sm text-gray-600">Rätta svar</div>
+                <div className="p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200 new-theme-enabled:p-[calc(var(--spacing)/2)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:bg-opacity-10 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:border new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:border-opacity-20">
+                  <div className="text-2xl font-bold text-blå-600 new-theme-enabled:text-[var(--text-2xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-accent)]">{score}</div>
+                  <div className="text-sm text-gray-600 new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:text-[var(--color-muted)]">Rätta svar</div>
                 </div>
                 <div className="p-4 bg-gradient-to-r from-lila-50 to-rosa-50 rounded-lg border border-lila-200">
                   <div className="text-2xl font-bold text-lila-600">{questions.length}</div>
@@ -320,7 +320,7 @@ export default function QuizPage() {
 
               {/* Question Review */}
               <div className="space-y-4">
-                <h3 className="text-lg font-semibold text-gray-800">Genomgång av frågor:</h3>
+                <h3 className="text-lg font-semibold text-gray-800 new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">Genomgång av frågor:</h3>
                 {questions.map((question, index) => {
                   const result = quizResults[index];
                   return (
@@ -361,7 +361,7 @@ export default function QuizPage() {
               <div className="flex gap-3">
                 <Button
                   asChild
-                  className="flex-1 bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white"
+                  className="flex-1 bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white new-theme-enabled:flex-1 new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-[var(--color-bg)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)] new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:shadow-[var(--shadow-button)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:hover:bg-[var(--color-accent-hover)]"
                   data-testid="button-retake-quiz"
                 >
                   <Link href="/quiz">
@@ -371,7 +371,7 @@ export default function QuizPage() {
                 <Button
                   asChild
                   variant="outline"
-                  className="flex-1 border-blå-200 text-blå-600 hover:bg-blå-50"
+                  className="flex-1 border-blå-200 text-blå-600 hover:bg-blå-50 new-theme-enabled:flex-1 new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:bg-transparent new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)] new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:hover:bg-[var(--color-muted)] new-theme-enabled:hover:bg-opacity-10"
                   data-testid="button-back-dashboard"
                 >
                   <Link href="/dashboard">
@@ -388,8 +388,8 @@ export default function QuizPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50 accent-quiz">
-      <div className="container mx-auto px-4 py-6 max-w-4xl">
+    <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50 accent-quiz new-theme-enabled:bg-[var(--color-bg)]">
+      <div className="container mx-auto px-4 py-6 max-w-4xl new-theme-enabled:max-w-[600px] new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[var(--spacing)]">
         
         {/* Header */}
         <div className="flex items-center gap-4 mb-6">
@@ -397,11 +397,11 @@ export default function QuizPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-2 hover:bg-white/95"
+              className="bg-white/80 border-2 hover:bg-white/95 new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:hover:bg-[var(--color-muted)] new-theme-enabled:hover:bg-opacity-10"
               style={{ borderColor: '#F59E0B' }}
               data-testid="button-back-dashboard"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="w-4 h-4 mr-2 new-theme-enabled:w-[16px] new-theme-enabled:h-[16px] new-theme-enabled:mr-[calc(var(--spacing)/4)]" />
               Tillbaka
             </Button>
           </Link>
@@ -409,14 +409,14 @@ export default function QuizPage() {
             <div className="w-8 h-8 icon-bg rounded-lg flex items-center justify-center text-white">
               <Brain className="w-5 h-5" />
             </div>
-            <h1 className="text-2xl font-bold accent-text">
+            <h1 className="text-2xl font-bold accent-text new-theme-enabled:text-[var(--text-2xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-fg)]">
               ADHD Quiz
             </h1>
           </div>
         </div>
 
         {/* Quiz Card */}
-        <Card className="bg-white/95 backdrop-blur-sm shadow-xl border border-blå-200">
+        <Card className="bg-white/95 backdrop-blur-sm shadow-xl border border-blå-200 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:backdrop-blur-none new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20 new-theme-enabled:rounded-[var(--radius)]">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -424,8 +424,8 @@ export default function QuizPage() {
                   <Brain className="w-6 h-6" />
                 </div>
                 <div>
-                  <CardTitle className="text-xl text-gray-800">ADHD Kunskapstest</CardTitle>
-                  <p className="text-gray-600">Fråga {currentQuestionIndex + 1} av {questions.length}</p>
+                  <CardTitle className="text-xl text-gray-800 new-theme-enabled:text-[var(--text-xl)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:font-[var(--font-semibold)]">ADHD Kunskapstest</CardTitle>
+                  <p className="text-gray-600 new-theme-enabled:text-[var(--text-base)] new-theme-enabled:text-[var(--color-muted)]">Fråga {currentQuestionIndex + 1} av {questions.length}</p>
                 </div>
               </div>
             </div>
@@ -435,8 +435,8 @@ export default function QuizPage() {
           <CardContent className="space-y-6">
             
             {/* Question */}
-            <div className="p-6 bg-gradient-to-r from-blå-50 to-lila-50 rounded-xl border border-blå-200">
-              <h2 className="text-lg font-semibold text-gray-800 mb-4">
+            <div className="p-6 bg-gradient-to-r from-blå-50 to-lila-50 rounded-xl border border-blå-200 new-theme-enabled:p-[var(--spacing)] new-theme-enabled:bg-[var(--color-muted)] new-theme-enabled:bg-opacity-5 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
+              <h2 className="text-lg font-semibold text-gray-800 mb-4 new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:mb-[var(--spacing)]">
                 {currentQuestion?.question}
               </h2>
               
@@ -446,10 +446,10 @@ export default function QuizPage() {
                   <button
                     key={index}
                     onClick={() => handleAnswerSelect(index)}
-                    className={`w-full p-4 text-left rounded-lg border transition-all ${
+                    className={`w-full p-4 text-left rounded-lg border transition-all new-theme-enabled:w-full new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:p-[calc(var(--spacing)/2)] new-theme-enabled:text-left new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:border new-theme-enabled:transition-[var(--transition-fast)] ${
                       selectedAnswer === index
-                        ? 'bg-blå-500 text-white border-blå-600 shadow-md'
-                        : 'bg-white hover:bg-blå-50 border-gray-200 hover:border-blå-300'
+                        ? 'bg-blå-500 text-white border-blå-600 shadow-md new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-[var(--color-bg)] new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:shadow-[var(--shadow-button)]'
+                        : 'bg-white hover:bg-blå-50 border-gray-200 hover:border-blå-300 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:hover:bg-[var(--color-muted)] new-theme-enabled:hover:bg-opacity-10 new-theme-enabled:hover:border-[var(--color-accent)]'
                     }`}
                     data-testid={`answer-option-${index}`}
                   >
@@ -475,7 +475,7 @@ export default function QuizPage() {
               <Button
                 onClick={handleNextQuestion}
                 disabled={selectedAnswer === null}
-                className="bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white px-8"
+                className="bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white px-8 new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-[var(--color-bg)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)] new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:shadow-[var(--shadow-button)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:hover:bg-[var(--color-accent-hover)] new-theme-enabled:disabled:opacity-50 new-theme-enabled:disabled:pointer-events-none"
                 data-testid="button-next-question"
               >
                 {currentQuestionIndex < questions.length - 1 ? 'Nästa fråga' : 'Slutför quiz'}

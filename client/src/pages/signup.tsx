@@ -224,8 +224,8 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 dark:from-rosa-900/20 dark:via-lila-900/20 dark:to-blå-900/20 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-xl border-0">
+    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 dark:from-rosa-900/20 dark:via-lila-900/20 dark:to-blå-900/20 flex items-center justify-center p-4 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:p-[var(--spacing)]">
+      <Card className="w-full max-w-md bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-xl border-0 new-theme-enabled:max-w-[600px] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:backdrop-blur-none new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20 new-theme-enabled:rounded-[var(--radius)]">
         <CardHeader className="text-center space-y-4">
           <div className="flex justify-center">
             <div className="w-16 h-16 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-full flex items-center justify-center">
@@ -233,11 +233,11 @@ export default function SignupPage() {
             </div>
           </div>
           
-          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
+          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent new-theme-enabled:text-[var(--text-2xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:bg-none new-theme-enabled:leading-[var(--line-height-tight)]">
             Välkommen till FokusNu
           </CardTitle>
           
-          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:text-[var(--color-muted)] new-theme-enabled:leading-[1.6] new-theme-enabled:max-w-prose">
             Skapa ditt konto för att komma igång med Mira, din personliga ADHD-coach på svenska.
           </p>
         </CardHeader>
@@ -246,7 +246,7 @@ export default function SignupPage() {
           {/* Name Fields */}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="firstName" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <Label htmlFor="firstName" className="text-sm font-medium text-gray-700 dark:text-gray-300 new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:text-[var(--color-fg)]">
                 Förnamn
               </Label>
               <Input
@@ -254,9 +254,9 @@ export default function SignupPage() {
                 type="text"
                 value={formData.firstName}
                 onChange={(e) => handleInputChange('firstName', e.target.value)}
-                className={`h-12 text-base border-2 rounded-xl transition-colors ${
+                className={`h-12 text-base border-2 rounded-xl transition-colors new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20 ${
                   validationErrors.firstName 
-                    ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
+                    ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600 new-theme-enabled:border-[var(--color-error)] new-theme-enabled:focus:border-[var(--color-error)] new-theme-enabled:focus:ring-[var(--color-error)]' 
                     : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
                 }`}
                 placeholder="Anna"
@@ -389,7 +389,7 @@ export default function SignupPage() {
           <Button
             onClick={handleSubmit}
             disabled={!isFormValid() || isSubmitting}
-            className="w-full h-12 text-lg font-medium bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full h-12 text-lg font-medium bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed new-theme-enabled:w-full new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-[var(--color-bg)] new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:shadow-[var(--shadow-button)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:hover:bg-[var(--color-accent-hover)] new-theme-enabled:disabled:opacity-50 new-theme-enabled:disabled:pointer-events-none new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)]"
             data-testid="button-signup"
           >
             {isSubmitting ? (

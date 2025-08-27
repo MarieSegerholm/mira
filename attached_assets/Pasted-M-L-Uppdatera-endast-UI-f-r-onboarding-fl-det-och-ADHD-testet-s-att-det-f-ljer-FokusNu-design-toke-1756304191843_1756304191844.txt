@@ -1,0 +1,51 @@
+MÅL
+Uppdatera endast UI för onboarding-flödet och ADHD-testet så att det följer FokusNu design tokens och WCAG 2.1 AA. 
+All logik, API, events och funktionalitet måste förbli helt oförändrade. 
+Alla ändringar ska ligga bakom feature flaggen `UI_THEMING_ENABLED`.
+
+IMPLEMENTATION
+
+1. Allmänt
+- Använd endast tokens (färg, radius, spacing, skuggor, typografi). 
+- Ingen hårdkodad hex, px eller font. 
+- Lägg alla nya regler innanför `[data-ui-theme="new"]` wrapper så flag OFF = original UI.
+- Rensa bort överflödig styling, duplicerade klasser eller gamla hårdkodade färger.
+
+2. Onboarding UI
+- Centrera layout, max-bredd 600px.
+- Rubrik: `var(--color-fg)`, stor typografi.
+- Text: chunkad, korta stycken, `var(--font-base)`, `line-height ≥ 1.5`.
+- Buttons: primär = `var(--color-accent)`, sekundär = outline med `--color-accent`.
+- Progress-indikator: stilad med tokens, men återanvänd befintlig logik (ändra ej API).
+- Illustration: använd placeholder/icon med brandingfärger (ingen ny logik för media).
+
+3. ADHD-test UI
+- Frågekort: `--shadow-card`, `--radius`, spacing `--spacing`.
+- Inputs (radio/checkbox): ≥44px klickyta, tokens för färg och spacing.
+- Buttons: “Nästa”, “Föregående”, “Slutför” → tokens, konsekvent med Button-komponent.
+- Progress-indikator: visa steg visuellt men baserat på befintlig funktionalitet (ingen ny logik).
+- Resultatsida: styling via tokens + CTA med primär knapp.
+
+4. Tillgänglighet (WCAG AA)
+- Kontrast text-bakgrund ≥4.5:1.
+- Alla inputs kopplade till <label for>.
+- Fokus synligt (outline ≥2px med accent).
+- Tangentbord: tabb-ordning logisk.
+- Ingen rörelse/animation utan `prefers-reduced-motion` fallback.
+
+5. Integration & Skydd
+- Ändra inte:
+  - ADHD-testets API, datamodell eller logik för frågor/svar.
+  - Event-logging eller analytics-attribut.
+  - Funktionalitet i onboarding.
+- Endast UI/UX ändringar med tokens och wrapper.
+
+6. Test & Acceptance
+- Feature flag OFF: UI oförändrat.
+- Feature flag ON: nytt UI med tokens.
+- Testflöden:
+  - Onboarding: start → steg → slut.
+  - ADHD-test: alla frågor → resultat.
+- Visuell regression: baseline screenshots med flag OFF, diff ≤1%.
+- Accessibility: axe = 0 kritiska fel.
+- Lighthouse: Accessibility ≥90, Performance ≥85.

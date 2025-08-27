@@ -147,8 +147,8 @@ export default function ConsentPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 dark:from-rosa-900/20 dark:via-lila-900/20 dark:to-blå-900/20 flex items-center justify-center p-4">
-      <Card className="w-full max-w-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-xl border-0">
+    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 dark:from-rosa-900/20 dark:via-lila-900/20 dark:to-blå-900/20 flex items-center justify-center p-4 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:p-[var(--spacing)]">
+      <Card className="w-full max-w-2xl bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-xl border-0 new-theme-enabled:max-w-[600px] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:backdrop-blur-none new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20 new-theme-enabled:rounded-[var(--radius)]">
         <CardHeader className="text-center space-y-4">
           <div className="flex justify-center">
             <div className="w-16 h-16 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-full flex items-center justify-center">
@@ -156,31 +156,31 @@ export default function ConsentPage() {
             </div>
           </div>
           
-          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
+          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent new-theme-enabled:text-[var(--text-2xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:bg-none">
             Dina rättigheter och våra åtaganden
           </CardTitle>
           
-          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed max-w-lg mx-auto">
+          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed max-w-lg mx-auto new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:text-[var(--color-muted)] new-theme-enabled:leading-[1.6] new-theme-enabled:max-w-prose new-theme-enabled:mx-auto">
             Vi respekterar din integritet. Här kan du bestämma hur vi får använda dina data för att förbättra FokusNu.
           </p>
         </CardHeader>
 
         <CardContent className="space-y-8">
           {/* Mandatory Consent */}
-          <div className="p-6 bg-rosa-50 dark:bg-rosa-900/20 rounded-xl border border-rosa-200 dark:border-rosa-800">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 mt-1">
+          <div className="p-6 bg-rosa-50 dark:bg-rosa-900/20 rounded-xl border border-rosa-200 dark:border-rosa-800 new-theme-enabled:p-[var(--spacing)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:bg-opacity-5 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:border new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:border-opacity-20">
+            <div className="flex items-start gap-4 new-theme-enabled:gap-[var(--spacing)]">
+              <div className="flex-shrink-0 mt-1 new-theme-enabled:mt-[calc(var(--spacing)/6)]">
                 <Checkbox
                   id="mandatory"
                   checked={formData.mandatory}
                   onCheckedChange={(checked) => handleCheckboxChange('mandatory', checked === true)}
-                  className="w-5 h-5"
+                  className="w-5 h-5 new-theme-enabled:w-[20px] new-theme-enabled:h-[20px]"
                   data-testid="checkbox-mandatory"
                 />
               </div>
               <div className="flex-1 space-y-2">
-                <label htmlFor="mandatory" className="block text-base font-semibold text-gray-900 dark:text-gray-100 cursor-pointer">
-                  Grundläggande användning <span className="text-rosa-600 dark:text-rosa-400">(Krävs)</span>
+                <label htmlFor="mandatory" className="block text-base font-semibold text-gray-900 dark:text-gray-100 cursor-pointer new-theme-enabled:text-[var(--text-base)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:cursor-pointer">
+                  Grundläggande användning <span className="text-rosa-600 dark:text-rosa-400 new-theme-enabled:text-[var(--color-accent)]">(Krävs)</span>
                 </label>
                 <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
                   Jag samtycker till att {COMPANY.name} behandlar mina personuppgifter för att:

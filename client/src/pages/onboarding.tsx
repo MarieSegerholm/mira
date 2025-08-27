@@ -275,7 +275,7 @@ export default function OnboardingPage() {
       }
     >
       <div className="space-y-2 mb-6">
-        <p className="text-gray-600 dark:text-gray-400 text-center max-w-lg mx-auto">
+        <p className="text-gray-600 dark:text-gray-400 text-center max-w-lg mx-auto new-theme-enabled:text-[var(--text-base)] new-theme-enabled:text-[var(--color-muted)] new-theme-enabled:text-center new-theme-enabled:max-w-prose new-theme-enabled:mx-auto">
           {currentStep === 1 ? "Låt oss börja med att förstå dina mål med FokusNu." :
            currentStep === 2 ? "Hjälp oss förstå din vardag och dina utmaningar." :
            "Slutligen, några detaljer för att personalisera din upplevelse."}
@@ -287,7 +287,7 @@ export default function OnboardingPage() {
           <div className="space-y-4">
             <div className="flex items-center gap-2 mb-3">
               <Target className="w-5 h-5 text-rosa-600 dark:text-rosa-400" />
-              <Label className="text-lg font-semibold">Vad är ditt huvudmål? <span className="text-rosa-600">*</span></Label>
+              <Label className="text-lg font-semibold new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">Vad är ditt huvudmål? <span className="text-rosa-600 new-theme-enabled:text-[var(--color-error)]">*</span></Label>
             </div>
             
             <ChoiceGrid
@@ -325,7 +325,7 @@ export default function OnboardingPage() {
 
           {/* Specific Goals */}
           <div className="space-y-4">
-            <Label className="text-lg font-semibold">Vilka specifika områden vill du förbättra? <span className="text-rosa-600">*</span></Label>
+            <Label className="text-lg font-semibold new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">Vilka specifika områden vill du förbättra? <span className="text-rosa-600 new-theme-enabled:text-[var(--color-error)]">*</span></Label>
             
             <ChoiceGrid
               choices={[
@@ -343,7 +343,7 @@ export default function OnboardingPage() {
 
           {/* Motivation */}
           <div className="space-y-3">
-            <Label htmlFor="motivation" className="text-lg font-semibold">
+            <Label htmlFor="motivation" className="text-lg font-semibold new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">
               Vad motiverar dig mest? (frivilligt)
             </Label>
             <Textarea
@@ -351,7 +351,7 @@ export default function OnboardingPage() {
               placeholder="T.ex. 'Jag vill känna mig mer i kontroll över mitt liv och ha mer energi för familjen...'"
               value={formData.motivation}
               onChange={(e) => updateFormData('motivation', e.target.value)}
-              className="min-h-24 text-base"
+              className="min-h-24 text-base new-theme-enabled:min-h-[96px] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:p-[calc(var(--spacing)/2)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20 new-theme-enabled:resize-none"
               data-testid="textarea-motivation"
             />
           </div>
@@ -454,7 +454,7 @@ export default function OnboardingPage() {
                 placeholder="Ditt förnamn"
                 value={formData.name}
                 onChange={(e) => updateFormData('name', e.target.value)}
-                className="text-base h-12"
+                className="text-base h-12 new-theme-enabled:text-[var(--text-base)] new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20"
                 data-testid="input-name"
               />
             </div>
@@ -464,7 +464,7 @@ export default function OnboardingPage() {
                 Ålder <span className="text-rosa-600">*</span>
               </Label>
               <Select value={formData.age} onValueChange={(value) => updateFormData('age', value)}>
-                <SelectTrigger className="h-12 text-base" data-testid="select-age">
+                <SelectTrigger className="h-12 text-base new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20" data-testid="select-age">
                   <SelectValue placeholder="Välj ålder" />
                 </SelectTrigger>
                 <SelectContent>
