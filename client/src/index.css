@@ -195,6 +195,62 @@ body.calm .bg-white * {
   color: #000000 !important;
 }
 
+/* ===== NORMAL LÄGE: AAA-KONTRAST FÖR ALLA TEXTER ===== */
+
+/* AAA-kontrast för alla kort i normal läge (7:1 ratio) */
+:not(.calm) .card,
+:not(.calm) .glass-card,
+:not(.calm) .bg-white {
+  background: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* AAA text på vita kort - mörkare för 7:1 kontrast */
+:not(.calm) .card *,
+:not(.calm) .glass-card *,
+:not(.calm) .bg-white * {
+  color: #1a1a1a !important; /* Mörkare än svart för AAA */
+}
+
+/* Stora siffror och Level-text i normal läge */
+:not(.calm) .card .text-4xl,
+:not(.calm) .card .text-3xl,
+:not(.calm) .card h1,
+:not(.calm) .card h2,
+:not(.calm) .card h3 {
+  color: #000000 !important; /* Ren svart för stora texter */
+  font-weight: 700 !important;
+}
+
+/* Level 3 och andra färgade texter - AAA-justerade */
+:not(.calm) .text-fokus-yellow,
+:not(.calm) .card .text-fokus-yellow,
+:not(.calm) .glass-card .text-fokus-yellow {
+  color: #7a5c00 !important; /* Mörk gul för AAA på vit bakgrund */
+  font-weight: 600 !important;
+}
+
+:not(.calm) .text-fokus-pink,
+:not(.calm) .card .text-fokus-pink {
+  color: #831843 !important; /* Mörk rosa för AAA */
+}
+
+:not(.calm) .text-fokus-purple,
+:not(.calm) .card .text-fokus-purple {
+  color: #581c87 !important; /* Mörk lila för AAA */
+}
+
+:not(.calm) .text-fokus-blue,
+:not(.calm) .card .text-fokus-blue {
+  color: #1e3a8a !important; /* Mörk blå för AAA */
+}
+
+/* Ta bort opacity för AAA-kontrast */
+:not(.calm) .opacity-70,
+:not(.calm) .opacity-80,
+:not(.calm) .opacity-60 {
+  opacity: 1 !important;
+}
+
 /* ===== MIRA FÄRGPALETTE - KOMPLETT SYSTEM ===== */
 
 /* Personlig Coach: Blå */
