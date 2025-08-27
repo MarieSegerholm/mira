@@ -713,18 +713,35 @@ body.calm {
 }
 
 /* KRITISK FIX: Text på vita bakgrunder MÅSTE vara mörk */
+.calm .glass-card,
 .calm .glass-card *,
+.calm .glass-card h1,
+.calm .glass-card h2, 
+.calm .glass-card h3,
+.calm .glass-card p,
+.calm .glass-card span,
+.calm .glass-card div,
+.calm .bg-white,
 .calm .bg-white *,
+.calm .card,
 .calm .card *,
+.calm [class*="Card"],
 .calm [class*="Card"] *,
+.calm .bg-white\/95,
 .calm .bg-white\/95 *,
+.calm .modal,
 .calm .modal *,
+.calm .dialog,
 .calm .dialog *,
+.calm .panel,
 .calm .panel *,
+.calm .accordion,
 .calm .accordion *,
+.calm .dropdown,
 .calm .dropdown *,
+.calm .popover,
 .calm .popover * {
-  color: #111827 !important; /* Svart text på vita kort */
+  color: #111827 !important; /* SVART text på vita kort */
   background-color: inherit !important;
 }
 
@@ -735,7 +752,7 @@ body.calm {
   color: #FFFFFF !important;
 }
 
-/* Säkerställ vita kort har vit bakgrund */
+/* FORCE: Vita kort har vit bakgrund och svart text */
 .calm .glass-card,
 .calm .bg-white,
 .calm .card,
@@ -743,6 +760,12 @@ body.calm {
 .calm .bg-white\/95 {
   background-color: #FFFFFF !important;
   color: #111827 !important;
+}
+
+/* EXTRA FORCE för glass-card content */
+.calm .glass-card h3,
+.calm .glass-card p {
+  color: #000000 !important; /* SVART för maximal synlighet */
 }
 
 .calm .app-dialog-content {
