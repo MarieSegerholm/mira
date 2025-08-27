@@ -218,9 +218,7 @@ body.calm .bg-white * {
   background: #1D4ED8 !important; /* Dark Blue for buttons */
 }
 
-.accent-coach h3, .accent-coach .card-title {
-  color: #000000 !important;
-}
+/* Behåll original färg i normal läge */
 
 /* Fokuspass: Lila */
 .accent-focus .icon-bg {
@@ -243,9 +241,7 @@ body.calm .bg-white * {
   background: #6D28D9 !important; /* Dark Purple for buttons */
 }
 
-.accent-focus h3, .accent-focus .card-title {
-  color: #000000 !important;
-}
+/* Behåll original färg i normal läge */
 
 /* Cykelspegling/Kalender: Teal */
 .accent-cycle .icon-bg {
@@ -268,9 +264,7 @@ body.calm .bg-white * {
   background: #0E7490 !important; /* Dark Teal for buttons */
 }
 
-.accent-cycle h3, .accent-cycle .card-title {
-  color: #000000 !important;
-}
+/* Behåll original färg i normal läge */
 
 /* ADHD Verktyg: Grön */
 .accent-tools .icon-bg {
@@ -293,9 +287,7 @@ body.calm .bg-white * {
   background: #047857 !important; /* Dark Green for buttons */
 }
 
-.accent-tools h3, .accent-tools .card-title {
-  color: #000000 !important;
-}
+/* Behåll original färg i normal läge */
 
 /* ADHD Quiz: Orange */
 .accent-quiz .icon-bg {
@@ -318,9 +310,7 @@ body.calm .bg-white * {
   background: #B45309 !important; /* Dark Orange for buttons */
 }
 
-.accent-quiz h3, .accent-quiz .card-title {
-  color: #000000 !important;
-}
+/* Behåll original färg i normal läge */
 
 /* Akutkit: Röd */
 .accent-emergency .icon-bg {
