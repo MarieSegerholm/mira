@@ -444,10 +444,8 @@ body.calm {
   color: #111827 !important; /* Mörkare brödtext för AA-kontrast */
 }
 
-/* Text utanför kort och specifika element */
-.calm .text-white,
-.calm [data-outside-card],
-.calm .gradient-text {
+/* VIT text endast på gradient-bakgrund */
+.calm .text-white:not(.glass-card *):not(.bg-white *):not(.card *):not([class*="Card"] *) {
   color: #FFFFFF !important;
 }
 
@@ -714,8 +712,36 @@ body.calm {
   color: #111827 !important;
 }
 
-/* Komplett överskrivning av ALLA element */
-.calm *:not(.text-white):not([data-outside-card]) {
+/* KRITISK FIX: Text på vita bakgrunder MÅSTE vara mörk */
+.calm .glass-card *,
+.calm .bg-white *,
+.calm .card *,
+.calm [class*="Card"] *,
+.calm .bg-white\/95 *,
+.calm .modal *,
+.calm .dialog *,
+.calm .panel *,
+.calm .accordion *,
+.calm .dropdown *,
+.calm .popover * {
+  color: #111827 !important; /* Svart text på vita kort */
+  background-color: inherit !important;
+}
+
+/* Text som ska vara VIT (endast på gradient-bakgrund) */
+.calm body > *:not(.glass-card):not(.bg-white):not(.card):not([class*="Card"]):not(.bg-white\/95):not(.modal):not(.dialog),
+.calm [data-outside-card],
+.calm .gradient-text {
+  color: #FFFFFF !important;
+}
+
+/* Säkerställ vita kort har vit bakgrund */
+.calm .glass-card,
+.calm .bg-white,
+.calm .card,
+.calm [class*="Card"],
+.calm .bg-white\/95 {
+  background-color: #FFFFFF !important;
   color: #111827 !important;
 }
 
