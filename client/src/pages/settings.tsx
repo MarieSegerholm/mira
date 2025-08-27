@@ -6,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, Palette, Eye, Zap } from "lucide-react";
 import { featureFlags, setFeatureFlag, applyThemeFeatureFlag } from "@/lib/featureFlags";
-import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { useUserPreferences } from "../hooks/useUserPreferences";
 import { toast } from "@/hooks/use-toast";
 
 export default function Settings() {

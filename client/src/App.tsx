@@ -40,7 +40,7 @@ import RutinerTool from "@/pages/verktyg/rutiner";
 import { PlaceholderTool } from "@/pages/verktyg/placeholder";
 import EtikettMaker from "@/pages/verktyg/etiketter";
 import { MetricsPanel } from "@/metrics/panel";
-import Settings from "@/pages/settings";
+import Settings from "./pages/settings";
 import DesignSystem from "@/pages/design-system";
 
 // Import accessibility check in development

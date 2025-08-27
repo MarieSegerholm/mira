@@ -1,6 +1,10 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { ArrowLeft, Heart, Settings, AlertCircle, Check, X } from "lucide-react";
 import { featureFlags } from "@/lib/featureFlags";
 
@@ -212,6 +216,48 @@ export default function DesignSystem() {
             </div>
             <div className="new-theme-enabled:text-[var(--text-xs)]">
               XS - Extra liten text
+            </div>
+          </CardContent>
+        </Card>
+        
+        {/* Form Components */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle>Formulärkomponenter</CardTitle>
+            <CardDescription>
+              Input, textarea och switch med design tokens
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Input Fields */}
+            <div className="space-y-2">
+              <Label htmlFor="email">E-post</Label>
+              <Input 
+                id="email" 
+                type="email" 
+                placeholder="din@email.se"
+                data-testid="input-email"
+              />
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="message">Meddelande</Label>
+              <Textarea 
+                id="message" 
+                placeholder="Skriv ditt meddelande här..."
+                data-testid="textarea-message"
+              />
+            </div>
+            
+            {/* Switch */}
+            <div className="flex items-center space-x-2">
+              <Switch id="notifications" data-testid="switch-notifications" />
+              <Label htmlFor="notifications">Aktivera notifikationer</Label>
+            </div>
+            
+            <div className="flex items-center space-x-2">
+              <Switch id="dark-mode" disabled data-testid="switch-dark-mode" />
+              <Label htmlFor="dark-mode">Mörkt läge (disabled)</Label>
             </div>
           </CardContent>
         </Card>
