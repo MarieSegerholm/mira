@@ -101,17 +101,37 @@ body.calm {
   color: #FFFFFF !important; /* Vit text för AA-kontrast mot gradient */
 }
 
-/* Calm Mode: Rena vita kort med skuggor */
+/* Calm Mode: Rena vita kort med skuggor OCH SVART TEXT */
 .calm .glass-card,
 .calm .bg-white\/95,
 .calm .card,
 .calm [class*="Card"],
 .calm .bg-white {
   background: #FFFFFF !important; /* Vita kort */
+  color: #000000 !important; /* SVART TEXT PÅ VITA KORT */
   border-radius: 12px !important; /* Rundade hörn */
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important; /* Mjuk skugga */
   border: 1px solid rgba(255, 255, 255, 0.2) !important;
   backdrop-filter: none !important;
+}
+
+/* KRITISK: Glass-card text MÅSTE vara svart */
+.calm .glass-card,
+.calm .glass-card *,
+.calm .glass-card h1,
+.calm .glass-card h2,
+.calm .glass-card h3,
+.calm .glass-card h4,
+.calm .glass-card h5,
+.calm .glass-card h6,
+.calm .glass-card p,
+.calm .glass-card span,
+.calm .glass-card div,
+.calm .glass-card strong,
+.calm .glass-card em {
+  color: #000000 !important; /* SVART TEXT */
+  text-shadow: none !important;
+  background: transparent !important;
 }
 
 /* ===== MIRA FÄRGPALETTE - KOMPLETT SYSTEM ===== */
