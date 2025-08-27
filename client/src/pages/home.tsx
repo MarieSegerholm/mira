@@ -5,7 +5,6 @@ import StreakBar from "@/components/StreakBar";
 import CycleCalendar from "@/components/CycleCalendar";
 import HormoneInsights from "@/components/HormoneInsights";
 import CalendarSync from "@/components/CalendarSync";
-import MiraChat from "@/components/MiraChat";
 import EmergencyKit from "@/components/EmergencyKit";
 import MiraPlanningTemplates from "@/components/MiraPlanningTemplates"; // [MIRA-TOOLS]
 import { loadActiveTab, saveActiveTab } from "@/lib/themeManager";
@@ -1116,7 +1115,20 @@ export default function Home() {
               Din personliga coach som alltid finns här för dig
             </p>
           </section>
-          <MiraChat />
+          <div className="glass-card rounded-xl p-8 text-center">
+            <div className="text-6xl mb-6">🤖</div>
+            <h3 className="text-2xl font-semibold mb-4">Starta din coaching-session</h3>
+            <p className="text-lg opacity-80 mb-6">
+              Gå till den fokuserade chat-sidan för att prata med Mira utan distraktioner
+            </p>
+            <button 
+              onClick={() => window.location.href = '/chat'}
+              className="bg-fokus-pink text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-pink-500 transition-colors"
+              data-testid="button-go-to-chat"
+            >
+              Öppna chat med Mira
+            </button>
+          </div>
         </div>
       )
     },
