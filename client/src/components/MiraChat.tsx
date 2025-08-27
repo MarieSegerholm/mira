@@ -772,46 +772,15 @@ export default function MiraChat({
           </div>
         )}
 
-        {/* Mode Chips - Above text field according to specification */}
-        <div className="mb-3 flex flex-wrap gap-2 justify-center">
-          <button
-            type="button"
-            onClick={() => {
-              setQuietMode(!quietMode);
-              if (!quietMode) {
-                setHandsfreeMode(false);
-              }
-            }}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-              quietMode
-                ? 'bg-purple-100 text-purple-800 border border-purple-300'
-                : 'bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50'
-            }`}
-            data-testid="quiet-mode-chip"
-          >
-            {quietMode ? 'Tyst läge' : 'Tal aktivt'}
-          </button>
-          
-          <button
-            type="button"
-            onClick={() => setFewerReminders(!fewerReminders)}
-            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
-              fewerReminders
-                ? 'bg-blue-100 text-blue-800 border border-blue-300'
-                : 'bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50'
-            }`}
-            data-testid="fewer-reminders-chip"
-          >
-            {fewerReminders ? 'Mindre påminnelser' : 'Normala påminnelser'}
-          </button>
-          
+        {/* Settings Menu - Single button for cleaner interface */}
+        <div className="mb-3 flex justify-center">
           <button
             type="button"
             onClick={() => setShowSettings(!showSettings)}
-            className="px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all"
-            data-testid="menu-chip"
+            className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all flex items-center gap-2"
+            data-testid="settings-menu-button"
           >
-            •••
+            ⚙️ Inställningar
           </button>
         </div>
 
@@ -829,6 +798,45 @@ export default function MiraChat({
         {showSettings && (
           <div className="mb-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
             <h3 className="text-sm font-medium text-gray-700 mb-4">Inställningar</h3>
+            
+            {/* Chat Mode */}
+            <div className="mb-4">
+              <label className="text-xs text-gray-600 mb-2 block">Chatläge</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuietMode(!quietMode);
+                  if (!quietMode) {
+                    setHandsfreeMode(false);
+                  }
+                }}
+                className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
+                  quietMode
+                    ? 'bg-purple-100 text-purple-800 border border-purple-300'
+                    : 'bg-gray-100 text-gray-600 border border-gray-300'
+                }`}
+                data-testid="quiet-mode-setting"
+              >
+                {quietMode ? '😌 Tyst läge' : '🗣️ Tal aktivt'}
+              </button>
+            </div>
+            
+            {/* Reminders */}
+            <div className="mb-4">
+              <label className="text-xs text-gray-600 mb-2 block">Påminnelser</label>
+              <button
+                type="button"
+                onClick={() => setFewerReminders(!fewerReminders)}
+                className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
+                  fewerReminders
+                    ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                    : 'bg-gray-100 text-gray-600 border border-gray-300'
+                }`}
+                data-testid="reminders-setting"
+              >
+                {fewerReminders ? '🔕 Mindre påminnelser' : '🔔 Normala påminnelser'}
+              </button>
+            </div>
             
             {/* Voice Selection */}
             <div className="mb-4">
