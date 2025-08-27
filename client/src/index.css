@@ -384,7 +384,7 @@ body.calm {
   background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
 }
 
-/* ===== CALM MODE: WCAG AA CONTRAST COMPLIANCE ===== */
+/* ===== CALM MODE: FULL WCAG AA CONTRAST COMPLIANCE ===== */
 /* Alla textklasser för maximal täckning */
 
 /* Grå textklasser - mörkgrå för AA-kontrast på vita kort */
@@ -404,12 +404,16 @@ body.calm {
   text-shadow: none !important;
 }
 
-/* Små texter - säkerställ AA-kontrast */
+/* Alla textstörlekar - AA-kontrast */
 .calm .text-sm, 
 .calm .text-xs, 
 .calm small,
-.calm .text-base {
-  color: #111827 !important; /* Mörkare för AA-kontrast på små texter */
+.calm .text-base,
+.calm .text-lg,
+.calm .text-xl,
+.calm .text-2xl,
+.calm .text-3xl {
+  color: #111827 !important; /* Mörkare för AA-kontrast */
 }
 
 /* Rubriker - svart för maximal kontrast */
@@ -418,15 +422,26 @@ body.calm {
   text-shadow: none !important;
 }
 
-/* Brödtext - mörkgrå för AA-kontrast */
+/* ALL text på vita kort/bakgrunder - AA-kontrast */
 .calm p, 
 .calm span, 
 .calm div,
 .calm label,
 .calm li,
 .calm td,
-.calm th {
-  color: #111827 !important; /* Mörkare brödtext för AA-kontrast på kort */
+.calm th,
+.calm strong,
+.calm em,
+.calm b,
+.calm i,
+.calm code,
+.calm pre,
+.calm blockquote,
+.calm figcaption,
+.calm caption,
+.calm summary,
+.calm details {
+  color: #111827 !important; /* Mörkare brödtext för AA-kontrast */
 }
 
 /* Text utanför kort och specifika element */
@@ -436,18 +451,27 @@ body.calm {
   color: #FFFFFF !important;
 }
 
-/* Input och form element */
+/* Form element - FULL AA kontrast */
 .calm input,
 .calm textarea,
-.calm select {
+.calm select,
+.calm option {
   color: #111827 !important;
   background-color: #FFFFFF !important;
-  border: 1px solid #D1D5DB !important;
+  border: 2px solid #374151 !important; /* Mörkare ram för synlighet */
 }
 
 .calm input::placeholder,
 .calm textarea::placeholder {
-  color: #6B7280 !important;
+  color: #374151 !important; /* Mörkare placeholders för AA */
+}
+
+.calm input:focus,
+.calm textarea:focus,
+.calm select:focus {
+  border-color: #1D4ED8 !important;
+  outline: 2px solid #1D4ED8 !important;
+  outline-offset: 2px !important;
 }
 
 /* Links */
@@ -477,13 +501,19 @@ body.calm {
   color: #111827 !important;
 }
 
-/* Ikoner och symboler - AA-kontrastkompatibla */
+/* Ikoner och symboler - FULL AA kontrast */
 .calm .icon,
 .calm svg,
 .calm [class*="icon"],
 .calm .lucide,
-.calm .material-icons {
-  color: #374151 !important; /* Mörkare grå för AA-kontrast */
+.calm .material-icons,
+.calm svg path,
+.calm svg circle,
+.calm svg rect,
+.calm svg polygon {
+  color: #111827 !important; /* Mörkare för bättre AA-kontrast */
+  fill: #111827 !important;
+  stroke: #111827 !important;
 }
 
 /* Breadcrumbs och navigation */
@@ -508,18 +538,64 @@ body.calm {
   color: #111827 !important;
 }
 
-/* Dialog och modal texter */
-.calm .modal p,
-.calm .modal span,
-.calm .dialog p,
-.calm .dialog span {
+/* Modal, dialog, popover - FULL AA */
+.calm .modal,
+.calm .modal *,
+.calm .dialog,
+.calm .dialog *,
+.calm .popover,
+.calm .popover *,
+.calm .dropdown,
+.calm .dropdown *,
+.calm .tooltip,
+.calm .tooltip * {
+  color: #111827 !important;
+  background-color: #FFFFFF !important;
+}
+
+/* Tabs och navigation */
+.calm .tab,
+.calm .tab-content,
+.calm .nav,
+.calm .navbar,
+.calm .sidebar,
+.calm .menu {
   color: #111827 !important;
 }
 
-.calm .text-fokus-pink { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
-.calm .text-fokus-purple { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
-.calm .text-fokus-blue { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
-.calm .text-fokus-yellow { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
+/* Table specifikt */
+.calm table,
+.calm thead,
+.calm tbody,
+.calm tr,
+.calm th,
+.calm td {
+  color: #111827 !important;
+  border-color: #374151 !important;
+}
+
+/* Accordion och collapsible */
+.calm .accordion,
+.calm .accordion-header,
+.calm .accordion-content,
+.calm .collapsible {
+  color: #111827 !important;
+}
+
+/* Cards och panels - säkerställ vit bakgrund */
+.calm .panel,
+.calm .card-header,
+.calm .card-body,
+.calm .card-footer {
+  color: #111827 !important;
+  background-color: #FFFFFF !important;
+}
+
+/* Fokus text färger - AA kompatibla */
+.calm .text-fokus-pink { color: #FFFFFF !important; text-shadow: none !important; }
+.calm .text-fokus-purple { color: #FFFFFF !important; text-shadow: none !important; }
+.calm .text-fokus-blue { color: #FFFFFF !important; text-shadow: none !important; }
+.calm .text-fokus-yellow { color: #000000 !important; text-shadow: none !important; }
 
 /* Fokus-färger för knappar i lugnt läge - AA-kontrastkompatibla */
 .calm .bg-fokus-pink,
@@ -588,7 +664,7 @@ body.calm {
   text-shadow: none !important;
 }
 
-/* Hover effects */
+/* Hover effects - AA kompatibla */
 .calm button.bg-fokus-pink:hover,
 .calm .bg-fokus-pink:hover {
   background-color: #111827 !important;
@@ -599,6 +675,48 @@ body.calm {
 .calm .bg-fokus-purple:hover {
   background-color: #1F2937 !important;
   color: #FFFFFF !important;
+}
+
+.calm button.bg-fokus-blue:hover,
+.calm .bg-fokus-blue:hover {
+  background-color: #1E3A8A !important;
+  color: #FFFFFF !important;
+}
+
+.calm button.bg-fokus-yellow:hover,
+.calm .bg-fokus-yellow:hover {
+  background-color: #B45309 !important;
+  color: #FFFFFF !important;
+}
+
+/* Generella hover för alla element */
+.calm *:hover {
+  transition: all 0.2s ease !important;
+}
+
+/* Säkerställ att INGEN text blir transparent */
+.calm * {
+  opacity: 1 !important;
+}
+
+.calm .opacity-80,
+.calm .opacity-70,
+.calm .opacity-60,
+.calm .opacity-50 {
+  opacity: 1 !important; /* Tar bort alla opacity som minskar kontrast */
+}
+
+/* Överskrider alla Tailwind textfärger */
+.calm .text-gray-100,
+.calm .text-gray-200,
+.calm .text-gray-300,
+.calm .text-gray-400 {
+  color: #111827 !important;
+}
+
+/* Komplett överskrivning av ALLA element */
+.calm *:not(.text-white):not([data-outside-card]) {
+  color: #111827 !important;
 }
 
 .calm .app-dialog-content {
