@@ -55,6 +55,7 @@ export default function MiraChat({
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const transcriptRef = useRef<string>("");
+  const hasPlayedInitialGreeting = useRef(false);
 
   // Feature detection
   const sttSupported = typeof window !== "undefined" && 
@@ -270,9 +271,10 @@ export default function MiraChat({
     transcriptRef.current = transcript;
   }, [transcript]);
 
-  // Play initial greeting with TTS when component mounts
+  // Play initial greeting with TTS when component mounts (only once)
   useEffect(() => {
-    if (initialGreeting && ttsEnabled) {
+    if (initialGreeting && ttsEnabled && !hasPlayedInitialGreeting.current) {
+      hasPlayedInitialGreeting.current = true;
       // Small delay to ensure component is ready
       const timer = setTimeout(() => {
         playMiraVoice(initialGreeting);
@@ -283,7 +285,7 @@ export default function MiraChat({
 
   // Google TTS integration with barge-in support
   const playMiraVoice = async (text: string): Promise<void> => {
-    if (!text || !ttsEnabled) return;
+    if (!text || !ttsEnabled || isSpeaking) return;
     
     // Stop any ongoing playback
     stopTTS();
