@@ -51,11 +51,12 @@ export default {
           "4": "var(--chart-4)",
           "5": "var(--chart-5)",
         },
-        // FokusNu brand colors
-        'fokus-pink': '#ec4899',
-        'fokus-purple': '#8b5cf6',
-        'fokus-blue': '#3b82f6',
-        'fokus-yellow': '#facc15',
+        // FokusNu brand colors (using CSS variables)
+        'fokus-pink': 'var(--fokus-pink)',
+        'fokus-purple': 'var(--fokus-purple)', 
+        'fokus-blue': 'var(--fokus-blue)',
+        'fokus-yellow': 'var(--fokus-yellow)',
+        'fokus-green': 'hsl(142, 65%, 45%)',
         
         // [MIRA-TOOLS] WCAG tema-variabler
         'm-fg': 'var(--fg)',
