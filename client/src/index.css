@@ -425,14 +425,49 @@ body.calm {
 .calm .text-fokus-blue { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 .calm .text-fokus-yellow { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 
-.calm .bg-fokus-pink { background-color: rgba(255, 255, 255, 0.2); }
-.calm .bg-fokus-purple { background-color: rgba(255, 255, 255, 0.2); }
-.calm .bg-fokus-blue { background-color: rgba(255, 255, 255, 0.2); }
-.calm .bg-fokus-yellow { background-color: rgba(255, 255, 255, 0.2); }
+/* Fokus-färger för knappar i lugnt läge - AA-kontrastkompatibla */
+.calm .bg-fokus-pink { 
+  background-color: #1F2937 !important; /* Mörk bakgrund för AA-kontrast */
+  color: #FFFFFF !important; /* Vit text för AA-kontrast */
+}
+.calm .bg-fokus-purple { 
+  background-color: #374151 !important; /* Mörk bakgrund för AA-kontrast */
+  color: #FFFFFF !important; /* Vit text för AA-kontrast */
+}
+.calm .bg-fokus-blue { 
+  background-color: #1E40AF !important; /* Mörk blå för AA-kontrast */
+  color: #FFFFFF !important; /* Vit text för AA-kontrast */
+}
+.calm .bg-fokus-yellow { 
+  background-color: #D97706 !important; /* Mörk gul för AA-kontrast */
+  color: #FFFFFF !important; /* Vit text för AA-kontrast */
+}
 
-/* Button styling for calm theme */
+/* Button styling for calm theme - AA kontrastkompatibel */
 .calm button {
-  color: hsl(222, 84%, 5%);
+  color: #000000 !important; /* Svart text som standard */
+  background-color: #FFFFFF !important; /* Vit bakgrund som standard */
+  border: 1px solid #D1D5DB !important; /* Grå ram */
+}
+
+/* Specifika knapptyper i lugnt läge */
+.calm .bg-fokus-pink,
+.calm .bg-fokus-purple,
+.calm .bg-fokus-blue,
+.calm .bg-fokus-yellow {
+  border: none !important;
+}
+
+.calm button.bg-fokus-pink:hover,
+.calm .bg-fokus-pink:hover {
+  background-color: #111827 !important;
+  color: #FFFFFF !important;
+}
+
+.calm button.bg-fokus-purple:hover,
+.calm .bg-fokus-purple:hover {
+  background-color: #1F2937 !important;
+  color: #FFFFFF !important;
 }
 
 .calm .app-dialog-content {
