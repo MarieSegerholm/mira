@@ -522,38 +522,73 @@ body.calm {
 .calm .text-fokus-yellow { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
 
 /* Fokus-färger för knappar i lugnt läge - AA-kontrastkompatibla */
-.calm .bg-fokus-pink { 
+.calm .bg-fokus-pink,
+.calm button.bg-fokus-pink,
+.calm [class*="bg-fokus-pink"] { 
   background-color: #1F2937 !important; /* Mörk bakgrund för AA-kontrast */
   color: #FFFFFF !important; /* Vit text för AA-kontrast */
 }
-.calm .bg-fokus-purple { 
+.calm .bg-fokus-purple,
+.calm button.bg-fokus-purple,
+.calm [class*="bg-fokus-purple"] { 
   background-color: #374151 !important; /* Mörk bakgrund för AA-kontrast */
   color: #FFFFFF !important; /* Vit text för AA-kontrast */
 }
-.calm .bg-fokus-blue { 
+.calm .bg-fokus-blue,
+.calm button.bg-fokus-blue,
+.calm [class*="bg-fokus-blue"] { 
   background-color: #1E40AF !important; /* Mörk blå för AA-kontrast */
   color: #FFFFFF !important; /* Vit text för AA-kontrast */
 }
-.calm .bg-fokus-yellow { 
+.calm .bg-fokus-yellow,
+.calm button.bg-fokus-yellow,
+.calm [class*="bg-fokus-yellow"] { 
   background-color: #D97706 !important; /* Mörk gul för AA-kontrast */
   color: #FFFFFF !important; /* Vit text för AA-kontrast */
 }
 
 /* Button styling for calm theme - AA kontrastkompatibel */
-.calm button {
+.calm button:not(.bg-fokus-pink):not(.bg-fokus-purple):not(.bg-fokus-blue):not(.bg-fokus-yellow) {
   color: #000000 !important; /* Svart text som standard */
   background-color: #FFFFFF !important; /* Vit bakgrund som standard */
   border: 1px solid #D1D5DB !important; /* Grå ram */
 }
 
-/* Specifika knapptyper i lugnt läge */
+/* Specifika fokus-knappar - ÖVERSKRIDER allt annat */
+.calm button.bg-fokus-pink,
 .calm .bg-fokus-pink,
-.calm .bg-fokus-purple,
-.calm .bg-fokus-blue,
-.calm .bg-fokus-yellow {
+.calm [data-testid="button-go-to-chat"] {
+  background-color: #1F2937 !important;
+  color: #FFFFFF !important;
   border: none !important;
+  text-shadow: none !important;
 }
 
+.calm button.bg-fokus-purple,
+.calm .bg-fokus-purple {
+  background-color: #374151 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  text-shadow: none !important;
+}
+
+.calm button.bg-fokus-blue,
+.calm .bg-fokus-blue {
+  background-color: #1E40AF !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  text-shadow: none !important;
+}
+
+.calm button.bg-fokus-yellow,
+.calm .bg-fokus-yellow {
+  background-color: #D97706 !important;
+  color: #FFFFFF !important;
+  border: none !important;
+  text-shadow: none !important;
+}
+
+/* Hover effects */
 .calm button.bg-fokus-pink:hover,
 .calm .bg-fokus-pink:hover {
   background-color: #111827 !important;
