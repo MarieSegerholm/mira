@@ -89,7 +89,7 @@ export default function CookiePolicy() {
                       </div>
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                         <span className="font-medium">coach_preferences</span>
-                        <span>AI-coach inställningar</span>
+                        <span>Coach inställningar</span>
                         <span>6 månader</span>
                       </div>
                     </div>

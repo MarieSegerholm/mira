@@ -55,7 +55,7 @@ const COOKIE_CATEGORIES: CookieCategory[] = [
     examples: ['_analytics_session', 'usage_patterns', 'feature_effectiveness'],
     purposes: [
       'Förstå ADHD-mönster hos kvinnor',
-      'Förbättra AI-coachens råd',
+      'Förbättra coachens råd',
       'Identifiera vilka funktioner som hjälper mest',
       'Utveckla bättre ADHD-stöd'
     ]

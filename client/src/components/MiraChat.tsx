@@ -292,7 +292,7 @@ export default function MiraChat({
     
     try {
       setButtonState('speaking');
-      setButtonText(handsfreeMode ? 'Mira talar (tryck för att prata)' : 'Mira talar');
+      setButtonText(handsfreeMode ? 'Coachen talar (tryck för att prata)' : 'Coachen talar');
       
       const response = await fetch('/api/tts', {
         method: 'POST',

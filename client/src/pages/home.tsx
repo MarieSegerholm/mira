@@ -64,7 +64,7 @@ export default function Home() {
     <section className="grid md:grid-cols-3 gap-4" data-testid="section-stats">
       <div className="glass-card rounded-xl p-6 text-center" data-testid="card-total-chats">
         <div className="text-3xl font-bold text-fokus-pink" data-testid="text-total-chats">127</div>
-        <div className="text-sm opacity-70">Samtal med Mira</div>
+        <div className="text-sm opacity-70">Coaching-samtal</div>
       </div>
       <div className="glass-card rounded-xl p-6 text-center" data-testid="card-streak-record">
         <div className="text-3xl font-bold text-fokus-purple" data-testid="text-streak-record">23</div>
@@ -1116,7 +1116,7 @@ export default function Home() {
             </p>
           </section>
           <div className="glass-card rounded-xl p-8 text-center">
-            <div className="text-6xl mb-6">🤖</div>
+            <div className="text-6xl mb-6">🦋</div>
             <h3 className="text-2xl font-semibold mb-4">Starta din coaching-session</h3>
             <p className="text-lg opacity-80 mb-6">
               Gå till den fokuserade chat-sidan för att prata med Mira utan distraktioner
