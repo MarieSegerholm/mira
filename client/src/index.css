@@ -384,40 +384,136 @@ body.calm {
   background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
 }
 
-/* Calm Mode: Grå texter blir mörkgrå på kort */
+/* ===== CALM MODE: WCAG AA CONTRAST COMPLIANCE ===== */
+/* Alla textklasser för maximal täckning */
+
+/* Grå textklasser - mörkgrå för AA-kontrast på vita kort */
 .calm .text-gray-700,
 .calm .text-gray-600,
 .calm .text-gray-500,
 .calm .text-gray-800,
-.calm .text-gray-900 {
+.calm .text-gray-900,
+.calm .text-slate-700,
+.calm .text-slate-600,
+.calm .text-slate-500,
+.calm .text-slate-800,
+.calm .text-slate-900,
+.calm .text-muted,
+.calm .text-muted-foreground {
   color: #111827 !important; /* Mörkare text för AA-kontrast på kort */
   text-shadow: none !important;
 }
 
-.calm .text-sm, .calm .text-xs, .calm small {
-  color: #374151 !important; /* Mörkare för AA-kontrast på små texter */
+/* Små texter - säkerställ AA-kontrast */
+.calm .text-sm, 
+.calm .text-xs, 
+.calm small,
+.calm .text-base {
+  color: #111827 !important; /* Mörkare för AA-kontrast på små texter */
 }
 
-/* Calm Mode: Text på vita kort - svart/mörkgrå (för läsbarhet) */
+/* Rubriker - svart för maximal kontrast */
 .calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
   color: #000000 !important; /* Svarta rubriker på kort */
   text-shadow: none !important;
 }
 
-.calm p, .calm span, .calm div {
+/* Brödtext - mörkgrå för AA-kontrast */
+.calm p, 
+.calm span, 
+.calm div,
+.calm label,
+.calm li,
+.calm td,
+.calm th {
   color: #111827 !important; /* Mörkare brödtext för AA-kontrast på kort */
 }
 
-/* Text utanför kort kan vara vit */
-.calm .text-white {
+/* Text utanför kort och specifika element */
+.calm .text-white,
+.calm [data-outside-card],
+.calm .gradient-text {
   color: #FFFFFF !important;
 }
 
-/* Allmänna ikoner får en neutral färg som fallback */
+/* Input och form element */
+.calm input,
+.calm textarea,
+.calm select {
+  color: #111827 !important;
+  background-color: #FFFFFF !important;
+  border: 1px solid #D1D5DB !important;
+}
+
+.calm input::placeholder,
+.calm textarea::placeholder {
+  color: #6B7280 !important;
+}
+
+/* Links */
+.calm a {
+  color: #1D4ED8 !important; /* Blå för AA-kontrast */
+  text-decoration: underline !important;
+}
+
+.calm a:hover {
+  color: #1E40AF !important;
+}
+
+/* Alert och notification texter */
+.calm .alert,
+.calm .notification,
+.calm .toast {
+  color: #111827 !important;
+}
+
+/* Card specifika texter */
+.calm .card p,
+.calm .card span,
+.calm .card div,
+.calm .glass-card p,
+.calm .glass-card span,
+.calm .glass-card div {
+  color: #111827 !important;
+}
+
+/* Ikoner och symboler - AA-kontrastkompatibla */
 .calm .icon,
 .calm svg,
-.calm [class*="icon"] {
+.calm [class*="icon"],
+.calm .lucide,
+.calm .material-icons {
   color: #374151 !important; /* Mörkare grå för AA-kontrast */
+}
+
+/* Breadcrumbs och navigation */
+.calm .breadcrumb,
+.calm .nav-link,
+.calm .menu-item {
+  color: #111827 !important;
+}
+
+/* Status och badge element */
+.calm .badge,
+.calm .status,
+.calm .chip {
+  background-color: #1F2937 !important;
+  color: #FFFFFF !important;
+}
+
+/* Progress bars och indicators */
+.calm .progress-text,
+.calm .indicator-text,
+.calm .metric-value {
+  color: #111827 !important;
+}
+
+/* Dialog och modal texter */
+.calm .modal p,
+.calm .modal span,
+.calm .dialog p,
+.calm .dialog span {
+  color: #111827 !important;
 }
 
 .calm .text-fokus-pink { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
