@@ -819,6 +819,12 @@ export default function MiraChat({
               >
                 {quietMode ? '😌 Tyst läge' : '🗣️ Tal aktivt'}
               </button>
+              <p className="text-xs text-gray-500 mt-1">
+                {quietMode ? 
+                  'Kortare, lugnare textmeddelanden utan uppläsning' : 
+                  'Mira pratar högt och ger mer utförliga svar'
+                }
+              </p>
             </div>
             
             {/* Reminders */}
@@ -836,6 +842,12 @@ export default function MiraChat({
               >
                 {fewerReminders ? '🔕 Mindre påminnelser' : '🔔 Normala påminnelser'}
               </button>
+              <p className="text-xs text-gray-500 mt-1">
+                {fewerReminders ? 
+                  'Bara viktiga tips och påminnelser' : 
+                  'Får tips om rutiner, strategier och ADHD-verktyg'
+                }
+              </p>
             </div>
             
             {/* Voice Selection */}
