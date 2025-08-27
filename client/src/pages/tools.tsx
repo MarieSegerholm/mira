@@ -157,26 +157,26 @@ export default function Tools() {
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty) {
-      case 'Nybörjare': return 'bg-green-100 text-green-800';
-      case 'Medel': return 'bg-yellow-100 text-yellow-800';
-      case 'Avancerad': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'Nybörjare': return 'bg-green-500/20 text-green-300 dark:bg-green-500/10 dark:text-green-400';
+      case 'Medel': return 'bg-yellow-500/20 text-yellow-300 dark:bg-yellow-500/10 dark:text-yellow-400';
+      case 'Avancerad': return 'bg-red-500/20 text-red-300 dark:bg-red-500/10 dark:text-red-400';
+      default: return 'bg-white/10 text-white/70';
     }
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50 flex items-center justify-center">
+      <div className="min-h-screen gradient-bg flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-purple-600 font-medium">Laddar ADHD-verktyg...</p>
+          <div className="w-8 h-8 border-4 border-fokus-purple/30 border-t-fokus-purple rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-fokus-purple dark:text-fokus-purple font-medium">Laddar ADHD-verktyg...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen mira-surface-gradient mira-text">
+    <div className="min-h-screen gradient-bg">
       <div id="verktyg-page" className="container mx-auto px-4 py-6 max-w-6xl">
         
         {/* Header */}
@@ -185,23 +185,23 @@ export default function Tools() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-purple-200 hover:bg-purple-50"
+              className="glass-card hover:bg-white/20 dark:hover:bg-white/10 transition-all"
               data-testid="button-back-dashboard"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Tillbaka
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold text-white dark:text-white">
             ADHD Verktygskit
           </h1>
         </div>
 
         {/* Interaktiva Verktyg - Nytt! */}
-        <div className="mb-8 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-blue-500/10 border-2 border-dashed border-purple-300 rounded-xl p-6 text-center">
+        <div className="mb-8 glass-card border-2 border-dashed border-white/30 dark:border-white/20 rounded-xl p-6 text-center">
           <div className="text-4xl mb-3">🚀</div>
-          <h3 className="text-2xl font-bold text-purple-800 mb-2">Nya! Interaktiva Mira-verktyg</h3>
-          <p className="text-purple-700 mb-4 max-w-2xl mx-auto">
+          <h3 className="text-2xl font-bold text-white dark:text-white mb-2">Nya! Interaktiva Mira-verktyg</h3>
+          <p className="text-white/90 dark:text-white/80 mb-4 max-w-2xl mx-auto">
             Smarta verktyg med drag-&-släpp, sparade profiler, timers och mer! 
             Fungerar både digitalt och som utskriftsvänliga mallar.
           </p>
@@ -219,9 +219,9 @@ export default function Tools() {
           <div className="lg:col-span-1 space-y-6">
             
             {/* Category Filter */}
-            <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
+            <ShadcnCard className="glass-card rounded-2xl border-0">
               <CardHeader>
-                <CardTitle className="text-lg text-gray-800">Kategorier</CardTitle>
+                <CardTitle className="text-lg text-white dark:text-white">Kategorier</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 <Button
@@ -258,18 +258,18 @@ export default function Tools() {
             </ShadcnCard>
 
             {/* Stats */}
-            <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
+            <ShadcnCard className="glass-card rounded-2xl border-0">
               <CardHeader>
-                <CardTitle className="text-lg text-gray-800">Statistik</CardTitle>
+                <CardTitle className="text-lg text-white dark:text-white">Statistik</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-3">
                   <Trophy className="w-5 h-5 text-yellow-500" />
-                  <span className="text-sm text-gray-700">{tools.length} verktyg tillgängliga</span>
+                  <span className="text-sm text-white/80 dark:text-white/70">{tools.length} verktyg tillgängliga</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <Target className="w-5 h-5 text-purple-500" />
-                  <span className="text-sm text-gray-700">{filteredTools.length} verktyg just nu</span>
+                  <span className="text-sm text-white/80 dark:text-white/70">{filteredTools.length} verktyg just nu</span>
                 </div>
               </CardContent>
             </ShadcnCard>
@@ -278,15 +278,15 @@ export default function Tools() {
 
           {/* Main Content - Tools */}
           <div className="lg:col-span-3">
-            <ShadcnCard className="bg-white shadow-md rounded-2xl border-0">
+            <ShadcnCard className="glass-card rounded-2xl border-0">
               <CardHeader>
-                <CardTitle className="text-xl text-gray-800">
+                <CardTitle className="text-xl text-white dark:text-white">
                   {selectedCategory === 'all' 
                     ? 'Alla ADHD-verktyg' 
                     : TOOL_CATEGORIES[selectedCategory as keyof typeof TOOL_CATEGORIES]?.name
                   }
                 </CardTitle>
-                <p className="text-gray-600">
+                <p className="text-white/80 dark:text-white/70">
                   Praktiska tekniker för att hantera ADHD-utmaningar i vardagen.
                 </p>
               </CardHeader>
@@ -294,8 +294,8 @@ export default function Tools() {
 
                 {filteredTools.length === 0 ? (
                   <div className="text-center py-8">
-                    <Brain className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500">Inga verktyg hittades för denna kategori.</p>
+                    <Brain className="w-12 h-12 text-white/40 dark:text-white/30 mx-auto mb-4" />
+                    <p className="text-white/60 dark:text-white/50">Inga verktyg hittades för denna kategori.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -304,11 +304,11 @@ export default function Tools() {
                       const category = TOOL_CATEGORIES[tool.category as keyof typeof TOOL_CATEGORIES];
                       
                       return (
-                        <div key={tool.id} className="border border-gray-200 rounded-xl overflow-hidden">
+                        <div key={tool.id} className="glass-card rounded-xl overflow-hidden border border-white/20 dark:border-white/10">
                           
                           {/* Header */}
                           <div 
-                            className="p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                            className="p-4 cursor-pointer hover:bg-white/10 dark:hover:bg-white/5 transition-colors"
                             onClick={() => toggleTool(tool.id)}
                             data-testid={`tool-${tool.id}`}
                           >
@@ -321,8 +321,8 @@ export default function Tools() {
                                   <category.icon className="w-5 h-5" />
                                 </div>
                                 <div>
-                                  <h3 className="font-semibold text-gray-800">{tool.name}</h3>
-                                  <p className="text-sm text-gray-600">{tool.description}</p>
+                                  <h3 className="font-semibold text-white dark:text-white">{tool.name}</h3>
+                                  <p className="text-sm text-white/80 dark:text-white/70">{tool.description}</p>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
@@ -338,15 +338,15 @@ export default function Tools() {
 
                           {/* Expanded Content */}
                           {isExpanded && (
-                            <div className="border-t border-gray-200 p-4 bg-gray-50">
+                            <div className="border-t border-white/20 dark:border-white/10 p-4 bg-white/5 dark:bg-white/5">
                               
                               {/* Instructions */}
                               <div className="mb-4">
-                                <h4 className="font-medium text-gray-800 mb-2">Så här gör du:</h4>
+                                <h4 className="font-medium text-white dark:text-white mb-2">Så här gör du:</h4>
                                 <ol className="space-y-1">
                                   {tool.instructions.map((instruction, index) => (
-                                    <li key={index} className="text-sm text-gray-700 flex items-start gap-2">
-                                      <span className="w-5 h-5 bg-lila-100 text-lila-600 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0 mt-0.5">
+                                    <li key={index} className="text-sm text-white/80 dark:text-white/70 flex items-start gap-2">
+                                      <span className="w-5 h-5 bg-fokus-purple/20 text-fokus-purple dark:bg-fokus-purple/10 dark:text-fokus-purple rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0 mt-0.5">
                                         {index + 1}
                                       </span>
                                       {instruction}
@@ -357,10 +357,10 @@ export default function Tools() {
 
                               {/* Benefits */}
                               <div>
-                                <h4 className="font-medium text-gray-800 mb-2">Fördelar:</h4>
+                                <h4 className="font-medium text-white dark:text-white mb-2">Fördelar:</h4>
                                 <div className="flex flex-wrap gap-1">
                                   {tool.benefits.map((benefit, index) => (
-                                    <Badge key={index} variant="outline" className="text-xs bg-white">
+                                    <Badge key={index} variant="outline" className="text-xs bg-white/10 dark:bg-white/5 text-white/90 dark:text-white/80 border-white/20 dark:border-white/10">
                                       {benefit}
                                     </Badge>
                                   ))}
