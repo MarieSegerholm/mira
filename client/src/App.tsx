@@ -41,6 +41,7 @@ import { PlaceholderTool } from "@/pages/verktyg/placeholder";
 import EtikettMaker from "@/pages/verktyg/etiketter";
 import { MetricsPanel } from "@/metrics/panel";
 import Settings from "@/pages/settings";
+import DesignSystem from "@/pages/design-system";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -126,6 +127,7 @@ function Router() {
         adhdBenefits={['Färre måltidsbeslut', 'Struktur i vardagen', 'Mindre stress', 'Budget-kontroll']}
       />} />
       <Route path="/settings" component={() => <Settings />} />
+      <Route path="/design-system" component={() => <DesignSystem />} />
       <Route path="/verktyg/ekonomi" component={() => <PlaceholderTool 
         title="Kassabok Enkelt" 
         subtitle="Enkel kassabok med kategorier och summering"

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -107,9 +107,21 @@ export default function Settings() {
               </div>
               
               {uiThemeEnabled && (
-                <div className="p-3 bg-white/10 rounded-lg text-sm text-white/90">
-                  ⚠️ Feature flag aktiv: Nytt tema tillämpas efter omladdning.
-                  Alla ändringar är isolerade och kan återställas genom att stänga av flaggan.
+                <div className="space-y-3">
+                  <div className="p-3 bg-white/10 rounded-lg text-sm text-white/90">
+                    ⚠️ Feature flag aktiv: Nytt tema tillämpas efter omladdning.
+                    Alla ändringar är isolerade och kan återställas genom att stänga av flaggan.
+                  </div>
+                  <Link href="/design-system">
+                    <Button 
+                      variant="secondary" 
+                      className="w-full"
+                      data-testid="button-view-design-system"
+                    >
+                      <Palette className="w-4 h-4 mr-2" />
+                      Visa Design System Preview
+                    </Button>
+                  </Link>
                 </div>
               )}
             </CardContent>
