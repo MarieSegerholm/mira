@@ -66,7 +66,7 @@
 [data-calm] {
   /* Calm Mode: Gradient branding med WCAG AA */
   --background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%);
-  --foreground: #F9FAFB; /* Ljusgrå/vit brödtext */
+  --foreground: #FFFFFF; /* Vit brödtext för bättre AA-kontrast */
   --card: rgba(255, 255, 255, 0.1);
   --card-foreground: #FFFFFF; /* Vita rubriker */
   --popover: rgba(255, 255, 255, 0.15);
@@ -76,7 +76,7 @@
   --secondary: #FFFFFF; /* Vita sekundära knappar */
   --secondary-foreground: #000000; /* Svart text på vit */
   --muted: rgba(255, 255, 255, 0.1);
-  --muted-foreground: #E5E7EB; /* Små texter/ikoner */
+  --muted-foreground: #F3F4F6; /* Små texter/ikoner - ljusare för AA-kontrast */
   --accent: #FACC15; /* Gul accent för highlights */
   --accent-foreground: #000000;
   --destructive: #EF4444;
@@ -98,7 +98,7 @@
 html.calm,
 body.calm {
   background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
-  color: #F9FAFB !important;
+  color: #FFFFFF !important; /* Vit text för AA-kontrast mot gradient */
 }
 
 /* Calm Mode: Rena vita kort med skuggor */
@@ -390,12 +390,12 @@ body.calm {
 .calm .text-gray-500,
 .calm .text-gray-800,
 .calm .text-gray-900 {
-  color: #374151 !important; /* Mörkgrå text på kort */
+  color: #111827 !important; /* Mörkare text för AA-kontrast på kort */
   text-shadow: none !important;
 }
 
 .calm .text-sm, .calm .text-xs, .calm small {
-  color: #6B7280 !important; /* Lite ljusare för små texter */
+  color: #374151 !important; /* Mörkare för AA-kontrast på små texter */
 }
 
 /* Calm Mode: Text på vita kort - svart/mörkgrå (för läsbarhet) */
@@ -405,7 +405,7 @@ body.calm {
 }
 
 .calm p, .calm span, .calm div {
-  color: #374151 !important; /* Mörkgrå brödtext på kort */
+  color: #111827 !important; /* Mörkare brödtext för AA-kontrast på kort */
 }
 
 /* Text utanför kort kan vara vit */
@@ -417,7 +417,7 @@ body.calm {
 .calm .icon,
 .calm svg,
 .calm [class*="icon"] {
-  color: #6B7280 !important; /* Neutral grå som standard */
+  color: #374151 !important; /* Mörkare grå för AA-kontrast */
 }
 
 .calm .text-fokus-pink { color: white; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); }
