@@ -442,26 +442,36 @@ body.calm {
   text-shadow: none !important;
 }
 
-/* ALL text på vita kort/bakgrunder - AA-kontrast */
-.calm p, 
-.calm span, 
-.calm div,
-.calm label,
-.calm li,
-.calm td,
-.calm th,
-.calm strong,
-.calm em,
-.calm b,
-.calm i,
-.calm code,
-.calm pre,
-.calm blockquote,
-.calm figcaption,
-.calm caption,
-.calm summary,
-.calm details {
-  color: #111827 !important; /* Mörkare brödtext för AA-kontrast */
+/* ALL text som är PÅ VITA KORT - REN SVART */
+.calm .glass-card p, 
+.calm .glass-card span, 
+.calm .glass-card div,
+.calm .glass-card label,
+.calm .glass-card li,
+.calm .glass-card td,
+.calm .glass-card th,
+.calm .glass-card strong,
+.calm .glass-card em,
+.calm .glass-card b,
+.calm .glass-card i,
+.calm .glass-card code,
+.calm .glass-card pre,
+.calm .card p,
+.calm .card span,
+.calm .card div,
+.calm .card h1,
+.calm .card h2,
+.calm .card h3,
+.calm .card h4,
+.calm .card h5,
+.calm .card h6,
+.calm .bg-white p,
+.calm .bg-white span,
+.calm .bg-white div,
+.calm .bg-white h1,
+.calm .bg-white h2,
+.calm .bg-white h3 {
+  color: #000000 !important; /* REN SVART för 100% AA-kontrast */
 }
 
 /* VIT text endast på gradient-bakgrund */
@@ -732,15 +742,21 @@ body.calm {
   color: #111827 !important;
 }
 
-/* KRITISK FIX: Text på vita bakgrunder MÅSTE vara mörk */
+/* TOTALT ÖVERSKRID: ALL text på vita bakgrunder SVART */
 .calm .glass-card,
 .calm .glass-card *,
 .calm .glass-card h1,
 .calm .glass-card h2, 
 .calm .glass-card h3,
+.calm .glass-card h4,
+.calm .glass-card h5,
+.calm .glass-card h6,
 .calm .glass-card p,
 .calm .glass-card span,
 .calm .glass-card div,
+.calm .glass-card strong,
+.calm .glass-card em,
+.calm .glass-card small,
 .calm .bg-white,
 .calm .bg-white *,
 .calm .card,
@@ -761,7 +777,7 @@ body.calm {
 .calm .dropdown *,
 .calm .popover,
 .calm .popover * {
-  color: #111827 !important; /* SVART text på vita kort */
+  color: #000000 !important; /* REN SVART för maximal AA-kontrast */
   background-color: inherit !important;
 }
 
@@ -782,10 +798,25 @@ body.calm {
   color: #111827 !important;
 }
 
-/* EXTRA FORCE för glass-card content */
-.calm .glass-card h3,
-.calm .glass-card p {
-  color: #000000 !important; /* SVART för maximal synlighet */
+/* MEGA FORCE: ÖVERSKRIDER ALLT ANNAT */
+.calm .glass-card *,
+.calm .card *,
+.calm .bg-white *,
+.calm [class*="Card"] * {
+  color: #000000 !important; /* REN SVART - INGET ANNAT */
+}
+
+/* Särskilt för hälsokort och siffror */
+.calm .card h1,
+.calm .card h2,
+.calm .card h3,
+.calm .card .text-lg,
+.calm .card .text-xl,
+.calm .card .text-2xl,
+.calm .card .text-3xl,
+.calm .card .text-4xl {
+  color: #000000 !important;
+  font-weight: bold !important;
 }
 
 .calm .app-dialog-content {
