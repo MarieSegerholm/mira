@@ -416,7 +416,7 @@ body.calm > :not(.glass-card):not(.card):not(.bg-white):not([class*="Card"]) > *
 /* ===== CALM MODE: FULL WCAG AA CONTRAST COMPLIANCE ===== */
 /* Alla textklasser för maximal täckning */
 
-/* Grå textklasser - mörkgrå för AA-kontrast på vita kort */
+/* ALLA grå textklasser ska vara SVARTA på vita kort */
 .calm .text-gray-700,
 .calm .text-gray-600,
 .calm .text-gray-500,
@@ -429,11 +429,11 @@ body.calm > :not(.glass-card):not(.card):not(.bg-white):not([class*="Card"]) > *
 .calm .text-slate-900,
 .calm .text-muted,
 .calm .text-muted-foreground {
-  color: #111827 !important; /* Mörkare text för AA-kontrast på kort */
+  color: #000000 !important; /* REN SVART - inte grå #111827 */
   text-shadow: none !important;
 }
 
-/* Alla textstörlekar - AA-kontrast */
+/* Alla textstörlekar PÅ KORT - SVART */
 .calm .text-sm, 
 .calm .text-xs, 
 .calm small,
@@ -441,8 +441,11 @@ body.calm > :not(.glass-card):not(.card):not(.bg-white):not([class*="Card"]) > *
 .calm .text-lg,
 .calm .text-xl,
 .calm .text-2xl,
-.calm .text-3xl {
-  color: #111827 !important; /* Mörkare för AA-kontrast */
+.calm .text-3xl,
+.calm .text-4xl,
+.calm .text-5xl,
+.calm .text-6xl {
+  color: #000000 !important; /* REN SVART - inte grå! */
 }
 
 /* Rubriker - svart för maximal kontrast */
@@ -493,7 +496,7 @@ body.calm > :not(.glass-card):not(.card):not(.bg-white):not([class*="Card"]) > *
 .calm textarea,
 .calm select,
 .calm option {
-  color: #111827 !important;
+  color: #000000 !important; /* REN SVART text */
   background-color: #FFFFFF !important;
   border: 2px solid #374151 !important; /* Mörkare ram för synlighet */
 }
