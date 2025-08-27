@@ -835,7 +835,7 @@ export default function MiraChat({
                 onClick={() => setFewerReminders(!fewerReminders)}
                 className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                   fewerReminders
-                    ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                    ? 'bg-fokus-yellow text-gray-900 border border-yellow-300'
                     : 'bg-gray-100 text-gray-600 border border-gray-300'
                 }`}
                 data-testid="reminders-setting"
@@ -859,7 +859,7 @@ export default function MiraChat({
                   onClick={() => changePreferredVoice('sv-SE-Standard-A')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                     preferredVoice === 'sv-SE-Standard-A'
-                      ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                      ? 'bg-fokus-pink text-white border border-pink-300'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
                 >
@@ -870,7 +870,7 @@ export default function MiraChat({
                   onClick={() => changePreferredVoice('sv-SE-Standard-B')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                     preferredVoice === 'sv-SE-Standard-B'
-                      ? 'bg-blue-100 text-blue-800 border border-blue-300'
+                      ? 'bg-fokus-purple text-white border border-purple-300'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
                 >
@@ -885,7 +885,7 @@ export default function MiraChat({
               <select
                 value={silenceTimeout}
                 onChange={(e) => changeSilenceTimeout(parseInt(e.target.value, 10))}
-                className="w-full px-3 py-2 rounded border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 rounded border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-fokus-purple"
               >
                 <option value="1000">1s</option>
                 <option value="2000">2s (standard)</option>
@@ -950,8 +950,8 @@ export default function MiraChat({
         {/* Handsfree Activation Help */}
         {!handsfreeMode && !listening && (
           <div className="mb-3 text-center">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-2">
-              <p className="text-sm text-blue-800 font-medium mb-2">
+            <div className="bg-fokus-yellow bg-opacity-20 border border-yellow-200 rounded-lg p-3 mb-2">
+              <p className="text-sm text-gray-800 font-medium mb-2">
                 💡 ADHD-tips: Slipp trycka på knappar!
               </p>
               <button
@@ -961,12 +961,12 @@ export default function MiraChat({
                   setQuietMode(false);
                   startListening();
                 }}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-fokus-purple text-white rounded-lg hover:bg-purple-600 transition-colors text-sm font-medium"
                 data-testid="activate-handsfree-button"
               >
                 🎙️ Aktivera Handsfree nu!
               </button>
-              <p className="mt-2 text-xs text-blue-600">
+              <p className="mt-2 text-xs text-gray-600">
                 Eller säg bara "prata" så aktiverar Mira handsfree automatiskt
               </p>
             </div>
