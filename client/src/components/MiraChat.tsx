@@ -39,7 +39,7 @@ export default function MiraChat({
   
   // Settings state
   const [showSettings, setShowSettings] = useState(false);
-  const [preferredVoice, setPreferredVoice] = useState<'sv-SE-Standard-A' | 'sv-SE-Standard-B'>('sv-SE-Standard-A');
+  const [preferredVoice, setPreferredVoice] = useState<'sv-SE-Chirp3-HD-Gacrux' | 'sv-SE-Chirp3-HD-Umbriel'>('sv-SE-Chirp3-HD-Gacrux');
   const [silenceTimeout, setSilenceTimeout] = useState(2000); // milliseconds
   const [volume, setVolume] = useState(0.7);
   const [ttsEnabled, setTtsEnabled] = useState(true);
@@ -106,19 +106,19 @@ export default function MiraChat({
         // Load all preferences from localStorage
         let savedPreferredVoice = localStorage.getItem('preferredVoice');
         
-        // Migrate old voice names to new ones
-        if (savedPreferredVoice === 'sv-SE-Neural2-C') {
-          savedPreferredVoice = 'sv-SE-Standard-A';
+        // Migrate old voice names to new HD voices
+        if (savedPreferredVoice === 'sv-SE-Neural2-C' || savedPreferredVoice === 'sv-SE-Standard-A') {
+          savedPreferredVoice = 'sv-SE-Chirp3-HD-Gacrux';
           localStorage.setItem('preferredVoice', savedPreferredVoice);
-        } else if (savedPreferredVoice === 'sv-SE-Neural2-B') {
-          savedPreferredVoice = 'sv-SE-Standard-B';
+        } else if (savedPreferredVoice === 'sv-SE-Neural2-B' || savedPreferredVoice === 'sv-SE-Standard-B') {
+          savedPreferredVoice = 'sv-SE-Chirp3-HD-Umbriel';
           localStorage.setItem('preferredVoice', savedPreferredVoice);
         }
         
-        if (savedPreferredVoice === 'sv-SE-Standard-B') {
-          setPreferredVoice('sv-SE-Standard-B');
-        } else if (savedPreferredVoice === 'sv-SE-Standard-A') {
-          setPreferredVoice('sv-SE-Standard-A');
+        if (savedPreferredVoice === 'sv-SE-Chirp3-HD-Umbriel') {
+          setPreferredVoice('sv-SE-Chirp3-HD-Umbriel');
+        } else {
+          setPreferredVoice('sv-SE-Chirp3-HD-Gacrux');
         }
         
         const savedSilenceTimeout = localStorage.getItem('silenceTimeout');
@@ -359,7 +359,7 @@ export default function MiraChat({
     localStorage.setItem(key, value.toString());
   };
   
-  const changePreferredVoice = (voice: 'sv-SE-Standard-A' | 'sv-SE-Standard-B') => {
+  const changePreferredVoice = (voice: 'sv-SE-Chirp3-HD-Gacrux' | 'sv-SE-Chirp3-HD-Umbriel') => {
     setPreferredVoice(voice);
     localStorage.setItem('preferredVoice', voice);
   };
@@ -737,7 +737,7 @@ export default function MiraChat({
               <div
                 className={`max-w-[80%] p-3 rounded-lg ${
                   msg.role === "user"
-                    ? "bg-blue-100 text-blue-900"
+                    ? "bg-fokus-pink bg-opacity-20 text-pink-900"
                     : "bg-gray-100 text-gray-900"
                 }`}
               >
@@ -858,25 +858,25 @@ export default function MiraChat({
               <div className="space-y-2">
                 <button
                   type="button"
-                  onClick={() => changePreferredVoice('sv-SE-Standard-A')}
+                  onClick={() => changePreferredVoice('sv-SE-Chirp3-HD-Gacrux')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
-                    preferredVoice === 'sv-SE-Standard-A'
+                    preferredVoice === 'sv-SE-Chirp3-HD-Gacrux'
                       ? 'bg-fokus-pink text-white border border-pink-300'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
                 >
-                  👩 Kvinnlig
+                  👩 Kvinnlig (HD Premium)
                 </button>
                 <button
                   type="button"
-                  onClick={() => changePreferredVoice('sv-SE-Standard-B')}
+                  onClick={() => changePreferredVoice('sv-SE-Chirp3-HD-Umbriel')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
-                    preferredVoice === 'sv-SE-Standard-B'
+                    preferredVoice === 'sv-SE-Chirp3-HD-Umbriel'
                       ? 'bg-fokus-purple text-white border border-purple-300'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
                 >
-                  👨 Manlig
+                  👨 Manlig (HD Premium)
                 </button>
               </div>
             </div>
@@ -985,14 +985,14 @@ export default function MiraChat({
           }`}>
             {/* Glowing Ring for "ringen lyser" visual feedback */}
             {buttonState === 'listening' && (
-              <div className="absolute inset-0 rounded-full bg-cyan-400 opacity-50 animate-ping"></div>
+              <div className="absolute inset-0 rounded-full bg-fokus-purple opacity-50 animate-ping"></div>
             )}
             <button
               type="button"
               onClick={handleVoiceButtonClick}
               className={`relative px-8 py-4 rounded-full text-lg font-medium transition-all border-4 ${
                 buttonState === 'listening' 
-                  ? 'bg-gray-800 text-white border-cyan-400 shadow-lg shadow-cyan-400/50' 
+                  ? 'bg-gray-800 text-white border-fokus-purple shadow-lg shadow-fokus-purple/50' 
                   : buttonState === 'speaking'
                   ? 'bg-green-500 text-white border-green-300'
                   : handsfreeMode 
@@ -1005,7 +1005,7 @@ export default function MiraChat({
               <div className="flex items-center gap-2">
                 {/* Enhanced mic icon with ring visualization */}
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                  buttonState === 'listening' ? 'bg-cyan-400 text-gray-800' : ''
+                  buttonState === 'listening' ? 'bg-fokus-purple text-white' : ''
                 }`}>
                   {buttonState === 'listening' ? '🎤' : buttonState === 'speaking' ? '🔊' : '🎤'}
                 </div>

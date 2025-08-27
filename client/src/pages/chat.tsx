@@ -5,7 +5,7 @@ import MiraChat from '@/components/MiraChat';
 
 export default function ChatPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 accent-coach">
+    <div className="min-h-screen bg-gradient-to-br from-fokus-pink via-fokus-purple to-fokus-blue">
       <div className="container mx-auto px-4 py-6 max-w-4xl">
         
         {/* Header */}
@@ -14,8 +14,7 @@ export default function ChatPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-2 hover:bg-white/95"
-              style={{ borderColor: '#3B82F6' }}
+              className="bg-white/80 border-2 hover:bg-white/95 border-fokus-pink"
               data-testid="button-back-dashboard"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
