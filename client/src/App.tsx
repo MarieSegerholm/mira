@@ -39,6 +39,7 @@ import MikrostegTool from "@/pages/verktyg/mikrosteg";
 import RutinerTool from "@/pages/verktyg/rutiner";
 import { PlaceholderTool } from "@/pages/verktyg/placeholder";
 import EtikettMaker from "@/pages/verktyg/etiketter";
+import CommunityPage from "@/pages/community";
 import { MetricsPanel } from "@/metrics/panel";
 import Settings from "./pages/settings";
 import DesignSystem from "@/pages/design-system";
@@ -105,6 +106,8 @@ function Router() {
       <Route path="/tools-debug" component={() => <ToolsDebugPage />} />
       <Route path="/history" component={() => <HistoryPage />} />
       <Route path="/interaktiva-verktyg" component={() => <InteraktivaVerktyg />} />
+      <Route path="/community" component={() => <CommunityPage />} />
+      <Route path="/systerhood" component={() => <CommunityPage />} />
       <Route path="/verktyg/packlista" component={() => <SmartPacklista />} />
       <Route path="/verktyg/mikrosteg" component={() => <MikrostegTool />} />
       <Route path="/verktyg/rutiner" component={() => <RutinerTool />} />

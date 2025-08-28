@@ -9,6 +9,8 @@ import EmergencyKit from "@/components/EmergencyKit";
 import MiraPlanningTemplates from "@/components/MiraPlanningTemplates"; // [MIRA-TOOLS]
 import { loadActiveTab, saveActiveTab } from "@/lib/themeManager";
 import fokusNuLogo from "@/assets/fokusnu-logo.png";
+import { Link } from 'wouter';
+import { Button } from '@/components/ui/button';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('idag');
@@ -791,6 +793,11 @@ export default function Home() {
         <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
           Vi kvinnor tillsammans - dela erfarenheter och hitta stöd från andra som förstår
         </p>
+        <Link href="/community">
+          <Button className="bg-purple-500 hover:bg-purple-600 text-white px-8 py-3 text-lg">
+            Gå till Community
+          </Button>
+        </Link>
       </section>
       
       {/* Post Categories */}
