@@ -10,6 +10,13 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
+/* Override for calm mode */
+.calm .mira-tools-root,
+[data-calm] .mira-tools-root {
+  background: #ffffff !important;
+  background-image: none !important;
+}
+
 .mira-tools-root h2 {
   font-size: 1.5rem;
   font-weight: 700;
@@ -101,6 +108,18 @@
 .mira-tools-actions .btn:hover {
   background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
   transform: translateY(-1px);
+}
+
+/* Calm mode override for buttons */
+.calm .mira-tools-actions .btn,
+[data-calm] .mira-tools-actions .btn {
+  background: #0e7490 !important;
+  background-image: none !important;
+}
+
+.calm .mira-tools-actions .btn:hover,
+[data-calm] .mira-tools-actions .btn:hover {
+  background: #0c6980 !important;
 }
 
 /* Responsive adjustments */

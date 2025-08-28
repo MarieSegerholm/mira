@@ -96,8 +96,6 @@
 /* Theme 1: Calm Mode (Light theme for AA compliance) */
 .calm,
 .calm .gradient-bg,
-.calm .bg-gradient-to-br,
-.calm .bg-gradient-to-r,
 .calm .min-h-screen,
 html.calm,
 body.calm,
@@ -106,6 +104,20 @@ body.calm,
 [data-calm] .gradient-bg {
   background: #f8fafc !important; /* Light gray background for AA contrast */
   color: #0f172a !important; /* Dark text for AA contrast */
+}
+
+/* Override ALL gradient backgrounds in calm mode */
+.calm .bg-gradient-to-br,
+.calm .bg-gradient-to-r,
+.calm .bg-gradient-to-l,
+.calm .bg-gradient-to-t,
+.calm .bg-gradient-to-b,
+.calm .bg-gradient-to-bl,
+.calm .bg-gradient-to-tl,
+.calm .bg-gradient-to-tr,
+.calm [class*="bg-gradient-"] {
+  background: #f8fafc !important; /* Force light gray instead of gradient */
+  background-image: none !important;
 }
 
 /* Calm Mode: White cards with black text for AA compliance */
