@@ -92,27 +92,16 @@
   --disabled-foreground: #FFFFFF; /* Vit text */
 }
 
-/* Calm theme */
-[data-theme="calm"] {
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  --card: #FFFFFF;
-  --card-foreground: #0F172A;
-  --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
-  --primary: #0E7490;
-  --primary-foreground: #FFFFFF;
-  --secondary: #F1F5F9;
-  --secondary-foreground: #334155;
-  --muted: #F1F5F9;
-  --muted-foreground: #64748B;
-  --accent: #0E7490;
-  --accent-foreground: #FFFFFF;
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
+/* Calm theme (scoped) */
+:root[data-theme="calm"] {
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --text: #0F172A;
+  --subtle: #334155;
   --border: #64748B;
-  --input: #FFFFFF;
-  --ring: #1E3A8A;
+  --accent: #0E7490;
+  --accent-strong: #1E40AF;
+  --focus-ring: #1E3A8A;
 }
 
 /* Normal theme (keep existing dark theme) */
@@ -1270,24 +1259,57 @@ body.calm .bg-white * {
   border-color: rgba(209, 213, 219, 0.5) !important;
 }
 
-/* Calm theme specific styling */
-[data-theme="calm"] body,
-[data-theme="calm"] .gradient-bg {
-  background: #F8FAFC !important;
-  color: #0F172A !important;
+[data-theme="calm"] body {
+  background: var(--bg);
+  color: var(--text);
 }
 
-[data-theme="calm"] .glass-card,
 [data-theme="calm"] .card {
-  background: #FFFFFF !important;
-  color: #0F172A !important;
-  border: 1px solid #64748B !important;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
 }
 
-[data-theme="calm"] .glass-card *,
-[data-theme="calm"] .card * {
-  color: #0F172A !important;
+[data-theme="calm"] a,
+[data-theme="calm"] .link {
+  color: var(--accent-strong);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
+
+[data-theme="calm"] .btn {
+  background: var(--accent-strong);
+  color: #fff;
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-height: 44px;
+}
+
+[data-theme="calm"] .btn--secondary {
+  background: #fff;
+  color: var(--accent-strong);
+  border: 1px solid var(--border);
+}
+
+[data-theme="calm"] input,
+[data-theme="calm"] select,
+[data-theme="calm"] textarea {
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+}
+
+[data-theme="calm"] :focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+[data-theme="calm"] .hr { height:1px; background: var(--border); border:0; }
+[data-theme="calm"] .muted { color: var(--subtle); }
 
 /* Normal theme specific styling */
 [data-theme="normal"] body,
