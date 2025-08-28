@@ -1156,22 +1156,22 @@ export default function MiraChat({
           </div>
         )}
         
-        {/* Settings Button - Moved to bottom for ADHD focus */}
+        {/* Settings Button - Moved to bottom for ADHD focus with AA contrast */}
         <div className="mt-4 mb-2 flex justify-center">
           <button
             type="button"
             onClick={() => setShowSettings(!showSettings)}
-            className="text-xs text-gray-400 hover:text-gray-600 underline"
+            className="text-xs text-gray-700 hover:text-gray-900 underline"
             data-testid="settings-menu-button"
           >
             ⚙️ Inställningar
           </button>
         </div>
         
-        {/* GDPR Privacy Notice */}
+        {/* GDPR Privacy Notice with AA contrast */}
         <div className="mt-2 px-3 py-2">
-          <p className="text-xs text-gray-400 text-center leading-relaxed">
-            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-600">Integritetspolicy</a>
+          <p className="text-xs text-gray-700 text-center leading-relaxed">
+            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-900 text-gray-800">Integritetspolicy</a>
           </p>
         </div>
       </section>
