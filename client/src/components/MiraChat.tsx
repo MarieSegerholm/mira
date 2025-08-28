@@ -790,17 +790,6 @@ export default function MiraChat({
           </div>
         )}
 
-        {/* Settings Menu - Single button for cleaner interface */}
-        <div className="mb-3 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowSettings(!showSettings)}
-            className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all flex items-center gap-2"
-            data-testid="settings-menu-button"
-          >
-            ⚙️ Inställningar
-          </button>
-        </div>
 
         {/* Quiet Mode Status */}
         {quietMode && (
@@ -830,7 +819,7 @@ export default function MiraChat({
                 }}
                 className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                   quietMode
-                    ? 'bg-purple-100 text-purple-800 border border-purple-300'
+                    ? 'bg-gray-200 text-gray-800 border border-gray-400'
                     : 'bg-gray-100 text-gray-600 border border-gray-300'
                 }`}
                 data-testid="quiet-mode-setting"
@@ -853,7 +842,7 @@ export default function MiraChat({
                 onClick={() => setFewerReminders(!fewerReminders)}
                 className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                   fewerReminders
-                    ? 'bg-fokus-yellow text-gray-900 border border-yellow-300'
+                    ? 'bg-gray-200 text-gray-800 border border-gray-400'
                     : 'bg-gray-100 text-gray-600 border border-gray-300'
                 }`}
                 data-testid="reminders-setting"
@@ -877,7 +866,7 @@ export default function MiraChat({
                   onClick={() => changePreferredVoice('sv-SE-Chirp3-HD-Gacrux')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                     preferredVoice === 'sv-SE-Chirp3-HD-Gacrux'
-                      ? 'bg-fokus-pink text-white border border-pink-300'
+                      ? 'bg-gray-800 text-white border border-gray-600'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
                 >
@@ -888,7 +877,7 @@ export default function MiraChat({
                   onClick={() => changePreferredVoice('sv-SE-Chirp3-HD-Umbriel')}
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                     preferredVoice === 'sv-SE-Chirp3-HD-Umbriel'
-                      ? 'bg-fokus-purple text-white border border-purple-300'
+                      ? 'bg-gray-800 text-white border border-gray-600'
                       : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
                   }`}
                 >
@@ -965,37 +954,26 @@ export default function MiraChat({
           </div>
         )}
 
-        {/* Handsfree Activation Help */}
-        {!handsfreeMode && !listening && (
-          <div className="mb-3 text-center">
-            <div className="bg-fokus-yellow bg-opacity-20 border border-yellow-200 rounded-lg p-3 mb-2">
-              <p className="text-sm text-gray-800 font-medium mb-2">
-                ADHD-tips: Slipp trycka på knappar!
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setHandsfreeMode(true);
-                  setQuietMode(false);
-                  startListening();
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2 bg-fokus-purple text-white rounded-lg hover:bg-purple-600 transition-colors text-sm font-medium"
-                data-testid="activate-handsfree-button"
-              >
-                🎙️ Aktivera Handsfree nu!
-              </button>
-              <p className="mt-2 text-xs text-gray-600">
-                Eller säg bara "prata" så aktiverar Mira handsfree automatiskt
-              </p>
-            </div>
-            <p className="text-xs text-gray-500">
-              Med handsfree pratar du när du vill - Mira startar lyssning automatiskt efter varje svar
-            </p>
+        {/* Minimal Handsfree Option */}
+        {!handsfreeMode && !listening && !textMode && (
+          <div className="mb-2 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                setHandsfreeMode(true);
+                setQuietMode(false);
+                startListening();
+              }}
+              className="text-xs text-gray-500 hover:text-gray-700 underline"
+              data-testid="activate-handsfree-button"
+            >
+              Aktivera handsfree
+            </button>
           </div>
         )}
 
-        {/* Chat Mode Toggle */}
-        <div className="mb-3 flex justify-center gap-2">
+        {/* Simplified Chat Mode Toggle */}
+        <div className="mb-4 flex justify-center gap-1">
           <button
             type="button"
             onClick={() => {
@@ -1003,14 +981,14 @@ export default function MiraChat({
               setHandsfreeMode(false);
               stopListening();
             }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            className={`px-3 py-1.5 rounded text-xs transition-all ${
               !textMode
-                ? 'bg-purple-500 text-white'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                ? 'bg-gray-800 text-white'
+                : 'bg-gray-100 text-gray-600'
             }`}
             data-testid="voice-mode-button"
           >
-            Röstchat
+            🎙️ Röst
           </button>
           <button
             type="button"
@@ -1019,14 +997,14 @@ export default function MiraChat({
               setHandsfreeMode(false);
               stopListening();
             }}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+            className={`px-3 py-1.5 rounded text-xs transition-all ${
               textMode
-                ? 'bg-purple-500 text-white'
-                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                ? 'bg-gray-800 text-white'
+                : 'bg-gray-100 text-gray-600'
             }`}
             data-testid="text-mode-button"
           >
-            Textchat
+            📝 Text
           </button>
         </div>
 
@@ -1178,10 +1156,22 @@ export default function MiraChat({
           </div>
         )}
         
+        {/* Settings Button - Moved to bottom for ADHD focus */}
+        <div className="mt-4 mb-2 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowSettings(!showSettings)}
+            className="text-xs text-gray-400 hover:text-gray-600 underline"
+            data-testid="settings-menu-button"
+          >
+            ⚙️ Inställningar
+          </button>
+        </div>
+        
         {/* GDPR Privacy Notice */}
-        <div className="mt-3 px-3 py-2">
-          <p className="text-sm text-gray-500 text-center leading-relaxed">
-            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-700">Integritetspolicy</a>
+        <div className="mt-2 px-3 py-2">
+          <p className="text-xs text-gray-400 text-center leading-relaxed">
+            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-600">Integritetspolicy</a>
           </p>
         </div>
       </section>
