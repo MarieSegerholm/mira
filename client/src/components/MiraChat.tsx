@@ -43,6 +43,7 @@ export default function MiraChat({
   const [silenceTimeout, setSilenceTimeout] = useState(2000); // milliseconds
   const [volume, setVolume] = useState(0.7);
   const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [textMode, setTextMode] = useState(false);
   
   // Onboarding state
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -978,7 +979,44 @@ export default function MiraChat({
           </div>
         )}
 
+        {/* Chat Mode Toggle */}
+        <div className="mb-3 flex justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setTextMode(false);
+              setHandsfreeMode(false);
+              stopListening();
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              !textMode
+                ? 'bg-purple-500 text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            }`}
+            data-testid="voice-mode-button"
+          >
+            Röstchat
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTextMode(true);
+              setHandsfreeMode(false);
+              stopListening();
+            }}
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
+              textMode
+                ? 'bg-purple-500 text-white'
+                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+            }`}
+            data-testid="text-mode-button"
+          >
+            Textchat
+          </button>
+        </div>
+
         {/* Enhanced Voice Button with Ring Visual Feedback */}
+        {!textMode && (
         <div className="mb-3 text-center relative">
           <div className={`relative inline-block ${
             buttonState === 'listening' ? 'animate-pulse' : ''
@@ -1025,6 +1063,46 @@ export default function MiraChat({
             </div>
           )}
         </div>
+        )}
+        
+        {/* Text Input Mode */}
+        {textMode && (
+          <div className="mb-3">
+            <form onSubmit={(e) => { 
+              e.preventDefault(); 
+              if (input.trim()) {
+                handleSendMessage(input, false);
+              }
+            }}>
+              <div className="relative">
+                <textarea
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      if (input.trim()) {
+                        handleSendMessage(input, false);
+                      }
+                    }
+                  }}
+                  placeholder="Skriv ditt meddelande här..."
+                  className="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                  rows={3}
+                  data-testid="text-input"
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || sendMessage.isPending}
+                  className="absolute bottom-2 right-2 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  data-testid="text-send-button"
+                >
+                  Skicka
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
         
         {/* Manual send button when listening */}
         {listening && transcript && (
