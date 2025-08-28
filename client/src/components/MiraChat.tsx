@@ -675,7 +675,7 @@ export default function MiraChat({
       console.error("Chat error:", error);
       const errorMessage: Msg = {
         role: "assistant",
-        content: "Oj, något gick fel. Försök igen om en stund! 🌟"
+        content: "Oj, något gick fel. Försök igen om en stund!"
       };
       setMessages(prev => [...prev, errorMessage]);
     }
@@ -718,7 +718,7 @@ export default function MiraChat({
               data-testid="stop-tts-button"
               aria-label="Stoppa uppspelning"
             >
-              ⏹️ Stop
+              Stop
             </button>
           </div>
         )}
@@ -757,7 +757,7 @@ export default function MiraChat({
         {/* Error message */}
         {recognitionError && (
           <div className="mb-3 text-center text-sm text-red-600">
-            ⚠️ {recognitionError}
+            {recognitionError}
           </div>
         )}
 
@@ -782,7 +782,7 @@ export default function MiraChat({
             className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all flex items-center gap-2"
             data-testid="settings-menu-button"
           >
-            ⚙️ Inställningar
+            Inställningar
           </button>
         </div>
 
@@ -819,7 +819,7 @@ export default function MiraChat({
                 }`}
                 data-testid="quiet-mode-setting"
               >
-                {quietMode ? '😌 Tyst läge' : '🗣️ Tal aktivt'}
+                {quietMode ? 'Tyst läge' : 'Tal aktivt'}
               </button>
               <p className="text-xs text-gray-500 mt-1">
                 {quietMode ? 
@@ -933,7 +933,7 @@ export default function MiraChat({
           <div className="mb-3 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 rounded-full border-2 border-green-300">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium">🎙️ Handsfree aktivt - Prata när du vill!</span>
+              <span className="text-sm font-medium">Handsfree aktivt - Prata när du vill!</span>
               <button
                 type="button"
                 onClick={() => {
@@ -954,7 +954,7 @@ export default function MiraChat({
           <div className="mb-3 text-center">
             <div className="bg-fokus-yellow bg-opacity-20 border border-yellow-200 rounded-lg p-3 mb-2">
               <p className="text-sm text-gray-800 font-medium mb-2">
-                💡 ADHD-tips: Slipp trycka på knappar!
+                ADHD-tips: Slipp trycka på knappar!
               </p>
               <button
                 type="button"
@@ -966,7 +966,7 @@ export default function MiraChat({
                 className="inline-flex items-center gap-2 px-4 py-2 bg-fokus-purple text-white rounded-lg hover:bg-purple-600 transition-colors text-sm font-medium"
                 data-testid="activate-handsfree-button"
               >
-                🎙️ Aktivera Handsfree nu!
+                Aktivera Handsfree nu!
               </button>
               <p className="mt-2 text-xs text-gray-600">
                 Eller säg bara "prata" så aktiverar Mira handsfree automatiskt
@@ -1007,7 +1007,7 @@ export default function MiraChat({
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
                   buttonState === 'listening' ? 'bg-fokus-purple text-white' : ''
                 }`}>
-                  {buttonState === 'listening' ? '🎤' : buttonState === 'speaking' ? '🔊' : '🎤'}
+                  {buttonState === 'listening' ? 'REC' : buttonState === 'speaking' ? 'PLAY' : 'MIC'}
                 </div>
                 <span>{handsfreeMode && buttonState === 'idle' ? 'Handsfree aktivt' : buttonText}</span>
               </div>
@@ -1040,7 +1040,7 @@ export default function MiraChat({
               }}
               className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all"
             >
-              ✅ Skicka nu
+              Skicka nu
             </button>
           </div>
         )}

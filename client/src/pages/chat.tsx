@@ -33,7 +33,7 @@ export default function ChatPage() {
         
         {/* Chat Interface */}
         <MiraChat 
-          greeting="Hej! Jag är Mira, din personliga ADHD-coach. Berätta vad du behöver hjälp med idag! 🌟"
+          greeting="Hej! Jag är Mira, din personliga ADHD-coach. Berätta vad du behöver hjälp med idag!"
           mic={true}
           tts={true}
           chrome={false}

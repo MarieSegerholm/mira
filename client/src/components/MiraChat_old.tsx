@@ -583,7 +583,7 @@ export default function MiraChat({
       console.error("Chat error:", error);
       const errorMessage: Msg = {
         role: "assistant",
-        content: "Oj, något gick fel. Försök igen om en stund! 🌟"
+        content: "Oj, något gick fel. Försök igen om en stund!"
       };
       setMessages(prev => [...prev, errorMessage]);
     }
@@ -618,7 +618,7 @@ export default function MiraChat({
               data-testid="stop-tts-button"
               aria-label="Stoppa uppspelning"
             >
-              ⏹️ Stop
+              Stop
             </button>
           </div>
         )}
@@ -657,7 +657,7 @@ export default function MiraChat({
         {/* Error message */}
         {recognitionError && (
           <div className="mb-3 text-center text-sm text-red-600">
-            ⚠️ {recognitionError}
+            {recognitionError}
           </div>
         )}
 
@@ -676,7 +676,7 @@ export default function MiraChat({
             className="px-3 py-1 text-xs text-gray-500 hover:text-gray-700 transition-all"
             data-testid="settings-button"
           >
-            ⚙️ Inställningar
+            Inställningar
           </button>
         </div>
 
