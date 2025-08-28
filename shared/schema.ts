@@ -199,6 +199,13 @@ export const communityPosts = pgTable("community_posts", {
   moderatorNotes: text("moderator_notes"),
   isHidden: boolean("is_hidden").default(false),
   isPinned: boolean("is_pinned").default(false),
+  // Mira AI integration fields
+  crisisLevel: varchar("crisis_level", { length: 10 }), // 'low', 'medium', 'high'
+  miraResponded: boolean("mira_responded").default(false),
+  miraResponseId: varchar("mira_response_id"),
+  needsSupport: boolean("needs_support").default(false),
+  suggestedTools: jsonb("suggested_tools").default(sql`'[]'::jsonb`),
+  hormoneContext: jsonb("hormone_context").default(sql`'{}'::jsonb`),
   timestamp: timestamp("timestamp").defaultNow(),
 });
 
@@ -213,6 +220,10 @@ export const communityReplies = pgTable("community_replies", {
   isModerated: boolean("is_moderated").default(false),
   moderatorNotes: text("moderator_notes"),
   isHidden: boolean("is_hidden").default(false),
+  // Mira AI integration fields
+  isMiraResponse: boolean("is_mira_response").default(false),
+  crisisLevel: varchar("crisis_level", { length: 10 }), // 'low', 'medium', 'high'
+  suggestedTools: jsonb("suggested_tools").default(sql`'[]'::jsonb`),
   timestamp: timestamp("timestamp").defaultNow(),
 });
 

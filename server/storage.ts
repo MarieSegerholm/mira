@@ -117,6 +117,7 @@ export interface IStorage {
   // Community system
   getCommunityPosts(category?: string, limit?: number): Promise<CommunityPost[]>;
   createCommunityPost(userId: string, post: InsertCommunityPost): Promise<CommunityPost>;
+  updateCommunityPost(postId: string, updates: any): Promise<CommunityPost | undefined>;
   getCommunityReplies(postId: string): Promise<CommunityReply[]>;
   createCommunityReply(userId: string, reply: InsertCommunityReply): Promise<CommunityReply>;
   createCommunityVote(userId: string, targetId: string, targetType: string, voteType: string): Promise<CommunityVote>;
@@ -389,6 +390,15 @@ export class DatabaseStorage implements IStorage {
       .values({ ...post, userId })
       .returning();
     return communityPost;
+  }
+
+  async updateCommunityPost(postId: string, updates: any): Promise<CommunityPost | undefined> {
+    const [post] = await db
+      .update(communityPosts)
+      .set(updates)
+      .where(eq(communityPosts.id, postId))
+      .returning();
+    return post || undefined;
   }
 
   async getCommunityReplies(postId: string): Promise<CommunityReply[]> {

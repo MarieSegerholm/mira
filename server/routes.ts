@@ -822,7 +822,45 @@ Använd denna kunskap för att ge mer personlig coaching.`;
     try {
       const userId = getCurrentUserId(req);
       const validatedData = insertCommunityPostSchema.parse(req.body);
+      
+      // Create post first
       const post = await storage.createCommunityPost(userId, validatedData);
+      
+      // Analyze post with Mira AI
+      const { MiraAI } = await import('./miraAI');
+      const analysis = MiraAI.analyzePost(
+        validatedData.content, 
+        validatedData.title, 
+        userId
+      );
+      
+      // Update post with AI analysis
+      if (analysis.shouldRespond) {
+        await storage.updateCommunityPost(post.id, {
+          crisisLevel: analysis.crisisLevel,
+          needsSupport: analysis.needsSupport,
+          suggestedTools: analysis.suggestedTools,
+          hormoneContext: analysis.hormoneContext,
+          miraResponded: true
+        });
+        
+        // Create Mira's response
+        if (analysis.response) {
+          const miraReply = await storage.createCommunityReply('mira-ai', {
+            postId: post.id,
+            content: analysis.response,
+            isMiraResponse: true,
+            crisisLevel: analysis.crisisLevel,
+            suggestedTools: analysis.suggestedTools
+          });
+          
+          // Update post with Mira response ID
+          await storage.updateCommunityPost(post.id, {
+            miraResponseId: miraReply.id
+          });
+        }
+      }
+      
       res.json(post);
     } catch (error) {
       console.error("Error creating community post:", error);

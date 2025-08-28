@@ -20,6 +20,13 @@ interface CommunityPost {
   downvotes: number;
   replyCount: number;
   userVote?: 'up' | 'down';
+  // Mira AI fields
+  crisisLevel?: 'low' | 'medium' | 'high';
+  miraResponded?: boolean;
+  miraResponseId?: string;
+  needsSupport?: boolean;
+  suggestedTools?: any[];
+  hormoneContext?: any;
 }
 
 interface CommunityReply {
@@ -31,6 +38,10 @@ interface CommunityReply {
   upvotes: number;
   downvotes: number;
   userVote?: 'up' | 'down';
+  // Mira AI fields
+  isMiraResponse?: boolean;
+  crisisLevel?: 'low' | 'medium' | 'high';
+  suggestedTools?: any[];
 }
 
 const categories = ['Alla', 'Tips', 'Stöd', 'Fira framsteg', 'Frågor'];
@@ -286,31 +297,75 @@ export default function CommunityPage() {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Svar ({replies.length})</h3>
             {replies.map((reply) => (
-              <Card key={reply.id}>
+              <Card key={reply.id} className={reply.isMiraResponse ? 'border-l-4 border-purple-500 bg-purple-50' : ''}>
                 <CardContent className="pt-4">
                   <div className="flex items-start gap-4">
-                    <div className="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center text-white font-semibold text-sm">
-                      {reply.authorName.charAt(0).toUpperCase()}
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-sm ${
+                      reply.isMiraResponse ? 'bg-purple-500' : 'bg-gray-400'
+                    }`}>
+                      {reply.isMiraResponse ? '🤖' : reply.authorName.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
-                        <span className="font-medium">{reply.authorName}</span>
+                        <span className="font-medium">
+                          {reply.isMiraResponse ? 'Mira (AI-coach)' : reply.authorName}
+                        </span>
                         <span className="text-sm text-gray-500">{formatDate(reply.createdAt)}</span>
+                        {reply.isMiraResponse && (
+                          <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">
+                            AI-stöd
+                          </span>
+                        )}
+                        {reply.crisisLevel && (
+                          <span className={`text-xs px-2 py-1 rounded-full ${
+                            reply.crisisLevel === 'high' ? 'bg-red-100 text-red-800' :
+                            reply.crisisLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-blue-100 text-blue-800'
+                          }`}>
+                            {reply.crisisLevel === 'high' ? 'Akut stöd' :
+                             reply.crisisLevel === 'medium' ? 'Behöver stöd' :
+                             'Litet stöd'}
+                          </span>
+                        )}
                       </div>
                       <p className="text-gray-700 mb-3 whitespace-pre-wrap">{reply.content}</p>
                       
+                      {/* Tool suggestions */}
+                      {reply.suggestedTools && reply.suggestedTools.length > 0 && (
+                        <div className="mb-3 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                          <h4 className="font-semibold text-blue-800 mb-2">🛠️ Föreslagna verktyg</h4>
+                          <div className="space-y-2">
+                            {reply.suggestedTools.map((tool: any, index: number) => (
+                              <div key={index} className="flex items-center justify-between">
+                                <div>
+                                  <strong className="text-blue-700">{tool.name}</strong>
+                                  <p className="text-sm text-blue-600">{tool.description}</p>
+                                </div>
+                                <Link href={tool.url}>
+                                  <Button size="sm" className="bg-blue-500 hover:bg-blue-600 text-white">
+                                    Prova
+                                  </Button>
+                                </Link>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
                       {/* Vote buttons for reply */}
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleVote(reply.id, 'reply', 'up')}
-                          className={`p-1 ${reply.userVote === 'up' ? 'text-green-600' : 'text-gray-500'}`}
-                        >
-                          <Heart className="w-4 h-4" />
-                        </Button>
-                        <span className="text-sm font-medium">{reply.upvotes}</span>
-                      </div>
+                      {!reply.isMiraResponse && (
+                        <div className="flex items-center gap-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleVote(reply.id, 'reply', 'up')}
+                            className={`p-1 ${reply.userVote === 'up' ? 'text-green-600' : 'text-gray-500'}`}
+                          >
+                            <Heart className="w-4 h-4" />
+                          </Button>
+                          <span className="text-sm font-medium">{reply.upvotes}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -508,12 +563,28 @@ export default function CommunityPage() {
                       {post.authorName.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
                         <span className="font-semibold">{post.authorName}</span>
                         <span className="text-sm text-gray-500">{formatDate(post.createdAt)}</span>
                         <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">
                           {post.category}
                         </span>
+                        {post.miraResponded && (
+                          <span className="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">
+                            🤖 Mira svarade
+                          </span>
+                        )}
+                        {post.crisisLevel && (
+                          <span className={`text-xs px-2 py-1 rounded-full ${
+                            post.crisisLevel === 'high' ? 'bg-red-100 text-red-800' :
+                            post.crisisLevel === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                            'bg-blue-100 text-blue-800'
+                          }`}>
+                            {post.crisisLevel === 'high' ? 'Akut stöd' :
+                             post.crisisLevel === 'medium' ? 'Behöver stöd' :
+                             'Litet stöd'}
+                          </span>
+                        )}
                       </div>
                       <h3 className="font-bold mb-2 hover:text-purple-600 transition-colors">
                         {post.title}
@@ -521,6 +592,15 @@ export default function CommunityPage() {
                       <p className="text-gray-700 mb-3 line-clamp-2">
                         {post.content.substring(0, 150)}{post.content.length > 150 ? '...' : ''}
                       </p>
+                      
+                      {/* Tool suggestions preview */}
+                      {post.suggestedTools && post.suggestedTools.length > 0 && (
+                        <div className="mb-3 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                          <p className="text-sm text-blue-700">
+                            🛠️ Mira föreslår: {post.suggestedTools.map(t => t.name).join(', ')}
+                          </p>
+                        </div>
+                      )}
                       
                       {/* Post stats */}
                       <div className="flex items-center gap-4 text-sm text-gray-500">
