@@ -62,38 +62,44 @@
   --cycle-luteal: hsl(258, 65%, 60%);
 }
 
-/* Theme 1: Calm Mode (WCAG AA compliant light theme) */
+/* Calm theme – WCAG AA säker färgsättning */
+:root[data-theme="calm"],
 .calm,
 [data-calm] {
-  /* Calm Mode: Light background with dark text for AA contrast */
-  --background: #f8fafc; /* Light gray background for AA contrast */
-  --foreground: #0f172a; /* Very dark text for AA contrast */
-  --card: #ffffff; /* White cards */
-  --card-foreground: #0f172a; /* Dark text on white cards */
-  --popover: #ffffff;
-  --popover-foreground: #0f172a;
-  --primary: #1d4ed8; /* Strong blue for primary buttons */
-  --primary-foreground: #ffffff; /* White text on blue */
-  --secondary: #f3f4f6; /* Light gray secondary buttons */
-  --secondary-foreground: #0f172a; /* Dark text */
-  --muted: #f3f4f6;
-  --muted-foreground: #475569; /* Medium gray for secondary text - AA compliant */
-  --accent: #0e7490; /* Dark teal accent for AA contrast */
-  --accent-foreground: #ffffff;
-  --destructive: #dc2626; /* Red with sufficient contrast */
-  --destructive-foreground: #ffffff;
-  --border: #d1d5db; /* Gray border */
-  --input: #ffffff; /* White input backgrounds */
-  --ring: #0e7490;
-  --focus: #0e7490;
+  --bg: #F8FAFC;          /* sidbakgrund (ljus) */
+  --surface: #FFFFFF;     /* vit bakgrund på kort */
+  --text: #0F172A;        /* mörk text (läsbar mot vit) */
+  --subtle: #334155;      /* sekundär text */
+  --border: #CBD5E1;      /* tydlig men ljus gräns */
+  --accent: #0E7490;      /* cyan-700 */
+  --accent-strong: #1E40AF; /* blå-800 */
+  --focus-ring: #1E3A8A;  /* tydlig fokusmarkering */
   
-  /* Disabled knapp */
-  --disabled: #9ca3af; 
-  --disabled-foreground: #ffffff;
+  /* Mappning till existerande variabler */
+  --background: #F8FAFC;
+  --foreground: #0F172A;
+  --card: #FFFFFF;
+  --card-foreground: #0F172A;
+  --popover: #FFFFFF;
+  --popover-foreground: #0F172A;
+  --primary: #1E40AF;
+  --primary-foreground: #FFFFFF;
+  --secondary: #FFFFFF;
+  --secondary-foreground: #1E40AF;
+  --muted: #F3F4F6;
+  --muted-foreground: #334155;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --input: #FFFFFF;
+  --ring: #1E3A8A;
+  --focus: #0E7490;
+  --disabled: #9CA3AF;
+  --disabled-foreground: #FFFFFF;
 }
 
 
-/* Theme 1: Calm Mode (Light theme for AA compliance) */
+/* Calm theme body och bakgrund */
+[data-theme="calm"] body,
 .calm,
 .calm .gradient-bg,
 .calm .min-h-screen,
@@ -102,11 +108,12 @@ body.calm,
 [data-calm],
 [data-calm] body,
 [data-calm] .gradient-bg {
-  background: #f8fafc !important; /* Light gray background for AA contrast */
-  color: #0f172a !important; /* Dark text for AA contrast */
+  background: var(--bg, #F8FAFC) !important;
+  color: var(--text, #0F172A) !important;
 }
 
 /* Override ALL gradient backgrounds in calm mode */
+[data-theme="calm"] [class*="bg-gradient-"],
 .calm .bg-gradient-to-br,
 .calm .bg-gradient-to-r,
 .calm .bg-gradient-to-l,
@@ -116,23 +123,42 @@ body.calm,
 .calm .bg-gradient-to-tl,
 .calm .bg-gradient-to-tr,
 .calm [class*="bg-gradient-"] {
-  background: #f8fafc !important; /* Force light gray instead of gradient */
+  background: var(--bg, #F8FAFC) !important;
   background-image: none !important;
 }
 
-/* Calm Mode: White cards with black text for AA compliance */
+/* KORT - Calm Mode */
+[data-theme="calm"] .card,
+[data-theme="calm"] .glass-card,
 .calm .glass-card,
 .calm .bg-white\/95,
 .calm .card,
 .calm [class*="Card"],
 .calm .bg-white,
 [data-calm] .glass-card {
-  background: #ffffff !important; /* White cards */
-  color: #0f172a !important; /* Very dark text for AA contrast */
-  border-radius: 12px !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
-  border: 1px solid #d1d5db !important; /* Gray border for definition */
+  background: var(--surface, #FFFFFF) !important;
+  color: var(--text, #0F172A) !important;
+  border: 1px solid var(--border, #CBD5E1) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
   backdrop-filter: none !important;
+}
+
+/* Rubriker i kort */
+[data-theme="calm"] .card h2,
+[data-theme="calm"] .card h3,
+[data-theme="calm"] .glass-card h2,
+[data-theme="calm"] .glass-card h3 {
+  color: var(--text, #0F172A) !important;
+  font-weight: 600 !important;
+}
+
+/* Brödtext i kort */
+[data-theme="calm"] .card p,
+[data-theme="calm"] .card span,
+[data-theme="calm"] .glass-card p,
+[data-theme="calm"] .glass-card span {
+  color: var(--subtle, #334155) !important;
 }
 
 /* Force all child elements in white cards to be dark for AA contrast */

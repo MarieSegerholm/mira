@@ -6,6 +6,7 @@ interface PlanningTemplate {
   name: string;
   description: string;
   icon: string;
+  color: 'blue' | 'yellow' | 'green' | 'red' | 'purple';
   url: string;
   filename: string;
 }
@@ -17,6 +18,7 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     name: 'Daglig planner',
     description: 'Prioritera dagens viktigaste uppgifter och energihantering',
     icon: '📅',
+    color: 'blue',
     url: '/verktyg/dagplanner-print.html',
     filename: 'dagplanner-print.html'
   },
@@ -25,6 +27,7 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     name: 'Veckoschema',
     description: 'Strukturera veckan timme för timme med ADHD-anpassad layout',
     icon: '📅',
+    color: 'blue',
     url: '/verktyg/veckoschema-print.html',
     filename: 'veckoschema-print.html'
   },
@@ -33,6 +36,7 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     name: 'Budget',
     description: 'Få koll på inkomster och utgifter med ADHD-buffert',
     icon: '💰',
+    color: 'yellow',
     url: '/verktyg/budget-print.html',
     filename: 'budget-print.html'
   },
@@ -41,6 +45,7 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     name: 'Matsedel & inköp',
     description: 'Planera måltider och handla smart utan stress',
     icon: '🥗',
+    color: 'green',
     url: '/verktyg/matsedel-print.html',
     filename: 'matsedel-print.html'
   },
@@ -49,6 +54,7 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     name: 'Packlista',
     description: 'Glöm inget på resor med strukturerad checklista',
     icon: '🎒',
+    color: 'red',
     url: '/verktyg/packlista-print.html',
     filename: 'packlista-print.html'
   },
@@ -57,6 +63,7 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     name: 'Vana-tracker',
     description: 'Följ dina vanor i 30 dagar med visuell framsteg',
     icon: '✅',
+    color: 'green',
     url: '/verktyg/vanor-tracker-print.html',
     filename: 'vanor-tracker-print.html'
   }
@@ -83,19 +90,43 @@ export default function MiraPlanningTemplates() {
             href={template.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="glass-card p-6 rounded-xl border border-purple-200 hover:border-purple-400 hover:shadow-lg transition-all duration-300 group cursor-pointer"
+            className={`glass-card p-6 rounded-xl border hover:shadow-lg transition-all duration-300 group cursor-pointer
+              ${template.color === 'blue' ? 'border-blue-200 hover:border-blue-400' : ''}
+              ${template.color === 'yellow' ? 'border-yellow-200 hover:border-yellow-400' : ''}
+              ${template.color === 'green' ? 'border-green-200 hover:border-green-400' : ''}
+              ${template.color === 'red' ? 'border-red-200 hover:border-red-400' : ''}
+              ${template.color === 'purple' ? 'border-purple-200 hover:border-purple-400' : ''}
+            `}
             data-testid={`template-${template.id}`}
           >
             <div className="text-4xl mb-4 text-center group-hover:scale-110 transition-transform">
               {template.icon}
             </div>
-            <h3 className="text-xl font-bold text-gray-800 mb-3 text-center group-hover:text-purple-600 transition-colors">
+            <h3 className={`text-xl font-bold mb-3 text-center transition-colors
+              ${template.color === 'blue' ? 'text-blue-600 group-hover:text-blue-700' : ''}
+              ${template.color === 'yellow' ? 'text-yellow-600 group-hover:text-yellow-700' : ''}
+              ${template.color === 'green' ? 'text-green-600 group-hover:text-green-700' : ''}
+              ${template.color === 'red' ? 'text-red-600 group-hover:text-red-700' : ''}
+              ${template.color === 'purple' ? 'text-purple-600 group-hover:text-purple-700' : ''}
+            `}>
               {template.name}
             </h3>
-            <p className="text-gray-600 text-sm mb-4 text-center leading-relaxed">
+            <p className={`text-sm mb-4 text-center leading-relaxed
+              ${template.color === 'blue' ? 'text-blue-500' : ''}
+              ${template.color === 'yellow' ? 'text-yellow-500' : ''}
+              ${template.color === 'green' ? 'text-green-500' : ''}
+              ${template.color === 'red' ? 'text-red-500' : ''}
+              ${template.color === 'purple' ? 'text-purple-500' : ''}
+            `}>
               {template.description}
             </p>
-            <div className="text-center text-xs text-purple-600 font-semibold bg-purple-50 py-2 px-3 rounded-lg group-hover:bg-purple-100 transition-colors">
+            <div className={`text-center text-xs font-semibold py-2 px-3 rounded-lg transition-colors
+              ${template.color === 'blue' ? 'text-blue-600 bg-blue-50 group-hover:bg-blue-100' : ''}
+              ${template.color === 'yellow' ? 'text-yellow-600 bg-yellow-50 group-hover:bg-yellow-100' : ''}
+              ${template.color === 'green' ? 'text-green-600 bg-green-50 group-hover:bg-green-100' : ''}
+              ${template.color === 'red' ? 'text-red-600 bg-red-50 group-hover:bg-red-100' : ''}
+              ${template.color === 'purple' ? 'text-purple-600 bg-purple-50 group-hover:bg-purple-100' : ''}
+            `}>
               📄 Öppna & skriv ut som PDF
             </div>
           </a>
