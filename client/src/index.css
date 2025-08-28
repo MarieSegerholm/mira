@@ -96,9 +96,14 @@
 /* Theme 1: Calm Mode (Light theme for AA compliance) */
 .calm,
 .calm .gradient-bg,
+.calm .bg-gradient-to-br,
+.calm .bg-gradient-to-r,
 .calm .min-h-screen,
 html.calm,
-body.calm {
+body.calm,
+[data-calm],
+[data-calm] body,
+[data-calm] .gradient-bg {
   background: #f8fafc !important; /* Light gray background for AA contrast */
   color: #0f172a !important; /* Dark text for AA contrast */
 }
@@ -108,7 +113,8 @@ body.calm {
 .calm .bg-white\/95,
 .calm .card,
 .calm [class*="Card"],
-.calm .bg-white {
+.calm .bg-white,
+[data-calm] .glass-card {
   background: #ffffff !important; /* White cards */
   color: #0f172a !important; /* Very dark text for AA contrast */
   border-radius: 12px !important;
@@ -450,12 +456,6 @@ body.calm .bg-white * {
   border: 1px solid #E5E7EB !important;
 }
 
-/* Överstyr alla Tailwind bakgrunder för spec-gradient */
-.calm .bg-gradient-to-br,
-.calm .bg-gradient-to-r,
-.calm .min-h-screen {
-  background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
-}
 
 /* ===== CALM MODE: FULL WCAG AA CONTRAST COMPLIANCE ===== */
 /* Alla textklasser för maximal täckning */
@@ -1210,20 +1210,6 @@ body.calm .bg-white * {
 .bg-fokus-purple\/10 { background-color: hsl(from var(--fokus-purple) h s l / 0.1); }
 .bg-fokus-yellow\/10 { background-color: hsl(from var(--fokus-yellow) h s l / 0.1); }
 
-/* Calm mode global styling with data-calm attribute */
-[data-calm] {
-  color: #1E1B4B !important; /* Indigo-900 primary text */
-}
-
-[data-calm] body,
-[data-calm] .gradient-bg {
-  background: #FDFBFE !important; /* Lavender off-white main background */
-}
-
-[data-calm] .glass-card {
-  background: rgba(243, 232, 255, 0.8) !important; /* Light lavender with transparency */
-  border-color: rgba(209, 213, 219, 0.5) !important;
-}
 
 
 /* Normal läge behåller original rosa-lila-blå gradient och färger */
