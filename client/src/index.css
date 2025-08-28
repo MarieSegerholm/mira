@@ -62,34 +62,34 @@
   --cycle-luteal: hsl(258, 65%, 60%);
 }
 
-/* Theme 1: Calm Mode (Branding) - Enligt specifikation */
+/* Theme 1: Calm Mode (WCAG AA compliant light theme) */
 .calm,
 [data-calm] {
-  /* Calm Mode: Gradient branding med WCAG AA */
-  --background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%);
-  --foreground: #FFFFFF; /* Vit brödtext för bättre AA-kontrast */
-  --card: rgba(255, 255, 255, 0.1);
-  --card-foreground: #FFFFFF; /* Vita rubriker */
-  --popover: rgba(255, 255, 255, 0.15);
-  --popover-foreground: #FFFFFF;
-  --primary: #FACC15; /* Gul för primära knappar */
-  --primary-foreground: #000000; /* Svart text på gul */
-  --secondary: #FFFFFF; /* Vita sekundära knappar */
-  --secondary-foreground: #000000; /* Svart text på vit */
-  --muted: rgba(255, 255, 255, 0.1);
-  --muted-foreground: #F3F4F6; /* Små texter/ikoner - ljusare för AA-kontrast */
-  --accent: #FACC15; /* Gul accent för highlights */
-  --accent-foreground: #000000;
-  --destructive: #EF4444;
-  --destructive-foreground: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.2);
-  --input: rgba(255, 255, 255, 0.15);
-  --ring: #FACC15;
-  --focus: #FACC15;
+  /* Calm Mode: Light background with dark text for AA contrast */
+  --background: #f8fafc; /* Light gray background for AA contrast */
+  --foreground: #0f172a; /* Very dark text for AA contrast */
+  --card: #ffffff; /* White cards */
+  --card-foreground: #0f172a; /* Dark text on white cards */
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+  --primary: #1d4ed8; /* Strong blue for primary buttons */
+  --primary-foreground: #ffffff; /* White text on blue */
+  --secondary: #f3f4f6; /* Light gray secondary buttons */
+  --secondary-foreground: #0f172a; /* Dark text */
+  --muted: #f3f4f6;
+  --muted-foreground: #475569; /* Medium gray for secondary text - AA compliant */
+  --accent: #0e7490; /* Dark teal accent for AA contrast */
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626; /* Red with sufficient contrast */
+  --destructive-foreground: #ffffff;
+  --border: #d1d5db; /* Gray border */
+  --input: #ffffff; /* White input backgrounds */
+  --ring: #0e7490;
+  --focus: #0e7490;
   
   /* Disabled knapp */
-  --disabled: #9CA3AF; /* Grå disabled */
-  --disabled-foreground: #FFFFFF; /* Vit text */
+  --disabled: #9ca3af; 
+  --disabled-foreground: #ffffff;
 }
 
 /* Focus theme (High contrast for maximum focus) */
@@ -118,41 +118,41 @@
   --focus: #1d4ed8;
 }
 
-/* Theme 1: Calm Mode (Branding, Default) - Exakt enligt spec */
+/* Theme 1: Calm Mode (Light theme for AA compliance) */
 .calm,
 .calm .gradient-bg,
 .calm .min-h-screen,
 html.calm,
 body.calm {
-  background: linear-gradient(135deg, #D946EF 0%, #6366F1 50%, #0EA5E9 100%) !important;
-  /* TAR BORT color här - detta överskred allt! */
+  background: #f8fafc !important; /* Light gray background for AA contrast */
+  color: #0f172a !important; /* Dark text for AA contrast */
 }
 
-/* Calm Mode: Vita kort med SVART TEXT - ABSOLUT PRIORITET */
+/* Calm Mode: White cards with black text for AA compliance */
 .calm .glass-card,
 .calm .bg-white\/95,
 .calm .card,
 .calm [class*="Card"],
 .calm .bg-white {
-  background: #FFFFFF !important; /* Vita kort */
-  color: #000000 !important; /* SVART TEXT PÅ VITA KORT */
+  background: #ffffff !important; /* White cards */
+  color: #0f172a !important; /* Very dark text for AA contrast */
   border-radius: 12px !important;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid #d1d5db !important; /* Gray border for definition */
   backdrop-filter: none !important;
 }
 
-/* TVINGA alla barn-element i vita kort att vara svarta */
+/* Force all child elements in white cards to be dark for AA contrast */
 .calm .glass-card *,
 .calm .bg-white *,
 .calm .card *,
 .calm [class*="Card"] *,
 .calm .bg-white\/95 * {
-  color: #000000 !important;
+  color: #0f172a !important; /* Very dark text for AA contrast */
   text-shadow: none !important;
 }
 
-/* ABSOLUT SLUTGILTIG: TVINGA svart text på ALLA vita kort */
+/* Final override: Force dark text on ALL white cards for AA compliance */
 .calm .glass-card,
 .calm .glass-card *,
 .calm .card,
@@ -163,10 +163,10 @@ body.calm {
 .calm [class*="Card"] *,
 .calm .bg-white\/95,
 .calm .bg-white\/95 * {
-  color: #000000 !important;
+  color: #0f172a !important; /* Very dark text for AA contrast */
 }
 
-/* SPECIFIKT för siffror och level-text - EXTRA FORCE */
+/* Specific for numbers and level text - AA compliant */
 .calm .card .text-4xl,
 .calm .card .text-3xl,
 .calm .card .text-2xl,
@@ -185,7 +185,7 @@ body.calm {
 .calm .glass-card p,
 .calm .glass-card span,
 .calm .glass-card div {
-  color: #000000 !important;
+  color: #0f172a !important; /* Very dark text for AA contrast */
   opacity: 1 !important;
 }
 
@@ -485,7 +485,7 @@ body.calm .bg-white * {
 /* ===== CALM MODE: FULL WCAG AA CONTRAST COMPLIANCE ===== */
 /* Alla textklasser för maximal täckning */
 
-/* ALLA grå textklasser ska vara SVARTA på vita kort */
+/* All gray text classes should be very dark for AA contrast */
 .calm .text-gray-700,
 .calm .text-gray-600,
 .calm .text-gray-500,
@@ -498,11 +498,11 @@ body.calm .bg-white * {
 .calm .text-slate-900,
 .calm .text-muted,
 .calm .text-muted-foreground {
-  color: #000000 !important; /* REN SVART - inte grå #111827 */
+  color: #0f172a !important; /* Very dark text for AA contrast */
   text-shadow: none !important;
 }
 
-/* Alla textstörlekar PÅ KORT - SVART */
+/* All text sizes on cards - very dark for AA contrast */
 .calm .text-sm, 
 .calm .text-xs, 
 .calm small,
@@ -514,16 +514,16 @@ body.calm .bg-white * {
 .calm .text-4xl,
 .calm .text-5xl,
 .calm .text-6xl {
-  color: #000000 !important; /* REN SVART - inte grå! */
+  color: #0f172a !important; /* Very dark text for AA contrast */
 }
 
-/* Rubriker - svart för maximal kontrast */
+/* Headers - very dark for maximum AA contrast */
 .calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
-  color: #000000 !important; /* Svarta rubriker på kort */
+  color: #0f172a !important; /* Very dark headers for AA contrast */
   text-shadow: none !important;
 }
 
-/* ALL text som är PÅ VITA KORT - REN SVART */
+/* All text on white cards - very dark for AA contrast */
 .calm .glass-card p, 
 .calm .glass-card span, 
 .calm .glass-card div,
@@ -552,22 +552,22 @@ body.calm .bg-white * {
 .calm .bg-white h1,
 .calm .bg-white h2,
 .calm .bg-white h3 {
-  color: #000000 !important; /* REN SVART för 100% AA-kontrast */
+  color: #0f172a !important; /* Very dark text for AA contrast */
 }
 
-/* VIT text endast på gradient-bakgrund */
+/* Dark text on light background - no white text except on dark buttons */
 .calm .text-white:not(.glass-card *):not(.bg-white *):not(.card *):not([class*="Card"] *) {
-  color: #FFFFFF !important;
+  color: #0f172a !important; /* Dark text for light background */
 }
 
-/* Form element - FULL AA kontrast */
+/* Form elements - Full AA contrast */
 .calm input,
 .calm textarea,
 .calm select,
 .calm option {
-  color: #000000 !important; /* REN SVART text */
-  background-color: #FFFFFF !important;
-  border: 2px solid #374151 !important; /* Mörkare ram för synlighet */
+  color: #0f172a !important; /* Very dark text for AA contrast */
+  background-color: #ffffff !important;
+  border: 2px solid #374151 !important; /* Dark border for visibility */
 }
 
 .calm input::placeholder,
