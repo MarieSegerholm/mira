@@ -1081,7 +1081,8 @@ export default function MiraChat({
         
         {/* Text Input Mode */}
         {textMode && (
-          <div className="mb-3">
+          <div className="mb-3 bg-white border-2 border-purple-200 rounded-lg p-4">
+            <p className="text-sm text-gray-600 mb-3">💬 Textchat aktivt - Skriv ditt meddelande:</p>
             <form onSubmit={(e) => { 
               e.preventDefault(); 
               if (input.trim()) {
@@ -1100,18 +1101,19 @@ export default function MiraChat({
                       }
                     }
                   }}
-                  placeholder="Skriv ditt meddelande här..."
-                  className="w-full px-4 py-3 pr-12 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                  placeholder="Skriv ditt meddelande här och tryck Enter eller klicka Skicka..."
+                  className="w-full px-4 py-3 pr-16 rounded-lg border-2 border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 resize-none min-h-[80px]"
                   rows={3}
                   data-testid="text-input"
+                  autoFocus
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || sendMessage.isPending}
-                  className="absolute bottom-2 right-2 px-4 py-2 bg-purple-500 text-white rounded-lg hover:bg-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="absolute bottom-2 right-2 px-3 py-1.5 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
                   data-testid="text-send-button"
                 >
-                  Skicka
+                  {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
                 </button>
               </div>
             </form>
