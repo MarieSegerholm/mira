@@ -285,8 +285,22 @@ export default function MiraChat({
   }, [initialGreeting, ttsEnabled]);
 
   // Google TTS integration with barge-in support
+  // Filter out emojis and special characters for TTS
+  const filterTextForTTS = (text: string): string => {
+    return text
+      // Remove all emojis
+      .replace(/[\u{1F600}-\u{1F64F}]|[\u{1F300}-\u{1F5FF}]|[\u{1F680}-\u{1F6FF}]|[\u{1F1E0}-\u{1F1FF}]|[\u{2600}-\u{26FF}]|[\u{2700}-\u{27BF}]/gu, '')
+      // Remove extra whitespace
+      .replace(/\s+/g, ' ')
+      .trim();
+  };
+
   const playMiraVoice = async (text: string): Promise<void> => {
     if (!text || !ttsEnabled || isSpeaking) return;
+    
+    // Filter text for TTS to remove emojis
+    const filteredText = filterTextForTTS(text);
+    if (!filteredText) return;
     
     // Stop any ongoing playback
     stopTTS();
@@ -300,7 +314,7 @@ export default function MiraChat({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ text, voice: preferredVoice }),
+        body: JSON.stringify({ text: filteredText, voice: preferredVoice }),
       });
 
       if (!response.ok) {
@@ -676,7 +690,7 @@ export default function MiraChat({
       console.error("Chat error:", error);
       const errorMessage: Msg = {
         role: "assistant",
-        content: "Oj, något gick fel. Försök igen om en stund!"
+        content: "Oj, något gick fel. Försök igen om en stund! 🌟"
       };
       setMessages(prev => [...prev, errorMessage]);
     }
@@ -758,7 +772,7 @@ export default function MiraChat({
         {/* Error message */}
         {recognitionError && (
           <div className="mb-3 text-center text-sm text-red-600">
-            {recognitionError}
+            ⚠️ {recognitionError}
           </div>
         )}
 
@@ -783,7 +797,7 @@ export default function MiraChat({
             className="px-4 py-2 rounded-full text-sm font-medium bg-gray-100 text-gray-600 border border-gray-300 hover:bg-gray-50 transition-all flex items-center gap-2"
             data-testid="settings-menu-button"
           >
-            Inställningar
+            ⚙️ Inställningar
           </button>
         </div>
 
@@ -934,7 +948,7 @@ export default function MiraChat({
           <div className="mb-3 text-center">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 rounded-full border-2 border-green-300">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium">Handsfree aktivt - Prata när du vill!</span>
+              <span className="text-sm font-medium">🎙️ Handsfree aktivt - Prata när du vill!</span>
               <button
                 type="button"
                 onClick={() => {
@@ -967,7 +981,7 @@ export default function MiraChat({
                 className="inline-flex items-center gap-2 px-4 py-2 bg-fokus-purple text-white rounded-lg hover:bg-purple-600 transition-colors text-sm font-medium"
                 data-testid="activate-handsfree-button"
               >
-                Aktivera Handsfree nu!
+                🎙️ Aktivera Handsfree nu!
               </button>
               <p className="mt-2 text-xs text-gray-600">
                 Eller säg bara "prata" så aktiverar Mira handsfree automatiskt
@@ -1045,7 +1059,7 @@ export default function MiraChat({
                 <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
                   buttonState === 'listening' ? 'bg-fokus-purple text-white' : ''
                 }`}>
-                  {buttonState === 'listening' ? 'REC' : buttonState === 'speaking' ? 'PLAY' : 'MIC'}
+                  {buttonState === 'listening' ? '🔴' : buttonState === 'speaking' ? '🔊' : '🎙️'}
                 </div>
                 <span>{handsfreeMode && buttonState === 'idle' ? 'Handsfree aktivt' : buttonText}</span>
               </div>
@@ -1118,7 +1132,7 @@ export default function MiraChat({
               }}
               className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all"
             >
-              Skicka nu
+              ✅ Skicka nu
             </button>
           </div>
         )}
