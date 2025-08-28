@@ -2,25 +2,7 @@
 const THEME_KEY = 'mira-calm-theme';
 const TAB_KEY = 'mira-active-tab';
 
-export type Theme = 'normal' | 'calm';
-
-export const themes = {
-  normal: {
-    background: '#0f1226',
-    text: '#ffffff',
-    accent: '#21d2c4'
-  },
-  calm: {
-    background: '#F8FAFC',   // ljus, lugn
-    surface: '#FFFFFF',
-    text: '#0F172A',
-    subtle: '#334155',
-    border: '#64748B',       // bättre kontrast
-    accent: '#0E7490',
-    accentStrong: '#1E40AF',
-    focusRing: '#1E3A8A'
-  }
-} as const;
+export type Theme = 'normal' | 'calm' | 'focus';
 
 export function loadTheme(): Theme {
   if (typeof window === 'undefined') return 'normal';
@@ -32,8 +14,23 @@ export function saveTheme(theme: Theme): void {
   localStorage.setItem(THEME_KEY, theme);
 }
 
-export function applyTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+export function applyTheme(theme: Theme): void {
+  if (typeof window === 'undefined') return;
+  
+  const html = document.documentElement;
+  
+  // Remove all theme classes first
+  html.removeAttribute('data-calm');
+  html.removeAttribute('data-focus');
+  html.classList.remove('calm', 'focus');
+  
+  if (theme === 'calm') {
+    html.setAttribute('data-calm', 'true');
+    html.classList.add('calm'); // Keep for backward compatibility
+  } else if (theme === 'focus') {
+    html.setAttribute('data-focus', 'true');
+    html.classList.add('focus');
+  }
 }
 
 export function loadActiveTab(): string {

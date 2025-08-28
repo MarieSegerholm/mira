@@ -83,6 +83,19 @@ export const CALM_TOKENS = {
   danger: '#dc2626',       // Red (sufficient contrast)
 };
 
+// Focus theme tokens (High contrast white theme for maximum focus)
+export const FOCUS_TOKENS = {
+  bg: '#ffffff',           // Pure white background
+  panel: '#ffffff',        // White panels
+  ink: '#000000',          // Pure black text
+  muted: '#374151',        // Dark gray for secondary text
+  accent: '#1d4ed8',       // Strong blue accent
+  focus: '#7c3aed',        // Purple focus ring
+  success: '#047857',      // Darker green for AA contrast (4.5:1 ratio)
+  info: '#0284c7',         // Blue
+  warning: '#b45309',      // Dark orange for contrast
+  danger: '#dc2626',       // Red
+};
 
 // Chart colors (color-blind safe with high contrast)
 export const CHART_COLORS = {
@@ -122,6 +135,19 @@ export const A11Y_COLORS_CALM = {
   chart: CHART_COLORS // Same chart colors for consistency
 };
 
+// Export focus variant
+export const A11Y_COLORS_FOCUS = {
+  bg: FOCUS_TOKENS.bg,
+  panel: FOCUS_TOKENS.panel,
+  ink: FOCUS_TOKENS.ink,
+  muted: FOCUS_TOKENS.muted,
+  accent: FOCUS_TOKENS.accent,
+  success: FOCUS_TOKENS.success,
+  info: FOCUS_TOKENS.info,
+  warning: FOCUS_TOKENS.warning,
+  danger: FOCUS_TOKENS.danger,
+  chart: CHART_COLORS // Same chart colors for consistency
+};
 
 // Validate all token pairs on module initialization
 function validateTokenContrast() {
@@ -142,6 +168,13 @@ function validateTokenContrast() {
     ['Calm warning on panel', CALM_TOKENS.warning, CALM_TOKENS.panel],
     ['Calm danger on panel', CALM_TOKENS.danger, CALM_TOKENS.panel],
     
+    // Focus theme validation
+    ['Focus text on bg', FOCUS_TOKENS.ink, FOCUS_TOKENS.bg],
+    ['Focus muted on bg', FOCUS_TOKENS.muted, FOCUS_TOKENS.bg],
+    ['Focus accent on bg', FOCUS_TOKENS.accent, FOCUS_TOKENS.bg],
+    ['Focus success on panel', FOCUS_TOKENS.success, FOCUS_TOKENS.panel],
+    ['Focus warning on panel', FOCUS_TOKENS.warning, FOCUS_TOKENS.panel],
+    ['Focus danger on panel', FOCUS_TOKENS.danger, FOCUS_TOKENS.panel],
   ];
 
   pairs.forEach(([name, fg, bg]) => {

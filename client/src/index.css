@@ -92,39 +92,30 @@
   --disabled-foreground: #FFFFFF; /* Vit text */
 }
 
-/* Calm theme (scoped) */
-:root[data-theme="calm"] {
-  --bg: #F8FAFC;
-  --surface: #FFFFFF;
-  --text: #0F172A;
-  --subtle: #334155;
-  --border: #64748B;
-  --accent: #0E7490;
-  --accent-strong: #1E40AF;
-  --focus-ring: #1E3A8A;
-}
-
-/* Normal theme (keep existing dark theme) */
-[data-theme="normal"] {
-  --background: #0f1226;
-  --foreground: #ffffff;
-  --card: #1e293b;
-  --card-foreground: #ffffff;
-  --popover: #1e293b;
-  --popover-foreground: #ffffff;
-  --primary: #21d2c4;
-  --primary-foreground: #0f1226;
-  --secondary: #334155;
-  --secondary-foreground: #ffffff;
-  --muted: #334155;
-  --muted-foreground: #cbd5e1;
-  --accent: #21d2c4;
-  --accent-foreground: #0f1226;
-  --destructive: #f87171;
+/* Focus theme (High contrast for maximum focus) */
+.focus,
+[data-focus] {
+  /* Focus Mode: Pure white background with black text for maximum contrast */
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #1d4ed8; /* Strong blue primary buttons */
+  --primary-foreground: #ffffff; /* White text on blue */
+  --secondary: #f3f4f6; /* Light gray secondary buttons */
+  --secondary-foreground: #000000; /* Black text */
+  --muted: #f9fafb;
+  --muted-foreground: #374151; /* Dark gray for secondary text */
+  --accent: #1d4ed8; /* Strong blue accent */
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: rgba(255,255,255,0.20);
-  --input: rgba(255,255,255,0.10);
-  --ring: #a78bfa;
+  --border: #d1d5db;
+  --input: #ffffff;
+  --ring: #1d4ed8;
+  --focus: #1d4ed8;
 }
 
 /* Theme 1: Calm Mode (Branding, Default) - Exakt enligt spec */
@@ -1259,63 +1250,68 @@ body.calm .bg-white * {
   border-color: rgba(209, 213, 219, 0.5) !important;
 }
 
-[data-theme="calm"] body {
-  background: var(--bg);
-  color: var(--text);
+/* Focus Mode: Maximum contrast theme */
+.focus,
+.focus .gradient-bg,
+.focus .min-h-screen,
+html.focus,
+body.focus {
+  background: #ffffff !important; /* Pure white background */
+  color: #000000 !important; /* Pure black text */
 }
 
-[data-theme="calm"] .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
+/* Focus Mode: Cards with maximum contrast */
+.focus .glass-card,
+.focus .bg-white,
+.focus .card,
+.focus [class*="Card"] {
+  background: #ffffff !important; /* Pure white cards */
+  color: #000000 !important; /* Pure black text */
+  border: 2px solid #d1d5db !important; /* Visible borders */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 8px !important;
 }
 
-[data-theme="calm"] a,
-[data-theme="calm"] .link {
-  color: var(--accent-strong);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
+/* Focus Mode: Force black text on all elements */
+.focus .glass-card *,
+.focus .bg-white *,
+.focus .card *,
+.focus [class*="Card"] * {
+  color: #000000 !important;
+  text-shadow: none !important;
 }
 
-[data-theme="calm"] .btn {
-  background: var(--accent-strong);
-  color: #fff;
-  border-radius: 12px;
-  padding: 12px 16px;
-  min-height: 44px;
+/* Focus Mode: Form elements with high contrast */
+.focus input,
+.focus textarea,
+.focus select {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #374151 !important;
 }
 
-[data-theme="calm"] .btn--secondary {
-  background: #fff;
-  color: var(--accent-strong);
-  border: 1px solid var(--border);
+.focus input::placeholder,
+.focus textarea::placeholder {
+  color: #6b7280 !important;
 }
 
-[data-theme="calm"] input,
-[data-theme="calm"] select,
-[data-theme="calm"] textarea {
-  background: #fff;
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 12px;
-  min-height: 44px;
+/* Focus Mode: Buttons with strong contrast */
+.focus .btn,
+.focus button {
+  border: 2px solid #000000 !important;
+  font-weight: 600 !important;
 }
 
-[data-theme="calm"] :focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 3px;
-  border-radius: 8px;
-}
-
-[data-theme="calm"] .hr { height:1px; background: var(--border); border:0; }
-[data-theme="calm"] .muted { color: var(--subtle); }
-
-/* Normal theme specific styling */
-[data-theme="normal"] body,
-[data-theme="normal"] .gradient-bg {
-  background: #0f1226 !important;
+.focus .btn-primary,
+.focus .bg-primary {
+  background: #1d4ed8 !important;
   color: #ffffff !important;
+}
+
+.focus .btn-secondary {
+  background: #f3f4f6 !important;
+  color: #000000 !important;
+  border-color: #374151 !important;
 }
 
 /* Normal läge behåller original rosa-lila-blå gradient och färger */
