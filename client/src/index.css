@@ -92,6 +92,32 @@
   --disabled-foreground: #FFFFFF; /* Vit text */
 }
 
+/* Focus theme (High contrast for maximum focus) */
+.focus,
+[data-focus] {
+  /* Focus Mode: Pure white background with black text for maximum contrast */
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #1d4ed8; /* Strong blue primary buttons */
+  --primary-foreground: #ffffff; /* White text on blue */
+  --secondary: #f3f4f6; /* Light gray secondary buttons */
+  --secondary-foreground: #000000; /* Black text */
+  --muted: #f9fafb;
+  --muted-foreground: #374151; /* Dark gray for secondary text */
+  --accent: #1d4ed8; /* Strong blue accent */
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #d1d5db;
+  --input: #ffffff;
+  --ring: #1d4ed8;
+  --focus: #1d4ed8;
+}
+
 /* Theme 1: Calm Mode (Branding, Default) - Exakt enligt spec */
 .calm,
 .calm .gradient-bg,
@@ -1222,6 +1248,70 @@ body.calm .bg-white * {
 [data-calm] .glass-card {
   background: rgba(243, 232, 255, 0.8) !important; /* Light lavender with transparency */
   border-color: rgba(209, 213, 219, 0.5) !important;
+}
+
+/* Focus Mode: Maximum contrast theme */
+.focus,
+.focus .gradient-bg,
+.focus .min-h-screen,
+html.focus,
+body.focus {
+  background: #ffffff !important; /* Pure white background */
+  color: #000000 !important; /* Pure black text */
+}
+
+/* Focus Mode: Cards with maximum contrast */
+.focus .glass-card,
+.focus .bg-white,
+.focus .card,
+.focus [class*="Card"] {
+  background: #ffffff !important; /* Pure white cards */
+  color: #000000 !important; /* Pure black text */
+  border: 2px solid #d1d5db !important; /* Visible borders */
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1) !important;
+  border-radius: 8px !important;
+}
+
+/* Focus Mode: Force black text on all elements */
+.focus .glass-card *,
+.focus .bg-white *,
+.focus .card *,
+.focus [class*="Card"] * {
+  color: #000000 !important;
+  text-shadow: none !important;
+}
+
+/* Focus Mode: Form elements with high contrast */
+.focus input,
+.focus textarea,
+.focus select {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 2px solid #374151 !important;
+}
+
+.focus input::placeholder,
+.focus textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+/* Focus Mode: Buttons with strong contrast */
+.focus .btn,
+.focus button {
+  border: 2px solid #000000 !important;
+  font-weight: 600 !important;
+}
+
+.focus .btn-primary,
+.focus .bg-primary {
+  background: #1d4ed8 !important;
+  color: #ffffff !important;
+}
+
+.focus .btn-secondary {
+  background: #f3f4f6 !important;
+  color: #000000 !important;
+  border-color: #374151 !important;
 }
 
 /* Normal läge behåller original rosa-lila-blå gradient och färger */

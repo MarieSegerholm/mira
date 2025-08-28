@@ -2,7 +2,7 @@
 const THEME_KEY = 'mira-calm-theme';
 const TAB_KEY = 'mira-active-tab';
 
-export type Theme = 'normal' | 'calm';
+export type Theme = 'normal' | 'calm' | 'focus';
 
 export function loadTheme(): Theme {
   if (typeof window === 'undefined') return 'normal';
@@ -19,12 +19,17 @@ export function applyTheme(theme: Theme): void {
   
   const html = document.documentElement;
   
+  // Remove all theme classes first
+  html.removeAttribute('data-calm');
+  html.removeAttribute('data-focus');
+  html.classList.remove('calm', 'focus');
+  
   if (theme === 'calm') {
     html.setAttribute('data-calm', 'true');
     html.classList.add('calm'); // Keep for backward compatibility
-  } else {
-    html.removeAttribute('data-calm');
-    html.classList.remove('calm');
+  } else if (theme === 'focus') {
+    html.setAttribute('data-focus', 'true');
+    html.classList.add('focus');
   }
 }
 
