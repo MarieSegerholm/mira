@@ -1,0 +1,139 @@
+<!-- MIRA COMMERCIAL EMBED - Produktionsklar för WordPress -->
+<!-- Lägg till detta i WordPress functions.php eller Custom HTML -->
+
+<script>
+// Kommersiell konfiguration för Mira
+window.miraCommercialConfig = {
+  // Widget-inställningar
+  theme: 'calm',                    // calm, energetic
+  greeting: 'Hej! Vad vill du ha hjälp med idag?',
+  position: 'bottom-right',         // bottom-right, bottom-left
+  
+  // Försäljningsinställningar  
+  leadCapture: true,                // Samla leads
+  trialMode: true,                  // Visa "Starta gratis provperiod"
+  analytics: true,                  // Spåra conversions
+  
+  // Mobiloptimering
+  mobileFullscreen: true,           // Fullskärm på mobil
+  swipeToClose: true               // Svep för att stänga på mobil
+};
+
+// Ladda Mira Widget efter sidan laddats
+(function() {
+  // Vänta på DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadMiraWidget);
+  } else {
+    loadMiraWidget();
+  }
+  
+  function loadMiraWidget() {
+    // Ladda CSS först
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://[DIN-DEPLOYMENT-URL]/embed.css';
+    document.head.appendChild(css);
+    
+    // Ladda JavaScript
+    const script = document.createElement('script');
+    script.src = 'https://[DIN-DEPLOYMENT-URL]/embed.js';
+    script.dataset.theme = window.miraCommercialConfig.theme;
+    script.dataset.greeting = window.miraCommercialConfig.greeting;
+    script.dataset.commercial = 'true';
+    
+    // Callback när script laddats
+    script.onload = function() {
+      // Anpassa för kommersiell användning
+      if (window.miraWidget) {
+        // Spåra öppningar för analytics
+        window.miraWidget.onOpen = function() {
+          // Google Analytics event
+          if (typeof gtag !== 'undefined') {
+            gtag('event', 'mira_widget_opened', {
+              'event_category': 'engagement',
+              'event_label': 'chat_widget'
+            });
+          }
+          
+          // Facebook Pixel
+          if (typeof fbq !== 'undefined') {
+            fbq('track', 'ViewContent', {
+              content_category: 'mira_widget'
+            });
+          }
+        };
+        
+        // Spåra meddelanden
+        window.miraWidget.onMessage = function() {
+          if (typeof gtag !== 'undefined') {
+            gtag('event', 'mira_message_sent', {
+              'event_category': 'conversion',
+              'event_label': 'user_engagement'
+            });
+          }
+        };
+      }
+    };
+    
+    document.head.appendChild(script);
+  }
+})();
+</script>
+
+<!-- Alternativ 1: Enkel implementation för WordPress -->
+<script>
+// ENKEL VERSION - Kopiera denna till WordPress Custom HTML
+(function() {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';  
+  link.href = 'https://[DIN-DEPLOYMENT-URL]/embed.css';
+  document.head.appendChild(link);
+  
+  const script = document.createElement('script');
+  script.src = 'https://[DIN-DEPLOYMENT-URL]/embed.js';
+  script.dataset.theme = 'calm';
+  script.dataset.greeting = 'Upptäck hur Mira kan hjälpa dig!';
+  document.head.appendChild(script);
+})();
+</script>
+
+<!-- Mobiloptimerad CSS-override för bättre användarupplevelse -->
+<style>
+/* Förbättrad mobilupplevelse */
+@media (max-width: 767px) {
+  #mira-widget {
+    /* Säkerhet att widget täcker hela skärmen */
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 2147483647 !important; /* Högsta möjliga z-index */
+  }
+  
+  /* Förhindra scrolling under widget */
+  body.mira-widget-open {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+  }
+}
+
+/* Kommersiell styling */
+#mira-launcher {
+  /* Subtle pulsation för att locka uppmärksamhet */
+  animation: miraPulse 3s infinite;
+}
+
+@keyframes miraPulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  50% { transform: scale(1.05); box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4); }
+}
+
+/* Högre kontrast för bättre synlighet */
+#mira-launcher {
+  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 50%, #3b82f6 100%) !important;
+  border: 2px solid rgba(255,255,255,0.2) !important;
+}
+</style>
