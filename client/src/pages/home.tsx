@@ -422,19 +422,67 @@ export default function Home() {
 
   // Placeholder components for empty tabs
   const MinResaContent = () => (
-    <div className="glass-card rounded-xl p-8 text-center" data-testid="section-min-resa">
-      <h2 className="text-2xl font-semibold mb-4">🚀 Min resa</h2>
-      <p className="opacity-70 mb-6">
-        Se din personliga utveckling och alla framsteg du gjort på din ADHD-resa.
-      </p>
-      <div className="grid md:grid-cols-2 gap-6">
-        <div className="glass-card p-6 rounded-xl">
-          <h3 className="font-semibold mb-2 text-fokus-purple">Humörhistorik</h3>
-          <p className="text-sm opacity-70">Kommande funktion</p>
+    <div className="space-y-8">
+      <div className="glass-card rounded-xl p-8 text-center" data-testid="section-min-resa">
+        <h2 className="text-2xl font-semibold mb-4">🚀 Min resa</h2>
+        <p className="opacity-70 mb-6">
+          Se din personliga utveckling och alla framsteg du gjort på din ADHD-resa.
+        </p>
+        <div className="grid md:grid-cols-2 gap-6">
+          <div className="glass-card p-6 rounded-xl">
+            <h3 className="font-semibold mb-2 text-fokus-purple">Humörhistorik</h3>
+            <p className="text-sm opacity-70">Kommande funktion</p>
+          </div>
+          <div className="glass-card p-6 rounded-xl">
+            <h3 className="font-semibold mb-2 text-fokus-pink">Symtomtrender</h3>
+            <p className="text-sm opacity-70">Kommande funktion</p>
+          </div>
         </div>
-        <div className="glass-card p-6 rounded-xl">
-          <h3 className="font-semibold mb-2 text-fokus-pink">Symtomtrender</h3>
-          <p className="text-sm opacity-70">Kommande funktion</p>
+      </div>
+      
+      {/* Vårdbesöksmallar sektion */}
+      <div className="glass-card rounded-xl p-8">
+        <h2 className="text-2xl font-semibold mb-4 text-center">🏥 Vårdbesöksmallar</h2>
+        <p className="opacity-70 mb-6 text-center">
+          Utskriftsbara mallar att ta med dig till läkarbesök och andra vårdkontakter
+        </p>
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer" 
+               onClick={() => window.open('/verktyg/symtom-vardbesok.html', '_blank')}>
+            <div className="text-3xl mb-3 text-center">🏥</div>
+            <h3 className="text-lg font-medium mb-2">Symtom för vårdbesök</h3>
+            <p className="text-sm opacity-80 mb-4">
+              Dokumentera dina ADHD-symtom inför vårdbesök. Utskrivbar mall att ta med dig.
+            </p>
+            <div className="text-xs opacity-60">Klicka för att öppna och skriva ut</div>
+          </div>
+          
+          <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
+               onClick={() => window.open('/verktyg/medicin-tracker.html', '_blank')}>
+            <div className="text-3xl mb-3 text-center">💊</div>
+            <h3 className="text-lg font-medium mb-2">Medicin- & biverkningstracker</h3>
+            <p className="text-sm opacity-80 mb-4">
+              Håll koll på medicin, effekter och biverkningar. Perfekt för läkarbesök.
+            </p>
+            <div className="text-xs opacity-60">Klicka för att öppna och skriva ut</div>
+          </div>
+          
+          <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
+               onClick={() => window.open('/verktyg/fragor-vardgivare.html', '_blank')}>
+            <div className="text-3xl mb-3 text-center">❓</div>
+            <h3 className="text-lg font-medium mb-2">Frågor till vårdgivaren</h3>
+            <p className="text-sm opacity-80 mb-4">
+              Samla dina frågor inför vårdbesök. Prioriterade frågor med plats för svar.
+            </p>
+            <div className="text-xs opacity-60">Klicka för att öppna och skriva ut</div>
+          </div>
+        </div>
+        
+        <div className="mt-6 p-4 bg-blue-500 bg-opacity-20 rounded-lg text-center">
+          <p className="text-sm opacity-90">
+            <strong>💡 Tips:</strong> Skriv ut mallarna innan ditt vårdbesök och fyll i dem i lugn och ro hemma. 
+            Ta sedan med dig de ifyllda mallarna för att få ut mer av din tid med vårdgivaren.
+          </p>
         </div>
       </div>
     </div>
