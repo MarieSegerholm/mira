@@ -3,8 +3,8 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-// Force demo mode for easier testing and development
-const isDemoMode = true;
+// Auto-detect demo mode based on environment variables
+const isDemoMode = !supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('placeholder') || supabaseAnonKey.includes('placeholder');
 
 // Auto-detect would be: !supabaseUrl || !supabaseAnonKey || 
 // supabaseUrl.includes('placeholder') || supabaseAnonKey.includes('placeholder');
