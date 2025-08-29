@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADHD-symtom för vårdbesök</title>
+    <style>
+        @media print {
+            @page {
+                margin: 15mm;
+                size: A4;
+            }
+            body { margin: 0; }
+            .no-print { display: none; }
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.4;
+        }
+        
+        h1 {
+            color: #EC4899;
+            text-align: center;
+            border-bottom: 3px solid #EC4899;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .header-info {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background-color: #FDF2F8;
+            border-radius: 8px;
+            border: 2px solid #EC4899;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #EC4899;
+            border-radius: 8px;
+        }
+        
+        .section h2 {
+            color: #EC4899;
+            margin-top: 0;
+            border-bottom: 1px solid #EC4899;
+            padding-bottom: 5px;
+        }
+        
+        .checkbox-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .checkbox-list li {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .checkbox-list input[type="checkbox"] {
+            margin-right: 10px;
+            width: 16px;
+            height: 16px;
+        }
+        
+        .scale-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 0;
+            padding: 10px;
+            background-color: #FDF2F8;
+            border-radius: 4px;
+        }
+        
+        .scale {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .scale input[type="radio"] {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .text-area {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 1px solid #EC4899;
+            border-radius: 4px;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+        
+        .print-btn {
+            background-color: #EC4899;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .print-btn:hover {
+            background-color: #BE185D;
+        }
+        
+        .footer {
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+    <button class="print-btn no-print" onclick="window.print()">🖨️ Skriv ut denna mall</button>
+    
+    <h1>ADHD-symtom för vårdbesök</h1>
+    
+    <div class="header-info">
+        <strong>Namn:</strong> _________________________________ 
+        <strong>Datum:</strong> _________________<br><br>
+        <strong>Vårdgivare:</strong> _________________________________ 
+        <strong>Tid för besök:</strong> _________________
+    </div>
+
+    <div class="section">
+        <h2>Aktuella symtom (senaste månaden)</h2>
+        <ul class="checkbox-list">
+            <li><input type="checkbox"> Svårt att koncentrera mig på uppgifter</li>
+            <li><input type="checkbox"> Glömmer bort viktiga saker eller avtal</li>
+            <li><input type="checkbox"> Svårt att sitta still eller känner mig rastlös</li>
+            <li><input type="checkbox"> Avbryter andra i samtal</li>
+            <li><input type="checkbox"> Svårt att vänta på min tur</li>
+            <li><input type="checkbox"> Förlorar saker ofta (nycklar, telefon, etc.)</li>
+            <li><input type="checkbox"> Skjuter upp viktiga uppgifter</li>
+            <li><input type="checkbox"> Svårt att organisera vardagen</li>
+            <li><input type="checkbox"> Känner mig överväldigad av vardagliga uppgifter</li>
+            <li><input type="checkbox"> Svårt att följa instruktioner eller slutföra projekt</li>
+        </ul>
+        
+        <div class="scale-section">
+            <strong>Överlag, hur påverkar symtomen min vardag?</strong>
+            <div class="scale">
+                <label>1 <input type="radio" name="impact" value="1"></label>
+                <label>2 <input type="radio" name="impact" value="2"></label>
+                <label>3 <input type="radio" name="impact" value="3"></label>
+                <label>4 <input type="radio" name="impact" value="4"></label>
+                <label>5 <input type="radio" name="impact" value="5"></label>
+            </div>
+            <small>(1=inte alls, 5=mycket)</small>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2>Vad funkar bra för mig</h2>
+        <ul class="checkbox-list">
+            <li><input type="checkbox"> Struktur och rutiner</li>
+            <li><input type="checkbox"> Påminnelser och alarm</li>
+            <li><input type="checkbox"> Korta arbetspass med pauser</li>
+            <li><input type="checkbox"> Fysisk aktivitet</li>
+            <li><input type="checkbox"> Lugn miljö utan distraktioner</li>
+            <li><input type="checkbox"> Att skriva ner saker</li>
+            <li><input type="checkbox"> Musik eller bakgrundsljud</li>
+            <li><input type="checkbox"> Meditation eller andningsövningar</li>
+        </ul>
+        
+        <strong>Annat som hjälper mig:</strong>
+        <textarea class="text-area" placeholder="Beskriv andra strategier som fungerat bra..."></textarea>
+    </div>
+
+    <div class="section">
+        <h2>Utmaningar i vardagen</h2>
+        <div class="scale-section">
+            <strong>Jobb/studier:</strong>
+            <div class="scale">
+                <label>1 <input type="radio" name="work" value="1"></label>
+                <label>2 <input type="radio" name="work" value="2"></label>
+                <label>3 <input type="radio" name="work" value="3"></label>
+                <label>4 <input type="radio" name="work" value="4"></label>
+                <label>5 <input type="radio" name="work" value="5"></label>
+            </div>
+        </div>
+        
+        <div class="scale-section">
+            <strong>Relationer:</strong>
+            <div class="scale">
+                <label>1 <input type="radio" name="relations" value="1"></label>
+                <label>2 <input type="radio" name="relations" value="2"></label>
+                <label>3 <input type="radio" name="relations" value="3"></label>
+                <label>4 <input type="radio" name="relations" value="4"></label>
+                <label>5 <input type="radio" name="relations" value="5"></label>
+            </div>
+        </div>
+        
+        <div class="scale-section">
+            <strong>Hushållssysslor:</strong>
+            <div class="scale">
+                <label>1 <input type="radio" name="household" value="1"></label>
+                <label>2 <input type="radio" name="relations" value="2"></label>
+                <label>3 <input type="radio" name="household" value="3"></label>
+                <label>4 <input type="radio" name="household" value="4"></label>
+                <label>5 <input type="radio" name="household" value="5"></label>
+            </div>
+        </div>
+        
+        <strong>Största utmaningarna just nu:</strong>
+        <textarea class="text-area" placeholder="Beskriv vad som är svårast i vardagen..."></textarea>
+    </div>
+
+    <div class="section">
+        <h2>Frågor till vårdgivaren</h2>
+        <ul class="checkbox-list">
+            <li><input type="checkbox"> Vilka behandlingsalternativ finns för mig?</li>
+            <li><input type="checkbox"> Hur fungerar medicin för ADHD?</li>
+            <li><input type="checkbox"> Vilka biverkningar kan uppstå?</li>
+            <li><input type="checkbox"> Hur kan jag utveckla bättre copingstrategier?</li>
+            <li><input type="checkbox"> Finns det stödgrupper eller kurser?</li>
+            <li><input type="checkbox"> Hur påverkar ADHD min sömn/kost/motion?</li>
+            <li><input type="checkbox"> Behöver jag anpassningar på jobbet/skolan?</li>
+        </ul>
+        
+        <strong>Andra frågor jag vill ställa:</strong>
+        <textarea class="text-area" placeholder="Skriv ner andra frågor eller funderingar..."></textarea>
+    </div>
+
+    <div class="section">
+        <h2>Anteckningar från besöket</h2>
+        <textarea class="text-area" style="min-height: 120px;" placeholder="Plats för anteckningar under eller efter besöket..."></textarea>
+    </div>
+
+    <div class="footer">
+        Skapad med Mira - Din ADHD-coach | Detta är INTE medicinsk rådgivning - konsultera alltid vårdpersonal
+    </div>
+</body>
+</html>

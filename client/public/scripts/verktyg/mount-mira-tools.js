@@ -20,6 +20,9 @@
     {icon:"🌙", title:"Humör- & cykelspårning", slug:"humor-cykel", desc:"Se mönster i mående och energi över cykeln."},
     {icon:"✅", title:"Vana-tracker", slug:"vanor-tracker", desc:"Följ vanor 4 veckor och belöna 80% uppnått."},
     {icon:"⏰", title:"Snabbguide tidsblockering", slug:"snabbguide-tidsblock", desc:"Lär dig dela upp dagen i block och undvik vanliga fällor."},
+    {icon:"🏥", title:"Symtom för vårdbesök", slug:"symtom-vardbesok", desc:"Dokumentera dina ADHD-symtom inför vårdbesök. Utskrivbar mall att ta med dig."},
+    {icon:"💊", title:"Medicin- & biverkningstracker", slug:"medicin-tracker", desc:"Håll koll på medicin, effekter och biverkningar. Perfekt för läkarbesök."},
+    {icon:"❓", title:"Frågor till vårdgivaren", slug:"fragor-vardgivare", desc:"Samla dina frågor inför vårdbesök. Prioriterade frågor med plats för svar."},
     {icon:"📖", title:"Allt-i-ett", slug:"allt-i-ett", desc:"Alla mallar samlade – klart att skriva ut."}
   ];
 
