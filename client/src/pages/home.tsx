@@ -420,6 +420,46 @@ export default function Home() {
     );
   };
 
+  // Helper function to handle template opening with cache busting
+  const openTemplate = (templatePath: string) => {
+    try {
+      // Get current base URL to handle deployment URLs
+      const baseUrl = window.location.origin;
+      // Add cache-busting parameter
+      const cacheBuster = `?v=${Date.now()}`;
+      const fullUrl = `${baseUrl}${templatePath}${cacheBuster}`;
+      
+      console.log('Opening template:', fullUrl);
+      
+      // Try window.open first with specific window features
+      const newWindow = window.open(
+        fullUrl, 
+        '_blank', 
+        'noopener,noreferrer,width=1024,height=768,scrollbars=yes,resizable=yes'
+      );
+      
+      // Check if popup was blocked after a short delay
+      setTimeout(() => {
+        if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+          console.log('Popup blocked, using location.href fallback');
+          // Show user-friendly message and redirect
+          if (confirm('Popup blockerad! Klicka OK för att öppna mallen i samma flik.')) {
+            window.location.href = fullUrl;
+          }
+        } else {
+          // Focus the new window
+          newWindow.focus();
+        }
+      }, 1000);
+      
+    } catch (error) {
+      console.error('Error opening template:', error);
+      // Ultimate fallback - direct navigation with cache busting
+      const cacheBuster = `?v=${Date.now()}`;
+      window.location.href = `${templatePath}${cacheBuster}`;
+    }
+  };
+
   // Placeholder components for empty tabs
   const MinResaContent = () => (
     <div className="space-y-8">
@@ -448,7 +488,8 @@ export default function Home() {
         </p>
         <div className="grid md:grid-cols-3 gap-6">
           <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer" 
-               onClick={() => window.open('/verktyg/symtom-vardbesok.html', '_blank')}>
+               onClick={() => openTemplate('/verktyg/symtom-vardbesok.html')}
+               data-testid="template-symtom-vardbesok">
             <div className="text-3xl mb-3 text-center">🏥</div>
             <h3 className="text-lg font-medium mb-2">Symtom för vårdbesök</h3>
             <p className="text-sm opacity-80 mb-4">
@@ -458,7 +499,8 @@ export default function Home() {
           </div>
           
           <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
-               onClick={() => window.open('/verktyg/medicin-tracker.html', '_blank')}>
+               onClick={() => openTemplate('/verktyg/medicin-tracker.html')}
+               data-testid="template-medicin-tracker">
             <div className="text-3xl mb-3 text-center">💊</div>
             <h3 className="text-lg font-medium mb-2">Medicin- & biverkningstracker</h3>
             <p className="text-sm opacity-80 mb-4">
@@ -468,7 +510,8 @@ export default function Home() {
           </div>
           
           <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
-               onClick={() => window.open('/verktyg/fragor-vardgivare.html', '_blank')}>
+               onClick={() => openTemplate('/verktyg/fragor-vardgivare.html')}
+               data-testid="template-fragor-vardgivare">
             <div className="text-3xl mb-3 text-center">❓</div>
             <h3 className="text-lg font-medium mb-2">Frågor till vårdgivaren</h3>
             <p className="text-sm opacity-80 mb-4">
