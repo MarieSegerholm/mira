@@ -121,6 +121,20 @@ function getCurrentUserId(req: any): string {
   return req.headers['x-user-id'] || 'demo-user-1';
 }
 
+// Helper function to handle Zod validation errors consistently
+function handleZodError(error: any, genericMessage: string) {
+  if (error instanceof z.ZodError) {
+    return {
+      error: "Ogiltiga data", 
+      details: error.errors.map(e => {
+        const field = e.path.length > 0 ? `${e.path.join('.')}: ` : '';
+        return `${field}${e.message}`;
+      }).join(', ')
+    };
+  }
+  return { error: genericMessage };
+}
+
 // Password hashing utility (simple for demo)
 function hashPassword(password: string): string {
   // In production, use bcrypt or similar
@@ -626,12 +640,25 @@ Använd denna kunskap för att ge mer personlig coaching.`;
   app.post("/api/user/stats", async (req, res) => {
     try {
       const userId = getCurrentUserId(req);
+      
+      // Ensure we have at least some data to update
+      if (!req.body || Object.keys(req.body).length === 0) {
+        return res.status(400).json({ error: "Ingen data att uppdatera" });
+      }
+      
       const validatedData = insertUserStatsSchema.parse(req.body);
       const stats = await storage.upsertUserStats(userId, validatedData);
       res.json(stats);
     } catch (error) {
       console.error("Error updating user stats:", error);
-      res.status(500).json({ error: "Kunde inte uppdatera användarstatistik" });
+      
+      // Handle specific database errors
+      if (error instanceof Error && error.message.includes("No values to set")) {
+        return res.status(400).json({ error: "Inga värden att uppdatera" });
+      }
+      
+      const errorResponse = handleZodError(error, "Kunde inte uppdatera användarstatistik");
+      res.status(error instanceof z.ZodError ? 400 : 500).json(errorResponse);
     }
   });
 
@@ -650,12 +677,19 @@ Använd denna kunskap för att ge mer personlig coaching.`;
   app.post("/api/cycle", async (req, res) => {
     try {
       const userId = getCurrentUserId(req);
+      
+      // Validate basic requirements
+      if (!req.body || !req.body.lastPeriodStart) {
+        return res.status(400).json({ error: "Datum för senaste mens krävs" });
+      }
+      
       const validatedData = insertCycleDataSchema.parse(req.body);
       const cycleData = await storage.upsertCycleData(userId, validatedData);
       res.json(cycleData);
     } catch (error) {
       console.error("Error updating cycle data:", error);
-      res.status(500).json({ error: "Kunde inte uppdatera cykeldata" });
+      const errorResponse = handleZodError(error, "Kunde inte uppdatera cykeldata");
+      res.status(error instanceof z.ZodError ? 400 : 500).json(errorResponse);
     }
   });
 
@@ -683,6 +717,13 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       res.json(entry);
     } catch (error) {
       console.error("Error creating cycle entry:", error);
+      // Check if it's a Zod validation error
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Ogiltiga cykeldata", 
+          details: error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
+        });
+      }
       res.status(500).json({ error: "Kunde inte spara cykelanteckning" });
     }
   });
@@ -703,6 +744,12 @@ Använd denna kunskap för att ge mer personlig coaching.`;
   app.post("/api/focus/sessions", async (req, res) => {
     try {
       const userId = getCurrentUserId(req);
+      
+      // Validate required fields before processing
+      if (!req.body) {
+        return res.status(400).json({ error: "Ingen data skickad" });
+      }
+      
       // Parse and transform the data
       const rawData = req.body;
       const processedData = {
@@ -710,11 +757,19 @@ Använd denna kunskap för att ge mer personlig coaching.`;
         startTime: rawData.startTime ? new Date(rawData.startTime) : new Date(),
         endTime: rawData.endTime ? new Date(rawData.endTime) : undefined,
       };
+      
       const validatedData = insertFocusSessionSchema.parse(processedData);
       const session = await storage.createFocusSession(userId, validatedData);
       res.json(session);
     } catch (error) {
       console.error("Error creating focus session:", error);
+      // Check if it's a Zod validation error
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ 
+          error: "Ogiltiga fokussessionsdata", 
+          details: error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
+        });
+      }
       res.status(500).json({ error: "Kunde inte skapa fokussession" });
     }
   });
@@ -753,7 +808,8 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       res.json(category);
     } catch (error) {
       console.error("Error creating quiz category:", error);
-      res.status(500).json({ error: "Kunde inte skapa quizkategori" });
+      const errorResponse = handleZodError(error, "Kunde inte skapa quizkategori");
+      res.status(error instanceof z.ZodError ? 400 : 500).json(errorResponse);
     }
   });
 
@@ -821,6 +877,12 @@ Använd denna kunskap för att ge mer personlig coaching.`;
   app.post("/api/community/posts", async (req, res) => {
     try {
       const userId = getCurrentUserId(req);
+      
+      // Validate request body exists
+      if (!req.body || Object.keys(req.body).length === 0) {
+        return res.status(400).json({ error: "Ingen data skickad för communitypost" });
+      }
+      
       const validatedData = insertCommunityPostSchema.parse(req.body);
       
       // Create post first
@@ -864,7 +926,8 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       res.json(post);
     } catch (error) {
       console.error("Error creating community post:", error);
-      res.status(500).json({ error: "Kunde inte skapa communitypost" });
+      const errorResponse = handleZodError(error, "Kunde inte skapa communitypost");
+      res.status(error instanceof z.ZodError ? 400 : 500).json(errorResponse);
     }
   });
 
@@ -882,12 +945,19 @@ Använd denna kunskap för att ge mer personlig coaching.`;
   app.post("/api/community/replies", async (req, res) => {
     try {
       const userId = getCurrentUserId(req);
+      
+      // Validate request body
+      if (!req.body || !req.body.postId || !req.body.content) {
+        return res.status(400).json({ error: "PostId och innehåll krävs för svar" });
+      }
+      
       const validatedData = insertCommunityReplySchema.parse(req.body);
       const reply = await storage.createCommunityReply(userId, validatedData);
       res.json(reply);
     } catch (error) {
       console.error("Error creating community reply:", error);
-      res.status(500).json({ error: "Kunde inte skapa svar" });
+      const errorResponse = handleZodError(error, "Kunde inte skapa svar");
+      res.status(error instanceof z.ZodError ? 400 : 500).json(errorResponse);
     }
   });
 

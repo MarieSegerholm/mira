@@ -226,15 +226,32 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertUserStats(userId: string, stats: Partial<InsertUserStats>): Promise<UserStats> {
-    const [userStat] = await db
-      .insert(userStats)
-      .values({ ...stats, userId })
-      .onConflictDoUpdate({
-        target: userStats.userId,
-        set: stats,
-      })
-      .returning();
-    return userStat;
+    // First check if stats exist
+    const existing = await this.getUserStats(userId);
+    
+    if (existing) {
+      // Update existing
+      const [userStat] = await db
+        .update(userStats)
+        .set(stats)
+        .where(eq(userStats.userId, userId))
+        .returning();
+      return userStat;
+    } else {
+      // Insert new with defaults
+      const [userStat] = await db
+        .insert(userStats)
+        .values({ 
+          streak: 0,
+          xp: 0, 
+          level: 1,
+          dailyChats: 0,
+          ...stats, 
+          userId 
+        })
+        .returning();
+      return userStat;
+    }
   }
 
   // Cycle tracking
@@ -244,15 +261,25 @@ export class DatabaseStorage implements IStorage {
   }
 
   async upsertCycleData(userId: string, insertCycleData: InsertCycleData): Promise<CycleData> {
-    const [cycle] = await db
-      .insert(cycleData)
-      .values({ ...insertCycleData, userId })
-      .onConflictDoUpdate({
-        target: cycleData.userId,
-        set: { ...insertCycleData, lastUpdated: sql`now()` },
-      })
-      .returning();
-    return cycle;
+    // First check if data exists
+    const existing = await this.getCycleData(userId);
+    
+    if (existing) {
+      // Update existing
+      const [cycle] = await db
+        .update(cycleData)
+        .set({ ...insertCycleData, lastUpdated: sql`now()` })
+        .where(eq(cycleData.userId, userId))
+        .returning();
+      return cycle;
+    } else {
+      // Insert new
+      const [cycle] = await db
+        .insert(cycleData)
+        .values({ ...insertCycleData, userId })
+        .returning();
+      return cycle;
+    }
   }
 
   async getDailyCycleEntries(userId: string, startDate?: string, endDate?: string): Promise<DailyCycleEntry[]> {
