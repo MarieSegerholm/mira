@@ -420,7 +420,7 @@ export default function Home() {
     );
   };
 
-  // Helper function to handle template opening with cache busting
+  // Helper function to handle template opening with improved error handling
   const openTemplate = (templatePath: string) => {
     try {
       // Get current base URL to handle deployment URLs
@@ -431,30 +431,35 @@ export default function Home() {
       
       console.log('Opening template:', fullUrl);
       
-      // Try window.open first with specific window features
-      const newWindow = window.open(
-        fullUrl, 
-        '_blank', 
-        'noopener,noreferrer,width=1024,height=768,scrollbars=yes,resizable=yes'
-      );
+      // For better user experience, always open in same tab on mobile
+      const isMobile = window.innerWidth < 768;
       
-      // Check if popup was blocked after a short delay
+      if (isMobile) {
+        // Direct navigation on mobile for best experience
+        window.location.href = fullUrl;
+        return;
+      }
+      
+      // Desktop: Try window.open with simplified parameters
+      const newWindow = window.open(fullUrl, '_blank');
+      
+      // Immediate check for popup blocking
+      if (!newWindow) {
+        console.log('Popup blocked - opening in same tab');
+        window.location.href = fullUrl;
+        return;
+      }
+      
+      // Focus the new window
       setTimeout(() => {
-        if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
-          console.log('Popup blocked, using location.href fallback');
-          // Show user-friendly message and redirect
-          if (confirm('Popup blockerad! Klicka OK för att öppna mallen i samma flik.')) {
-            window.location.href = fullUrl;
-          }
-        } else {
-          // Focus the new window
+        if (newWindow && !newWindow.closed) {
           newWindow.focus();
         }
-      }, 1000);
+      }, 100);
       
     } catch (error) {
       console.error('Error opening template:', error);
-      // Ultimate fallback - direct navigation with cache busting
+      // Direct navigation as fallback
       const cacheBuster = `?v=${Date.now()}`;
       window.location.href = `${templatePath}${cacheBuster}`;
     }
