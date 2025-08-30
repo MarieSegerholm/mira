@@ -90,25 +90,26 @@ const EMERGENCY_CONTACTS = [
     name: 'Akuttelefon',
     number: '112',
     description: 'Akut livsfara',
-    color: 'bg-red-500'
+    color: 'bg-red-500', icon: '🚨'
   },
   {
     name: 'Mind Självmordslinjen',
     number: '90101',
     description: 'Självmordstankar',
-    color: 'bg-orange-500'
+    color: 'bg-orange-500', icon: '⚠️'
   },
   {
     name: 'Jourhavande Medmänniska',
     number: '08-702 16 80',
     description: 'Någon att prata med',
-    color: 'bg-blue-500'
+    color: 'bg-blue-500', icon: '🤝'
   },
   {
     name: 'BRIS Vuxentelefon',
     number: '077-150 50 50',
     description: 'Stöd för vuxna',
-    color: 'bg-purple-500'
+    color: 'bg-green-500', 
+    icon: '🧘'
   }
 ];
 
@@ -387,11 +388,12 @@ export default function EmergencyPage() {
                       <Button
                         asChild
                         size="sm"
-                        className={`${contact.color} hover:opacity-90 text-white`}
+                        className={`${contact.color} hover:opacity-90 text-white min-h-[44px] flex items-center gap-2`}
                         data-testid={`button-call-${contact.name.toLowerCase().replace(/\s+/g, '-')}`}
                       >
-                        <a href={`tel:${contact.number}`}>
-                          <Phone className="w-4 h-4 mr-1" />
+                        <a href={`tel:${contact.number}`} className="flex items-center gap-2">
+                          <span>{(contact as any).icon}</span>
+                          <Phone className="w-4 h-4" />
                           Ring
                         </a>
                       </Button>

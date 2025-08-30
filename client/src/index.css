@@ -33,6 +33,26 @@ html,body{background:var(--bg);color:var(--text)}
 .text-muted{color:var(--muted-text)}
 .hero-gradient{background:linear-gradient(90deg,var(--grad-1),var(--grad-2));}
 
+/* ===== CALM MODE ACCESSIBILITY ===== */
+html.theme-calm .card{
+  box-shadow:0 1px 6px rgba(2,8,23,.06);
+  border:1px solid rgba(2,8,23,.06);
+}
+
+html.theme-calm .btn-primary,
+html.theme-calm button[class*="primary"]{
+  min-height:44px;
+}
+
+/* Respect reduced motion in calm mode */
+@media (prefers-reduced-motion: reduce) {
+  html.theme-calm *{
+    animation-duration:0.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:0.01ms !important;
+  }
+}
+
 /* === LEGACY TOKENS (preserved) === */
 :root {
   --background: #ffffff;

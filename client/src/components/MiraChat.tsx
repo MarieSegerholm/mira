@@ -746,7 +746,7 @@ export default function MiraChat({
                 }
                 stopListening();
               }}
-              className="px-6 py-3 bg-gray-800 text-white rounded-lg text-sm border border-gray-600 hover:bg-gray-900"
+              className="px-6 py-3 bg-[var(--card)] text-[var(--text)] rounded-lg text-sm border border-gray-600 hover:bg-[var(--bg)] min-h-[44px] flex items-center gap-2"
               data-testid="stop-main-button"
             >
               Stoppa
@@ -956,7 +956,7 @@ export default function MiraChat({
                     setHandsfreeMode(false);
                     stopListening();
                   }}
-                  className="w-full px-6 py-4 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 hover:bg-gray-200 text-left"
+                  className="w-full px-6 py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[44px] flex items-center gap-2"
                   data-testid="text-mode-button"
                 >
                   <div className="flex items-center gap-3">
@@ -974,7 +974,7 @@ export default function MiraChat({
                 <button
                   type="button"
                   onClick={handleVoiceButtonClick}
-                  className="w-full px-6 py-4 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 hover:bg-gray-200 text-left"
+                  className="w-full px-6 py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[44px] flex items-center gap-2"
                   data-testid="voice-button"
                 >
                   <div className="flex items-center gap-3">
@@ -1029,9 +1029,10 @@ export default function MiraChat({
                   onClick={() => {
                     console.log('🖱️ Quick send button clicked:', input);
                   }}
-                  className="px-6 py-3 bg-lila-500 text-white rounded-lg hover:bg-lila-600 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
+                  className="px-6 py-3 btn-primary text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors min-h-[44px] flex items-center gap-2"
                   data-testid="quick-send-button"
                 >
+                  <span>✅</span>
                   {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
                 </button>
               </div>
