@@ -180,6 +180,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Alternative signup route for when Supabase fails
+  app.post("/api/signup", async (req, res) => {
+    try {
+      const { username, password, consents } = req.body;
+      
+      if (!username || !password) {
+        return res.status(400).json({ 
+          error: "E-post och lösenord krävs" 
+        });
+      }
+      
+      // Check if user already exists
+      const existingUser = await storage.getUserByUsername(username);
+      if (existingUser) {
+        return res.status(409).json({ 
+          error: "Ett konto med denna e-postadress finns redan" 
+        });
+      }
+      
+      // Create user with hashed password
+      const newUser = await storage.createUser({
+        username: username, // Use email as username
+        password: hashPassword(password)
+      });
+
+      // User stats will be created later when first needed
+      
+      res.status(201).json({
+        id: newUser.id,
+        email: username,
+        message: "Konto skapat framgångsrikt"
+      });
+    } catch (error) {
+      console.error('Signup error:', error);
+      res.status(400).json({ error: "Kunde inte skapa konto" });
+    }
+  });
+
   app.post("/api/events", async (req, res) => {
     try {
       const eventData = insertUsageEventSchema.parse(req.body);

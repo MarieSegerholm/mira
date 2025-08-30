@@ -120,21 +120,59 @@ export function useAuth() {
       return { user: fakeUser, session: null };
     }
     
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: metadata || {}
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          data: metadata || {}
+        }
+      });
+      
+      if (error) {
+        console.error('📡 Supabase sign up error:', error);
+        throw error;
       }
-    });
-    
-    if (error) {
-      console.error('📡 Sign up error:', error);
-      throw error;
+      
+      console.log('📡 Supabase sign up successful:', data);
+      return data;
+    } catch (error) {
+      console.error('📡 Supabase signup failed, trying backend fallback:', error);
+      
+      // Fallback to backend registration
+      const response = await fetch('/api/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: email,
+          password: password
+        })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Backend signup failed');
+      }
+      
+      const userData = await response.json();
+      console.log('📡 Backend signup successful:', userData);
+      
+      // Create a user object compatible with Supabase format
+      const backendUser = {
+        id: userData.id,
+        email: userData.email,
+        created_at: new Date().toISOString(),
+        app_metadata: {},
+        user_metadata: metadata || {},
+        aud: 'authenticated',
+        role: 'authenticated'
+      } as User;
+      
+      // Store user in state
+      setUser(backendUser);
+      
+      return { user: backendUser, session: null };
     }
-    
-    console.log('📡 Sign up successful:', data);
-    return data;
   };
 
   const signIn = async (email: string, password: string) => {
