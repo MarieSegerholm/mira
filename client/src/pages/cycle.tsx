@@ -579,6 +579,81 @@ export default function CyclePage() {
               </CardContent>
             </Card>
 
+            {/* Vårdverktyg */}
+            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
+              <CardHeader>
+                <div className="flex items-center gap-3">
+                  <Heart className="w-5 h-5 text-rosa-600" />
+                  <CardTitle className="text-lg text-gray-800">🏥 Verktyg för vårdbesök</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                
+                {/* Mensrapport för läkare */}
+                <div className="p-4 bg-gradient-to-r from-rosa-50 to-lila-50 rounded-lg border border-rosa-200">
+                  <h4 className="font-semibold text-gray-800 mb-2">📋 Mensrapport för vårdcentral</h4>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    <p><strong>Aktuell cykeldag:</strong> Dag {cycleDay} ({phaseInfo.name})</p>
+                    <p><strong>Cykellängd:</strong> 28 dagar (genomsnitt)</p>
+                    <p><strong>Nuvarande symtom:</strong> {selectedSymptoms.length > 0 ? selectedSymptoms.join(', ') : 'Inga rapporterade'}</p>
+                    <p><strong>ADHD-påverkan:</strong> {selectedAdhdSymptoms.length > 0 ? selectedAdhdSymptoms.join(', ') : 'Inga rapporterade'}</p>
+                    <p><strong>Humör:</strong> {rating.mood}/5</p>
+                    <p><strong>Energi:</strong> {rating.energy}/5</p>
+                    <p><strong>Fokus:</strong> {rating.focus}/5</p>
+                  </div>
+                  <Button 
+                    className="mt-3 bg-rosa-500 hover:bg-rosa-600 text-white text-xs"
+                    onClick={() => window.print()}
+                    data-testid="button-print-cycle-report"
+                  >
+                    🖨️ Skriv ut för läkare
+                  </Button>
+                </div>
+
+                {/* Viktiga frågor */}
+                <div className="p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
+                  <h4 className="font-semibold text-gray-800 mb-2">❓ Frågor att ställa läkaren</h4>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    <p>• Hur påverkar hormoner mitt ADHD?</p>
+                    <p>• Kan preventivmedel förbättra/förvärra symtom?</p>
+                    <p>• Vilken ADHD-medicinering passar mitt hormonmönster?</p>
+                    <p>• Ska jag justera medicin under PMS-veckan?</p>
+                    <p>• Finns andra behandlingar för hormonal ADHD?</p>
+                    <p>• Kan mina symptom bero på järnbrist eller hormoner?</p>
+                  </div>
+                </div>
+
+                {/* Symtomsammanfattning */}
+                <div className="p-4 bg-gradient-to-r from-lila-50 to-rosa-50 rounded-lg border border-lila-200">
+                  <h4 className="font-semibold text-gray-800 mb-2">🧠 ADHD + Mens sammanfattning</h4>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    <p><strong>Senaste veckans ADHD-symtom:</strong></p>
+                    <p>• Koncentrationssvårigheter: Varierande med cykel</p>
+                    <p>• Impulsivitet: Värre vecka före mens</p>
+                    <p>• Humörsvängningar: Kopplade till hormoner</p>
+                    <p>• Energinivåer: Låga under PMS och mens</p>
+                    <p className="mt-2"><strong>Mönster att diskutera:</strong></p>
+                    <p>• ADHD-symtom förvärras vecka före mens</p>
+                    <p>• Bäst fokus runt ägglossning (dag 14-16)</p>
+                  </div>
+                </div>
+
+                {/* Medicinlista */}
+                <div className="p-4 bg-gradient-to-r from-yellow-50 to-rosa-50 rounded-lg border border-yellow-200">
+                  <h4 className="font-semibold text-gray-800 mb-2">💊 Aktuella mediciner</h4>
+                  <div className="text-sm text-gray-700 space-y-1">
+                    <p>• <strong>ADHD-medicin:</strong> _______________</p>
+                    <p>• <strong>Dosering:</strong> _______________</p>
+                    <p>• <strong>Preventivmedel:</strong> _______________</p>
+                    <p>• <strong>Kosttillskott:</strong> _______________</p>
+                    <p>• <strong>Receptfria:</strong> _______________</p>
+                    <p className="text-xs text-gray-600 mt-2">📝 Fyll i innan besöket</p>
+                  </div>
+                </div>
+
+              </CardContent>
+            </Card>
+
             {/* Info Card */}
             <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200">
               <CardHeader>
