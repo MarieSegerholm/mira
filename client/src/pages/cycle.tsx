@@ -593,13 +593,13 @@ export default function CyclePage() {
                 <div className="p-4 bg-gradient-to-r from-rosa-50 to-lila-50 rounded-lg border border-rosa-200">
                   <h4 className="font-semibold text-gray-800 mb-2">📋 Mensrapport för vårdcentral</h4>
                   <div className="text-sm text-gray-700 space-y-1">
-                    <p><strong>Aktuell cykeldag:</strong> Dag {cycleDay} ({phaseInfo.name})</p>
+                    <p><strong>Aktuell cykeldag:</strong> {PHASES[currentEntry.phase].icon} ({PHASES[currentEntry.phase].name})</p>
                     <p><strong>Cykellängd:</strong> 28 dagar (genomsnitt)</p>
-                    <p><strong>Nuvarande symtom:</strong> {selectedSymptoms.length > 0 ? selectedSymptoms.join(', ') : 'Inga rapporterade'}</p>
-                    <p><strong>ADHD-påverkan:</strong> {selectedAdhdSymptoms.length > 0 ? selectedAdhdSymptoms.join(', ') : 'Inga rapporterade'}</p>
-                    <p><strong>Humör:</strong> {rating.mood}/5</p>
-                    <p><strong>Energi:</strong> {rating.energy}/5</p>
-                    <p><strong>Fokus:</strong> {rating.focus}/5</p>
+                    <p><strong>Nuvarande symtom:</strong> {currentEntry.symptoms.length > 0 ? currentEntry.symptoms.join(', ') : 'Inga rapporterade'}</p>
+                    <p><strong>ADHD-påverkan:</strong> {currentEntry.adhdSymptoms.length > 0 ? currentEntry.adhdSymptoms.join(', ') : 'Inga rapporterade'}</p>
+                    <p><strong>Humör:</strong> {currentEntry.mood}/5</p>
+                    <p><strong>Energi:</strong> {currentEntry.energy}/5</p>
+                    <p><strong>Fokus:</strong> {currentEntry.focus}/5</p>
                   </div>
                   <Button 
                     className="mt-3 bg-rosa-500 hover:bg-rosa-600 text-white text-xs"
