@@ -10,6 +10,24 @@ export function useAuth() {
     // Check active sessions and subscribe to auth changes
     supabase.auth.getSession().then(({ data: { session }, error }) => {
       console.log('📡 Initial session check:', session?.user || 'No session', error);
+      
+      // If no Supabase session, check for backend user in localStorage
+      if (!session?.user) {
+        const backendUser = localStorage.getItem('backend_user');
+        if (backendUser) {
+          try {
+            const parsedUser = JSON.parse(backendUser);
+            console.log('📡 Found backend user in localStorage:', parsedUser);
+            setUser(parsedUser);
+            setLoading(false);
+            return;
+          } catch (error) {
+            console.error('📡 Error parsing backend user from localStorage:', error);
+            localStorage.removeItem('backend_user');
+          }
+        }
+      }
+      
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -117,8 +135,10 @@ export function useAuth() {
         role: 'authenticated'
       } as User;
       
-      // Store user in state
+      // Store user in state and localStorage for persistence
       setUser(backendUser);
+      localStorage.setItem('backend_user', JSON.stringify(backendUser));
+      console.log('📡 Stored backend user in localStorage');
       
       return { user: backendUser, session: null };
     }
@@ -172,8 +192,10 @@ export function useAuth() {
         role: 'authenticated'
       } as User;
       
-      // Store user in state
+      // Store user in state and localStorage for persistence
       setUser(backendUser);
+      localStorage.setItem('backend_user', JSON.stringify(backendUser));
+      console.log('📡 Stored backend user in localStorage');
       
       return { user: backendUser, session: null };
     }
@@ -181,6 +203,9 @@ export function useAuth() {
 
   const signOut = async () => {
     console.log('📡 Signing out user');
+    
+    // Clear backend user from localStorage
+    localStorage.removeItem('backend_user');
     
     const { error } = await supabase.auth.signOut();
     if (error) {
