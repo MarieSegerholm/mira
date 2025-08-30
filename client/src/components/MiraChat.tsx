@@ -724,9 +724,9 @@ export default function MiraChat({
   return (
     <>
       <section className={`mira-chat ${chrome ? "chrome" : ""}`}>
-        {/* PROMINENT Stop Button - always at top when needed */}
+        {/* Simple Stop Button - calm design */}
         {(isSpeaking || listening) && (
-          <div className="mb-6 flex justify-center">
+          <div className="mb-4 text-center">
             <button
               type="button"
               onClick={isSpeaking ? stopTTS : () => {
@@ -735,11 +735,10 @@ export default function MiraChat({
                 }
                 stopListening();
               }}
-              className="px-8 py-4 bg-red-500 text-white rounded-full text-lg font-bold shadow-xl border-4 border-red-300 hover:bg-red-600 transform hover:scale-105 transition-all animate-pulse"
+              className="px-6 py-3 bg-gray-600 text-white rounded-lg text-sm border border-gray-400 hover:bg-gray-700"
               data-testid="stop-main-button"
-              aria-label={isSpeaking ? "Stoppa uppspelning" : "Stoppa mikrofon"}
             >
-              {isSpeaking ? '⏹️ STOPPA MIRA' : '⏹️ STOPPA MIC'}
+              Stoppa
             </button>
           </div>
         )}
@@ -796,14 +795,6 @@ export default function MiraChat({
         )}
 
 
-        {/* Quiet Mode Status */}
-        {quietMode && (
-          <div className="mb-3 text-center">
-            <div className="text-xs text-gray-500">
-              Tyst läge på. Kortare, lugnare svar.
-            </div>
-          </div>
-        )}
 
 
         {/* Settings Panel */}
@@ -938,117 +929,63 @@ export default function MiraChat({
           </div>
         )}
         
-        {/* Handsfree Mode Indicator */}
-        {handsfreeMode && (
-          <div className="mb-3 text-center">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-100 text-green-800 rounded-full border-2 border-green-300">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-sm font-medium">🎙️ Handsfree aktivt - Prata när du vill!</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setHandsfreeMode(false);
-                  stopListening();
-                }}
-                className="ml-2 w-5 h-5 bg-green-200 hover:bg-green-300 rounded-full flex items-center justify-center transition-colors"
-                title="Stäng av handsfree"
-              >
-                ×
-              </button>
+
+        {/* SUPER SIMPLE: Choose how to chat */}
+        {buttonState === 'idle' && !listening && !isSpeaking && (
+          <div className="mb-6 bg-white border border-gray-200 rounded-lg p-6 text-center">
+            <h3 className="text-lg text-gray-700 mb-4">Hur vill du chatta?</h3>
+            
+            <div className="space-y-3">
+              {/* Text Chat Option */}
+              {!textMode && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTextMode(true);
+                    setHandsfreeMode(false);
+                    stopListening();
+                  }}
+                  className="w-full px-6 py-4 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 hover:bg-gray-200 text-left"
+                  data-testid="text-mode-button"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">📝</span>
+                    <div>
+                      <div className="font-medium">Skriva meddelanden</div>
+                      <div className="text-sm text-gray-600">Skriv och läs text</div>
+                    </div>
+                  </div>
+                </button>
+              )}
+
+              {/* Voice Chat Option */}
+              {!textMode && (
+                <button
+                  type="button"
+                  onClick={handleVoiceButtonClick}
+                  className="w-full px-6 py-4 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 hover:bg-gray-200 text-left"
+                  data-testid="voice-button"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">🎙️</span>
+                    <div>
+                      <div className="font-medium">Prata med rösten</div>
+                      <div className="text-sm text-gray-600">Säg vad du tänker</div>
+                    </div>
+                  </div>
+                </button>
+              )}
             </div>
           </div>
         )}
 
-        {/* Minimal Handsfree Option */}
-        {!handsfreeMode && !listening && !textMode && (
-          <div className="mb-2 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                setHandsfreeMode(true);
-                setQuietMode(false);
-                startListening();
-              }}
-              className="text-xs text-gray-500 hover:text-gray-700 underline"
-              data-testid="activate-handsfree-button"
-            >
-              Aktivera handsfree
-            </button>
-          </div>
-        )}
-
-        {/* Simplified Chat Mode Toggle */}
-        <div className="mb-4 flex justify-center gap-1">
-          <button
-            type="button"
-            onClick={() => {
-              setTextMode(false);
-              setHandsfreeMode(false);
-              stopListening();
-            }}
-            className={`px-3 py-1.5 rounded text-xs transition-all ${
-              !textMode
-                ? 'bg-gray-800 text-white'
-                : 'bg-gray-100 text-gray-600'
-            }`}
-            data-testid="voice-mode-button"
-          >
-            🎙️ Röst
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setTextMode(true);
-              setHandsfreeMode(false);
-              stopListening();
-            }}
-            className={`px-3 py-1.5 rounded text-xs transition-all ${
-              textMode
-                ? 'bg-gray-800 text-white'
-                : 'bg-gray-100 text-gray-600'
-            }`}
-            data-testid="text-mode-button"
-          >
-            📝 Text
-          </button>
-        </div>
-
-        {/* Simplified Voice Button - No action when speaking/listening */}
-        {!textMode && buttonState === 'idle' && (
-        <div className="mb-6 text-center">
-          <button
-            type="button"
-            onClick={handleVoiceButtonClick}
-            className="px-12 py-6 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full text-xl font-bold shadow-2xl border-4 border-white transform hover:scale-105 transition-all"
-            data-testid="voice-button"
-          >
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">🎙️</span>
-              <span>PRATA MED MIRA</span>
+        {/* Simple status when active */}
+        {(listening || isSpeaking) && (
+          <div className="mb-4 text-center">
+            <div className="inline-block px-4 py-2 bg-gray-100 text-gray-700 rounded-lg border border-gray-200">
+              {listening ? 'Lyssnar på dig...' : 'Mira svarar...'}
             </div>
-          </button>
-        </div>
-        )}
-
-        {/* Voice Status - Only show when active */}
-        {!textMode && buttonState !== 'idle' && (
-        <div className="mb-6 text-center">
-          <div className={`inline-flex items-center gap-4 px-8 py-4 rounded-full text-lg font-medium border-4 ${
-            buttonState === 'listening' 
-              ? 'bg-red-100 text-red-800 border-red-300 animate-pulse' 
-              : 'bg-green-100 text-green-800 border-green-300'
-          }`}>
-            <div className="text-2xl">
-              {buttonState === 'listening' ? '🔴' : '🔊'}
-            </div>
-            <span>
-              {buttonState === 'listening' 
-                ? 'LYSSNAR...' 
-                : 'MIRA PRATAR...'
-              }
-            </span>
           </div>
-        </div>
         )}
 
         {/* First-time onboarding tooltip */}
@@ -1063,21 +1000,26 @@ export default function MiraChat({
           </div>
         )}
         
-        {/* Text Input Mode */}
+        {/* Simple Text Input */}
         {textMode && (
-          <div className="mb-3 bg-white border-2 border-purple-200 rounded-lg p-4 shadow-lg" style={{
-            backgroundColor: '#FFFFFF',
-            borderColor: '#C084FC',
-            color: '#1F2937'
-          }}>
-            <p className="text-sm text-gray-600 mb-3" style={{ color: '#6B7280' }}>💬 Textchat aktivt - Skriv ditt meddelande:</p>
+          <div className="mb-4 bg-white border border-gray-200 rounded-lg p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-gray-700">Skriver meddelande</span>
+              <button
+                type="button"
+                onClick={() => setTextMode(false)}
+                className="text-sm text-gray-500 hover:text-gray-700"
+              >
+                Byt till röst
+              </button>
+            </div>
             <form onSubmit={(e) => { 
               e.preventDefault(); 
               if (input.trim()) {
                 handleSendMessage(input, false);
               }
             }}>
-              <div className="relative">
+              <div className="space-y-3">
                 <textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -1089,13 +1031,8 @@ export default function MiraChat({
                       }
                     }
                   }}
-                  placeholder="Skriv ditt meddelande här och tryck Enter eller klicka Skicka..."
-                  className="w-full px-4 py-3 pr-16 rounded-lg border-2 border-gray-300 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 resize-none min-h-[80px]"
-                  style={{
-                    backgroundColor: '#FFFFFF',
-                    borderColor: '#D1D5DB',
-                    color: '#1F2937'
-                  }}
+                  placeholder="Skriv ditt meddelande här..."
+                  className="w-full px-3 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-gray-400 resize-none"
                   rows={3}
                   data-testid="text-input"
                   autoFocus
@@ -1103,11 +1040,7 @@ export default function MiraChat({
                 <button
                   type="submit"
                   disabled={!input.trim() || sendMessage.isPending}
-                  className="absolute bottom-2 right-2 px-3 py-1.5 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed text-sm font-medium"
-                  style={{
-                    backgroundColor: '#8B5CF6',
-                    color: '#FFFFFF'
-                  }}
+                  className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
                   data-testid="text-send-button"
                 >
                   {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
@@ -1129,9 +1062,9 @@ export default function MiraChat({
                 sendTranscript();
                 stopListening();
               }}
-              className="px-6 py-3 bg-green-500 text-white rounded-full text-lg font-bold shadow-lg hover:bg-green-600 transform hover:scale-105 transition-all"
+              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
             >
-              ✅ SKICKA MEDDELANDE
+              Skicka meddelande
             </button>
           </div>
         )}
