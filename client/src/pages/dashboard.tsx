@@ -258,10 +258,10 @@ export default function DashboardPage() {
           
           {/* MEGA Hero Chat Button */}
           <div className="mb-8">
-            <ShadcnCard className="bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300 animate-pulse">
+            <ShadcnCard className="bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300">
               <CardContent className="py-12 px-8 text-center">
                 <div className="flex flex-col items-center gap-6">
-                  <div className="w-24 h-24 bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm animate-bounce">
+                  <div className="w-24 h-24 bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm">
                     <MessageCircle className="w-12 h-12" />
                   </div>
                   <div>
@@ -420,7 +420,7 @@ export default function DashboardPage() {
         <Link href="/chat">
           <Button 
             size="lg"
-            className="bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white font-bold px-6 py-4 rounded-full shadow-2xl animate-pulse border-4 border-white transform hover:scale-110 transition-all duration-300"
+            className="bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white font-bold px-6 py-4 rounded-full shadow-2xl border-4 border-white transform hover:scale-110 transition-all duration-300"
             data-testid="button-chat-floating"
           >
             <MessageCircle className="w-6 h-6 mr-2" />

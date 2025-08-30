@@ -364,7 +364,7 @@ export default function RutinerTool() {
                     )}
                     
                     {index === currentStepIndex && !step.completed && (
-                      <div className="text-yellow-600 font-semibold animate-pulse">Pågår...</div>
+                      <div className="text-yellow-600 font-semibold">Pågår...</div>
                     )}
                   </div>
                 </Card>

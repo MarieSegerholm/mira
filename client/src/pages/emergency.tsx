@@ -263,7 +263,7 @@ export default function EmergencyPage() {
                   <h2 className="text-2xl font-bold text-gray-800">{activeExercise.name}</h2>
                 </div>
 
-                <div className={`w-32 h-32 mx-auto rounded-full bg-gradient-to-br ${getPhaseColor()} flex items-center justify-center text-white shadow-lg animate-pulse`}>
+                <div className={`w-32 h-32 mx-auto rounded-full bg-gradient-to-br ${getPhaseColor()} flex items-center justify-center text-white shadow-lg`}>
                   <div className="text-center">
                     <div className="text-3xl font-bold">{timeLeft}</div>
                     <div className="text-sm">{getPhaseText()}</div>

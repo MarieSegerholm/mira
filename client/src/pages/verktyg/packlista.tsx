@@ -260,7 +260,7 @@ export default function SmartPacklista() {
               </SelectContent>
             </Select>
             {progress === 100 && (
-              <span className="text-green-600 font-semibold text-sm animate-pulse">
+              <span className="text-green-600 font-semibold text-sm">
                 🎉 Allt klart!
               </span>
             )}
