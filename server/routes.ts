@@ -598,7 +598,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
                 content: message
               }
             ],
-            max_tokens: 120, // Enough for concrete tips
+            max_tokens: 500, // Enough for complete lists and detailed ADHD coaching
             temperature: 0.4, // More consistent responses
             top_p: 0.9, // Limit token choices for speed
             frequency_penalty: 0.2, // Natural flow

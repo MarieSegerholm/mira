@@ -177,4 +177,63 @@
   background: #1D4ED8 !important; /* Dark Blue for buttons */
 }
 
+/* === CALM MODE - ADHD-vänliga förändringar === */
+.calm,
+[data-calm="true"] {
+  /* Mycket dämpade färger för lugnare upplevelse */
+  filter: saturate(0.3) brightness(1.1) !important;
+}
+
+.calm * {
+  /* Större text för bättre läsbarhet */
+  font-size: calc(1em * 1.2) !important;
+  line-height: 1.7 !important;
+  
+  /* Generösare avstånd - mindre visuell stress */
+  letter-spacing: 0.02em !important;
+}
+
+.calm .bg-gradient-to-r,
+.calm .bg-gradient-to-br,
+.calm .bg-gradient-to-l,
+.calm [class*="gradient"] {
+  /* Ta bort ALLA gradienter - bara enfärgad bakgrund */
+  background-image: none !important;
+  background: #f8f9fa !important;
+}
+
+.calm button {
+  /* Mycket större knappar för bättre tillgänglighet */
+  min-height: 52px !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  /* Ingen hover-animering - kan vara distraherande */
+  transform: none !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.calm [class*="animate-"],
+.calm [class*="transform"],
+.calm [class*="scale-"] {
+  /* Ta bort ALLA animationer och effekter */
+  animation: none !important;
+  transform: none !important;
+  transition: background-color 0.2s ease !important;
+}
+
+.calm h1, .calm h2, .calm h3 {
+  /* Större rubriker med mer kontrast */
+  font-size: calc(1em * 1.4) !important;
+  font-weight: 700 !important;
+  color: #2d3748 !important;
+  margin-bottom: 1rem !important;
+}
+
+.calm .shadow-lg,
+.calm .shadow-xl,
+.calm .shadow-2xl {
+  /* Mycket mjukare skuggor */
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
+}
+
 

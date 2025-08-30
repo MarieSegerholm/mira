@@ -201,12 +201,10 @@ export default function FocusPage() {
     };
   }, []);
 
-  // Update timer when session type changes
+  // Update timer when session type changes (but not when pausing)
   useEffect(() => {
-    if (!isRunning) {
-      setTimeLeft(currentMinutes * 60);
-    }
-  }, [currentSession, focusMinutes, shortBreakMinutes, longBreakMinutes, isRunning]);
+    setTimeLeft(currentMinutes * 60);
+  }, [currentSession, focusMinutes, shortBreakMinutes, longBreakMinutes]);
 
   const getSessionTitle = () => {
     switch (currentSession) {
