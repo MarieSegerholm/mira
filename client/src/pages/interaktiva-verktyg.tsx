@@ -4,7 +4,7 @@ import { Link } from 'wouter';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { Info, Clock, Users, Target, Zap, Brain } from 'lucide-react';
+import { Info, Clock, Users, Target, Zap, Brain, ArrowLeft } from 'lucide-react';
 
 // ADHD-optimerat: Bara 3 huvudval först med smart tooltip-info
 const POPULAR_TOOLS = [
@@ -118,6 +118,21 @@ export default function InteraktivaVerktyg() {
   return (
     <TooltipProvider>
       <div className="container mx-auto px-4 py-8">
+        {/* Tillbaka-knapp */}
+        <div className="mb-6">
+          <Link href="/dashboard">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="text-[var(--text)] border-gray-300 hover:bg-[var(--card)] min-h-[44px] flex items-center gap-2"
+              data-testid="button-back-dashboard"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Tillbaka till Dashboard
+            </Button>
+          </Link>
+        </div>
+
         <div className="text-center mb-8">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 bg-clip-text text-transparent mb-4">
             🎯 Välj ett verktyg
