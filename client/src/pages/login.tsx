@@ -25,7 +25,13 @@ export default function LoginPage() {
   const [validationErrors, setValidationErrors] = useState<Partial<LoginFormData>>({});
   const [showPassword, setShowPassword] = useState(false);
   
-  // Don't auto-redirect - let login success handle navigation
+  // Redirect if already logged in
+  useEffect(() => {
+    if (user) {
+      console.log('📡 Login: User detected, redirecting to dashboard', user);
+      setLocation('/dashboard');
+    }
+  }, [user, setLocation]);
 
   const handleInputChange = (field: keyof LoginFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));

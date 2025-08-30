@@ -40,6 +40,7 @@ export default function SignupPage() {
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
+      console.log('📡 Signup: User detected, redirecting to dashboard', user);
       setLocation('/dashboard');
     }
   }, [user, setLocation]);
