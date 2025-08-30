@@ -18,7 +18,12 @@ import {
   Sparkles,
   ArrowRight,
   CheckCircle,
-  LogOut
+  LogOut,
+  Users,
+  TrendingUp,
+  Settings,
+  Gamepad2,
+  BarChart3
 } from 'lucide-react';
 
 interface UserProfile {
@@ -318,6 +323,72 @@ export default function DashboardPage() {
             accentColor="#EF4444"
             ctaLabel="Använd nu"
             ctaLink="/emergency"
+          />
+
+          </div>
+        </div>
+
+        {/* Section 4: Community & Progress */}
+        <div className="dashboard-section">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">Community & Utveckling</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          {/* Community/Systerhood */}
+          <Card 
+            title="Systerhood"
+            description="Träffa andra med ADHD. Dela tips, stötta varandra och känn gemenskap."
+            icon={<Users className="w-6 h-6" />}
+            accentColor="#EC4899"
+            ctaLabel="Gå till community"
+            ctaLink="/community"
+          />
+
+          {/* Min resa/Progress */}
+          <Card 
+            title="Min resa"
+            description="Se din utveckling över tid. Följ framsteg och milstolpar."
+            icon={<TrendingUp className="w-6 h-6" />}
+            accentColor="#8B5CF6"
+            ctaLabel="Visa framsteg"
+            ctaLink="/history"
+          />
+
+          {/* Interaktiva verktyg */}
+          <Card 
+            title="Interaktiva verktyg"
+            description="Praktiska verktyg för vardagen - rutiner, ekonomi, planering."
+            icon={<Gamepad2 className="w-6 h-6" />}
+            accentColor="#059669"
+            ctaLabel="Utforska verktyg"
+            ctaLink="/interaktiva-verktyg"
+          />
+
+          </div>
+        </div>
+
+        {/* Section 5: Settings & Analytics */}
+        <div className="dashboard-section">
+          <h2 className="text-2xl font-bold text-gray-800 mb-6">Inställningar</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          {/* Settings */}
+          <Card 
+            title="Inställningar"
+            description="Anpassa appen efter dina behov. Notifikationer, tema och mer."
+            icon={<Settings className="w-6 h-6" />}
+            accentColor="#6B7280"
+            ctaLabel="Öppna inställningar"
+            ctaLink="/settings"
+          />
+
+          {/* Metrics/Stats */}
+          <Card 
+            title="Mina statistik"
+            description="Se dina aktivitetsdata och användningsmönster över tid."
+            icon={<BarChart3 className="w-6 h-6" />}
+            accentColor="#DC2626"
+            ctaLabel="Visa data"
+            ctaLink="/dev/metrics"
           />
 
           </div>
