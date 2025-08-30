@@ -56,7 +56,7 @@ export default function SignupPage() {
 
     switch (field) {
       case 'firstName':
-        if (!value.trim()) {
+        if (typeof value === 'string' && !value.trim()) {
           errors.firstName = 'Förnamn krävs';
         } else {
           delete errors.firstName;
@@ -64,7 +64,7 @@ export default function SignupPage() {
         break;
         
       case 'lastName':
-        if (!value.trim()) {
+        if (typeof value === 'string' && !value.trim()) {
           errors.lastName = 'Efternamn krävs';
         } else {
           delete errors.lastName;
@@ -73,41 +73,52 @@ export default function SignupPage() {
         
       case 'email':
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!value) {
-          errors.email = 'E-postadress krävs';
-        } else if (!emailRegex.test(value)) {
-          errors.email = 'Ange en giltig e-postadress';
-        } else {
-          delete errors.email;
+        if (typeof value === 'string') {
+          if (!value) {
+            errors.email = 'E-postadress krävs';
+          } else if (!emailRegex.test(value)) {
+            errors.email = 'Ange en giltig e-postadress';
+          } else {
+            delete errors.email;
+          }
         }
         break;
 
       case 'password':
-        if (!value) {
-          errors.password = 'Lösenord krävs';
-        } else if (value.length < 8) {
-          errors.password = 'Lösenordet måste vara minst 8 tecken';
-        } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(value)) {
-          errors.password = 'Minst 1 stor bokstav, 1 liten bokstav och 1 siffra';
-        } else {
-          delete errors.password;
-        }
-        // Re-validate confirm password if it exists
-        if (formData.confirmPassword && value !== formData.confirmPassword) {
-          errors.confirmPassword = 'Lösenorden matchar inte';
-        } else if (formData.confirmPassword && value === formData.confirmPassword) {
-          delete errors.confirmPassword;
+        if (typeof value === 'string') {
+          if (!value) {
+            errors.password = 'Lösenord krävs';
+          } else if (value.length < 8) {
+            errors.password = 'Lösenordet måste vara minst 8 tecken';
+          } else if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(value)) {
+            errors.password = 'Minst 1 stor bokstav, 1 liten bokstav och 1 siffra';
+          } else {
+            delete errors.password;
+          }
+          // Re-validate confirm password if it exists
+          if (formData.confirmPassword && value !== formData.confirmPassword) {
+            errors.confirmPassword = 'Lösenorden matchar inte';
+          } else if (formData.confirmPassword && value === formData.confirmPassword) {
+            delete errors.confirmPassword;
+          }
         }
         break;
 
       case 'confirmPassword':
-        if (!value) {
-          errors.confirmPassword = 'Bekräfta ditt lösenord';
-        } else if (value !== formData.password) {
-          errors.confirmPassword = 'Lösenorden matchar inte';
-        } else {
-          delete errors.confirmPassword;
+        if (typeof value === 'string') {
+          if (!value) {
+            errors.confirmPassword = 'Bekräfta ditt lösenord';
+          } else if (value !== formData.password) {
+            errors.confirmPassword = 'Lösenorden matchar inte';
+          } else {
+            delete errors.confirmPassword;
+          }
         }
+        break;
+        
+      case 'acceptTerms':
+      case 'acceptSensitive':
+        // Checkbox validation can be added here if needed
         break;
     }
 
