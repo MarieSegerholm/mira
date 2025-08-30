@@ -697,10 +697,15 @@ export default function MiraChat({
     }
   });
 
-  // Handle sending message
+  // Handle sending message - more robust
   const handleSendMessage = (text?: string, isVoice = false) => {
     const trimmedInput = text || input.trim();
-    if (!trimmedInput || sendMessage.isPending) return;
+    if (!trimmedInput || sendMessage.isPending) {
+      console.log('❌ Cannot send message:', { trimmedInput, isPending: sendMessage.isPending });
+      return;
+    }
+    
+    console.log('✅ Sending message:', trimmedInput);
     
     // Track user engagement
     userLearning.trackSignal({
@@ -710,7 +715,13 @@ export default function MiraChat({
       timestamp: new Date().toISOString()
     });
     
+    // Clear input immediately to prevent double-sending
     setInput("");
+    
+    // Add user message to UI immediately for better feedback
+    const userMessage: Msg = { role: "user", content: trimmedInput };
+    setMessages(prev => [...prev, userMessage]);
+    
     sendMessage.mutate({ content: trimmedInput, isVoice });
   };
 
@@ -984,7 +995,8 @@ export default function MiraChat({
           <div className="mb-4 bg-white border border-gray-200 rounded-lg p-4">
             <form onSubmit={(e) => { 
               e.preventDefault(); 
-              if (input.trim()) {
+              if (input.trim() && !sendMessage.isPending) {
+                console.log('🚀 Quick input form submitted:', input);
                 handleSendMessage(input, false);
               }
             }}>
@@ -992,21 +1004,42 @@ export default function MiraChat({
                 <input
                   type="text"
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) => {
+                    console.log('⌨️ Quick input changed:', e.target.value);
+                    setInput(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !sendMessage.isPending) {
+                      e.preventDefault();
+                      if (input.trim()) {
+                        console.log('⏎ Enter pressed, sending:', input);
+                        handleSendMessage(input, false);
+                      }
+                    }
+                  }}
                   placeholder="Skriv snabbt här..."
-                  className="flex-1 px-3 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-gray-400"
+                  className="flex-1 px-3 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-lila-400 focus:ring-2 focus:ring-lila-200"
                   data-testid="quick-text-input"
                   autoComplete="off"
+                  disabled={sendMessage.isPending}
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || sendMessage.isPending}
-                  className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                  onClick={() => {
+                    console.log('🖱️ Quick send button clicked:', input);
+                  }}
+                  className="px-6 py-3 bg-lila-500 text-white rounded-lg hover:bg-lila-600 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors"
                   data-testid="quick-send-button"
                 >
                   {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
                 </button>
               </div>
+              {sendMessage.isPending && (
+                <div className="mt-2 text-xs text-gray-500 text-center">
+                  💬 Mira tänker på ditt svar...
+                </div>
+              )}
             </form>
           </div>
         )}
