@@ -21,11 +21,11 @@ export default function PaywallModal({ onClose }: PaywallModalProps) {
   };
 
   const features = [
-    "Obegränsat antal chattar",
-    "14-dagars hormonväder",
-    "Prioriterat stöd",
-    "Avancerad progress-tracking",
-    "Export av data"
+    { icon: "🚀", text: "Obegränsat antal chattar med Mira", benefit: "Prata så mycket du behöver!" },
+    { icon: "🌟", text: "Hormonväder för 14 dagar framåt", benefit: "Planera dina bästa dagar" },
+    { icon: "⚡", text: "Blixtstöd när du behöver det", benefit: "Prioriterat stöd" },
+    { icon: "🎯", text: "Spåra din superkraft-utveckling", benefit: "Se hur du växer varje dag" },
+    { icon: "📊", text: "Spara alla dina framsteg", benefit: "Export av data" }
   ];
 
   return (
@@ -35,27 +35,26 @@ export default function PaywallModal({ onClose }: PaywallModalProps) {
     >
       <div className="glass-card rounded-2xl p-8 max-w-md w-full">
         <div className="text-center">
-          <div className="w-16 h-16 bg-fokus-yellow rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-gray-900" fill="currentColor" viewBox="0 0 24 24">
-              <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6z"/>
-            </svg>
+          <div className="w-20 h-20 bg-gradient-to-br from-lila-400 to-rosa-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <div className="text-3xl">🦋</div>
           </div>
           
-          <h3 className="text-2xl font-bold mb-4" data-testid="paywall-title">
-            Lås upp obegränsad coaching
+          <h3 className="text-2xl font-bold mb-2 bg-gradient-to-r from-lila-400 to-rosa-400 bg-clip-text text-transparent" data-testid="paywall-title">
+            Lås upp dina superkrafter! 
           </h3>
           
-          <p className="text-gray-300 mb-6" data-testid="paywall-description">
-            Rösttjänsten är inte tillgänglig i denna miljö.
+          <p className="text-gray-300 mb-6 text-lg" data-testid="paywall-description">
+            ✨ Få tillgång till ALLT Mira kan erbjuda - bli den bästa versionen av dig själv!
           </p>
           
-          <div className="space-y-3 mb-6">
+          <div className="space-y-4 mb-8">
             {features.map((feature, index) => (
-              <div key={index} className="flex items-center text-sm text-left">
-                <svg className="w-4 h-4 text-green-400 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
-                </svg>
-                {feature}
+              <div key={index} className="flex items-start text-left bg-gradient-to-r from-lila-50 to-rosa-50 p-3 rounded-xl border border-lila-200">
+                <div className="text-xl mr-3 flex-shrink-0">{feature.icon}</div>
+                <div>
+                  <div className="font-semibold text-gray-800">{feature.text}</div>
+                  <div className="text-sm text-gray-600">{feature.benefit}</div>
+                </div>
               </div>
             ))}
           </div>
@@ -63,10 +62,10 @@ export default function PaywallModal({ onClose }: PaywallModalProps) {
           <div className="space-y-3">
             <button 
               onClick={handleUpgrade}
-              className="w-full bg-fokus-yellow text-gray-900 py-4 rounded-xl font-semibold text-lg hover:bg-yellow-300 transition-colors"
+              className="w-full bg-gradient-to-r from-lila-500 to-rosa-500 text-white py-4 rounded-xl font-bold text-lg hover:from-lila-600 hover:to-rosa-600 transition-all transform hover:scale-105 shadow-lg"
               data-testid="button-upgrade"
             >
-              Uppgradera nu - 99 kr/mån
+              🦋 Aktivera superkrafter - 99 kr/mån
             </button>
             
             <button 

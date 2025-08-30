@@ -23,25 +23,29 @@ const PHASES = {
     name: 'Menstruation', 
     color: 'bg-red-500', 
     description: 'Dagar 1-5: Blödning och låg energi',
-    adhdTips: 'Extra vila, mjuka deadlines, undvik stora beslut'
+    adhdTips: '💜 Idag är det okej att ta det lugnt! Vila, varma bad och snälla tankar till dig själv. Du behöver extra kärlek nu.',
+    icon: '🔴'
   },
   follicular: { 
     name: 'Follikelfas', 
     color: 'bg-rosa-500', 
     description: 'Dagar 6-14: Energin stiger gradvis',
-    adhdTips: 'Bra tid för planering och nya projekt'
+    adhdTips: '🌱 Perfect timing för nya projekt! Din kreativitet blommar - använd energin för planering och brainstorming.',
+    icon: '🌸'
   },
   ovulation: { 
     name: 'Ägglossning', 
     color: 'bg-lila-500', 
     description: 'Dagar 15-17: Topp energi och fokus',
-    adhdTips: 'Maximera produktiviteten, ta viktiga beslut'
+    adhdTips: '🚀 Du är oslagbar nu! Perfekt för viktiga möten, svåra beslut och allt som kräver topprestanda. Kör hårt!',
+    icon: '⭐'
   },
   luteal: { 
     name: 'Lutealfas', 
     color: 'bg-blå-500', 
     description: 'Dagar 18-28: Energin minskar gradvis',
-    adhdTips: 'Förbered dig på PMS, extra struktur och stöd'
+    adhdTips: '🛡️ PMS på väg - var extra snäll mot dig själv! Mindre stress, mer struktur och gott om tid för återhämtning.',
+    icon: '🟡'
   }
 };
 
@@ -103,12 +107,9 @@ export default function CyclePage() {
     }
   }, [selectedDate, cycleData]);
 
-  // Save cycle entry
-  const saveCycleEntry = async () => {
-    setIsLoading(true);
+  // Auto-save cycle entry 
+  const autoSaveCycleEntry = async () => {
     try {
-      // For now, create a basic cycle data structure 
-      // This would need to be expanded for full daily tracking
       const cycleDataToSave = {
         id: `cycle-${Date.now()}`,
         userId: 'current-user',
@@ -132,15 +133,23 @@ export default function CyclePage() {
         [currentEntry.date]: currentEntry
       }));
       
+      console.log('📡 Auto-saved cycle data');
+    } catch (error) {
+      console.error('📡 Failed to auto-save cycle data:', error);
+    }
+  };
+
+  // Manual save for button click
+  const saveCycleEntry = async () => {
+    setIsLoading(true);
+    try {
+      await autoSaveCycleEntry();
       toast({
         title: "Data sparad! 📊",
         description: "Din cykeldata har sparats",
         variant: "default"
       });
-      
-      console.log('📡 Cycle data saved:', currentEntry);
     } catch (error) {
-      console.error('📡 Failed to save cycle data:', error);
       toast({
         title: "Kunde inte spara",
         description: "Något gick fel vid sparning",
@@ -150,6 +159,15 @@ export default function CyclePage() {
       setIsLoading(false);
     }
   };
+
+  // Auto-save when entry changes
+  useEffect(() => {
+    const timeoutId = setTimeout(() => {
+      autoSaveCycleEntry();
+    }, 1000); // Auto-save after 1 second of inactivity
+
+    return () => clearTimeout(timeoutId);
+  }, [currentEntry]);
 
   // Toggle symptom
   const toggleSymptom = (symptom: string) => {
@@ -293,77 +311,89 @@ export default function CyclePage() {
                   </div>
                 </div>
 
-                {/* Scales */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {/* Simple Icon Rating */}
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Humör
+                  {/* Humör - Simplified */}
+                  <div className="text-center">
+                    <label className="text-sm font-medium text-gray-700 mb-3 block">
+                      Humör idag
                     </label>
-                    <div className="space-y-1">
-                      {[1, 2, 3, 4, 5].map(value => (
-                        <label key={value} className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="mood"
-                            value={value}
-                            checked={currentEntry.mood === value}
-                            onChange={() => setCurrentEntry(prev => ({ ...prev, mood: value }))}
-                            className="text-rosa-500"
-                            data-testid={`radio-mood-${value}`}
-                          />
-                          <span className={`text-sm ${getScaleColor(value)}`}>
-                            {value} {value === 1 ? '😢' : value === 2 ? '😕' : value === 3 ? '😐' : value === 4 ? '🙂' : '😊'}
-                          </span>
-                        </label>
+                    <div className="flex justify-center gap-2">
+                      {[
+                        { value: 1, icon: '🔴', label: 'Dåligt' },
+                        { value: 3, icon: '🟡', label: 'Okej' },
+                        { value: 5, icon: '🟢', label: 'Bra' }
+                      ].map(({ value, icon, label }) => (
+                        <button
+                          key={value}
+                          onClick={() => setCurrentEntry(prev => ({ ...prev, mood: value }))}
+                          className={`p-3 rounded-xl border-2 transition-all ${
+                            currentEntry.mood === value
+                              ? 'border-rosa-500 bg-rosa-50 shadow-md'
+                              : 'border-gray-200 hover:border-rosa-300 hover:bg-rosa-25'
+                          }`}
+                          data-testid={`button-mood-${value}`}
+                        >
+                          <div className="text-2xl mb-1">{icon}</div>
+                          <div className="text-xs text-gray-600">{label}</div>
+                        </button>
                       ))}
                     </div>
                   </div>
 
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Energi
+                  {/* Energi - Simplified */}
+                  <div className="text-center">
+                    <label className="text-sm font-medium text-gray-700 mb-3 block">
+                      Energi idag
                     </label>
-                    <div className="space-y-1">
-                      {[1, 2, 3, 4, 5].map(value => (
-                        <label key={value} className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="energy"
-                            value={value}
-                            checked={currentEntry.energy === value}
-                            onChange={() => setCurrentEntry(prev => ({ ...prev, energy: value }))}
-                            className="text-lila-500"
-                            data-testid={`radio-energy-${value}`}
-                          />
-                          <span className={`text-sm ${getScaleColor(value)}`}>
-                            {value} {value === 1 ? '🔋' : value === 2 ? '🔋🔋' : value === 3 ? '🔋🔋🔋' : value === 4 ? '⚡' : '⚡⚡'}
-                          </span>
-                        </label>
+                    <div className="flex justify-center gap-2">
+                      {[
+                        { value: 1, icon: '🔴', label: 'Låg' },
+                        { value: 3, icon: '🟡', label: 'Medel' },
+                        { value: 5, icon: '🟢', label: 'Hög' }
+                      ].map(({ value, icon, label }) => (
+                        <button
+                          key={value}
+                          onClick={() => setCurrentEntry(prev => ({ ...prev, energy: value }))}
+                          className={`p-3 rounded-xl border-2 transition-all ${
+                            currentEntry.energy === value
+                              ? 'border-lila-500 bg-lila-50 shadow-md'
+                              : 'border-gray-200 hover:border-lila-300 hover:bg-lila-25'
+                          }`}
+                          data-testid={`button-energy-${value}`}
+                        >
+                          <div className="text-2xl mb-1">{icon}</div>
+                          <div className="text-xs text-gray-600">{label}</div>
+                        </button>
                       ))}
                     </div>
                   </div>
 
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-2 block">
-                      Fokus
+                  {/* Fokus - Simplified */}
+                  <div className="text-center">
+                    <label className="text-sm font-medium text-gray-700 mb-3 block">
+                      Fokus idag
                     </label>
-                    <div className="space-y-1">
-                      {[1, 2, 3, 4, 5].map(value => (
-                        <label key={value} className="flex items-center gap-2 cursor-pointer">
-                          <input
-                            type="radio"
-                            name="focus"
-                            value={value}
-                            checked={currentEntry.focus === value}
-                            onChange={() => setCurrentEntry(prev => ({ ...prev, focus: value }))}
-                            className="text-blå-500"
-                            data-testid={`radio-focus-${value}`}
-                          />
-                          <span className={`text-sm ${getScaleColor(value)}`}>
-                            {value} {value === 1 ? '🌫️' : value === 2 ? '☁️' : value === 3 ? '⛅' : value === 4 ? '🌤️' : '☀️'}
-                          </span>
-                        </label>
+                    <div className="flex justify-center gap-2">
+                      {[
+                        { value: 1, icon: '🔴', label: 'Svårt' },
+                        { value: 3, icon: '🟡', label: 'Okej' },
+                        { value: 5, icon: '🟢', label: 'Bra' }
+                      ].map(({ value, icon, label }) => (
+                        <button
+                          key={value}
+                          onClick={() => setCurrentEntry(prev => ({ ...prev, focus: value }))}
+                          className={`p-3 rounded-xl border-2 transition-all ${
+                            currentEntry.focus === value
+                              ? 'border-blå-500 bg-blå-50 shadow-md'
+                              : 'border-gray-200 hover:border-blå-300 hover:bg-blå-25'
+                          }`}
+                          data-testid={`button-focus-${value}`}
+                        >
+                          <div className="text-2xl mb-1">{icon}</div>
+                          <div className="text-xs text-gray-600">{label}</div>
+                        </button>
                       ))}
                     </div>
                   </div>

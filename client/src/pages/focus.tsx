@@ -28,6 +28,7 @@ export default function FocusPage() {
   const [isRunning, setIsRunning] = useState(false);
   const [currentSession, setCurrentSession] = useState<'focus' | 'shortBreak' | 'longBreak'>('focus');
   const [completedPomodoros, setCompletedPomodoros] = useState(0);
+  const [lastMilestoneTime, setLastMilestoneTime] = useState(0);
   
   const intervalRef = useRef<number | null>(null);
   const startTimeRef = useRef<Date | null>(null);
@@ -58,7 +59,31 @@ export default function FocusPage() {
             handleSessionComplete();
             return 0;
           }
-          return prev - 1;
+          
+          // Check for 5-minute milestones during focus sessions
+          const newTime = prev - 1;
+          const elapsedMinutes = Math.floor((currentMinutes * 60 - newTime) / 60);
+          const lastMilestone = Math.floor((currentMinutes * 60 - prev) / 60);
+          
+          if (currentSession === 'focus' && elapsedMinutes > 0 && elapsedMinutes % 5 === 0 && elapsedMinutes !== lastMilestone) {
+            // Show mini-reward every 5 minutes
+            const rewards = [
+              "👏 Bra jobbat! 5 minuter fokus!",
+              "🔥 Du är på gång! Fortsätt så!", 
+              "⭐ Fantastisk koncentration!",
+              "💪 Du klarar det här!",
+              "🎯 Mitt i prick! Fokus på topp!"
+            ];
+            const reward = rewards[Math.floor(Math.random() * rewards.length)];
+            
+            toast({
+              title: reward,
+              description: `${elapsedMinutes} minuter genomförda! 🌟`,
+              variant: "default"
+            });
+          }
+          
+          return newTime;
         });
       }, 1000);
     }
@@ -119,16 +144,16 @@ export default function FocusPage() {
           setCurrentSession('longBreak');
           setTimeLeft(longBreakMinutes * 60);
           toast({
-            title: "Fokussession klar! 🎯",
-            description: `Dags för en lång paus (${longBreakMinutes} min)`,
+            title: "🎉 Fantastisk fokussession klar!",
+            description: `Du förtjänar en lång paus! Ta ett glas vatten och sträck dig 💧`,
             variant: "default"
           });
         } else {
           setCurrentSession('shortBreak');
           setTimeLeft(shortBreakMinutes * 60);
           toast({
-            title: "Fokussession klar! 🎯", 
-            description: `Dags för en kort paus (${shortBreakMinutes} min)`,
+            title: "🔥 Riktigt bra fokuserat!", 
+            description: `Vila ögonen och andas djupt - du är grym! 🌟`,
             variant: "default"
           });
         }
@@ -136,9 +161,17 @@ export default function FocusPage() {
         // Completed break
         setCurrentSession('focus');
         setTimeLeft(focusMinutes * 60);
+        const motivationMessages = [
+          "Nu kör vi! Dags att fokusera igen! 💪",
+          "Välvilad och redo? Visa vad du kan! 🚀",
+          "Pausen är över - nu är det dags att glänsa! ✨",
+          "Fokusläge: PÅ! Du klarar det här! 🎯"
+        ];
+        const message = motivationMessages[Math.floor(Math.random() * motivationMessages.length)];
+        
         toast({
-          title: "Pausen är över! ⚡",
-          description: `Dags att fokusera igen (${focusMinutes} min)`,
+          title: "⚡ Återstart!",
+          description: message,
           variant: "default"
         });
       }
@@ -334,6 +367,26 @@ export default function FocusPage() {
                   <label className="text-sm font-medium text-gray-700 mb-2 block">
                     Fokustid (minuter)
                   </label>
+                  
+                  {/* Quick time buttons */}
+                  <div className="grid grid-cols-4 gap-2 mb-3">
+                    {[5, 10, 15, 25].map((minutes) => (
+                      <button
+                        key={minutes}
+                        onClick={() => setFocusMinutes(minutes)}
+                        disabled={isRunning}
+                        className={`px-3 py-2 text-sm rounded-lg border transition-all ${
+                          focusMinutes === minutes
+                            ? 'bg-blå-500 text-white border-blå-500'
+                            : 'bg-white text-gray-700 border-gray-300 hover:bg-blå-50'
+                        } ${isRunning ? 'opacity-50 cursor-not-allowed' : 'hover:border-blå-400'}`}
+                        data-testid={`button-focus-${minutes}min`}
+                      >
+                        {minutes}m
+                      </button>
+                    ))}
+                  </div>
+                  
                   <input
                     type="number"
                     min="1"
@@ -343,6 +396,7 @@ export default function FocusPage() {
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blå-500 focus:border-transparent"
                     disabled={isRunning}
                     data-testid="input-focus-minutes"
+                    placeholder="Eller ange egen tid..."
                   />
                 </div>
 
