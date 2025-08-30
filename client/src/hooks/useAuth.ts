@@ -127,18 +127,56 @@ export function useAuth() {
   const signIn = async (email: string, password: string) => {
     console.log('📡 Signing in user:', email);
     
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-    
-    if (error) {
-      console.error('📡 Sign in error:', error);
-      throw error;
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+      
+      if (error) {
+        console.error('📡 Supabase sign in error:', error);
+        throw error;
+      }
+      
+      console.log('📡 Supabase sign in successful:', data);
+      return data;
+    } catch (error) {
+      console.error('📡 Supabase signin failed, trying backend fallback:', error);
+      
+      // Fallback to backend login
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: email,
+          password: password
+        })
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Backend login failed');
+      }
+      
+      const userData = await response.json();
+      console.log('📡 Backend login successful:', userData);
+      
+      // Create a user object compatible with Supabase format
+      const backendUser = {
+        id: userData.id,
+        email: userData.email,
+        created_at: new Date().toISOString(),
+        app_metadata: {},
+        user_metadata: {},
+        aud: 'authenticated',
+        role: 'authenticated'
+      } as User;
+      
+      // Store user in state
+      setUser(backendUser);
+      
+      return { user: backendUser, session: null };
     }
-    
-    console.log('📡 Sign in successful:', data);
-    return data;
   };
 
   const signOut = async () => {
