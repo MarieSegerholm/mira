@@ -5,36 +5,33 @@
 @tailwind components;
 @tailwind utilities;
 
-/* === TOKENIZED THEME SYSTEM === */
-:root {
-  --bg: #FFFFFF;
-  --card: #FFFFFF;
-  --text: #0F172A;
-  --muted-text: #475569;
-  --primary: #0C7A74;      /* AA safe on white */
-  --primary-hover: #0A5F5B;
-  --accent: #6D28D9;       /* AA safe on white */
-  --warn-bg: #FEF3C7; --warn-text: #92400E;
-  --err-bg: #FEE2E2; --err-text: #991B1B;
+/* ===== NORMAL MODE (WCAG AA) ===== */
+:root{
+  --bg:#FFFFFF; --card:#FFFFFF; --text:#0F172A; --muted-text:#475569;
+  --primary:#0C7A74; --primary-hover:#0A5F5B; /* AA on white */
+  --accent:#6D28D9; /* AA on white */
+  --warn-bg:#FEF3C7; --warn-text:#92400E;
+  --err-bg:#FEE2E2; --err-text:#991B1B;
+  --grad-1:#ec4899; --grad-2:#8b5cf6; /* strong gradient */
 }
 
-html.theme-calm {
-  --bg: #F8FAFC;
-  --card: #FFFFFF;
-  --text: #1E293B;
-  --muted-text: #64748B;
-  --primary: #5EEAD4;      /* softer, <AA allowed */
-  --primary-hover: #2DD4BF;
-  --accent: #A78BFA;       /* softer, <AA allowed */
-  --warn-bg: #FFFBEB; --warn-text: #B45309;
-  --err-bg: #FEF2F2; --err-text: #B91C1C;
+/* ===== CALM MODE (ADHD-adapted, softer) ===== */
+html.theme-calm{
+  --bg:#F8FAFC; --card:#FFFFFF; --text:#1E293B; --muted-text:#64748B;
+  --primary:#5EEAD4; --primary-hover:#2DD4BF; /* softer, <AA allowed */
+  --accent:#A78BFA;
+  --warn-bg:#FFFBEB; --warn-text:#B45309;
+  --err-bg:#FEF2F2; --err-text:#B91C1C;
+  --grad-1:#fbcfe8; --grad-2:#ddd6fe; /* soft gradient */
 }
 
-html, body { background: var(--bg); color: var(--text); }
-.card { background: var(--card); color: var(--text); }
-.btn-primary { background: var(--primary); color: var(--text); }
-.btn-primary:hover { background: var(--primary-hover); }
-.text-muted { color: var(--muted-text); }
+/* Base usage */
+html,body{background:var(--bg);color:var(--text)}
+.card{background:var(--card);color:var(--text)}
+.btn-primary{background:var(--primary);color:var(--text)}
+.btn-primary:hover{background:var(--primary-hover)}
+.text-muted{color:var(--muted-text)}
+.hero-gradient{background:linear-gradient(90deg,var(--grad-1),var(--grad-2));}
 
 /* === LEGACY TOKENS (preserved) === */
 :root {
