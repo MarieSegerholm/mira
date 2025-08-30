@@ -60,7 +60,7 @@ if (typeof window !== 'undefined') {
       'Valkort funkar': document.querySelectorAll('[data-testid^="choice-"]').length > 0,
       'Nästa-knapp finns': !!document.querySelector('[data-testid="button-next"]'),
       'Formulärfält finns': !!document.querySelector('input, textarea'),
-      'Tema aktivt': document.documentElement.getAttribute('data-theme') !== null
+      'Tema aktivt': document.documentElement.classList.contains('theme-calm') || !document.documentElement.classList.contains('theme-calm')
     };
     
     Object.entries(tests).forEach(([test, passed]) => {

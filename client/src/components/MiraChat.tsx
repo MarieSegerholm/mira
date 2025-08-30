@@ -768,8 +768,8 @@ export default function MiraChat({
               <div
                 className={`max-w-[80%] p-3 rounded-lg ${
                   msg.role === "user"
-                    ? "bg-rosa-100 text-gray-900 border border-rosa-300"
-                    : "bg-white text-gray-900 border border-gray-200"
+                    ? "bg-rosa-100 text-[var(--text)] border border-rosa-300"
+                    : "bg-[var(--card)] text-[var(--text)] border border-gray-200"
                 }`}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
@@ -874,7 +874,7 @@ export default function MiraChat({
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                     preferredVoice === 'sv-SE-Chirp3-HD-Gacrux'
                       ? 'bg-gray-800 text-white border border-gray-600'
-                      : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                      : 'bg-[var(--card)] text-[var(--muted-text)] border border-gray-300 hover:bg-[var(--bg)]'
                   }`}
                 >
                   👩 Kvinnlig (HD Premium)
@@ -885,7 +885,7 @@ export default function MiraChat({
                   className={`w-full flex items-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                     preferredVoice === 'sv-SE-Chirp3-HD-Umbriel'
                       ? 'bg-gray-800 text-white border border-gray-600'
-                      : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+                      : 'bg-[var(--card)] text-[var(--muted-text)] border border-gray-300 hover:bg-[var(--bg)]'
                   }`}
                 >
                   👨 Manlig (HD Premium)
@@ -943,7 +943,7 @@ export default function MiraChat({
 
         {/* SUPER SIMPLE: Choose how to chat */}
         {buttonState === 'idle' && !listening && !isSpeaking && (
-          <div className="mb-6 bg-white border border-gray-200 rounded-lg p-6 text-center">
+          <div className="mb-6 bg-[var(--card)] border border-gray-200 rounded-lg p-6 text-center">
             <h3 className="text-lg text-gray-700 mb-4">Hur vill du chatta?</h3>
             
             <div className="space-y-3">
@@ -992,7 +992,7 @@ export default function MiraChat({
         
         {/* Always Available Text Input - ADHD Friendly */}
         {!textMode && buttonState === 'idle' && !listening && !isSpeaking && (
-          <div className="mb-4 bg-white border border-gray-200 rounded-lg p-4">
+          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-4">
             <form onSubmit={(e) => { 
               e.preventDefault(); 
               if (input.trim() && !sendMessage.isPending) {
@@ -1067,7 +1067,7 @@ export default function MiraChat({
         
         {/* Simple Text Input */}
         {textMode && (
-          <div className="mb-4 bg-white border border-gray-200 rounded-lg p-4">
+          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-4">
             <div className="flex items-center justify-between mb-3">
               <span className="text-gray-700">Skriver meddelande</span>
               <button

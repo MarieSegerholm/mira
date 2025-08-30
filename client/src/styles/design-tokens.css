@@ -57,38 +57,9 @@
   --z-toast: 1050;
 }
 
-/* Lugnt läge ("calm") - högre kontrast */
-.new-theme-enabled[data-theme="calm"],
-.new-theme-enabled .calm {
-  --color-bg: #FFFFFF;
-  --color-fg: #111827;         /* mörkare för kontrast */
-  --color-accent: #5E5AE6;     /* högre kontrastvariant */
-  --color-accent-2: #0891B2;   /* mörkare turkos */
-  --color-accent-3: #BE185D;   /* mörkare rosa */
-  --color-muted: #4B5563;      /* mörkare sekundär text */
-  
-  /* Reducerade animationer */
-  --transition-fast: 0ms;
-  --transition-base: 0ms;
-  --transition-slow: 0ms;
-}
+/* Calm mode handled by main token system in index.css */
 
-/* Mörkt läge (dark mode) */
-.new-theme-enabled.dark {
-  --color-bg: #0F172A;
-  --color-fg: #F1F5F9;
-  --color-muted: #94A3B8;
-  --color-accent: #A5A3FF;     /* ljusare lila för mörk bakgrund */
-  --color-accent-2: #67E8F9;
-  --color-accent-3: #FCA5A5;
-  --shadow-card: 0 6px 24px rgba(0,0,0,0.3);
-  
-  /* Justerade för AA på mörk bakgrund */
-  --color-link: #A5A3FF;
-  --color-error: #F87171;
-  --color-success: #34D399;
-  --color-warning: #FBBF24;
-}
+/* Dark mode removed - using single token system */
 
 /* Respektera reduced motion */
 @media (prefers-reduced-motion: reduce) {
@@ -105,18 +76,7 @@
   }
 }
 
-/* Utility classes som använder tokens */
-.new-theme-enabled .mira-card {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-  padding: var(--spacing);
-}
-
-.new-theme-enabled .mira-text-muted {
-  color: var(--color-muted);
-}
+/* Utility classes now use main token system */
 
 .new-theme-enabled .mira-button-primary {
   background-color: var(--color-accent);

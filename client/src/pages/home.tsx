@@ -63,7 +63,7 @@ export default function Home() {
           Logga in
         </button>
         <button 
-          className="glass-card px-8 py-4 rounded-xl font-semibold text-lg hover:bg-white hover:bg-opacity-20 transition-all w-full sm:w-auto"
+          className="glass-card px-8 py-4 rounded-xl font-semibold text-lg hover:bg-[var(--card)] hover:bg-opacity-20 transition-all w-full sm:w-auto"
           data-testid="button-how-it-works"
         >
           Se hur det fungerar
@@ -154,7 +154,7 @@ export default function Home() {
                 <button
                   key={level}
                   onClick={() => handleEnergySelect(level)}
-                  className="w-20 h-20 rounded-xl glass-card hover:bg-white hover:bg-opacity-20 transition-all flex flex-col items-center justify-center"
+                  className="w-20 h-20 rounded-xl glass-card hover:bg-[var(--card)] hover:bg-opacity-20 transition-all flex flex-col items-center justify-center"
                   data-testid={`button-energy-${level}`}
                 >
                   <span className="text-2xl mb-1">
@@ -271,7 +271,7 @@ export default function Home() {
                   setTimeLeft(25 * 60);
                   setSessionType('work');
                 }}
-                className="glass-card px-8 py-4 rounded-xl font-semibold text-lg hover:bg-white hover:bg-opacity-20 transition-colors"
+                className="glass-card px-8 py-4 rounded-xl font-semibold text-lg hover:bg-[var(--card)] hover:bg-opacity-20 transition-colors"
                 data-testid="button-focus-reset"
               >
                 Återställ
@@ -285,7 +285,7 @@ export default function Home() {
                   setSessionType('work');
                   setIsActive(false);
                 }}
-                className="glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors"
+                className="glass-card p-4 rounded-lg hover:bg-[var(--card)] hover:bg-opacity-10 transition-colors"
               >
                 <div className="font-semibold">Snabbfokus</div>
                 <div className="text-sm opacity-70">10 minuter</div>
@@ -296,7 +296,7 @@ export default function Home() {
                   setSessionType('work');
                   setIsActive(false);
                 }}
-                className="glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors"
+                className="glass-card p-4 rounded-lg hover:bg-[var(--card)] hover:bg-opacity-10 transition-colors"
               >
                 <div className="font-semibold">Pomodoro</div>
                 <div className="text-sm opacity-70">25 minuter</div>
@@ -307,7 +307,7 @@ export default function Home() {
                   setSessionType('work');
                   setIsActive(false);
                 }}
-                className="glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors"
+                className="glass-card p-4 rounded-lg hover:bg-[var(--card)] hover:bg-opacity-10 transition-colors"
               >
                 <div className="font-semibold">Djupfokus</div>
                 <div className="text-sm opacity-70">45 minuter</div>
@@ -503,7 +503,7 @@ export default function Home() {
           Utskriftsbara mallar att ta med dig till läkarbesök och andra vårdkontakter
         </p>
         <div className="grid md:grid-cols-3 gap-6">
-          <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer" 
+          <div className="p-6 bg-[var(--card)] bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer" 
                onClick={() => openTemplate('/verktyg/symtom-vardbesok.html')}
                data-testid="template-symtom-vardbesok">
             <div className="text-3xl mb-3 text-center">🏥</div>
@@ -514,7 +514,7 @@ export default function Home() {
             <div className="text-xs opacity-60">Klicka för att öppna och skriva ut</div>
           </div>
           
-          <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
+          <div className="p-6 bg-[var(--card)] bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
                onClick={() => openTemplate('/verktyg/medicin-tracker.html')}
                data-testid="template-medicin-tracker">
             <div className="text-3xl mb-3 text-center">💊</div>
@@ -525,7 +525,7 @@ export default function Home() {
             <div className="text-xs opacity-60">Klicka för att öppna och skriva ut</div>
           </div>
           
-          <div className="p-6 bg-white bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
+          <div className="p-6 bg-[var(--card)] bg-opacity-20 rounded-lg backdrop-blur-sm hover:bg-opacity-30 transition-all cursor-pointer"
                onClick={() => openTemplate('/verktyg/fragor-vardgivare.html')}
                data-testid="template-fragor-vardgivare">
             <div className="text-3xl mb-3 text-center">❓</div>
@@ -562,7 +562,7 @@ export default function Home() {
         <div className="glass-card rounded-xl p-6">
           <h3 className="text-xl font-semibold mb-4 text-fokus-purple">⚡ Snabbstart</h3>
           <div className="space-y-4">
-            <button className="w-full glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors text-left">
+            <button className="w-full glass-card p-4 rounded-lg hover:bg-[var(--card)] hover:bg-opacity-10 transition-colors text-left">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">🏢</span>
                 <div>
@@ -571,7 +571,7 @@ export default function Home() {
                 </div>
               </div>
             </button>
-            <button className="w-full glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors text-left">
+            <button className="w-full glass-card p-4 rounded-lg hover:bg-[var(--card)] hover:bg-opacity-10 transition-colors text-left">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">📚</span>
                 <div>
@@ -580,7 +580,7 @@ export default function Home() {
                 </div>
               </div>
             </button>
-            <button className="w-full glass-card p-4 rounded-lg hover:bg-white hover:bg-opacity-10 transition-colors text-left">
+            <button className="w-full glass-card p-4 rounded-lg hover:bg-[var(--card)] hover:bg-opacity-10 transition-colors text-left">
               <div className="flex items-center gap-3">
                 <span className="text-2xl">🎨</span>
                 <div>
@@ -748,7 +748,7 @@ export default function Home() {
             </div>
             
             <div className="mb-6">
-              <div className="w-full bg-white bg-opacity-20 rounded-full h-2">
+              <div className="w-full bg-[var(--card)] bg-opacity-20 rounded-full h-2">
                 <div 
                   className="bg-fokus-purple h-2 rounded-full transition-all duration-300" 
                   style={{ width: `${((currentQuestion + 1) / quiz.questions.length) * 100}%` }}
@@ -763,7 +763,7 @@ export default function Home() {
                 <button
                   key={index}
                   onClick={() => handleAnswer(index)}
-                  className="w-full p-4 text-left glass-card hover:bg-white hover:bg-opacity-10 transition-all rounded-lg border-2 border-transparent hover:border-fokus-purple"
+                  className="w-full p-4 text-left glass-card hover:bg-[var(--card)] hover:bg-opacity-10 transition-all rounded-lg border-2 border-transparent hover:border-fokus-purple"
                 >
                   <span className="font-semibold mr-3 text-fokus-purple">{String.fromCharCode(65 + index)}.</span>
                   {option}

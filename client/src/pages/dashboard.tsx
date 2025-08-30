@@ -89,8 +89,7 @@ export default function DashboardPage() {
     saveTheme(newTheme);
     applyTheme(newTheme);
     
-    // [MIRA-TOOLS] Synka med nya tema-systemet
-    document.documentElement.setAttribute('data-theme', newTheme);
+    // Theme handled by class-based token system
     localStorage.setItem('MIRA_CALM_MODE', newTheme === 'calm' ? '1' : '0');
   };
 
@@ -129,7 +128,7 @@ export default function DashboardPage() {
             <h2 className="text-lg font-semibold">Välkommen till FokusNu!</h2>
             <p className="text-gray-600">Börja med att skapa ditt konto.</p>
             <Button 
-              className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+              className="w-full btn-primary text-white"
               onClick={() => window.location.href = '/signup'}
               data-testid="button-create-account"
             >
@@ -207,11 +206,11 @@ export default function DashboardPage() {
           <ShadcnCard className="accent-card bg-[var(--card)] backdrop-blur-sm shadow-lg new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
             <CardContent className="p-8 new-theme-enabled:p-[var(--spacing)]">
               <div className="flex items-center gap-6">
-                <div className={`w-16 h-16 rounded-full bg-gradient-to-r ${goalInfo.color} flex items-center justify-center text-white shadow-lg`}>
+                <div className={`w-16 h-16 rounded-full ${goalInfo.color} flex items-center justify-center text-white shadow-lg`}>
                   {goalInfo.icon}
                 </div>
                 <div className="flex-1">
-                  <h1 className="text-3xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent mb-2 new-theme-enabled:text-[var(--text-3xl)] new-theme-enabled:text-[var(--color-fg)]">
+                  <h1 className="text-3xl font-bold hero-gradient bg-clip-text text-transparent mb-2">
                     Hej {userProfile.name}! 👋
                   </h1>
                   <p className="text-gray-600 text-lg new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:text-[var(--color-muted)]">
@@ -230,16 +229,16 @@ export default function DashboardPage() {
           <ShadcnCard className="accent-card bg-[var(--card)] backdrop-blur-sm shadow-lg">
             <CardHeader>
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-r from-gul-400 to-rosa-400 rounded-lg flex items-center justify-center text-white shadow-md">
+                <div className="w-10 h-10 bg-fokus-yellow rounded-lg flex items-center justify-center text-white shadow-md">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <CardTitle className="text-xl text-gray-800">Dagens fokus</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="bg-gradient-to-r from-rosa-50 to-lila-50 rounded-xl p-6 border border-rosa-200">
+              <div className="bg-[var(--card)] rounded-xl p-6 border border-rosa-200">
                 <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 bg-gradient-to-r from-rosa-500 to-lila-500 rounded-lg flex items-center justify-center text-white flex-shrink-0 mt-1 shadow-md">
+                  <div className="w-8 h-8 btn-primary rounded-lg flex items-center justify-center text-white flex-shrink-0 mt-1 shadow-md">
                     <Clock className="w-4 h-4" />
                   </div>
                   <div>
@@ -258,10 +257,10 @@ export default function DashboardPage() {
           
           {/* MEGA Hero Chat Button */}
           <div className="mb-8">
-            <ShadcnCard className="bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300">
+            <ShadcnCard className="hero-gradient text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300">
               <CardContent className="py-12 px-8 text-center">
                 <div className="flex flex-col items-center gap-6">
-                  <div className="w-24 h-24 bg-[var(--card)] rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
                     <MessageCircle className="w-12 h-12" />
                   </div>
                   <div>

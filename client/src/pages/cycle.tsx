@@ -275,7 +275,7 @@ export default function CyclePage() {
   const getCurrentPhaseInfo = () => PHASES[currentEntry.phase];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50">
+    <div className="min-h-screen hero-gradient">
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         
         {/* Header */}
@@ -284,14 +284,14 @@ export default function CyclePage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-rosa-200 hover:bg-rosa-50"
+              className="bg-[var(--card)] border-rosa-200 hover:bg-[var(--bg)]"
               data-testid="button-back-dashboard"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Tillbaka
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-rosa-600 to-lila-600 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold hero-gradient bg-clip-text text-transparent">
             Cykelspegling
           </h1>
         </div>
@@ -300,7 +300,7 @@ export default function CyclePage() {
           
           {/* Calendar */}
           <div className="lg:col-span-1">
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-rosa-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <CalendarIcon className="w-5 h-5 text-rosa-600" />
@@ -335,7 +335,7 @@ export default function CyclePage() {
           <div className="lg:col-span-2 space-y-6">
             
             {/* Date & Phase */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-lila-200">
               <CardHeader>
                 <CardTitle className="text-lg text-gray-800">
                   {formatDate(selectedDate)}
@@ -367,7 +367,7 @@ export default function CyclePage() {
                       </Button>
                     ))}
                   </div>
-                  <div className="mt-2 p-3 bg-gradient-to-r from-rosa-50 to-lila-50 rounded-lg border border-rosa-200">
+                  <div className="mt-2 p-3 bg-[var(--card)] rounded-lg border border-rosa-200">
                     <p className="text-sm text-gray-700">
                       <strong>ADHD-tips:</strong> {getCurrentPhaseInfo().adhdTips}
                     </p>
@@ -379,7 +379,7 @@ export default function CyclePage() {
                   <label className="text-sm font-medium text-gray-700 mb-3 block">
                     🎯 Fokusförmåga just nu
                   </label>
-                  <div className="p-4 bg-gradient-to-r from-lila-50 to-blå-50 rounded-lg border border-lila-200">
+                  <div className="p-4 bg-[var(--card)] rounded-lg border border-lila-200">
                     <p className="text-sm font-semibold text-lila-700 mb-2">
                       {getCurrentPhaseInfo().focusLevel}
                     </p>
@@ -399,7 +399,7 @@ export default function CyclePage() {
                   <label className="text-sm font-medium text-gray-700 mb-3 block">
                     ⚡ ADHD-strategier för idag
                   </label>
-                  <div className="p-4 bg-gradient-to-r from-blå-50 to-rosa-50 rounded-lg border border-blå-200">
+                  <div className="p-4 bg-[var(--card)] rounded-lg border border-blå-200">
                     <div className="space-y-2">
                       {getCurrentPhaseInfo().adhdStrategies.map((strategy, idx) => (
                         <div key={idx} className="flex items-start gap-2">
@@ -570,7 +570,7 @@ export default function CyclePage() {
                 <Button
                   onClick={saveCycleEntry}
                   disabled={isLoading}
-                  className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+                  className="w-full btn-primary text-white"
                   data-testid="button-save-cycle-data"
                 >
                   {isLoading ? "Sparar..." : "Spara data"}
@@ -580,7 +580,7 @@ export default function CyclePage() {
             </Card>
 
             {/* Vårdverktyg */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-rosa-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <Heart className="w-5 h-5 text-rosa-600" />
@@ -590,7 +590,7 @@ export default function CyclePage() {
               <CardContent className="space-y-4">
                 
                 {/* Mensrapport för läkare */}
-                <div className="p-4 bg-gradient-to-r from-rosa-50 to-lila-50 rounded-lg border border-rosa-200">
+                <div className="p-4 bg-[var(--card)] rounded-lg border border-rosa-200">
                   <h4 className="font-semibold text-gray-800 mb-2">📋 Mensrapport för vårdcentral</h4>
                   <div className="text-sm text-gray-700 space-y-1">
                     <p><strong>Aktuell cykeldag:</strong> {PHASES[currentEntry.phase].icon} ({PHASES[currentEntry.phase].name})</p>
@@ -611,7 +611,7 @@ export default function CyclePage() {
                 </div>
 
                 {/* Viktiga frågor */}
-                <div className="p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
+                <div className="p-4 bg-[var(--card)] rounded-lg border border-blå-200">
                   <h4 className="font-semibold text-gray-800 mb-2">❓ Frågor att ställa läkaren</h4>
                   <div className="text-sm text-gray-700 space-y-1">
                     <p>• Hur påverkar hormoner mitt ADHD?</p>
@@ -624,7 +624,7 @@ export default function CyclePage() {
                 </div>
 
                 {/* Symtomsammanfattning */}
-                <div className="p-4 bg-gradient-to-r from-lila-50 to-rosa-50 rounded-lg border border-lila-200">
+                <div className="p-4 bg-[var(--card)] rounded-lg border border-lila-200">
                   <h4 className="font-semibold text-gray-800 mb-2">🧠 ADHD + Mens sammanfattning</h4>
                   <div className="text-sm text-gray-700 space-y-1">
                     <p><strong>Senaste veckans ADHD-symtom:</strong></p>
@@ -639,7 +639,7 @@ export default function CyclePage() {
                 </div>
 
                 {/* Medicinlista */}
-                <div className="p-4 bg-gradient-to-r from-yellow-50 to-rosa-50 rounded-lg border border-yellow-200">
+                <div className="p-4 bg-[var(--card)] rounded-lg border border-yellow-200">
                   <h4 className="font-semibold text-gray-800 mb-2">💊 Aktuella mediciner</h4>
                   <div className="text-sm text-gray-700 space-y-1">
                     <p>• <strong>ADHD-medicin:</strong> _______________</p>
@@ -655,7 +655,7 @@ export default function CyclePage() {
             </Card>
 
             {/* Info Card */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-blå-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <TrendingUp className="w-5 h-5 text-blå-600" />

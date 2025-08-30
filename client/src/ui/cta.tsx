@@ -93,8 +93,8 @@ export function CTA({ primary, secondary }: CTAProps): React.ReactElement {
           ring-offset-background transition-colors focus-visible:outline-none 
           focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
           disabled:pointer-events-none disabled:opacity-50
-          bg-gradient-to-r from-pink-500 to-purple-600 text-white
-          hover:from-pink-600 hover:to-purple-700 focus:ring-2 focus:ring-purple-500 focus:ring-offset-2
+          btn-primary text-white
+          focus:ring-2 focus:ring-purple-500 focus:ring-offset-2
           px-4 py-2 h-10
           ${primary.className || ''}
         `}
