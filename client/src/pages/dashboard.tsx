@@ -255,17 +255,35 @@ export default function DashboardPage() {
         {/* Section 2: Primära funktioner */}
         <div className="dashboard-section">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Huvudfunktioner</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           
-          {/* Start Coaching Session */}
-          <Card 
-            title="Personlig Coach"
-            description="Prata med din personliga ADHD-coach som förstår dina utmaningar."
-            icon={<MessageCircle className="w-6 h-6" />}
-            accentColor="#3B82F6"
-            ctaLabel="Starta session"
-            ctaLink="/chat"
-          />
+          {/* Hero Chat Button */}
+          <div className="mb-8">
+            <ShadcnCard className="bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-xl border-0 transform hover:scale-105 transition-all duration-300">
+              <CardContent className="p-8 text-center">
+                <div className="flex flex-col items-center gap-4">
+                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                    <MessageCircle className="w-8 h-8" />
+                  </div>
+                  <div>
+                    <h3 className="text-2xl font-bold mb-2">Chatta med Mira</h3>
+                    <p className="text-white/90 mb-4">Din personliga ADHD-coach som förstår dig helt</p>
+                  </div>
+                  <Link href="/chat">
+                    <Button 
+                      size="lg" 
+                      className="bg-white text-rosa-600 hover:bg-white/90 font-semibold px-8 py-3 text-lg shadow-lg"
+                      data-testid="button-chat-hero"
+                    >
+                      <MessageCircle className="w-5 h-5 mr-2" />
+                      Starta chatt nu
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </ShadcnCard>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 
           {/* Focus Sessions */}
           <Card 
