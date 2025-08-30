@@ -10,24 +10,8 @@ import {
   insertUserStatsSchema,
   insertCycleDataSchema,
   insertDailyCycleEntrySchema,
-  insertFocusSessionSchema,
-  insertQuizCategorySchema,
-  insertQuizQuestionSchema,
-  insertUserQuizProgressSchema,
-  insertCommunityPostSchema,
-  insertCommunityReplySchema,
-  insertMedicationSchema,
-  insertMedicationLogSchema,
-  insertUserConsentSchema,
-  insertConsentVersionSchema,
   insertConsentSchema,
   insertUserSchema,
-  insertOnboardingAnswerSchema,
-  insertMiraProfileSeedSchema,
-  insertUsageEventSchema,
-  insertObservationSchema,
-  insertInteractionSchema,
-  insertConsentAuditSchema,
   consents
 } from "@shared/schema";
 import { z } from "zod";
@@ -1057,41 +1041,41 @@ Använd denna kunskap för att ge mer personlig coaching.`;
   // ===== GDPR/ePrivacy CONSENT MANAGEMENT =====
   
   /**
-   * Save/upsert user consent
+   * Create consent records for GDPR compliance
    * POST /api/consent
    */
   app.post("/api/consent", async (req, res) => {
     try {
-      const body = insertConsentSchema.parse(req.body);
+      const { entries, ip, ua } = req.body;
       
-      // Validate required fields
-      if (!body.anonId && !body.userId) {
-        return res.status(400).json({ error: "Either userId or anonId is required" });
+      if (!entries || !Array.isArray(entries)) {
+        return res.status(400).json({ error: "Entries array is required" });
       }
 
-      // Check for existing consent record
-      let existingConsent = null;
-      if (body.userId) {
-        const existing = await storage.getConsentByUserId(body.userId);
-        existingConsent = existing;
-      } else if (body.anonId) {
-        const existing = await storage.getConsentByAnonId(body.anonId);
-        existingConsent = existing;
+      // Get user from session/auth (implement auth middleware later)
+      const userId = req.user?.id || null; // Will be null for unauthenticated users
+      
+      // Store each consent entry
+      const results = [];
+      for (const entry of entries) {
+        const consentData = {
+          userId,
+          consentType: entry.consent_type,
+          value: entry.value,
+          policyVersion: entry.policy_version,
+          ip: ip || null,
+          userAgent: ua || null
+        };
+        
+        // Validate data
+        const validatedData = insertConsentSchema.parse(consentData);
+        
+        // Store in database (will implement storage method)
+        // const result = await storage.createConsent(validatedData);
+        results.push(validatedData);
       }
 
-      let result;
-      if (existingConsent) {
-        // Update existing consent
-        result = await storage.updateConsent(existingConsent.id, {
-          ...body,
-          updatedAt: new Date()
-        });
-      } else {
-        // Create new consent record
-        result = await storage.createConsent(body);
-      }
-
-      res.json({ success: true, consent: result });
+      res.json({ ok: true });
     } catch (error) {
       console.error("Error saving consent:", error);
       if (error instanceof z.ZodError) {

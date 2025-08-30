@@ -110,21 +110,18 @@ export type InsertDailyCycleEntry = z.infer<typeof insertDailyCycleEntrySchema>;
 // GDPR/ePrivacy Consent Management
 export const consents = pgTable("consents", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id"), // null for anonymous users
-  anonId: text("anon_id"), // anonymous identifier for tracking
+  userId: varchar("user_id"), // references users.id
+  consentType: text("consent_type").notNull(), // 'terms', 'privacy', 'cookies', 'sensitive'
+  value: boolean("value").notNull(), // true = consent given, false = withdrawn
   policyVersion: text("policy_version").notNull(), // legal policy version
-  copyVersion: text("copy_version").notNull(), // i18n copy version e.g. "sv-SE@2025-08-24"
-  copyVariant: text("copy_variant").notNull(), // A/B variant id e.g. "A_community" | "B_personal"
-  locale: text("locale").notNull().default('sv-SE'), // e.g. sv-SE
-  categories: jsonb("categories").notNull().default(sql`'{"necessary":true,"analysis":false,"personalization":false,"marketing":false}'::jsonb`), // consent per category
+  ip: text("ip"), // user IP when consent was given
+  userAgent: text("user_agent"), // user agent string
   createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
 export const insertConsentSchema = createInsertSchema(consents).omit({
   id: true,
   createdAt: true,
-  updatedAt: true,
 });
 
 export type Consent = typeof consents.$inferSelect;

@@ -21,6 +21,7 @@ import Terms from "@/pages/terms";
 import CookiePolicy from "@/pages/cookie-policy";
 import Signup from "@/pages/signup";
 import Consent from "@/pages/consent";
+import PrivacySettingsPage from "@/pages/privacy-settings";
 import Onboarding from "@/pages/onboarding";
 import Dashboard from "@/pages/dashboard";
 import DemoReset from "@/pages/demo-reset";
@@ -130,6 +131,7 @@ function Router() {
         adhdBenefits={['Färre måltidsbeslut', 'Struktur i vardagen', 'Mindre stress', 'Budget-kontroll']}
       />} />
       <Route path="/settings" component={() => <Settings />} />
+      <Route path="/privacy-settings" component={() => <PrivacySettingsPage />} />
       <Route path="/design-system" component={() => <DesignSystem />} />
       <Route path="/verktyg/ekonomi" component={() => <PlaceholderTool 
         title="Kassabok Enkelt" 

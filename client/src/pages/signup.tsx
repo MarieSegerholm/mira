@@ -16,6 +16,8 @@ interface SignupFormData {
   email: string;
   password: string;
   confirmPassword: string;
+  acceptTerms: boolean;
+  acceptSensitive: boolean;
 }
 
 export default function SignupPage() {
@@ -27,7 +29,9 @@ export default function SignupPage() {
     lastName: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    acceptTerms: false,
+    acceptSensitive: false
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -47,7 +51,7 @@ export default function SignupPage() {
   }, [user, setLocation]);
 
   // Real-time validation
-  const validateField = (field: keyof SignupFormData, value: string) => {
+  const validateField = (field: keyof SignupFormData, value: string | boolean) => {
     const errors = { ...validationErrors };
 
     switch (field) {
@@ -110,7 +114,7 @@ export default function SignupPage() {
     setValidationErrors(errors);
   };
 
-  const handleInputChange = (field: keyof SignupFormData, value: string) => {
+  const handleInputChange = (field: keyof SignupFormData, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     validateField(field, value);
   };
@@ -122,6 +126,8 @@ export default function SignupPage() {
       formData.email &&
       formData.password &&
       formData.confirmPassword &&
+      formData.acceptTerms &&
+      formData.acceptSensitive &&
       Object.keys(validationErrors).length === 0
     );
   };
@@ -156,6 +162,28 @@ export default function SignupPage() {
         description: "Ditt konto har skapats. Du kan nu börja använda alla funktioner.",
         variant: "default"
       });
+      
+      // Send consent data to API
+      try {
+        const consentData = {
+          entries: [
+            { consent_type: 'terms', value: true, policy_version: import.meta.env.CONSENTS_POLICY_VERSION || 'v1.0' },
+            { consent_type: 'privacy', value: true, policy_version: import.meta.env.CONSENTS_POLICY_VERSION || 'v1.0' },
+            { consent_type: 'sensitive', value: true, policy_version: import.meta.env.CONSENTS_POLICY_VERSION || 'v1.0' }
+          ],
+          ip: null, // Will be filled by server
+          ua: navigator.userAgent
+        };
+        
+        await fetch('/api/consent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(consentData)
+        });
+      } catch (consentError) {
+        console.warn('Failed to save consent data:', consentError);
+        // Continue with registration even if consent tracking fails
+      }
       
       // Rensa onboarding status och dirigera till onboarding
       localStorage.removeItem('onboarding_completed');
@@ -383,6 +411,57 @@ export default function SignupPage() {
             {validationErrors.confirmPassword && (
               <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.confirmPassword}</p>
             )}
+          </div>
+
+          {/* GDPR Consent Checkboxes */}
+          <div className="space-y-4 py-4 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                id="acceptTerms"
+                checked={formData.acceptTerms}
+                onChange={(e) => handleInputChange('acceptTerms', e.target.checked)}
+                className="mt-1 w-4 h-4 text-rosa-600 bg-gray-100 border-gray-300 rounded focus:ring-rosa-500 dark:focus:ring-rosa-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                data-testid="checkbox-accept-terms"
+              />
+              <label htmlFor="acceptTerms" className="text-sm text-gray-700 dark:text-gray-300">
+                Jag har läst och godkänner{' '}
+                <a 
+                  href={import.meta.env.VITE_TOS_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-rosa-600 hover:text-rosa-700 dark:text-rosa-400 underline"
+                  data-testid="link-terms"
+                >
+                  Användarvillkor
+                </a>
+                {' '}och{' '}
+                <a 
+                  href={import.meta.env.VITE_PRIVACY_URL} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-rosa-600 hover:text-rosa-700 dark:text-rosa-400 underline"
+                  data-testid="link-privacy"
+                >
+                  Integritetspolicy
+                </a>
+                .
+              </label>
+            </div>
+            
+            <div className="flex items-start gap-3">
+              <input
+                type="checkbox"
+                id="acceptSensitive"
+                checked={formData.acceptSensitive}
+                onChange={(e) => handleInputChange('acceptSensitive', e.target.checked)}
+                className="mt-1 w-4 h-4 text-rosa-600 bg-gray-100 border-gray-300 rounded focus:ring-rosa-500 dark:focus:ring-rosa-600 dark:ring-offset-gray-800 focus:ring-2 dark:bg-gray-700 dark:border-gray-600"
+                data-testid="checkbox-accept-sensitive"
+              />
+              <label htmlFor="acceptSensitive" className="text-sm text-gray-700 dark:text-gray-300">
+                Jag samtycker uttryckligen till att Mira kan behandla uppgifter av känslig karaktär (t.ex. hälsa, rutiner, välmående) enligt Integritetspolicyn. Jag kan när som helst återkalla mitt samtycke.
+              </label>
+            </div>
           </div>
 
           {/* Submit Button */}
