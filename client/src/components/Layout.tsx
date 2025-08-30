@@ -228,20 +228,6 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
         <div className="mt-8 pt-6 border-t border-white border-opacity-20 space-y-2">
           <button
             type="button"
-            onClick={handleThemeToggle}
-            className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-gray-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
-            data-testid="nav-theme-toggle"
-          >
-            <span className="text-xl" role="img" aria-hidden="true">
-              {theme === 'calm' ? '🌙' : '🌅'}
-            </span>
-            <span className="font-medium">
-              {theme === 'calm' ? 'Normalt läge' : 'Lugnt läge'}
-            </span>
-          </button>
-          
-          <button
-            type="button"
             onClick={handleColorBlindToggle}
             className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-gray-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
             data-testid="nav-colorblind-toggle"
