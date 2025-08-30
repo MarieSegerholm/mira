@@ -180,8 +180,7 @@
 /* === CALM MODE - ADHD-vänliga förändringar === */
 .calm,
 [data-calm="true"] {
-  /* Mycket dämpade färger för lugnare upplevelse */
-  filter: saturate(0.3) brightness(1.1) !important;
+  /* Behåll färger men gör upplevelsen lugnare */
 }
 
 .calm * {
