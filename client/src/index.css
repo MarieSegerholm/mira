@@ -6,979 +6,78 @@
 @tailwind utilities;
 
 :root {
-  /* WCAG AA Compliant Default Theme (Dark) */
-  --bg: #0f172a;
-  --panel: #1e293b;
-  --ink: #ffffff;
-  --muted: #e2e8f0;
-  --accent: #22d3ee;
-  --focus: #a78bfa;
-  --success: #34d399;
-  --info: #60a5fa;
-  --warning: #fbbf24;
-  --danger: #f87171;
-
-  /* Shadcn mapping to dark theme system */
-  --background: var(--bg);
-  --foreground: var(--ink);
-  --card: var(--panel);
-  --card-foreground: var(--ink);
-  --popover: var(--panel);
-  --popover-foreground: var(--ink);
-  --primary: var(--accent);
-  --primary-foreground: var(--bg);
-  --secondary: rgba(255,255,255,0.15);
-  --secondary-foreground: var(--ink);
-  --muted: rgba(255,255,255,0.05);
-  --muted-foreground: var(--muted);
-  --accent: var(--accent);
-  --accent-foreground: var(--bg);
-  --destructive: var(--danger);
-  --destructive-foreground: var(--ink);
-  --border: rgba(255,255,255,0.20);
-  --input: rgba(255,255,255,0.10);
-  --ring: var(--focus);
-
-  /* Color-blind safe chart colors */
-  --chart-1: #2463eb;  /* Blue */
-  --chart-2: #f97316;  /* Orange */
-  --chart-3: #7c3aed;  /* Purple */
-  --chart-4: #14b8a6;  /* Teal */
-  --chart-5: #92400e;  /* Brown */
-  --chart-6: #475569;  /* Slate */
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --popover: #ffffff;
+  --popover-foreground: #000000;
+  --primary: #1e40af;      /* Blue-800 - AA säker mot vit */
+  --primary-foreground: #ffffff;
+  --secondary: #f3f4f6;    /* Gray-100 */
+  --secondary-foreground: #111827;
+  --muted: #f9fafb;        /* Gray-50 */
+  --muted-foreground: #374151;
+  --accent: #1e40af;       /* Blue-800 */
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;  /* Red-600 - AA säker */
+  --destructive-foreground: #ffffff;
+  --border: #e5e7eb;       /* Gray-200 */
+  --input: #ffffff;
+  --ring: #3b82f6;         /* Blue-500 för focus */
 
   --radius: 0.5rem;
   
-  /* FokusNu Brand Colors (WCAG AA compliant - improved contrast) */
-  --fokus-pink: hsl(328, 45%, 45%);
-  --fokus-purple: hsl(258, 45%, 50%);
-  --fokus-blue: hsl(217, 60%, 55%);
-  --fokus-yellow: hsl(48, 65%, 50%);
+  --fokus-pink: #c2185b;     /* Pink-700 */
+  --fokus-purple: #7b1fa2;   /* Purple-700 */
+  --fokus-blue: #1976d2;     /* Blue-600 */
+  --fokus-yellow: #f57c00;   /* Orange-600 */
   
-  /* ADHD-friendly colors - WCAG AA compliant */
-  --rosa-50: hsl(328, 100%, 98%);
-  --rosa-100: hsl(328, 100%, 95%);
-  --rosa-200: hsl(328, 85%, 90%);
-  --rosa-300: hsl(328, 70%, 80%);
-  --rosa-500: hsl(328, 65%, 55%);  /* AA-säker mot vit text */
-  --rosa-600: hsl(328, 75%, 45%);  /* AA-säker mot vit text */
+  --rosa-50: #fdf2f8;
+  --rosa-100: #fce7f3;
+  --rosa-200: #fbcfe8;
+  --rosa-300: #f9a8d4;
+  --rosa-500: #ec4899;      /* AA säker mot vit */
+  --rosa-600: #db2777;      /* AA säker mot vit */
   
-  --lila-50: hsl(258, 100%, 98%);
-  --lila-100: hsl(258, 100%, 95%);
-  --lila-200: hsl(258, 85%, 90%);
-  --lila-300: hsl(258, 70%, 80%);
-  --lila-500: hsl(258, 70%, 50%);  /* AA-säker mot vit text */
-  --lila-600: hsl(258, 80%, 40%);  /* AA-säker mot vit text */
+  --lila-50: #faf5ff;
+  --lila-100: #f3e8ff;
+  --lila-200: #e9d5ff;
+  --lila-300: #d8b4fe;
+  --lila-500: #a855f7;      /* AA säker mot vit */
+  --lila-600: #9333ea;      /* AA säker mot vit */
   
-  --blå-50: hsl(217, 100%, 98%);
-  --blå-100: hsl(217, 100%, 95%);
-  --blå-200: hsl(217, 85%, 90%);
-  --blå-300: hsl(217, 70%, 80%);
-  --blå-500: hsl(217, 85%, 50%);   /* AA-säker mot vit text */
-  --blå-600: hsl(217, 90%, 40%);   /* AA-säker mot vit text */
-  
-  /* Cycle Colors (WCAG AA compliant) */
-  --cycle-mens: hsl(0, 70%, 55%);
-  --cycle-follikulär: hsl(142, 65%, 45%);
-  --cycle-ovulation: hsl(48, 85%, 60%);
-  --cycle-luteal: hsl(258, 65%, 60%);
-}
-
-/* Calm theme – WCAG AA säker färgsättning */
-:root[data-theme="calm"],
-.calm,
-[data-calm] {
-  --bg: #F8FAFC;          /* sidbakgrund (ljus) */
-  --surface: #FFFFFF;     /* vit bakgrund på kort */
-  --text: #0F172A;        /* mörk text (läsbar mot vit) */
-  --subtle: #334155;      /* sekundär text */
-  --border: #CBD5E1;      /* tydlig men ljus gräns */
-  --accent: #0E7490;      /* cyan-700 */
-  --accent-strong: #1E40AF; /* blå-800 */
-  --focus-ring: #1E3A8A;  /* tydlig fokusmarkering */
-  
-  /* Mappning till existerande variabler */
-  --background: #F8FAFC;
-  --foreground: #0F172A;
-  --card: #FFFFFF;
-  --card-foreground: #0F172A;
-  --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
-  --primary: #1E40AF;
-  --primary-foreground: #FFFFFF;
-  --secondary: #FFFFFF;
-  --secondary-foreground: #1E40AF;
-  --muted: #F3F4F6;
-  --muted-foreground: #334155;
-  --destructive: #DC2626;
-  --destructive-foreground: #FFFFFF;
-  --input: #FFFFFF;
-  --ring: #1E3A8A;
-  --focus: #0E7490;
-  --disabled: #9CA3AF;
-  --disabled-foreground: #FFFFFF;
-}
-
-
-/* Calm theme body och bakgrund */
-[data-theme="calm"] body,
-.calm,
-.calm .gradient-bg,
-.calm .min-h-screen,
-html.calm,
-body.calm,
-[data-calm],
-[data-calm] body,
-[data-calm] .gradient-bg {
-  background: var(--bg, #F8FAFC) !important;
-  color: var(--text, #0F172A) !important;
-}
-
-/* Override ALL gradient backgrounds in calm mode */
-[data-theme="calm"] [class*="bg-gradient-"],
-.calm .bg-gradient-to-br,
-.calm .bg-gradient-to-r,
-.calm .bg-gradient-to-l,
-.calm .bg-gradient-to-t,
-.calm .bg-gradient-to-b,
-.calm .bg-gradient-to-bl,
-.calm .bg-gradient-to-tl,
-.calm .bg-gradient-to-tr,
-.calm [class*="bg-gradient-"] {
-  background: var(--bg, #F8FAFC) !important;
-  background-image: none !important;
-}
-
-/* KORT - Calm Mode */
-[data-theme="calm"] .card,
-[data-theme="calm"] .glass-card,
-.calm .glass-card,
-.calm .bg-white\/95,
-.calm .card,
-.calm [class*="Card"],
-.calm .bg-white,
-[data-calm] .glass-card {
-  background: var(--surface, #FFFFFF) !important;
-  color: var(--text, #0F172A) !important;
-  border: 1px solid var(--border, #CBD5E1) !important;
-  border-radius: 14px !important;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
-  backdrop-filter: none !important;
-}
-
-/* Rubriker i kort */
-[data-theme="calm"] .card h2,
-[data-theme="calm"] .card h3,
-[data-theme="calm"] .glass-card h2,
-[data-theme="calm"] .glass-card h3 {
-  color: var(--text, #0F172A) !important;
-  font-weight: 600 !important;
-}
-
-/* Brödtext i kort */
-[data-theme="calm"] .card p,
-[data-theme="calm"] .card span,
-[data-theme="calm"] .glass-card p,
-[data-theme="calm"] .glass-card span {
-  color: var(--subtle, #334155) !important;
-}
-
-/* Force all child elements in white cards to be dark for AA contrast */
-.calm .glass-card *,
-.calm .bg-white *,
-.calm .card *,
-.calm [class*="Card"] *,
-.calm .bg-white\/95 * {
-  color: #0f172a !important; /* Very dark text for AA contrast */
-  text-shadow: none !important;
-}
-
-/* Final override: Force dark text on ALL white cards for AA compliance */
-.calm .glass-card,
-.calm .glass-card *,
-.calm .card,
-.calm .card *,
-.calm .bg-white,
-.calm .bg-white *,
-.calm [class*="Card"],
-.calm [class*="Card"] *,
-.calm .bg-white\/95,
-.calm .bg-white\/95 * {
-  color: #0f172a !important; /* Very dark text for AA contrast */
-}
-
-/* Specific for numbers and level text - AA compliant */
-.calm .card .text-4xl,
-.calm .card .text-3xl,
-.calm .card .text-2xl,
-.calm .card h1,
-.calm .card h2,
-.calm .card h3,
-.calm .card p,
-.calm .card span,
-.calm .card div,
-.calm .glass-card .text-4xl,
-.calm .glass-card .text-3xl,
-.calm .glass-card .text-2xl,
-.calm .glass-card h1,
-.calm .glass-card h2,
-.calm .glass-card h3,
-.calm .glass-card p,
-.calm .glass-card span,
-.calm .glass-card div {
-  color: #0f172a !important; /* Very dark text for AA contrast */
-  opacity: 1 !important;
-}
-
-/* OVERRIDE för ALLA färgade texter på vita kort */
-.calm .card .text-yellow-500,
-.calm .card .text-yellow-600,
-.calm .card .text-amber-500,
-.calm .card .text-amber-600,
-.calm .card .text-orange-500,
-.calm .card .text-orange-600,
-.calm .card .text-fokus-yellow,
-.calm .card .text-fokus-pink,
-.calm .card .text-fokus-purple,
-.calm .card .text-fokus-blue,
-.calm .glass-card .text-fokus-yellow,
-.calm .glass-card .text-fokus-pink,
-.calm .glass-card .text-fokus-purple,
-.calm .glass-card .text-fokus-blue {
-  color: #000000 !important;
-}
-
-/* Text DIREKT på gradient = VIT, allt annat = SVART */
-body.calm {
-  color: #FFFFFF !important; /* Standard vit på gradient */
-}
-
-/* MEN alla kort och deras innehåll = SVART (högre specificitet) */
-body.calm .card,
-body.calm .card *,
-body.calm .glass-card,
-body.calm .glass-card *,
-body.calm .bg-white,
-body.calm .bg-white * {
-  color: #000000 !important;
-}
-
-/* ===== MIRA FÄRGPALETTE - KOMPLETT SYSTEM ===== */
-
-/* Personlig Coach: Blå */
-.accent-coach .icon-bg {
-  background: #3B82F6 !important; /* Main Blue */
-}
-
-.accent-coach .accent-border {
-  border-top: 3px solid #3B82F6 !important;
-}
-
-.accent-coach .accent-text {
-  color: #3B82F6 !important;
-}
-
-.accent-coach:hover {
-  background: #DBEAFE !important; /* Light Blue hover */
-}
-
-.accent-coach .btn-primary:hover {
-  background: #1D4ED8 !important; /* Dark Blue for buttons */
-}
-
-/* Behåll original färg i normal läge */
-
-/* Fokuspass: Lila */
-.accent-focus .icon-bg {
-  background: #8B5CF6 !important; /* Main Purple */
-}
-
-.accent-focus .accent-border {
-  border-top: 3px solid #8B5CF6 !important;
-}
-
-.accent-focus .accent-text {
-  color: #8B5CF6 !important;
-}
-
-.accent-focus:hover {
-  background: #EDE9FE !important; /* Light Purple hover */
-}
-
-.accent-focus .btn-primary:hover {
-  background: #6D28D9 !important; /* Dark Purple for buttons */
-}
-
-/* Behåll original färg i normal läge */
-
-/* Cykelspegling/Kalender: Teal */
-.accent-cycle .icon-bg {
-  background: #06B6D4 !important; /* Main Teal */
-}
-
-.accent-cycle .accent-border {
-  border-top: 3px solid #06B6D4 !important;
-}
-
-.accent-cycle .accent-text {
-  color: #06B6D4 !important;
-}
-
-.accent-cycle:hover {
-  background: #CCFBF1 !important; /* Light Teal hover */
-}
-
-.accent-cycle .btn-primary:hover {
-  background: #0E7490 !important; /* Dark Teal for buttons */
-}
-
-/* Behåll original färg i normal läge */
-
-/* ADHD Verktyg: Grön */
-.accent-tools .icon-bg {
-  background: #10B981 !important; /* Main Green */
-}
-
-.accent-tools .accent-border {
-  border-top: 3px solid #10B981 !important;
-}
-
-.accent-tools .accent-text {
-  color: #10B981 !important;
-}
-
-.accent-tools:hover {
-  background: #D1FAE5 !important; /* Light Green hover */
-}
-
-.accent-tools .btn-primary:hover {
-  background: #047857 !important; /* Dark Green for buttons */
-}
-
-/* Behåll original färg i normal läge */
-
-/* ADHD Quiz: Orange */
-.accent-quiz .icon-bg {
-  background: #F59E0B !important; /* Main Orange */
-}
-
-.accent-quiz .accent-border {
-  border-top: 3px solid #F59E0B !important;
-}
-
-.accent-quiz .accent-text {
-  color: #F59E0B !important;
-}
-
-.accent-quiz:hover {
-  background: #FEF3C7 !important; /* Light Orange hover */
-}
-
-.accent-quiz .btn-primary:hover {
-  background: #B45309 !important; /* Dark Orange for buttons */
-}
-
-/* Behåll original färg i normal läge */
-
-/* Akutkit: Röd */
-.accent-emergency .icon-bg {
-  background: #EF4444 !important; /* Main Red */
-}
-
-.accent-emergency .accent-border {
-  border-top: 3px solid #EF4444 !important;
-}
-
-.accent-emergency .accent-text {
-  color: #EF4444 !important;
-}
-
-.accent-emergency:hover {
-  background: #FEE2E2 !important; /* Light Red hover */
-}
-
-.accent-emergency .btn-primary:hover {
-  background: #B91C1C !important; /* Dark Red for buttons */
-}
-
-.accent-emergency h3, .accent-emergency .card-title {
-  color: #000000 !important;
-}
-
-/* Dashboard sektioner - mer avstånd för ADHD-vänlighet */
-.dashboard-section {
-  margin-bottom: 2rem !important; /* Mer mellanrum mellan sektioner */
-}
-
-.dashboard-section + .dashboard-section {
-  margin-top: 3rem !important; /* Extra avstånd mellan sektioner */
-}
-
-/* Community: Community Purple */
-.accent-community .icon-bg {
-  background: #9333EA !important; /* Main Community Purple */
-}
-
-.accent-community .accent-border {
-  border-top: 3px solid #9333EA !important;
-}
-
-.accent-community .accent-text {
-  color: #9333EA !important;
-}
-
-.accent-community:hover {
-  background: #F3E8FF !important; /* Light Community Purple hover */
-}
-
-.accent-community .btn-primary:hover {
-  background: #7E22CE !important; /* Dark Community Purple for buttons */
-}
-
-.accent-community h3, .accent-community .card-title {
-  color: #000000 !important;
-}
-
-/* Premium: Gul */
-.accent-premium .icon-bg {
-  background: #FACC15 !important; /* Main Yellow */
-}
-
-.accent-premium .accent-border {
-  border-top: 3px solid #FACC15 !important;
-}
-
-.accent-premium .accent-text {
-  color: #FACC15 !important;
-}
-
-.accent-premium:hover {
-  background: #FEF9C3 !important; /* Light Yellow hover */
-}
-
-.accent-premium .btn-primary:hover {
-  background: #CA8A04 !important; /* Dark Yellow for buttons */
-}
-
-.accent-premium h3, .accent-premium .card-title {
-  color: #000000 !important;
-}
-
-/* Ljusa bakgrundsaccenter - uppdaterade med exakta färger */
-.light-accent-quiz {
-  background: linear-gradient(135deg, #FEF3C7 0%, rgba(254, 243, 199, 0.3) 100%) !important;
-}
-
-.light-accent-tools {
-  background: linear-gradient(135deg, #D1FAE5 0%, rgba(209, 250, 229, 0.3) 100%) !important;
-}
-
-.light-accent-emergency {
-  background: linear-gradient(135deg, #FEE2E2 0%, rgba(254, 226, 226, 0.3) 100%) !important;
-}
-
-/* Accent-kort styling */
-.accent-card {
-  background: #FFFFFF !important;
-  border: 1px solid #E5E7EB !important;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
-  border-radius: 12px !important;
-}
-
-/* Calm Mode: Knappar enligt spec */
-.calm .btn-primary,
-.calm button[type="submit"],
-.calm .bg-gradient-to-r,
-.calm .bg-fokus-yellow {
-  background: #FACC15 !important; /* Gul primär */
-  color: #000000 !important; /* Svart text */
-  border: none !important;
-  font-weight: 600 !important;
-}
-
-.calm .btn-secondary,
-.calm button:not([type="submit"]):not(.btn-primary):not(.bg-gradient-to-r):not(.bg-fokus-yellow) {
-  background: #FFFFFF !important; /* Vit sekundär */
-  color: #000000 !important; /* Svart text */
-  border: 1px solid #E5E7EB !important;
-  font-weight: 600 !important;
-}
-
-.calm button:disabled {
-  background: #9CA3AF !important; /* Grå disabled */
-  color: #FFFFFF !important; /* Vit text */
-}
-
-/* Överstyr tema-knappen specifikt */
-.calm .theme-toggle-button {
-  background: #FFFFFF !important;
-  color: #000000 !important;
-  border: 1px solid #E5E7EB !important;
-}
-
-
-/* ===== CALM MODE: FULL WCAG AA CONTRAST COMPLIANCE ===== */
-/* Alla textklasser för maximal täckning */
-
-/* All gray text classes should be very dark for AA contrast */
-.calm .text-gray-700,
-.calm .text-gray-600,
-.calm .text-gray-500,
-.calm .text-gray-800,
-.calm .text-gray-900,
-.calm .text-slate-700,
-.calm .text-slate-600,
-.calm .text-slate-500,
-.calm .text-slate-800,
-.calm .text-slate-900,
-.calm .text-muted,
-.calm .text-muted-foreground {
-  color: #0f172a !important; /* Very dark text for AA contrast */
-  text-shadow: none !important;
-}
-
-/* All text sizes on cards - very dark for AA contrast */
-.calm .text-sm, 
-.calm .text-xs, 
-.calm small,
-.calm .text-base,
-.calm .text-lg,
-.calm .text-xl,
-.calm .text-2xl,
-.calm .text-3xl,
-.calm .text-4xl,
-.calm .text-5xl,
-.calm .text-6xl {
-  color: #0f172a !important; /* Very dark text for AA contrast */
-}
-
-/* Headers - very dark for maximum AA contrast */
-.calm h1, .calm h2, .calm h3, .calm h4, .calm h5, .calm h6 {
-  color: #0f172a !important; /* Very dark headers for AA contrast */
-  text-shadow: none !important;
-}
-
-/* All text on white cards - very dark for AA contrast */
-.calm .glass-card p, 
-.calm .glass-card span, 
-.calm .glass-card div,
-.calm .glass-card label,
-.calm .glass-card li,
-.calm .glass-card td,
-.calm .glass-card th,
-.calm .glass-card strong,
-.calm .glass-card em,
-.calm .glass-card b,
-.calm .glass-card i,
-.calm .glass-card code,
-.calm .glass-card pre,
-.calm .card p,
-.calm .card span,
-.calm .card div,
-.calm .card h1,
-.calm .card h2,
-.calm .card h3,
-.calm .card h4,
-.calm .card h5,
-.calm .card h6,
-.calm .bg-white p,
-.calm .bg-white span,
-.calm .bg-white div,
-.calm .bg-white h1,
-.calm .bg-white h2,
-.calm .bg-white h3 {
-  color: #0f172a !important; /* Very dark text for AA contrast */
-}
-
-/* Dark text on light background - no white text except on dark buttons */
-.calm .text-white:not(.glass-card *):not(.bg-white *):not(.card *):not([class*="Card"] *) {
-  color: #0f172a !important; /* Dark text for light background */
-}
-
-/* Form elements - Full AA contrast */
-.calm input,
-.calm textarea,
-.calm select,
-.calm option {
-  color: #0f172a !important; /* Very dark text for AA contrast */
-  background-color: #ffffff !important;
-  border: 2px solid #374151 !important; /* Dark border for visibility */
-}
-
-.calm input::placeholder,
-.calm textarea::placeholder {
-  color: #374151 !important; /* Mörkare placeholders för AA */
-}
-
-.calm input:focus,
-.calm textarea:focus,
-.calm select:focus {
-  border-color: #1D4ED8 !important;
-  outline: 2px solid #1D4ED8 !important;
-  outline-offset: 2px !important;
-}
-
-/* Links */
-.calm a {
-  color: #1D4ED8 !important; /* Blå för AA-kontrast */
-  text-decoration: underline !important;
-}
-
-.calm a:hover {
-  color: #1E40AF !important;
-}
-
-/* Alert och notification texter */
-.calm .alert,
-.calm .notification,
-.calm .toast {
-  color: #111827 !important;
-}
-
-/* Card specifika texter */
-.calm .card p,
-.calm .card span,
-.calm .card div,
-.calm .glass-card p,
-.calm .glass-card span,
-.calm .glass-card div {
-  color: #111827 !important;
-}
-
-/* Ikoner och symboler - FULL AA kontrast */
-.calm .icon,
-.calm svg,
-.calm [class*="icon"],
-.calm .lucide,
-.calm .material-icons,
-.calm svg path,
-.calm svg circle,
-.calm svg rect,
-.calm svg polygon {
-  color: #111827 !important; /* Mörkare för bättre AA-kontrast */
-  fill: #111827 !important;
-  stroke: #111827 !important;
-}
-
-/* Breadcrumbs och navigation */
-.calm .breadcrumb,
-.calm .nav-link,
-.calm .menu-item {
-  color: #111827 !important;
-}
-
-/* Status och badge element */
-.calm .badge,
-.calm .status,
-.calm .chip {
-  background-color: #1F2937 !important;
-  color: #FFFFFF !important;
-}
-
-/* Progress bars och indicators */
-.calm .progress-text,
-.calm .indicator-text,
-.calm .metric-value {
-  color: #111827 !important;
-}
-
-/* Modal, dialog, popover - FULL AA */
-.calm .modal,
-.calm .modal *,
-.calm .dialog,
-.calm .dialog *,
-.calm .popover,
-.calm .popover *,
-.calm .dropdown,
-.calm .dropdown *,
-.calm .tooltip,
-.calm .tooltip * {
-  color: #111827 !important;
-  background-color: #FFFFFF !important;
-}
-
-/* Tabs och navigation */
-.calm .tab,
-.calm .tab-content,
-.calm .nav,
-.calm .navbar,
-.calm .sidebar,
-.calm .menu {
-  color: #111827 !important;
-}
-
-/* Table specifikt */
-.calm table,
-.calm thead,
-.calm tbody,
-.calm tr,
-.calm th,
-.calm td {
-  color: #111827 !important;
-  border-color: #374151 !important;
-}
-
-/* Accordion och collapsible */
-.calm .accordion,
-.calm .accordion-header,
-.calm .accordion-content,
-.calm .collapsible {
-  color: #111827 !important;
-}
-
-/* Cards och panels - säkerställ vit bakgrund */
-.calm .panel,
-.calm .card-header,
-.calm .card-body,
-.calm .card-footer {
-  color: #111827 !important;
-  background-color: #FFFFFF !important;
-}
-
-/* Fokus text färger - AA kompatibla */
-.calm .text-fokus-pink { color: #FFFFFF !important; text-shadow: none !important; }
-.calm .text-fokus-purple { color: #FFFFFF !important; text-shadow: none !important; }
-.calm .text-fokus-blue { color: #FFFFFF !important; text-shadow: none !important; }
-.calm .text-fokus-yellow { color: #000000 !important; text-shadow: none !important; }
-
-/* Fokus-färger för knappar i lugnt läge - AA-kontrastkompatibla */
-.calm .bg-fokus-pink,
-.calm button.bg-fokus-pink,
-.calm [class*="bg-fokus-pink"] { 
-  background-color: #1F2937 !important; /* Mörk bakgrund för AA-kontrast */
-  color: #FFFFFF !important; /* Vit text för AA-kontrast */
-}
-.calm .bg-fokus-purple,
-.calm button.bg-fokus-purple,
-.calm [class*="bg-fokus-purple"] { 
-  background-color: #374151 !important; /* Mörk bakgrund för AA-kontrast */
-  color: #FFFFFF !important; /* Vit text för AA-kontrast */
-}
-.calm .bg-fokus-blue,
-.calm button.bg-fokus-blue,
-.calm [class*="bg-fokus-blue"] { 
-  background-color: #1E40AF !important; /* Mörk blå för AA-kontrast */
-  color: #FFFFFF !important; /* Vit text för AA-kontrast */
-}
-.calm .bg-fokus-yellow,
-.calm button.bg-fokus-yellow,
-.calm [class*="bg-fokus-yellow"] { 
-  background-color: #D97706 !important; /* Mörk gul för AA-kontrast */
-  color: #FFFFFF !important; /* Vit text för AA-kontrast */
-}
-
-/* Button styling for calm theme - AA kontrastkompatibel */
-.calm button:not(.bg-fokus-pink):not(.bg-fokus-purple):not(.bg-fokus-blue):not(.bg-fokus-yellow) {
-  color: #000000 !important; /* Svart text som standard */
-  background-color: #FFFFFF !important; /* Vit bakgrund som standard */
-  border: 1px solid #D1D5DB !important; /* Grå ram */
-}
-
-/* Specifika fokus-knappar - ÖVERSKRIDER allt annat */
-.calm button.bg-fokus-pink,
-.calm .bg-fokus-pink,
-.calm [data-testid="button-go-to-chat"] {
-  background-color: #1F2937 !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  text-shadow: none !important;
-}
-
-.calm button.bg-fokus-purple,
-.calm .bg-fokus-purple {
-  background-color: #374151 !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  text-shadow: none !important;
-}
-
-.calm button.bg-fokus-blue,
-.calm .bg-fokus-blue {
-  background-color: #1E40AF !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  text-shadow: none !important;
-}
-
-.calm button.bg-fokus-yellow,
-.calm .bg-fokus-yellow {
-  background-color: #D97706 !important;
-  color: #FFFFFF !important;
-  border: none !important;
-  text-shadow: none !important;
-}
-
-/* Hover effects - AA kompatibla */
-.calm button.bg-fokus-pink:hover,
-.calm .bg-fokus-pink:hover {
-  background-color: #111827 !important;
-  color: #FFFFFF !important;
-}
-
-.calm button.bg-fokus-purple:hover,
-.calm .bg-fokus-purple:hover {
-  background-color: #1F2937 !important;
-  color: #FFFFFF !important;
-}
-
-.calm button.bg-fokus-blue:hover,
-.calm .bg-fokus-blue:hover {
-  background-color: #1E3A8A !important;
-  color: #FFFFFF !important;
-}
-
-.calm button.bg-fokus-yellow:hover,
-.calm .bg-fokus-yellow:hover {
-  background-color: #B45309 !important;
-  color: #FFFFFF !important;
-}
-
-/* Generella hover för alla element */
-.calm *:hover {
-  transition: all 0.2s ease !important;
-}
-
-/* Säkerställ att INGEN text blir transparent - SÄRSKILT på kort */
-.calm .card * {
-  opacity: 1 !important;
-}
-
-.calm .glass-card * {
-  opacity: 1 !important;
-}
-
-.calm .card .opacity-80,
-.calm .card .opacity-70,
-.calm .card .opacity-60,
-.calm .card .opacity-50,
-.calm .glass-card .opacity-80,
-.calm .glass-card .opacity-70,
-.calm .glass-card .opacity-60,
-.calm .glass-card .opacity-50 {
-  opacity: 1 !important; /* Tar bort alla opacity som minskar kontrast */
-}
-
-/* Överskrider alla Tailwind textfärger */
-.calm .text-gray-100,
-.calm .text-gray-200,
-.calm .text-gray-300,
-.calm .text-gray-400 {
-  color: #111827 !important;
-}
-
-/* TOTALT ÖVERSKRID: ALL text på vita bakgrunder SVART */
-.calm .glass-card,
-.calm .glass-card *,
-.calm .glass-card h1,
-.calm .glass-card h2, 
-.calm .glass-card h3,
-.calm .glass-card h4,
-.calm .glass-card h5,
-.calm .glass-card h6,
-.calm .glass-card p,
-.calm .glass-card span,
-.calm .glass-card div,
-.calm .glass-card strong,
-.calm .glass-card em,
-.calm .glass-card small,
-.calm .bg-white,
-.calm .bg-white *,
-.calm .card,
-.calm .card *,
-.calm [class*="Card"],
-.calm [class*="Card"] *,
-.calm .bg-white\/95,
-.calm .bg-white\/95 *,
-.calm .modal,
-.calm .modal *,
-.calm .dialog,
-.calm .dialog *,
-.calm .panel,
-.calm .panel *,
-.calm .accordion,
-.calm .accordion *,
-.calm .dropdown,
-.calm .dropdown *,
-.calm .popover,
-.calm .popover * {
-  color: #000000 !important; /* REN SVART för maximal AA-kontrast */
-  background-color: inherit !important;
-}
-
-/* Text som ska vara VIT (endast på gradient-bakgrund) */
-.calm body > *:not(.glass-card):not(.bg-white):not(.card):not([class*="Card"]):not(.bg-white\/95):not(.modal):not(.dialog),
-.calm [data-outside-card],
-.calm .gradient-text {
-  color: #FFFFFF !important;
-}
-
-/* FORCE: Vita kort har vit bakgrund och svart text */
-.calm .glass-card,
-.calm .bg-white,
-.calm .card,
-.calm [class*="Card"],
-.calm .bg-white\/95 {
-  background-color: #FFFFFF !important;
-  color: #111827 !important;
-}
-
-/* MEGA FORCE: ÖVERSKRIDER ALLT ANNAT */
-.calm .glass-card *,
-.calm .card *,
-.calm .bg-white *,
-.calm [class*="Card"] * {
-  color: #000000 !important; /* REN SVART - INGET ANNAT */
-}
-
-/* Särskilt för hälsokort och siffror */
-.calm .card h1,
-.calm .card h2,
-.calm .card h3,
-.calm .card .text-lg,
-.calm .card .text-xl,
-.calm .card .text-2xl,
-.calm .card .text-3xl,
-.calm .card .text-4xl {
-  color: #000000 !important;
-  font-weight: bold !important;
-}
-
-.calm .app-dialog-content {
-  background: rgba(255, 255, 255, 0.98);
-  border: 1px solid rgba(174, 213, 229, 0.4);
-}
-
-.calm .app-dialog-title,
-.calm .app-dialog-body {
-  color: hsl(222, 84%, 5%);
-}
-
+  --blå-50: #eff6ff;
+  --blå-100: #dbeafe;
+  --blå-200: #bfdbfe;
+  --blå-300: #93c5fd;
+  --blå-500: #3b82f6;       /* AA säker mot vit */
+  --blå-600: #2563eb;       /* AA säker mot vit */
+}
+
+[data-theme="dark"],
 .dark {
-  --background: hsl(222.2, 84%, 4.9%);
-  --foreground: hsl(210, 40%, 98%);
-  --card: hsl(222.2, 84%, 4.9%);
-  --card-foreground: hsl(210, 40%, 98%);
-  --popover: hsl(222.2, 84%, 4.9%);
-  --popover-foreground: hsl(210, 40%, 98%);
-  --primary: hsl(217.2, 91.2%, 59.8%);
-  --primary-foreground: hsl(222.2, 84%, 4.9%);
-  --secondary: hsl(217.2, 32.6%, 17.5%);
-  --secondary-foreground: hsl(210, 40%, 98%);
-  --muted: hsl(217.2, 32.6%, 17.5%);
-  --muted-foreground: hsl(215, 20.2%, 65.1%);
-  --accent: hsl(217.2, 32.6%, 17.5%);
-  --accent-foreground: hsl(210, 40%, 98%);
-  --destructive: hsl(0, 62.8%, 30.6%);
-  --destructive-foreground: hsl(210, 40%, 98%);
-  --border: hsl(217.2, 32.6%, 17.5%);
-  --input: hsl(217.2, 32.6%, 17.5%);
-  --ring: hsl(224.3, 76.3%, 94.1%);
-  --chart-1: hsl(220, 70%, 50%);
-  --chart-2: hsl(160, 60%, 45%);
-  --chart-3: hsl(30, 80%, 55%);
-  --chart-4: hsl(280, 65%, 60%);
-  --chart-5: hsl(340, 75%, 55%);
+  --background: #0f172a;      /* Slate-900 */
+  --foreground: #f8fafc;      /* Slate-50 */
+  --card: #1e293b;            /* Slate-800 */
+  --card-foreground: #f8fafc;
+  --popover: #1e293b;
+  --popover-foreground: #f8fafc;
+  --primary: #3b82f6;         /* Blue-500 - AA säker mot mörk */
+  --primary-foreground: #0f172a;
+  --secondary: #334155;       /* Slate-700 */
+  --secondary-foreground: #f8fafc;
+  --muted: #1e293b;
+  --muted-foreground: #94a3b8;
+  --accent: #3b82f6;
+  --accent-foreground: #0f172a;
+  --destructive: #ef4444;     /* Red-500 - AA säker */
+  --destructive-foreground: #f8fafc;
+  --border: #334155;
+  --input: #1e293b;
+  --ring: #3b82f6;
 }
+
 
 @layer base {
   * {
@@ -988,32 +87,30 @@ body.calm .bg-white * {
     @apply bg-background text-foreground font-sans;
   }
   
-  /* WCAG AA Focus Ring - Always visible, 3px minimum */
   :focus-visible {
-    outline: 3px solid var(--focus);
+    outline: 3px solid var(--ring);
     outline-offset: 2px;
   }
   
-  /* Links always underlined for accessibility */
   a {
     text-decoration: underline;
     text-underline-offset: 2px;
   }
   
-  /* Remove underline from button-like links */
-  a.button-link,
-  button a {
+  a.button-link, button a {
     text-decoration: none;
   }
 }
 
 @layer utilities {
   .gradient-bg {
-    background: linear-gradient(135deg, var(--fokus-pink) 0%, var(--fokus-purple) 50%, var(--fokus-blue) 100%);
     min-height: 100vh;
   }
   
-  /* EXPLICIT ROSA KLASSER - AA-säkra */
+  .glass-card {
+    backdrop-filter: blur(10px);
+  }
+  
   .bg-rosa-50 { background-color: var(--rosa-50); }
   .bg-rosa-100 { background-color: var(--rosa-100); }
   .bg-rosa-200 { background-color: var(--rosa-200); }
@@ -1027,7 +124,6 @@ body.calm .bg-white * {
   .hover\:bg-rosa-600:hover { background-color: var(--rosa-600) !important; color: white !important; }
   .hover\:bg-rosa-50:hover { background-color: var(--rosa-50) !important; }
   
-  /* EXPLICIT LILA KLASSER - AA-säkra */
   .bg-lila-50 { background-color: var(--lila-50); }
   .bg-lila-100 { background-color: var(--lila-100); }
   .bg-lila-200 { background-color: var(--lila-200); }
@@ -1036,13 +132,12 @@ body.calm .bg-white * {
   .bg-lila-600 { background-color: var(--lila-600); color: white; }
   .text-lila-500 { color: var(--lila-500); }
   .text-lila-600 { color: var(--lila-600); }
-  .text-lila-700 { color: hsl(258, 85%, 35%); }
+  .text-lila-700 { color: #7c3aed; }
   .border-lila-200 { border-color: var(--lila-200); }
   .border-lila-300 { border-color: var(--lila-300); }
   .hover\:bg-lila-600:hover { background-color: var(--lila-600) !important; color: white !important; }
   .hover\:bg-lila-50:hover { background-color: var(--lila-50) !important; }
   
-  /* EXPLICIT BLÅ KLASSER - AA-säkra */
   .bg-blå-50 { background-color: var(--blå-50); }
   .bg-blå-100 { background-color: var(--blå-100); }
   .bg-blå-200 { background-color: var(--blå-200); }
@@ -1056,285 +151,30 @@ body.calm .bg-white * {
   .hover\:bg-blå-600:hover { background-color: var(--blå-600) !important; color: white !important; }
   .hover\:bg-blå-50:hover { background-color: var(--blå-50) !important; }
   
-  /* HOVER BORDERS - AA-säkra */
-  .hover\:border-rosa-300:hover { border-color: var(--rosa-300) !important; }
-  .hover\:border-lila-300:hover { border-color: var(--lila-300) !important; }
-  .hover\:border-blå-300:hover { border-color: var(--blå-300) !important; }
-  
-  /* FOCUS STATES - AA-säkra */
-  .focus\:ring-rosa-500:focus { box-shadow: 0 0 0 3px hsla(328, 65%, 55%, 0.3) !important; }
-  .focus\:ring-lila-500:focus { box-shadow: 0 0 0 3px hsla(258, 70%, 50%, 0.3) !important; }
-  .focus\:ring-blå-500:focus { box-shadow: 0 0 0 3px hsla(217, 85%, 50%, 0.3) !important; }
-  
-  /* SPECIAL CYCLE BUTTON BORDERS */
-  .border-lila-500 { border-color: var(--lila-500) !important; }
-  .border-rosa-500 { border-color: var(--rosa-500) !important; }
-  .border-blå-500 { border-color: var(--blå-500) !important; }
-  
-  /* EXTRA GRAYSCALE FIXES */
-  .bg-gray-800 { background-color: hsl(220, 13%, 18%) !important; color: white !important; }
-  .bg-gray-900 { background-color: hsl(220, 13%, 10%) !important; color: white !important; }
-  .hover\:bg-gray-900:hover { background-color: hsl(220, 13%, 10%) !important; color: white !important; }
-  .text-gray-800 { color: hsl(220, 13%, 18%) !important; }
-  .text-gray-900 { color: hsl(220, 13%, 10%) !important; }
-  
-  .glass-card {
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-  }
-  
-  .chat-bubble-user {
-    background: rgba(250, 204, 21, 0.8);
-    border: 1px solid rgba(250, 204, 21, 0.9);
-    color: #1f2937;
-  }
-  
-  .chat-bubble-mira {
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    color: #1f2937;
-  }
-
-  /* Chat-bubblor i lugnt läge - anpassat till rosa-lila-blå tema */
-  .calm .chat-bubble-user {
-    background: rgba(255, 255, 255, 0.25);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    color: white;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  }
-  
-  .calm .chat-bubble-mira {
-    background: rgba(255, 255, 255, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    color: white;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  }
-  
-  .cycle-day {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 600;
-  }
-  
-  .cycle-mens { 
-    background-color: var(--cycle-mens); 
-    color: white; 
-  }
-  .cycle-follikulär { 
-    background-color: var(--cycle-follikulär); 
-    color: white; 
-  }
-  .cycle-ovulation { 
-    background-color: var(--cycle-ovulation); 
-    color: black; 
-  }
-  .cycle-luteal { 
-    background-color: var(--cycle-luteal); 
-    color: white; 
-  }
-
-  /* Mira Composer Styles */
-  .mira-composer { position: relative; }
-  .mira-composer-actions { z-index: 30; }
-
-  /* Desktop: icons hidden until hover/focus */
-  @media (hover: hover) {
-    .mira-composer .mira-composer-actions { opacity: 0; pointer-events: none; }
-    .mira-composer:hover .mira-composer-actions,
-    .mira-composer:focus-within .mira-composer-actions { opacity: 1; pointer-events: auto; }
-  }
-
-  /* Touch devices: icons always visible; tooltips hidden */
-  @media (hover: none) {
-    .mira-composer .mira-composer-actions { opacity: 1; pointer-events: auto; }
-    .mira-tip .mira-tooltip { display: none; }
-  }
-
-  /* Tooltip bubble */
-  .mira-tip .mira-tooltip{
-    position:absolute; left:50%; bottom:calc(100% + 8px); transform:translateX(-50%);
-    background:rgba(17,24,39,0.92); color:#fff; font-size:12px; line-height:1;
-    padding:6px 8px; border-radius:9999px; border:1px solid rgba(255,255,255,.2);
-    white-space:nowrap; opacity:0; pointer-events:none; animation:none !important;
-  }
-  .mira-tip .mira-tooltip::after{
-    content:""; position:absolute; top:100%; left:50%; transform:translateX(-50%);
-    border-width:6px; border-style:solid;
-    border-color:rgba(17,24,39,0.92) transparent transparent transparent;
-  }
-  /* Show tooltip on hover or keyboard focus */
-  @media (hover: hover) {
-    .mira-tip:hover .mira-tooltip,
-    .mira-tip:focus-within .mira-tooltip { opacity:1; }
-  }
-
-  /* Disable any unintended animations */
-  .mira-composer, .mira-composer * { animation:none !important; }
+  .bg-gray-800 { background-color: #1f2937 !important; color: white !important; }
+  .bg-gray-900 { background-color: #111827 !important; color: white !important; }
+  .hover\:bg-gray-900:hover { background-color: #111827 !important; color: white !important; }
+  .text-gray-800 { color: #1f2937 !important; }
+  .text-gray-900 { color: #111827 !important; }
 }
 
-/* App Dialog Styles */
-.app-dialog {
-  border: none;
-  padding: 0;
-  max-width: 90vw;
-  max-height: 90vh;
-  background: transparent;
-  color: inherit;
+
+.accent-coach .icon-bg {
+  background: #3B82F6 !important; /* Main Blue */
 }
 
-.app-dialog::backdrop {
-  background: rgba(0, 0, 0, 0.75);
-  backdrop-filter: blur(4px);
+.accent-coach .accent-border {
 }
 
-.app-dialog-content {
-  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(219, 39, 119, 0.1) 100%);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 1rem;
-  padding: 1.5rem;
-  min-width: 320px;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+.accent-coach .accent-text {
 }
 
-.app-dialog-title {
-  font-size: 1.25rem;
-  font-weight: 600;
-  margin: 0 0 1rem 0;
-  color: white;
+.accent-coach:hover {
+  background: #DBEAFE !important; /* Light Blue hover */
 }
 
-.app-dialog-body {
-  margin-bottom: 1.5rem;
-  color: #d1d5db;
+.accent-coach .btn-primary:hover {
+  background: #1D4ED8 !important; /* Dark Blue for buttons */
 }
 
-.app-dialog-footer {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: flex-end;
-}
 
-.app-dialog-button {
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
-  border: none;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  min-width: 80px;
-}
-
-.app-dialog-button:focus {
-  outline: 2px solid #8b5cf6;
-  outline-offset: 2px;
-}
-
-.app-dialog-button-cancel {
-  background: rgba(255, 255, 255, 0.1);
-  color: #d1d5db;
-}
-
-.app-dialog-button-cancel:hover {
-  background: rgba(255, 255, 255, 0.2);
-}
-
-.app-dialog-button-ok {
-  background: #8b5cf6;
-  color: white;
-}
-
-.app-dialog-button-ok:hover {
-  background: #7c3aed;
-}
-
-.app-dialog-button-ok:disabled {
-  background: #6b7280;
-  cursor: not-allowed;
-}
-
-/* Color-blind safe mode styles */
-.cb-safe {
-  /* Enhanced borders and patterns when color-blind safe mode is active */
-}
-
-.cb-safe .status-success {
-  border: 2px solid var(--success);
-}
-
-.cb-safe .status-warning {
-  border: 2px solid var(--warning);
-}
-
-.cb-safe .status-danger {
-  border: 2px solid var(--danger);
-}
-
-.cb-safe .status-info {
-  border: 2px solid var(--info);
-}
-
-/* High contrast mode support */
-@media (prefers-contrast: high) {
-  :root {
-    /* Automatically switch to calm theme for high contrast */
-    --bg: #ffffff;
-    --ink: #000000;
-    --panel: #ffffff;
-    --muted: #333333;
-    --focus: #0000ff;
-    --accent: #0066cc;
-  }
-}
-
-/* No animations - ADHD-friendly */
-@media (prefers-reduced-motion: reduce) {
-  * {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-  .app-dialog-button {
-    transition: none;
-  }
-}
-
-/* Ensure no animations by default */
-* {
-  animation-duration: 0s !important;
-  animation-delay: 0s !important;
-}
-
-/* FokusNu color classes for cookies */
-.text-fokus-pink { color: var(--fokus-pink); }
-.text-fokus-purple { color: var(--fokus-purple); }  
-.text-fokus-blue { color: var(--fokus-blue); }
-.text-fokus-yellow { color: var(--fokus-yellow); }
-
-.bg-fokus-pink { background-color: var(--fokus-pink); }
-.bg-fokus-purple { background-color: var(--fokus-purple); }
-.bg-fokus-blue { background-color: var(--fokus-blue); }
-.bg-fokus-yellow { background-color: var(--fokus-yellow); }
-
-.border-fokus-pink { border-color: var(--fokus-pink); }
-.border-fokus-purple { border-color: var(--fokus-purple); }
-.border-fokus-blue { border-color: var(--fokus-blue); }
-.border-fokus-yellow { border-color: var(--fokus-yellow); }
-
-/* With opacity variants */
-.border-fokus-pink\/50 { border-color: hsl(from var(--fokus-pink) h s l / 0.5); }
-.border-fokus-purple\/50 { border-color: hsl(from var(--fokus-purple) h s l / 0.5); }
-.border-fokus-yellow\/50 { border-color: hsl(from var(--fokus-yellow) h s l / 0.5); }
-
-.bg-fokus-pink\/10 { background-color: hsl(from var(--fokus-pink) h s l / 0.1); }
-.bg-fokus-purple\/10 { background-color: hsl(from var(--fokus-purple) h s l / 0.1); }
-.bg-fokus-yellow\/10 { background-color: hsl(from var(--fokus-yellow) h s l / 0.1); }
-
-
-
-/* Normal läge behåller original rosa-lila-blå gradient och färger */

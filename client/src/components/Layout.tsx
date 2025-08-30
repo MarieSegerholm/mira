@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import fokusNuLogo from "@/assets/fokusnu-logo.png";
 import miraButterfly from "@/assets/mira-butterfly.png";
 import MiraDrawer from "@/components/ui/MiraDrawer";
-import { loadTheme, saveTheme, applyTheme, type Theme } from "@/lib/themeManager";
+import ThemeToggle from "./ThemeToggle";
 import { Memory } from "@/lib/memory";
 import { CookieSettings } from "@/components/CookieSettings";
 import type { ConsentPreferences } from "@/components/CookieBanner";
@@ -17,7 +17,6 @@ interface LayoutProps {
 export default function Layout({ children, showHeader = true }: LayoutProps) {
   const { user, signOut } = useAuth();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [theme, setTheme] = useState<Theme>('normal');
   const [colorBlindSafe, setColorBlindSafe] = useState(false);
   const [showCookieSettings, setShowCookieSettings] = useState(false);
   const [currentConsent, setCurrentConsent] = useState<ConsentPreferences>({
@@ -31,10 +30,6 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
 
   useEffect(() => {
     const loadPreferences = async () => {
-      const savedTheme = loadTheme();
-      setTheme(savedTheme);
-      applyTheme(savedTheme);
-      
       // Load color-blind safe preference
       const prefs = await Memory.getPrefs();
       const isColorBlindSafe = prefs.theme?.colorBlindSafe || false;
@@ -58,23 +53,6 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
       }
     }
   }, []);
-
-  const handleThemeToggle = async () => {
-    const newTheme = theme === 'normal' ? 'calm' : 'normal';
-    setTheme(newTheme);
-    saveTheme(newTheme);
-    applyTheme(newTheme);
-    
-    // Update memory preferences
-    const prefs = await Memory.getPrefs();
-    Memory.setPrefs({
-      ...prefs,
-      theme: { 
-        ...prefs.theme, 
-        calm: newTheme === 'calm'
-      }
-    });
-  };
   
   const handleColorBlindToggle = async () => {
     const newColorBlindSafe = !colorBlindSafe;
@@ -193,15 +171,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
               )}
               
               {/* Theme Toggle */}
-              <button
-                type="button"
-                onClick={handleThemeToggle}
-                className="text-sm px-3 py-1 rounded-lg glass-card hover:bg-white hover:bg-opacity-10 transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple"
-                data-testid="button-theme-toggle"
-                aria-label={theme === 'calm' ? 'Växla till normalt läge' : 'Växla till lugnt läge'}
-              >
-                {theme === 'calm' ? '🌙 Normalt läge' : '🌅 Lugnt läge'}
-              </button>
+              <ThemeToggle />
 
               {/* Menu Button */}
               <button 
