@@ -29,9 +29,10 @@ export default function LoginPage() {
   useEffect(() => {
     if (user) {
       console.log('📡 Login: User detected, redirecting to dashboard', user);
-      setLocation('/dashboard');
+      // Use direct window navigation instead of wouter
+      window.location.href = '/dashboard';
     }
-  }, [user, setLocation]);
+  }, [user]);
 
   const handleInputChange = (field: keyof LoginFormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));

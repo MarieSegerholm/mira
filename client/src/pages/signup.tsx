@@ -41,9 +41,10 @@ export default function SignupPage() {
   useEffect(() => {
     if (user) {
       console.log('📡 Signup: User detected, redirecting to dashboard', user);
-      setLocation('/dashboard');
+      // Use direct window navigation instead of wouter
+      window.location.href = '/dashboard';
     }
-  }, [user, setLocation]);
+  }, [user]);
 
   // Real-time validation
   const validateField = (field: keyof SignupFormData, value: string | boolean) => {
