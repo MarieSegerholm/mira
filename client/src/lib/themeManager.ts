@@ -22,10 +22,12 @@ export function applyTheme(theme: Theme): void {
   // Remove all theme classes first
   html.removeAttribute('data-calm');
   html.classList.remove('calm');
+  html.classList.remove('theme-calm');
   
   if (theme === 'calm') {
     html.setAttribute('data-calm', 'true');
     html.classList.add('calm'); // Keep for backward compatibility
+    html.classList.add('theme-calm'); // Primary tokenized theme class
   }
 }
 
