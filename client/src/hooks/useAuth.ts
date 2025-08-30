@@ -36,6 +36,17 @@ export function useAuth() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('📡 Auth state change:', event, session?.user || 'No user');
+      
+      // Don't override backend user from localStorage with null session
+      if (!session?.user) {
+        const backendUser = localStorage.getItem('backend_user');
+        if (backendUser) {
+          console.log('📡 Keeping backend user, ignoring Supabase state change');
+          setLoading(false);
+          return;
+        }
+      }
+      
       setUser(session?.user ?? null);
       setLoading(false);
       
