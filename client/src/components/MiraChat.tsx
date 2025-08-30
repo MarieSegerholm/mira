@@ -724,17 +724,22 @@ export default function MiraChat({
   return (
     <>
       <section className={`mira-chat ${chrome ? "chrome" : ""}`}>
-        {/* Stop TTS Button - only show when speaking */}
-        {isSpeaking && (
-          <div className="mb-4 text-center">
+        {/* PROMINENT Stop Button - always at top when needed */}
+        {(isSpeaking || listening) && (
+          <div className="mb-6 flex justify-center">
             <button
               type="button"
-              onClick={stopTTS}
-              className="px-4 py-2 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 transition-all"
-              data-testid="stop-tts-button"
-              aria-label="Stoppa uppspelning"
+              onClick={isSpeaking ? stopTTS : () => {
+                if (recRef.current) {
+                  recRef.current.stop();
+                }
+                stopListening();
+              }}
+              className="px-8 py-4 bg-red-500 text-white rounded-full text-lg font-bold shadow-xl border-4 border-red-300 hover:bg-red-600 transform hover:scale-105 transition-all animate-pulse"
+              data-testid="stop-main-button"
+              aria-label={isSpeaking ? "Stoppa uppspelning" : "Stoppa mikrofon"}
             >
-              Stop
+              {isSpeaking ? '⏹️ STOPPA MIRA' : '⏹️ STOPPA MIC'}
             </button>
           </div>
         )}
@@ -1008,54 +1013,54 @@ export default function MiraChat({
           </button>
         </div>
 
-        {/* Enhanced Voice Button with Ring Visual Feedback */}
-        {!textMode && (
-        <div className="mb-3 text-center relative">
-          <div className={`relative inline-block ${
-            buttonState === 'listening' ? 'animate-pulse' : ''
+        {/* Simplified Voice Button - No action when speaking/listening */}
+        {!textMode && buttonState === 'idle' && (
+        <div className="mb-6 text-center">
+          <button
+            type="button"
+            onClick={handleVoiceButtonClick}
+            className="px-12 py-6 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full text-xl font-bold shadow-2xl border-4 border-white transform hover:scale-105 transition-all"
+            data-testid="voice-button"
+          >
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">🎙️</span>
+              <span>PRATA MED MIRA</span>
+            </div>
+          </button>
+        </div>
+        )}
+
+        {/* Voice Status - Only show when active */}
+        {!textMode && buttonState !== 'idle' && (
+        <div className="mb-6 text-center">
+          <div className={`inline-flex items-center gap-4 px-8 py-4 rounded-full text-lg font-medium border-4 ${
+            buttonState === 'listening' 
+              ? 'bg-red-100 text-red-800 border-red-300 animate-pulse' 
+              : 'bg-green-100 text-green-800 border-green-300'
           }`}>
-            {/* Glowing Ring for "ringen lyser" visual feedback */}
-            {buttonState === 'listening' && (
-              <div className="absolute inset-0 rounded-full bg-fokus-purple opacity-50 animate-ping"></div>
-            )}
-            <button
-              type="button"
-              onClick={handleVoiceButtonClick}
-              className={`relative px-8 py-4 rounded-full text-lg font-medium transition-all border-4 ${
-                buttonState === 'listening' 
-                  ? 'bg-gray-800 text-white border-fokus-purple shadow-lg shadow-fokus-purple/50' 
-                  : buttonState === 'speaking'
-                  ? 'bg-green-500 text-white border-green-300'
-                  : handsfreeMode 
-                  ? 'bg-green-600 text-white hover:bg-green-700 border-green-400'
-                  : 'bg-purple-600 text-white hover:bg-purple-700 border-purple-400'
-              }`}
-              data-testid="voice-button"
-              aria-label={buttonState === 'listening' ? 'Stoppa mikrofon' : buttonState === 'speaking' ? 'Stoppa uppspelning' : 'Starta mikrofon'}
-            >
-              <div className="flex items-center gap-2">
-                {/* Enhanced mic icon with ring visualization */}
-                <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
-                  buttonState === 'listening' ? 'bg-fokus-purple text-white' : ''
-                }`}>
-                  {buttonState === 'listening' ? '🔴' : buttonState === 'speaking' ? '🔊' : '🎙️'}
-                </div>
-                <span>{handsfreeMode && buttonState === 'idle' ? 'Handsfree aktivt' : buttonText}</span>
-              </div>
-            </button>
+            <div className="text-2xl">
+              {buttonState === 'listening' ? '🔴' : '🔊'}
+            </div>
+            <span>
+              {buttonState === 'listening' 
+                ? 'LYSSNAR...' 
+                : 'MIRA PRATAR...'
+              }
+            </span>
           </div>
-          
-          {/* First-time onboarding tooltip */}
-          {showOnboarding && buttonState === 'idle' && (
-            <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-4 py-2 bg-gray-800 text-white text-sm rounded-lg shadow-lg z-50">
-              <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 rotate-45 w-2 h-2 bg-gray-800"></div>
+        </div>
+        )}
+
+        {/* First-time onboarding tooltip */}
+        {showOnboarding && buttonState === 'idle' && (
+          <div className="mb-4 text-center">
+            <div className="inline-block px-4 py-2 bg-gray-800 text-white text-sm rounded-lg shadow-lg">
               {handsfreeMode ? 
                 'Handsfree aktivt! Prata när du vill, Mira lyssnar kontinuerligt.' :
                 'Prata och sluta när du är klar. Mira skickar automatiskt efter en kort paus.'
               }
             </div>
-          )}
-        </div>
+          </div>
         )}
         
         {/* Text Input Mode */}
@@ -1112,9 +1117,9 @@ export default function MiraChat({
           </div>
         )}
         
-        {/* Manual send button when listening */}
+        {/* Send button when listening */}
         {listening && transcript && (
-          <div className="mb-3 text-center">
+          <div className="mb-4 text-center">
             <button
               type="button"
               onClick={() => {
@@ -1124,9 +1129,9 @@ export default function MiraChat({
                 sendTranscript();
                 stopListening();
               }}
-              className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600 transition-all"
+              className="px-6 py-3 bg-green-500 text-white rounded-full text-lg font-bold shadow-lg hover:bg-green-600 transform hover:scale-105 transition-all"
             >
-              ✅ Skicka nu
+              ✅ SKICKA MEDDELANDE
             </button>
           </div>
         )}
