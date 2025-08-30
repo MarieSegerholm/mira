@@ -9,16 +9,26 @@ import EmergencyKit from "@/components/EmergencyKit";
 import MiraPlanningTemplates from "@/components/MiraPlanningTemplates"; // [MIRA-TOOLS]
 import { loadActiveTab, saveActiveTab } from "@/lib/themeManager";
 import fokusNuLogo from "@/assets/fokusnu-logo.png";
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('idag');
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
 
+  // Redirect authenticated users to dashboard
   useEffect(() => {
+    if (user) {
+      console.log('📡 Home: User is authenticated, redirecting to dashboard', user);
+      setLocation('/dashboard');
+      return;
+    }
+    
     const savedTab = loadActiveTab();
     setActiveTab(savedTab);
-  }, []);
+  }, [user, setLocation]);
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
