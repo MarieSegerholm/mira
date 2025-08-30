@@ -12,6 +12,7 @@ interface CycleData {
   date: string;
   phase: 'menstrual' | 'follicular' | 'ovulation' | 'luteal';
   symptoms: string[];
+  adhdSymptoms: string[];
   mood: number; // 1-5 scale
   energy: number; // 1-5 scale
   focus: number; // 1-5 scale
@@ -24,28 +25,72 @@ const PHASES = {
     color: 'bg-red-500', 
     description: 'Dagar 1-5: Blödning och låg energi',
     adhdTips: '💜 Idag är det okej att ta det lugnt! Vila, varma bad och snälla tankar till dig själv. Du behöver extra kärlek nu.',
-    icon: '🔴'
+    icon: '🔴',
+    adhdActivities: [
+      '🛁 Varma bad med lugn musik',
+      '📚 Läsa eller lyssna på böcker', 
+      '🧸 Comfort activities som hjälper dig må bra'
+    ],
+    focusLevel: 'Låg - undvik komplicerade uppgifter',
+    adhdStrategies: [
+      'Extra pauser var 20:e minut',
+      'Använd timers för alla aktiviteter', 
+      'Säg nej till extra åtaganden'
+    ]
   },
   follicular: { 
     name: 'Follikelfas', 
     color: 'bg-rosa-500', 
     description: 'Dagar 6-14: Energin stiger gradvis',
     adhdTips: '🌱 Perfect timing för nya projekt! Din kreativitet blommar - använd energin för planering och brainstorming.',
-    icon: '🌸'
+    icon: '🌸',
+    adhdActivities: [
+      '🎨 Kreativa projekt och brainstorming',
+      '📋 Planera och organisera för månaden',
+      '🧩 Lära sig nya färdigheter'
+    ],
+    focusLevel: 'Medel till Hög - bra för nya projekt',
+    adhdStrategies: [
+      'Starta nya rutiner nu',
+      'Utnyttja kreativitetsboost',
+      'Planera framtida mål'
+    ]
   },
   ovulation: { 
     name: 'Ägglossning', 
     color: 'bg-lila-500', 
     description: 'Dagar 15-17: Topp energi och fokus',
     adhdTips: '🚀 Du är oslagbar nu! Perfekt för viktiga möten, svåra beslut och allt som kräver topprestanda. Kör hårt!',
-    icon: '⭐'
+    icon: '⭐',
+    adhdActivities: [
+      '💼 Viktiga möten och presentationer',
+      '📞 Svåra samtal du skjutit upp',
+      '🎯 Tackla din svåraste to-do lista'
+    ],
+    focusLevel: 'MAXIMAL - perfekt för allt svårt',
+    adhdStrategies: [
+      'Schemalägg viktiga deadlines nu',
+      'Ta itu med stora beslut',
+      'Maximera produktivitetstimmar'
+    ]
   },
   luteal: { 
     name: 'Lutealfas', 
     color: 'bg-blå-500', 
     description: 'Dagar 18-28: Energin minskar gradvis',
     adhdTips: '🛡️ PMS på väg - var extra snäll mot dig själv! Mindre stress, mer struktur och gott om tid för återhämtning.',
-    icon: '🟡'
+    icon: '🟡',
+    adhdActivities: [
+      '🧹 Enkel organisering och strukturering',
+      '📝 Rutinmässiga uppgifter',
+      '🎵 Lugna aktiviteter som inte stressar'
+    ],
+    focusLevel: 'Varierar - kräver extra struktur',
+    adhdStrategies: [
+      'Dubbelkolla deadlines och påminnelser',
+      'Använd extra visuella stöd',
+      'Planera mer buffertid'
+    ]
   }
 };
 
@@ -53,6 +98,12 @@ const SYMPTOMS = [
   'Smärta/kramper', 'Huvudvärk', 'Trötthet', 'Illamående', 'Humörsvängningar',
   'Ångest', 'Irritation', 'Koncentrationssvårigheter', 'Hyperaktivitet',
   'Rastlöshet', 'Glömskhet', 'Impulsivitet'
+];
+
+const ADHD_SYMPTOMS = [
+  'Svår att fokusera', 'Mer impulsiv än vanligt', 'Glömmer saker oftare',
+  'Svårt att sitta still', 'Känslomässigt reaktiv', 'Svårt att prioritera',
+  'Uppskjuter mer än vanligt', 'Känslig för ljud/ljus', 'Svårt att avsluta uppgifter'
 ];
 
 export default function CyclePage() {
@@ -63,6 +114,7 @@ export default function CyclePage() {
     date: new Date().toISOString().split('T')[0],
     phase: 'follicular',
     symptoms: [],
+    adhdSymptoms: [],
     mood: 3,
     energy: 3,
     focus: 3
@@ -100,6 +152,7 @@ export default function CyclePage() {
         date: dateKey,
         phase: 'follicular',
         symptoms: [],
+        adhdSymptoms: [],
         mood: 3,
         energy: 3,
         focus: 3
@@ -176,6 +229,16 @@ export default function CyclePage() {
       symptoms: prev.symptoms.includes(symptom)
         ? prev.symptoms.filter(s => s !== symptom)
         : [...prev.symptoms, symptom]
+    }));
+  };
+
+  // Toggle ADHD symptom
+  const toggleAdhdSymptom = (symptom: string) => {
+    setCurrentEntry(prev => ({
+      ...prev,
+      adhdSymptoms: prev.adhdSymptoms.includes(symptom)
+        ? prev.adhdSymptoms.filter(s => s !== symptom)
+        : [...prev.adhdSymptoms, symptom]
     }));
   };
 
@@ -311,6 +374,43 @@ export default function CyclePage() {
                   </div>
                 </div>
 
+                {/* ADHD-Fokusrekommendationer */}
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-3 block">
+                    🎯 Fokusförmåga just nu
+                  </label>
+                  <div className="p-4 bg-gradient-to-r from-lila-50 to-blå-50 rounded-lg border border-lila-200">
+                    <p className="text-sm font-semibold text-lila-700 mb-2">
+                      {getCurrentPhaseInfo().focusLevel}
+                    </p>
+                    <div className="space-y-1">
+                      <p className="text-xs font-medium text-gray-700">Rekommenderade aktiviteter:</p>
+                      {getCurrentPhaseInfo().adhdActivities.map((activity, idx) => (
+                        <div key={idx} className="text-xs text-gray-600 flex items-center gap-1">
+                          <span>{activity}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* ADHD-Strategier för energinivå */}
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-3 block">
+                    ⚡ ADHD-strategier för idag
+                  </label>
+                  <div className="p-4 bg-gradient-to-r from-blå-50 to-rosa-50 rounded-lg border border-blå-200">
+                    <div className="space-y-2">
+                      {getCurrentPhaseInfo().adhdStrategies.map((strategy, idx) => (
+                        <div key={idx} className="flex items-start gap-2">
+                          <span className="text-blå-500 text-xs">•</span>
+                          <span className="text-xs text-gray-700">{strategy}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
                 {/* Simple Icon Rating */}
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   
@@ -422,6 +522,33 @@ export default function CyclePage() {
                       </Badge>
                     ))}
                   </div>
+                </div>
+
+                {/* ADHD-specifika symtom */}
+                <div>
+                  <label className="text-sm font-medium text-gray-700 mb-3 block">
+                    🧠 ADHD-symtom idag
+                  </label>
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    {ADHD_SYMPTOMS.map(symptom => (
+                      <Badge
+                        key={symptom}
+                        variant={currentEntry.adhdSymptoms.includes(symptom) ? "default" : "outline"}
+                        className={`cursor-pointer text-center justify-center py-1 ${
+                          currentEntry.adhdSymptoms.includes(symptom) 
+                            ? 'bg-lila-500 hover:bg-lila-600 text-white' 
+                            : 'hover:bg-lila-50 border-lila-200'
+                        }`}
+                        onClick={() => toggleAdhdSymptom(symptom)}
+                        data-testid={`adhd-symptom-${symptom.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
+                      >
+                        {symptom}
+                      </Badge>
+                    ))}
+                  </div>
+                  <p className="text-xs text-gray-600 mt-2">
+                    💡 Spåra hur ADHD-symtom varierar med din cykel för att hitta mönster
+                  </p>
                 </div>
 
                 {/* Notes */}
