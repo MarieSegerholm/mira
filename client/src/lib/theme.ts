@@ -14,8 +14,8 @@ export function getCalmMode(): boolean {
   }
 }
 
-// [MIRA-TOOLS] init (om inte theme-boot används i denna vy)
-if (typeof window !== 'undefined' && !document.documentElement.hasAttribute('data-theme')) {
-  const saved = localStorage.getItem('MIRA_CALM_MODE');
-  setCalmMode(saved === '1');
-}
+// [MIRA-TOOLS] init DISABLED - using new light/dark theme system instead
+// if (typeof window !== 'undefined' && !document.documentElement.hasAttribute('data-theme')) {
+//   const saved = localStorage.getItem('MIRA_CALM_MODE');
+//   setCalmMode(saved === '1');
+// }

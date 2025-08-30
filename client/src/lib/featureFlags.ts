@@ -28,7 +28,7 @@ const getFeatureFlag = (key: string, defaultValue: boolean = false): boolean => 
 };
 
 export const featureFlags: FeatureFlags = {
-  UI_THEMING_ENABLED: getFeatureFlag('UI_THEMING_ENABLED', false)
+  UI_THEMING_ENABLED: getFeatureFlag('UI_THEMING_ENABLED', true)
 };
 
 // Helper för att sätta feature flag i localStorage (för test)
