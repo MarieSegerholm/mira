@@ -87,28 +87,7 @@ html, body { background: var(--bg); color: var(--text); }
   --blå-600: #2563eb;       /* AA säker mot vit */
 }
 
-[data-theme="dark"],
-.dark {
-  --background: #0f172a;      /* Slate-900 */
-  --foreground: #f8fafc;      /* Slate-50 */
-  --card: #1e293b;            /* Slate-800 */
-  --card-foreground: #f8fafc;
-  --popover: #1e293b;
-  --popover-foreground: #f8fafc;
-  --primary: #3b82f6;         /* Blue-500 - AA säker mot mörk */
-  --primary-foreground: #0f172a;
-  --secondary: #334155;       /* Slate-700 */
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #3b82f6;
-  --accent-foreground: #0f172a;
-  --destructive: #ef4444;     /* Red-500 - AA säker */
-  --destructive-foreground: #f8fafc;
-  --border: #334155;
-  --input: #1e293b;
-  --ring: #3b82f6;
-}
+/* Dark mode removed - using single token-based theme system */
 
 
 @layer base {
@@ -192,56 +171,18 @@ html, body { background: var(--bg); color: var(--text); }
 
 
 .accent-coach .icon-bg {
-  background: #3B82F6 !important; /* Main Blue */
-}
-
-.accent-coach .accent-border {
-}
-
-.accent-coach .accent-text {
+  background: var(--primary);
 }
 
 .accent-coach:hover {
-  background: #DBEAFE !important; /* Light Blue hover */
+  background: var(--bg);
 }
 
 .accent-coach .btn-primary:hover {
-  background: #1D4ED8 !important; /* Dark Blue for buttons */
+  background: var(--primary-hover);
 }
 
 /* === CALM MODE - ADHD-vänliga förändringar === */
-.calm,
-[data-calm="true"] {
-  /* Behåll färger men gör upplevelsen lugnare */
-}
-
-.calm * {
-  /* Normal textstorlek men bättre avstånd */
-  line-height: 1.6 !important;
-  
-  /* Generösare avstånd - mindre visuell stress */
-  letter-spacing: 0.02em !important;
-}
-
-.calm .bg-gradient-to-r,
-.calm .bg-gradient-to-br,
-.calm .bg-gradient-to-l,
-.calm [class*="gradient"] {
-  /* Ta bort ALLA gradienter - bara enfärgad bakgrund */
-  background-image: none !important;
-  background: #f8f9fa !important;
-}
-
-.calm button {
-  /* Mycket större knappar för bättre tillgänglighet */
-  min-height: 52px !important;
-  font-size: 1.1rem !important;
-  font-weight: 600 !important;
-  /* Ingen hover-animering - kan vara distraherande */
-  transform: none !important;
-  transition: background-color 0.2s ease !important;
-}
-
 .calm [class*="animate-"],
 .calm [class*="transform"],
 .calm [class*="scale-"] {
@@ -249,20 +190,6 @@ html, body { background: var(--bg); color: var(--text); }
   animation: none !important;
   transform: none !important;
   transition: background-color 0.2s ease !important;
-}
-
-.calm h1, .calm h2, .calm h3 {
-  /* Normal storlek men mer kontrast */
-  font-weight: 700 !important;
-  color: #2d3748 !important;
-  margin-bottom: 1rem !important;
-}
-
-.calm .shadow-lg,
-.calm .shadow-xl,
-.calm .shadow-2xl {
-  /* Mycket mjukare skuggor */
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1) !important;
 }
 
 

@@ -109,8 +109,8 @@ export function CTA({ primary, secondary }: CTAProps): React.ReactElement {
           data-mira-cta="secondary"
           onClick={handleSecondaryClick}
           className={`
-            text-sm text-gray-600 dark:text-gray-400 
-            hover:text-gray-900 dark:hover:text-gray-200
+            text-sm text-[var(--muted-text)] 
+            hover:text-[var(--text)]
             focus:text-gray-900 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2
             underline decoration-dotted underline-offset-4
             ${secondary.className || ''}

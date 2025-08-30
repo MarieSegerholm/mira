@@ -104,8 +104,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 dark:from-rosa-900/20 dark:via-lila-900/20 dark:to-blå-900/20 flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm shadow-xl border-0">
+    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 flex items-center justify-center p-4" style={{background: 'var(--bg)'}}>
+      <Card className="w-full max-w-md bg-[var(--card)] backdrop-blur-sm shadow-xl border-0">
         <CardHeader className="text-center space-y-4">
           <div className="flex justify-center">
             <div className="w-16 h-16 bg-gradient-to-r from-blå-500 to-lila-500 rounded-full flex items-center justify-center">
@@ -117,7 +117,7 @@ export default function LoginPage() {
             Logga in
           </CardTitle>
           
-          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+          <p className="text-[var(--muted-text)] text-sm leading-relaxed">
             Välkommen tillbaka! Logga in för att fortsätta din ADHD-resa med Mira.
           </p>
         </CardHeader>
@@ -127,7 +127,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Field */}
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <Label htmlFor="email" className="text-sm font-medium text-[var(--text)])">
                 E-postadress
               </Label>
               <div className="relative">

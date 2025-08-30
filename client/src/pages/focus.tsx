@@ -242,7 +242,7 @@ export default function FocusPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-2 hover:bg-white/95"
+              className="bg-[var(--card)] border-2 hover:bg-[var(--bg)]"
               style={{ borderColor: '#8B5CF6' }}
               data-testid="button-back-dashboard"
             >
@@ -264,7 +264,7 @@ export default function FocusPage() {
           
           {/* Main Timer */}
           <div className="lg:col-span-2">
-            <Card className="bg-white/95 backdrop-blur-sm shadow-xl border border-blå-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-xl border border-blå-200">
               <CardHeader className="text-center pb-4">
                 <div className="flex items-center justify-center gap-3 mb-2">
                   <div className={`w-12 h-12 bg-gradient-to-r ${getSessionColor()} rounded-xl flex items-center justify-center text-white shadow-md`}>
@@ -352,7 +352,7 @@ export default function FocusPage() {
           <div className="space-y-6">
             
             {/* Settings */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-lila-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <Settings className="w-5 h-5 text-lila-600" />
@@ -376,7 +376,7 @@ export default function FocusPage() {
                         className={`px-3 py-2 text-sm rounded-lg border transition-all ${
                           focusMinutes === minutes
                             ? 'bg-blå-500 text-white border-blå-500'
-                            : 'bg-white text-gray-700 border-gray-300 hover:bg-blå-50'
+                            : 'bg-[var(--card)] text-[var(--muted-text)] border-gray-300 hover:bg-blå-50'
                         } ${isRunning ? 'opacity-50 cursor-not-allowed' : 'hover:border-blå-400'}`}
                         data-testid={`button-focus-${minutes}min`}
                       >
@@ -450,7 +450,7 @@ export default function FocusPage() {
             </Card>
 
             {/* Today's Stats */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-blå-200">
               <CardHeader>
                 <CardTitle className="text-lg text-gray-800">Dagens statistik</CardTitle>
               </CardHeader>

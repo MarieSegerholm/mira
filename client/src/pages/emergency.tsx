@@ -234,7 +234,7 @@ export default function EmergencyPage() {
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-2 hover:bg-white/95"
+              className="bg-[var(--card)] border-2 hover:bg-[var(--bg)]"
               style={{ borderColor: '#EF4444' }}
               data-testid="button-back-dashboard"
             >
@@ -254,7 +254,7 @@ export default function EmergencyPage() {
 
         {/* Active Breathing Exercise */}
         {activeExercise && (
-          <Card className="mb-6 bg-white/95 backdrop-blur-sm shadow-xl border border-red-200">
+          <Card className="mb-6 bg-[var(--card)] backdrop-blur-sm shadow-xl border border-red-200">
             <CardContent className="p-8">
               <div className="text-center space-y-6">
                 
@@ -294,7 +294,7 @@ export default function EmergencyPage() {
           
           {/* Breathing Exercises */}
           <div className="space-y-6">
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-blå-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <Waves className="w-6 h-6 text-blå-600" />
@@ -332,7 +332,7 @@ export default function EmergencyPage() {
             </Card>
 
             {/* Grounding Techniques */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-lila-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <Wind className="w-6 h-6 text-lila-600" />
@@ -367,7 +367,7 @@ export default function EmergencyPage() {
           <div className="space-y-6">
             
             {/* Emergency Contacts */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-red-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-red-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <Phone className="w-6 h-6 text-red-600" />
@@ -402,7 +402,7 @@ export default function EmergencyPage() {
             </Card>
 
             {/* Crisis Text */}
-            <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-rosa-200">
               <CardHeader>
                 <div className="flex items-center gap-3">
                   <Heart className="w-6 h-6 text-rosa-600" />

@@ -124,7 +124,7 @@ export default function DashboardPage() {
   if (!userProfile) {
     return (
       <div className="min-h-screen mira-surface-gradient mira-text flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-white/95 backdrop-blur-sm shadow-xl border border-rosa-200 rounded-xl p-8">
+        <div className="w-full max-w-md bg-[var(--card)] backdrop-blur-sm shadow-xl border border-rosa-200 rounded-xl p-8">
           <div className="text-center space-y-4">
             <h2 className="text-lg font-semibold">Välkommen till FokusNu!</h2>
             <p className="text-gray-600">Börja med att skapa ditt konto.</p>
@@ -146,7 +146,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen mira-surface-gradient mira-text">
       {/* Header with logout */}
-      <header className="bg-white/95 backdrop-blur-sm shadow-sm border-b border-rosa-200 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
+      <header className="bg-[var(--card)] backdrop-blur-sm shadow-sm border-b border-rosa-200 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)]">
           <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
             <img 
@@ -170,7 +170,7 @@ export default function DashboardPage() {
             <button
               type="button"
               onClick={handleThemeToggle}
-              className="theme-toggle-button text-sm px-4 py-2 rounded-lg bg-white/80 hover:bg-white/95 transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-gray-800 new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-white new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:hover:bg-[var(--color-accent-2)] new-theme-enabled:rounded-[calc(var(--radius)/2)]"
+              className="theme-toggle-button text-sm px-4 py-2 rounded-lg bg-[var(--card)] hover:bg-[var(--bg)] transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-[var(--text)] new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-white new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:hover:bg-[var(--color-accent-2)] new-theme-enabled:rounded-[calc(var(--radius)/2)]"
               aria-label={theme === 'calm' ? 'Växla till normalt läge' : 'Växla till lugnt läge'}
               style={{ 
                 minWidth: '170px',
@@ -204,7 +204,7 @@ export default function DashboardPage() {
         {/* Section 1: Greeting + Dagens fokus */}
         <div className="dashboard-section space-y-6">
           {/* Welcome Header */}
-          <ShadcnCard className="accent-card bg-white/95 backdrop-blur-sm shadow-lg new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
+          <ShadcnCard className="accent-card bg-[var(--card)] backdrop-blur-sm shadow-lg new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
             <CardContent className="p-8 new-theme-enabled:p-[var(--spacing)]">
               <div className="flex items-center gap-6">
                 <div className={`w-16 h-16 rounded-full bg-gradient-to-r ${goalInfo.color} flex items-center justify-center text-white shadow-lg`}>
@@ -227,7 +227,7 @@ export default function DashboardPage() {
           </ShadcnCard>
 
           {/* Today's Focus */}
-          <ShadcnCard className="accent-card bg-white/95 backdrop-blur-sm shadow-lg">
+          <ShadcnCard className="accent-card bg-[var(--card)] backdrop-blur-sm shadow-lg">
             <CardHeader>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-gradient-to-r from-gul-400 to-rosa-400 rounded-lg flex items-center justify-center text-white shadow-md">
@@ -261,7 +261,7 @@ export default function DashboardPage() {
             <ShadcnCard className="bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300">
               <CardContent className="py-12 px-8 text-center">
                 <div className="flex flex-col items-center gap-6">
-                  <div className="w-24 h-24 bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <div className="w-24 h-24 bg-[var(--card)] rounded-full flex items-center justify-center backdrop-blur-sm">
                     <MessageCircle className="w-12 h-12" />
                   </div>
                   <div>
@@ -271,7 +271,7 @@ export default function DashboardPage() {
                   <Link href="/chat">
                     <Button 
                       size="lg" 
-                      className="bg-white text-rosa-600 hover:bg-white/90 font-black px-12 py-6 text-2xl shadow-2xl rounded-2xl border-4 border-white/50 transform hover:scale-110 transition-all duration-300"
+                      className="bg-[var(--card)] text-rosa-600 hover:bg-[var(--bg)] font-black px-12 py-6 text-2xl shadow-2xl rounded-2xl border-4 border-[var(--card)] transform hover:scale-110 transition-all duration-300"
                       data-testid="button-chat-mega"
                     >
                       <MessageCircle className="w-8 h-8 mr-3" />

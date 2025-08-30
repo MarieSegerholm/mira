@@ -103,28 +103,28 @@ export function MetricsPanel(): React.ReactElement {
       <h1 className="text-2xl font-bold mb-6">🔧 Development Metrics</h1>
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">TTFA Median</h3>
+        <div className="bg-[var(--card)] p-4 rounded-lg border">
+          <h3 className="text-sm font-medium text-[var(--muted-text)]">TTFA Median</h3>
           <p className="text-2xl font-bold" data-testid="ttfa-median">{metrics?.ttfaMedian || 0} ms</p>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Next Step Rate</h3>
+        <div className="bg-[var(--card)] p-4 rounded-lg border">
+          <h3 className="text-sm font-medium text-[var(--muted-text)]">Next Step Rate</h3>
           <p className="text-2xl font-bold" data-testid="next-step-rate">{metrics?.nextStepRate || 0}%</p>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Suggestion Accept</h3>
+        <div className="bg-[var(--card)] p-4 rounded-lg border">
+          <h3 className="text-sm font-medium text-[var(--muted-text)]">Suggestion Accept</h3>
           <p className="text-2xl font-bold" data-testid="suggestion-accept-rate">{metrics?.suggestionAcceptRate || 0}%</p>
         </div>
         
-        <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border">
-          <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400">Total Sessions</h3>
+        <div className="bg-[var(--card)] p-4 rounded-lg border">
+          <h3 className="text-sm font-medium text-[var(--muted-text)]">Total Sessions</h3>
           <p className="text-2xl font-bold">{metrics?.totalSessions || 0}</p>
         </div>
       </div>
       
-      <div className="bg-white dark:bg-gray-800 p-6 rounded-lg border mb-4">
+      <div className="bg-[var(--card)] p-6 rounded-lg border mb-4">
         <h2 className="text-lg font-semibold mb-4">Service Health</h2>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="text-center" data-testid="service-smhi">
