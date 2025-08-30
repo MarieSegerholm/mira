@@ -12,6 +12,19 @@ import {
   insertDailyCycleEntrySchema,
   insertConsentSchema,
   insertUserSchema,
+  insertUsageEventSchema,
+  insertOnboardingAnswerSchema,
+  insertMiraProfileSeedSchema,
+  insertFocusSessionSchema,
+  insertQuizCategorySchema,
+  insertQuizQuestionSchema,
+  insertUserQuizProgressSchema,
+  insertCommunityPostSchema,
+  insertCommunityReplySchema,
+  insertMedicationSchema,
+  insertMedicationLogSchema,
+  insertConsentVersionSchema,
+  insertUserConsentSchema,
   consents
 } from "@shared/schema";
 import { z } from "zod";
@@ -1053,7 +1066,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       }
 
       // Get user from session/auth (implement auth middleware later)
-      const userId = req.user?.id || null; // Will be null for unauthenticated users
+      const userId = null; // Will be null for unauthenticated users (req.user not yet implemented)
       
       // Store each consent entry
       const results = [];
@@ -1147,9 +1160,10 @@ Använd denna kunskap för att ge mer personlig coaching.`;
         marketing: false
       };
 
+      // NOTE: Our consent schema uses individual consent types, not categories
+      // This endpoint needs to be updated to work with our schema structure
       const result = await storage.updateConsent(existingConsent.id, {
-        categories: revokedCategories,
-        updatedAt: new Date()
+        value: false // Revoke the consent
       });
 
       res.json({ success: true, consent: result });
