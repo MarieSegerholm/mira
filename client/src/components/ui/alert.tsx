@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
+import { AlertTriangle, CheckCircle, Info } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -19,16 +20,30 @@ const alertVariants = cva(
   }
 )
 
+// Icon mapping for calm mode accessibility
+const getAlertIcon = (variant?: string | null) => {
+  switch (variant) {
+    case 'destructive':
+      return <AlertTriangle className="w-4 h-4" />
+    case 'default':
+    default:
+      return <Info className="w-4 h-4" />
+  }
+}
+
 const Alert = React.forwardRef<
   HTMLDivElement,
-  React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants>
->(({ className, variant, ...props }, ref) => (
+  React.HTMLAttributes<HTMLDivElement> & VariantProps<typeof alertVariants> & { showIcon?: boolean }
+>(({ className, variant, showIcon = true, children, ...props }, ref) => (
   <div
     ref={ref}
     role="alert"
     className={cn(alertVariants({ variant }), className)}
     {...props}
-  />
+  >
+    {showIcon && getAlertIcon(variant)}
+    {children}
+  </div>
 ))
 Alert.displayName = "Alert"
 

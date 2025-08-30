@@ -183,13 +183,111 @@ html, body { background: var(--bg); color: var(--text); }
 }
 
 /* === CALM MODE - ADHD-vänliga förändringar === */
+
+/* Lugnt läge - tokenized approach */
+html.theme-calm {
+  /* Enhanced contrast for better readability */
+  --bg: #FFFFFF;
+  --card: #FFFFFF;
+  --text: #111827;        /* Darker text for better contrast */
+  --muted-text: #374151;  /* Darker muted text */
+  --primary: #5E5AE6;     /* Higher contrast purple */
+  --primary-hover: #4C46D6;
+  
+  /* Card separation improvements */
+  --card-border: 1px solid rgba(107, 114, 128, 0.2);
+  --card-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+/* Primary button minimum height for accessibility */
+html.theme-calm .btn-primary,
+html.theme-calm button[data-variant="default"],
+html.theme-calm .button,
+html.theme-calm [role="button"] {
+  min-height: 44px !important;
+  padding: 12px 24px !important;
+  font-weight: 600 !important;
+  border: 2px solid transparent !important;
+}
+
+/* Enhanced card separation in calm mode */
+html.theme-calm .card,
+html.theme-calm [class*="Card"],
+html.theme-calm .bg-white,
+html.theme-calm .bg-\[var\(--card\)\] {
+  border: var(--card-border) !important;
+  box-shadow: var(--card-shadow) !important;
+  background: var(--card) !important;
+}
+
+/* Form elements accessibility */
+html.theme-calm input,
+html.theme-calm textarea,
+html.theme-calm select {
+  min-height: 44px !important;
+  border: 2px solid rgba(107, 114, 128, 0.3) !important;
+  border-radius: 6px !important;
+}
+
+html.theme-calm input:focus,
+html.theme-calm textarea:focus,
+html.theme-calm select:focus {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 3px rgba(94, 90, 230, 0.1) !important;
+}
+
+/* Remove animations but keep essential transitions */
 .calm [class*="animate-"],
 .calm [class*="transform"],
-.calm [class*="scale-"] {
-  /* Ta bort ALLA animationer och effekter */
+.calm [class*="scale-"],
+html.theme-calm [class*="animate-"],
+html.theme-calm [class*="transform"],
+html.theme-calm [class*="scale-"] {
   animation: none !important;
   transform: none !important;
-  transition: background-color 0.2s ease !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease !important;
+}
+
+/* Enhanced status indicators with icons in calm mode */
+html.theme-calm .emergency-contact {
+  border-left: 4px solid #DC2626 !important;
+  padding-left: 16px !important;
+}
+
+html.theme-calm .success-indicator::before {
+  content: "✅ ";
+  margin-right: 8px;
+}
+
+html.theme-calm .warning-indicator::before {
+  content: "⚠️ ";
+  margin-right: 8px;
+}
+
+html.theme-calm .calm-indicator::before {
+  content: "🧘 ";
+  margin-right: 8px;
+}
+
+html.theme-calm .info-indicator::before {
+  content: "ℹ️ ";
+  margin-right: 8px;
+}
+
+/* Enhanced focus visibility in calm mode */
+html.theme-calm *:focus {
+  outline: 3px solid #5E5AE6 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 6px rgba(94, 90, 230, 0.2) !important;
+}
+
+/* Ensure reduced motion is respected */
+@media (prefers-reduced-motion: reduce) {
+  html.theme-calm * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 
