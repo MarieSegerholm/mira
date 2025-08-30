@@ -8,7 +8,6 @@ import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { COMPANY } from '@/config/company';
-import { clearAllUserData } from '@/lib/clearUserData';
 
 interface SignupFormData {
   firstName: string;
@@ -37,11 +36,6 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<SignupFormData>>({});
-
-  // Rensa alla data vid start så vi börjar från början  
-  useEffect(() => {
-    clearAllUserData();
-  }, []);
 
   // Redirect if already logged in
   useEffect(() => {

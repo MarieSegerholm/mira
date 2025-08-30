@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { supabase, isSupabaseDemo } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
 export function useAuth() {
@@ -7,38 +7,6 @@ export function useAuth() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (isSupabaseDemo) {
-      console.log('🔧 Demo mode: Loading demo user from localStorage');
-      const storedUser = localStorage.getItem('demo-user');
-      if (storedUser) {
-        try {
-          const demoUser = JSON.parse(storedUser) as User;
-          console.log('🔧 Demo mode: Found stored user:', demoUser.email);
-          setUser(demoUser);
-        } catch (error) {
-          console.error('🔧 Demo mode: Error parsing stored user:', error);
-        }
-      } else {
-        // Auto-create demo user if none exists
-        console.log('🔧 Demo mode: Creating auto demo user');
-        const autoDemoUser = {
-          id: `demo-user-${Date.now()}`,
-          email: 'demo@mira.se',
-          created_at: new Date().toISOString(),
-          app_metadata: {},
-          user_metadata: { name: 'Demo Användare' },
-          aud: 'authenticated',
-          role: 'authenticated'
-        } as User;
-        
-        localStorage.setItem('demo-user', JSON.stringify(autoDemoUser));
-        setUser(autoDemoUser);
-        console.log('🔧 Demo mode: Auto demo user created:', autoDemoUser.email);
-      }
-      setLoading(false);
-      return;
-    }
-    
     // Check active sessions and subscribe to auth changes
     supabase.auth.getSession().then(({ data: { session }, error }) => {
       console.log('📡 Initial session check:', session?.user || 'No session', error);
@@ -101,25 +69,6 @@ export function useAuth() {
   const signUp = async (email: string, password: string, metadata?: { name?: string }) => {
     console.log('📡 Signing up user:', email);
     
-    if (isSupabaseDemo) {
-      console.log('🔧 Demo mode: Creating fake user');
-      const fakeUser = {
-        id: `demo-user-${Date.now()}`,
-        email,
-        created_at: new Date().toISOString(),
-        app_metadata: {},
-        user_metadata: metadata || {},
-        aud: 'authenticated',
-        role: 'authenticated'
-      } as User;
-      
-      // Store in localStorage for demo
-      localStorage.setItem('demo-user', JSON.stringify(fakeUser));
-      setUser(fakeUser);
-      
-      return { user: fakeUser, session: null };
-    }
-    
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -178,36 +127,6 @@ export function useAuth() {
   const signIn = async (email: string, password: string) => {
     console.log('📡 Signing in user:', email);
     
-    if (isSupabaseDemo) {
-      console.log('🔧 Demo mode: Signing in with demo credentials');
-      
-      // Check if demo user exists
-      const storedUser = localStorage.getItem('demo-user');
-      if (storedUser) {
-        const demoUser = JSON.parse(storedUser) as User;
-        if (demoUser.email === email) {
-          setUser(demoUser);
-          return { user: demoUser, session: null };
-        }
-      }
-      
-      // Create new demo user if email doesn't exist
-      const fakeUser = {
-        id: `demo-user-${Date.now()}`,
-        email,
-        created_at: new Date().toISOString(),
-        app_metadata: {},
-        user_metadata: {},
-        aud: 'authenticated',
-        role: 'authenticated'
-      } as User;
-      
-      localStorage.setItem('demo-user', JSON.stringify(fakeUser));
-      setUser(fakeUser);
-      
-      return { user: fakeUser, session: null };
-    }
-    
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password
@@ -224,13 +143,6 @@ export function useAuth() {
 
   const signOut = async () => {
     console.log('📡 Signing out user');
-    
-    if (isSupabaseDemo) {
-      console.log('🔧 Demo mode: Clearing demo user');
-      localStorage.removeItem('demo-user');
-      setUser(null);
-      return;
-    }
     
     const { error } = await supabase.auth.signOut();
     if (error) {

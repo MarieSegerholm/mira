@@ -1,5 +1,5 @@
 import type { ChatMessage, UserStats, CycleData } from "@shared/schema";
-import { supabase, isSupabaseDemo } from './supabase';
+import { supabase } from './supabase';
 
 export type UserPrefs = {
   name?: string;
@@ -16,23 +16,12 @@ export type UserPrefs = {
 // Helper to get current user ID
 async function getCurrentUserId(): Promise<string | null> {
   try {
-    // In demo mode, check localStorage first
-    if (isSupabaseDemo) {
-      const storedUser = localStorage.getItem('demo-user');
-      if (storedUser) {
-        const demoUser = JSON.parse(storedUser);
-        console.log('📡 Demo mode: Using demo user ID:', demoUser.id);
-        return demoUser.id;
-      }
-      console.log('📡 Demo mode: No demo user found');
-      return 'demo-user-default';
-    }
     
     const { data: { user } } = await supabase.auth.getUser();
     return user?.id || null;
   } catch (error) {
     console.error('📡 Failed to get current user ID:', error);
-    return isSupabaseDemo ? 'demo-user-default' : null;
+    return null;
   }
 }
 
@@ -45,17 +34,6 @@ export async function loadChatHistory(): Promise<ChatMessage[]> {
       return [];
     }
 
-    // In demo mode, use localStorage fallback
-    if (isSupabaseDemo) {
-      console.log('📡 Demo mode: Loading chat history from localStorage for user:', userId);
-      const stored = localStorage.getItem(`chat-history-${userId}`);
-      if (stored) {
-        const data = JSON.parse(stored);
-        console.log('📡 Demo mode: Loaded chat history:', data.length, 'messages');
-        return data;
-      }
-      return [];
-    }
 
     console.log('📡 Loading chat history for user:', userId);
     const { data, error } = await supabase
@@ -85,13 +63,6 @@ export async function saveChatHistory(messages: ChatMessage[]): Promise<void> {
       return;
     }
 
-    // In demo mode, use localStorage
-    if (isSupabaseDemo) {
-      console.log('📡 Demo mode: Saving chat history to localStorage for user:', userId, 'messages:', messages.length);
-      localStorage.setItem(`chat-history-${userId}`, JSON.stringify(messages));
-      console.log('📡 Demo mode: Chat history saved successfully');
-      return;
-    }
 
     console.log('📡 Saving chat history for user:', userId, 'messages:', messages.length);
 
@@ -170,28 +141,6 @@ export async function loadUserStats(): Promise<UserStats | null> {
       };
     }
 
-    // In demo mode, use localStorage
-    if (isSupabaseDemo) {
-      console.log('📡 Demo mode: Loading user stats from localStorage for user:', userId);
-      const stored = localStorage.getItem(`user-stats-${userId}`);
-      if (stored) {
-        const data = JSON.parse(stored);
-        console.log('📡 Demo mode: Loaded user stats:', data);
-        return data;
-      }
-      // Return default stats for demo
-      const defaultStats = {
-        id: `stats-${userId}`,
-        userId: userId,
-        streak: 7,
-        xp: 156,
-        level: 2,
-        dailyChats: 3,
-        lastActiveDate: new Date().toISOString().split('T')[0]
-      };
-      localStorage.setItem(`user-stats-${userId}`, JSON.stringify(defaultStats));
-      return defaultStats;
-    }
 
     console.log('📡 Loading user stats for user:', userId);
     const { data, error } = await supabase
@@ -242,13 +191,6 @@ export async function saveUserStats(stats: UserStats): Promise<void> {
       return;
     }
 
-    // In demo mode, use localStorage
-    if (isSupabaseDemo) {
-      console.log('📡 Demo mode: Saving user stats to localStorage for user:', userId, stats);
-      localStorage.setItem(`user-stats-${userId}`, JSON.stringify(stats));
-      console.log('📡 Demo mode: User stats saved successfully');
-      return;
-    }
 
     console.log('📡 Saving user stats for user:', userId, stats);
     const { error } = await supabase
@@ -307,11 +249,6 @@ export async function saveFocusSession(session: any): Promise<void> {
 // Cycle Data - now using Supabase cycle_data table
 export async function loadCycleData(): Promise<CycleData | null> {
   try {
-    // In demo mode, skip network requests and return null
-    if (isSupabaseDemo) {
-      console.log('📡 Demo mode: Skipping cycle data load');
-      return null;
-    }
 
     const userId = await getCurrentUserId();
     if (!userId) {
@@ -358,11 +295,6 @@ export async function loadCycleData(): Promise<CycleData | null> {
 
 export async function saveCycleData(data: CycleData): Promise<void> {
   try {
-    // In demo mode, skip network requests
-    if (isSupabaseDemo) {
-      console.log('📡 Demo mode: Skipping cycle data save');
-      return;
-    }
 
     const userId = await getCurrentUserId();
     if (!userId) {
@@ -406,11 +338,6 @@ export async function loadEntitlements(): Promise<any> {
       return { plan: 'premium' };
     }
 
-    // In demo mode, give full premium access
-    if (isSupabaseDemo) {
-      console.log('📡 Demo mode: Full premium access for user:', userId);
-      return { plan: 'premium', userId, unlimited: true };
-    }
 
     // For now, return default entitlements since we don't have a specific table
     // This could be extended to use a user_entitlements table later
@@ -556,18 +483,6 @@ export const Memory = {
         return {};
       }
 
-      // In demo mode, use localStorage
-      if (isSupabaseDemo) {
-        console.log('📡 Demo mode: Loading memory from localStorage for user:', userId);
-        const stored = localStorage.getItem(`memory-${userId}`);
-        if (stored) {
-          const data = JSON.parse(stored);
-          console.log('📡 Demo mode: Loaded memory:', data);
-          return data;
-        }
-        console.log('📡 Demo mode: No memory found, returning empty');
-        return {};
-      }
 
       console.log('📡 Loading memory for user:', userId);
       const { data, error } = await supabase
@@ -613,13 +528,6 @@ export const Memory = {
       const current = await this.get();
       const updated = { ...current, ...data };
 
-      // In demo mode, use localStorage
-      if (isSupabaseDemo) {
-        console.log('📡 Demo mode: Saving memory to localStorage for user:', userId, updated);
-        localStorage.setItem(`memory-${userId}`, JSON.stringify(updated));
-        console.log('📡 Demo mode: Memory updated successfully');
-        return updated;
-      }
       
       const { error } = await supabase
         .from('mira_profile_seeds')

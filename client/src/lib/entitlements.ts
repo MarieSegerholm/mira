@@ -1,5 +1,4 @@
 import { loadEntitlements, saveEntitlements, loadDailyUsage, saveDailyUsage } from './memory';
-import { isSupabaseDemo } from './supabase';
 
 export type Plan = 'free' | 'premium' | 'pro';
 
@@ -32,11 +31,6 @@ const PLAN_FEATURES: Record<Plan, Entitlements> = {
 };
 
 export async function getCurrentEntitlements(): Promise<Entitlements> {
-  // In demo mode, always give premium access
-  if (isSupabaseDemo) {
-    console.log('📡 Demo mode: Returning premium entitlements');
-    return PLAN_FEATURES.premium;
-  }
   
   const stored = await loadEntitlements();
   return PLAN_FEATURES[stored.plan as Plan] || PLAN_FEATURES.premium; // Default to premium in demo
@@ -48,11 +42,6 @@ export function updateEntitlements(plan: Plan, user?: any): void {
 }
 
 export async function checkEntitlement(feature?: string): Promise<boolean> {
-  // In demo mode, always allow everything
-  if (isSupabaseDemo) {
-    console.log('📡 Demo mode: Allowing all entitlements');
-    return true;
-  }
   
   const entitlements = await getCurrentEntitlements();
   
@@ -70,11 +59,6 @@ export async function checkEntitlement(feature?: string): Promise<boolean> {
 }
 
 export async function updateDailyUsage(): Promise<void> {
-  // In demo mode, don't track usage
-  if (isSupabaseDemo) {
-    console.log('📡 Demo mode: Skipping usage update');
-    return;
-  }
   
   const usage = await loadDailyUsage();
   usage.chats += 1;
@@ -82,11 +66,6 @@ export async function updateDailyUsage(): Promise<void> {
 }
 
 export async function getRemainingChats(): Promise<number> {
-  // In demo mode, always return unlimited
-  if (isSupabaseDemo) {
-    console.log('📡 Demo mode: Unlimited chats remaining');
-    return -1; // Unlimited
-  }
   
   const entitlements = await getCurrentEntitlements();
   if (entitlements.dailyChatQuota === -1) {
@@ -98,10 +77,6 @@ export async function getRemainingChats(): Promise<number> {
 }
 
 export async function canUseForecast(days: number): Promise<boolean> {
-  // In demo mode, always allow forecast
-  if (isSupabaseDemo) {
-    return true;
-  }
   
   const entitlements = await getCurrentEntitlements();
   return days <= entitlements.forecastDays;

@@ -27,7 +27,6 @@ import { useToast } from '@/hooks/use-toast';
 import { apiRequest } from '@/lib/queryClient';
 import { StepLayout } from '@/components/onboarding/StepLayout';
 import { ChoiceGrid } from '@/components/onboarding/ChoiceGrid';
-import { fixDemoOnboarding } from '@/utils/demoFix';
 
 // Debug verktyg som körs när komponenten laddas
 if (typeof window !== 'undefined') {

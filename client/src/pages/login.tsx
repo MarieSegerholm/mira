@@ -116,28 +116,6 @@ export default function LoginPage() {
         </CardHeader>
 
         <CardContent className="space-y-6">
-          {/* Demo Login Button */}
-          <div className="space-y-4">
-            <Button 
-              onClick={() => {
-                setFormData({ email: 'demo@mira.se', password: 'demo123' });
-                handleSubmit({ preventDefault: () => {} } as React.FormEvent);
-              }}
-              className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white font-semibold py-3 rounded-xl"
-              disabled={isSubmitting}
-              data-testid="button-demo-login"
-            >
-              🚀 Testa direkt (demo)
-            </Button>
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-gray-300 dark:border-gray-600" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white dark:bg-gray-800 px-2 text-gray-500">Eller logga in</span>
-              </div>
-            </div>
-          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Field */}
@@ -228,21 +206,8 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <div className="text-center">
-              <Link href="/demo-reset">
-                <Button variant="ghost" className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
-                  Demo-alternativ
-                </Button>
-              </Link>
-            </div>
           </div>
 
-          {/* Supabase Info */}
-          <div className="bg-blå-50 dark:bg-blå-900/20 rounded-xl p-4 border border-blå-200 dark:border-blå-800">
-            <p className="text-xs text-blå-700 dark:text-blå-300 text-center">
-              <strong>Produktionsredo:</strong> Använd ett riktigt konto som du registrerat med din e-post. All data sparas i databasen.
-            </p>
-          </div>
         </CardContent>
       </Card>
     </div>

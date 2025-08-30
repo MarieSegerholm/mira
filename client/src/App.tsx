@@ -24,7 +24,6 @@ import Consent from "@/pages/consent";
 import PrivacySettingsPage from "@/pages/privacy-settings";
 import Onboarding from "@/pages/onboarding";
 import Dashboard from "@/pages/dashboard";
-import DemoReset from "@/pages/demo-reset";
 import Login from "@/pages/login";
 import FocusPage from "@/pages/focus";
 import CyclePage from "@/pages/cycle";
@@ -73,7 +72,6 @@ function Router() {
     '/privacy',
     '/terms',
     '/cookie-policy',
-    '/demo-reset'
   ];
   
   const currentPath = window.location.pathname;
@@ -95,7 +93,6 @@ function Router() {
       <Route path="/consent" component={() => <Consent />} />
       <Route path="/onboarding" component={() => <Onboarding />} />
       <Route path="/dashboard" component={() => <Dashboard />} />
-      <Route path="/demo-reset" component={() => <DemoReset />} />
       <Route path="/login" component={() => <Login />} />
       <Route path="/focus" component={() => <FocusPage />} />
       <Route path="/cycle" component={() => <CyclePage />} />
