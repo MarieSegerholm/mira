@@ -185,9 +185,8 @@
 }
 
 .calm * {
-  /* Större text för bättre läsbarhet */
-  font-size: calc(1em * 1.2) !important;
-  line-height: 1.7 !important;
+  /* Normal textstorlek men bättre avstånd */
+  line-height: 1.6 !important;
   
   /* Generösare avstånd - mindre visuell stress */
   letter-spacing: 0.02em !important;
@@ -222,8 +221,7 @@
 }
 
 .calm h1, .calm h2, .calm h3 {
-  /* Större rubriker med mer kontrast */
-  font-size: calc(1em * 1.4) !important;
+  /* Normal storlek men mer kontrast */
   font-weight: 700 !important;
   color: #2d3748 !important;
   margin-bottom: 1rem !important;
