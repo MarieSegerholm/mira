@@ -98,13 +98,23 @@ export default function DashboardPage() {
       } catch (error) {
         console.error('Error parsing user profile:', error);
       }
+    } else if (user) {
+      // Create default profile for authenticated users without profile
+      const defaultProfile: UserProfile = {
+        name: user.user_metadata?.name || user.email?.split('@')[0] || 'Användare',
+        primaryGoal: 'focus',
+        adhdType: 'combined'
+      };
+      setUserProfile(defaultProfile);
+      localStorage.setItem('user_profile', JSON.stringify(defaultProfile));
+      console.log('📡 Created default profile for authenticated user:', defaultProfile);
     }
     
     // Load and apply theme
     const savedTheme = loadTheme();
     setTheme(savedTheme);
     applyTheme(savedTheme);
-  }, []);
+  }, [user]);
 
   if (!userProfile) {
     return (
