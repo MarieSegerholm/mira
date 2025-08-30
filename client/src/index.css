@@ -40,8 +40,51 @@ html.theme-calm .card{
 }
 
 html.theme-calm .btn-primary,
-html.theme-calm button[class*="primary"]{
+html.theme-calm button[class*="primary"],
+html.theme-calm button[class*="btn-primary"]{
   min-height:44px;
+}
+
+/* Enhanced touch targets for all interactive elements in calm mode */
+html.theme-calm button,
+html.theme-calm [role="button"],
+html.theme-calm input[type="submit"],
+html.theme-calm input[type="button"]{
+  min-height:44px;
+  min-width:44px;
+}
+
+/* Icon pairings for accent colors in calm mode */
+html.theme-calm .accent-text::before,
+html.theme-calm .text-accent::before{
+  content: "🎯 ";
+  margin-right: 0.25rem;
+}
+
+html.theme-calm .theme-toggle-button::before{
+  content: "🎨 ";
+  margin-right: 0.25rem;
+}
+
+html.theme-calm .warning-text::before{
+  content: "⚠️ ";
+  margin-right: 0.25rem;
+}
+
+html.theme-calm .success-text::before{
+  content: "✅ ";
+  margin-right: 0.25rem;
+}
+
+html.theme-calm .error-text::before{
+  content: "❌ ";
+  margin-right: 0.25rem;
+}
+
+/* Enhanced focus visibility in calm mode */
+html.theme-calm *:focus{
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
 }
 
 /* Respect reduced motion in calm mode */
