@@ -746,7 +746,7 @@ export default function MiraChat({
                 }
                 stopListening();
               }}
-              className="px-6 py-3 bg-gray-600 text-white rounded-lg text-sm border border-gray-400 hover:bg-gray-700"
+              className="px-6 py-3 bg-gray-800 text-white rounded-lg text-sm border border-gray-600 hover:bg-gray-900"
               data-testid="stop-main-button"
             >
               Stoppa
@@ -795,10 +795,10 @@ export default function MiraChat({
         {/* Live transcript */}
         {listening && transcript && (
           <div className="mb-3 p-3 bg-gray-50 rounded-lg">
-            <div className="text-sm text-gray-600">Du säger:</div>
-            <div className="text-sm text-gray-800 mt-1">"{transcript}"</div>
+            <div className="text-sm text-gray-700">Du säger:</div>
+            <div className="text-sm text-gray-900 mt-1">"{transcript}"</div>
             {silenceTimeout && (
-              <div className="text-xs text-gray-500 mt-2">
+              <div className="text-xs text-gray-700 mt-2">
                 Skickas automatiskt efter {silenceTimeout/1000}s tystnad
               </div>
             )}
@@ -811,11 +811,11 @@ export default function MiraChat({
         {/* Settings Panel */}
         {showSettings && (
           <div className="mb-3 p-4 bg-gray-50 rounded-lg border border-gray-200">
-            <h3 className="text-sm font-medium text-gray-700 mb-4">Inställningar</h3>
+            <h3 className="text-sm font-medium text-gray-900 mb-4">Inställningar</h3>
             
             {/* Chat Mode */}
             <div className="mb-4">
-              <label className="text-xs text-gray-600 mb-2 block">Chatläge</label>
+              <label className="text-xs text-gray-800 mb-2 block">Chatläge</label>
               <button
                 type="button"
                 onClick={() => {
@@ -826,14 +826,14 @@ export default function MiraChat({
                 }}
                 className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                   quietMode
-                    ? 'bg-gray-200 text-gray-800 border border-gray-400'
-                    : 'bg-gray-100 text-gray-600 border border-gray-300'
+                    ? 'bg-gray-100 text-gray-800 border border-gray-300'
+                    : 'bg-gray-800 text-white border border-gray-600'
                 }`}
                 data-testid="quiet-mode-setting"
               >
                 {quietMode ? 'Tyst läge' : 'Tal aktivt'}
               </button>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-700 mt-1">
                 {quietMode ? 
                   'Kortare, lugnare textmeddelanden utan uppläsning' : 
                   'Mira pratar högt och ger mer utförliga svar'
@@ -843,20 +843,20 @@ export default function MiraChat({
             
             {/* Reminders */}
             <div className="mb-4">
-              <label className="text-xs text-gray-600 mb-2 block">Påminnelser</label>
+              <label className="text-xs text-gray-800 mb-2 block">Påminnelser</label>
               <button
                 type="button"
                 onClick={() => setFewerReminders(!fewerReminders)}
                 className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                   fewerReminders
-                    ? 'bg-gray-200 text-gray-800 border border-gray-400'
-                    : 'bg-gray-100 text-gray-600 border border-gray-300'
+                    ? 'bg-gray-100 text-gray-800 border border-gray-300'
+                    : 'bg-gray-800 text-white border border-gray-600'
                 }`}
                 data-testid="reminders-setting"
               >
                 {fewerReminders ? '🔕 Mindre påminnelser' : '🔔 Normala påminnelser'}
               </button>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-gray-700 mt-1">
                 {fewerReminders ? 
                   'Bara viktiga tips och påminnelser' : 
                   'Får tips om rutiner, strategier och ADHD-verktyg'
@@ -866,7 +866,7 @@ export default function MiraChat({
             
             {/* Voice Selection */}
             <div className="mb-4">
-              <label className="text-xs text-gray-600 mb-2 block">Röst</label>
+              <label className="text-xs text-gray-800 mb-2 block">Röst</label>
               <div className="space-y-2">
                 <button
                   type="button"
@@ -895,7 +895,7 @@ export default function MiraChat({
             
             {/* Silence Timeout */}
             <div className="mb-4">
-              <label className="text-xs text-gray-600 mb-2 block">Tystnadstimeout</label>
+              <label className="text-xs text-gray-800 mb-2 block">Tystnadstimeout</label>
               <select
                 value={silenceTimeout}
                 onChange={(e) => changeSilenceTimeout(parseInt(e.target.value, 10))}
@@ -909,7 +909,7 @@ export default function MiraChat({
             
             {/* Volume */}
             <div className="mb-4">
-              <label className="text-xs text-gray-600 mb-2 block">
+              <label className="text-xs text-gray-800 mb-2 block">
                 Volym: {Math.round(volume * 100)}%
               </label>
               <input
@@ -931,7 +931,7 @@ export default function MiraChat({
                 className={`w-full flex items-center justify-center gap-2 px-3 py-2 rounded text-sm transition-all ${
                   ttsEnabled
                     ? 'bg-green-100 text-green-800 border border-green-300'
-                    : 'bg-gray-100 text-gray-600 border border-gray-300'
+                    : 'bg-gray-100 text-gray-800 border border-gray-300'
                 }`}
               >
                 {ttsEnabled ? '📢 Uppläsning på' : '🔇 Uppläsning av'}
@@ -963,7 +963,7 @@ export default function MiraChat({
                     <span className="text-xl">📝</span>
                     <div>
                       <div className="font-medium">Skriva meddelanden</div>
-                      <div className="text-sm text-gray-600">Skriv och läs text</div>
+                      <div className="text-sm text-gray-800">Skriv och läs text</div>
                     </div>
                   </div>
                 </button>
@@ -981,7 +981,7 @@ export default function MiraChat({
                     <span className="text-xl">🎙️</span>
                     <div>
                       <div className="font-medium">Prata med rösten</div>
-                      <div className="text-sm text-gray-600">Säg vad du tänker</div>
+                      <div className="text-sm text-gray-800">Säg vad du tänker</div>
                     </div>
                   </div>
                 </button>
@@ -1036,7 +1036,7 @@ export default function MiraChat({
                 </button>
               </div>
               {sendMessage.isPending && (
-                <div className="mt-2 text-xs text-gray-500 text-center">
+                <div className="mt-2 text-xs text-gray-700 text-center">
                   💬 Mira tänker på ditt svar...
                 </div>
               )}
@@ -1073,7 +1073,7 @@ export default function MiraChat({
               <button
                 type="button"
                 onClick={() => setTextMode(false)}
-                className="text-sm text-gray-500 hover:text-gray-700"
+                className="text-sm text-gray-700 hover:text-gray-700"
               >
                 Byt till röst
               </button>
@@ -1105,7 +1105,7 @@ export default function MiraChat({
                 <button
                   type="submit"
                   disabled={!input.trim() || sendMessage.isPending}
-                  className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
                   data-testid="text-send-button"
                 >
                   {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
@@ -1127,7 +1127,7 @@ export default function MiraChat({
                 sendTranscript();
                 stopListening();
               }}
-              className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900"
             >
               Skicka meddelande
             </button>
@@ -1136,7 +1136,7 @@ export default function MiraChat({
         
         {/* Security Notice - According to specification */}
         <div className="mt-2 mb-3 text-center">
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-700">
             {handsfreeMode ? 
               'Handsfree: Lyssnar kontinuerligt när aktivt. Ljud sparas aldrig.' :
               'Lyssnar bara när ringen lyser. Ljud sparas inte.'
@@ -1147,7 +1147,7 @@ export default function MiraChat({
         {/* Voice Commands Help */}
         {handsfreeMode && (
           <div className="mt-2 mb-3 text-center">
-            <details className="text-xs text-gray-500">
+            <details className="text-xs text-gray-700">
               <summary className="cursor-pointer hover:text-gray-700">Röstkommandon för handsfree</summary>
               <div className="mt-2 space-y-1">
                 <p>• "stoppa" eller "tyst" - Stäng av handsfree</p>
