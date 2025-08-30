@@ -978,6 +978,38 @@ export default function MiraChat({
             </div>
           </div>
         )}
+        
+        {/* Always Available Text Input - ADHD Friendly */}
+        {!textMode && buttonState === 'idle' && !listening && !isSpeaking && (
+          <div className="mb-4 bg-white border border-gray-200 rounded-lg p-4">
+            <form onSubmit={(e) => { 
+              e.preventDefault(); 
+              if (input.trim()) {
+                handleSendMessage(input, false);
+              }
+            }}>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Skriv snabbt här..."
+                  className="flex-1 px-3 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-gray-400"
+                  data-testid="quick-text-input"
+                  autoComplete="off"
+                />
+                <button
+                  type="submit"
+                  disabled={!input.trim() || sendMessage.isPending}
+                  className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+                  data-testid="quick-send-button"
+                >
+                  {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
 
         {/* Simple status when active */}
         {(listening || isSpeaking) && (
