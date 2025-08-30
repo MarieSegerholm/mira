@@ -256,26 +256,26 @@ export default function DashboardPage() {
         <div className="dashboard-section">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Huvudfunktioner</h2>
           
-          {/* Hero Chat Button */}
+          {/* MEGA Hero Chat Button */}
           <div className="mb-8">
-            <ShadcnCard className="bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-xl border-0 transform hover:scale-105 transition-all duration-300">
-              <CardContent className="p-8 text-center">
-                <div className="flex flex-col items-center gap-4">
-                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                    <MessageCircle className="w-8 h-8" />
+            <ShadcnCard className="bg-gradient-to-r from-rosa-500 to-lila-500 text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300 animate-pulse">
+              <CardContent className="py-12 px-8 text-center">
+                <div className="flex flex-col items-center gap-6">
+                  <div className="w-24 h-24 bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm animate-bounce">
+                    <MessageCircle className="w-12 h-12" />
                   </div>
                   <div>
-                    <h3 className="text-2xl font-bold mb-2">Chatta med Mira</h3>
-                    <p className="text-white/90 mb-4">Din personliga ADHD-coach som förstår dig helt</p>
+                    <h2 className="text-4xl font-black mb-3 tracking-wide">💬 CHATTA MED MIRA 💬</h2>
+                    <p className="text-white/95 mb-6 text-xl font-medium">Din personliga ADHD-coach väntar på dig!</p>
                   </div>
                   <Link href="/chat">
                     <Button 
                       size="lg" 
-                      className="bg-white text-rosa-600 hover:bg-white/90 font-semibold px-8 py-3 text-lg shadow-lg"
-                      data-testid="button-chat-hero"
+                      className="bg-white text-rosa-600 hover:bg-white/90 font-black px-12 py-6 text-2xl shadow-2xl rounded-2xl border-4 border-white/50 transform hover:scale-110 transition-all duration-300"
+                      data-testid="button-chat-mega"
                     >
-                      <MessageCircle className="w-5 h-5 mr-2" />
-                      Starta chatt nu
+                      <MessageCircle className="w-8 h-8 mr-3" />
+                      STARTA CHATT NU!
                     </Button>
                   </Link>
                 </div>
@@ -413,6 +413,20 @@ export default function DashboardPage() {
         </div>
 
         </div>
+      </div>
+
+      {/* Floating Chat Button - Always visible */}
+      <div className="fixed bottom-6 right-6 z-50">
+        <Link href="/chat">
+          <Button 
+            size="lg"
+            className="bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white font-bold px-6 py-4 rounded-full shadow-2xl animate-pulse border-4 border-white transform hover:scale-110 transition-all duration-300"
+            data-testid="button-chat-floating"
+          >
+            <MessageCircle className="w-6 h-6 mr-2" />
+            CHATTA
+          </Button>
+        </Link>
       </div>
     </div>
   );
