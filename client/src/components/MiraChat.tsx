@@ -768,8 +768,8 @@ export default function MiraChat({
               <div
                 className={`max-w-[80%] p-3 rounded-lg ${
                   msg.role === "user"
-                    ? "bg-fokus-pink bg-opacity-20 text-pink-900"
-                    : "bg-gray-100 text-gray-900"
+                    ? "bg-rosa-100 text-gray-900 border border-rosa-300"
+                    : "bg-white text-gray-900 border border-gray-200"
                 }`}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
