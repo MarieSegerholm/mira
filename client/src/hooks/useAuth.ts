@@ -148,7 +148,7 @@ export function useAuth() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          username: email,
+          email: email,
           password: password
         })
       });
