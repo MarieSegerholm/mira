@@ -6,6 +6,7 @@ import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
 import { userLearning } from "@/lib/userLearning";
 import { getCyclePhase } from "@/lib/cycle";
+import { splitForIntro, safeSpeak, stopCurrentAudio, isAudioPlaying } from "@/lib/voiceUtils";
 
 type Msg = { role: "user"|"assistant"; content: string };
 
@@ -422,6 +423,9 @@ export default function MiraChat({
   const startListening = () => {
     if (!sttSupported || listening) return;
     
+    // Barge-in: stop any playing audio when mic starts
+    stopCurrentAudio();
+    
     try {
       const recognition = new SRCtor();
       recognition.lang = 'sv-SE';
@@ -653,9 +657,12 @@ export default function MiraChat({
       };
       setMessages(prev => [...prev, assistantMessage]);
       
-      // Auto-play response in handsfree mode or when TTS is enabled
-      if (handsfreeMode || (!quietMode && ttsEnabled)) {
-        await playMiraVoice(responseText);
+      // Voice sidecart: only play intro automatically if voice is enabled
+      if (!quietMode && ttsEnabled) {
+        const { intro, body } = splitForIntro(responseText);
+        if (intro) {
+          await safeSpeak(intro, "chat_intro");
+        }
       }
       
       // Save chat history
@@ -740,11 +747,14 @@ export default function MiraChat({
           <div className="mb-4 text-center">
             <button
               type="button"
-              onClick={isSpeaking ? stopTTS : () => {
+              onClick={() => {
+                // Barge-in: stop any audio and mic
+                stopCurrentAudio();
                 if (recRef.current) {
                   recRef.current.stop();
                 }
                 stopListening();
+                stopTTS();
               }}
               className="px-6 py-3 bg-[var(--card)] text-[var(--text)] rounded-lg text-sm border border-gray-600 hover:bg-[var(--bg)] min-h-[44px] flex items-center gap-2"
               data-testid="stop-main-button"
@@ -759,6 +769,10 @@ export default function MiraChat({
           ref={chatContainerRef}
           className="flex-1 overflow-y-auto p-4 space-y-4"
           style={{ maxHeight: '500px' }}
+          onScroll={() => {
+            // Barge-in: stop audio when user scrolls
+            stopCurrentAudio();
+          }}
         >
           {messages.map((msg, i) => (
             <div
@@ -766,13 +780,34 @@ export default function MiraChat({
               className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[80%] p-3 rounded-lg ${
+                className={`max-w-[80%] ${
                   msg.role === "user"
                     ? "bg-rosa-100 text-[var(--text)] border border-rosa-300"
                     : "bg-[var(--card)] text-[var(--text)] border border-gray-200"
-                }`}
+                } p-3 rounded-lg`}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
+                {/* Read More button for assistant messages */}
+                {msg.role === "assistant" && !quietMode && ttsEnabled && (
+                  <div className="mt-2">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const { body } = splitForIntro(msg.content);
+                        if (body) {
+                          await safeSpeak(body, "chat_body");
+                        } else {
+                          // If no body, speak the whole message
+                          await safeSpeak(msg.content, "chat_body");
+                        }
+                      }}
+                      className="text-xs px-2 py-1 bg-[var(--bg)] text-[var(--text)] rounded border border-gray-300 hover:bg-gray-100 transition-colors min-h-[32px] flex items-center gap-1"
+                      data-testid={`read-more-${i}`}
+                    >
+                      🔊 Läs upp mer
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           ))}
