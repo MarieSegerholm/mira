@@ -267,7 +267,7 @@ export default function FocusPage() {
             <Card className="bg-[var(--card)] backdrop-blur-sm shadow-xl border border-blå-200">
               <CardHeader className="text-center pb-4">
                 <div className="flex items-center justify-center gap-3 mb-2">
-                  <div className={`w-12 h-12 bg-gradient-to-r ${getSessionColor()} rounded-xl flex items-center justify-center text-white shadow-md`}>
+                  <div className="w-12 h-12 #8B5CF6 rounded-xl flex items-center justify-center text-white shadow-md bg-[#b2a3ff]">
                     <Target className="w-6 h-6" />
                   </div>
                   <CardTitle className="text-2xl text-gray-800">{getSessionTitle()}</CardTitle>
