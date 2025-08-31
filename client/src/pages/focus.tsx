@@ -296,7 +296,7 @@ export default function FocusPage() {
                   <Button
                     onClick={toggleTimer}
                     size="lg"
-                    className={`px-8 py-3 text-lg bg-gradient-to-r ${getSessionColor()} hover:opacity-90 text-white shadow-md`}
+                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold transition-colors focus:outline-none focus:outline-2 focus:outline-offset-2 focus:outline-[#1D4ED8] data-[calm]:focus:outline-[#2563EB] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 new-theme-enabled:transition-[var(--transition-base)] new-theme-enabled:rounded-[calc(var(--radius)/2)] hover:bg-[#15803D] active:bg-[#14532D] data-[calm]:bg-[#86EFAC] data-[calm]:text-[#064E3B] data-[calm]:hover:bg-[#4ADE80] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:hover:opacity-90 new-theme-enabled:active:opacity-80 new-theme-enabled:data-[calm]:bg-[var(--color-accent)] h-12 min-h-[44px] new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:min-h-[calc(var(--touch-target)*1.1)] px-8 py-3 text-lg #8B5CF6 hover:opacity-90 text-white shadow-md bg-[#0d3b1f]"
                     data-testid="button-toggle-timer"
                   >
                     {isRunning ? (
