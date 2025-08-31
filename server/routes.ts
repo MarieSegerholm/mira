@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import OpenAI from "openai";
 import { TextToSpeechClient } from '@google-cloud/text-to-speech';
 import { SpeechClient } from '@google-cloud/speech';
+import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
 import multer from "multer";
 import { storage } from "./storage";
 import {
@@ -43,6 +44,11 @@ const ttsClient = new TextToSpeechClient({
 // Initialize Google Cloud Speech-to-Text client
 const sttClient = new SpeechClient({
   apiKey: process.env.GOOGLE_STT_KEY
+});
+
+// Initialize ElevenLabs client
+const elevenLabsClient = new ElevenLabsClient({
+  apiKey: process.env.ELEVENLABS_API_KEY
 });
 
 // Configure multer for handling file uploads
@@ -685,7 +691,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
     }
   });
 
-  // Text-to-Speech API endpoint
+  // Text-to-Speech API endpoint with ElevenLabs
   app.post("/api/tts", async (req, res) => {
     try {
       const { text, voice } = req.body;
@@ -694,9 +700,58 @@ Använd denna kunskap för att ge mer personlig coaching.`;
         return res.status(400).json({ error: "Text is required" });
       }
 
-      // Check if Google TTS key is available
+      // Clean text for better TTS output
+      const cleanedText = cleanTextForTTS(text);
+      
+      console.log(`ElevenLabs TTS request for text (${cleanedText.length} chars): ${cleanedText.slice(0, 50)}...`);
+
+      // Try ElevenLabs first (primary service)
+      if (process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) {
+        try {
+          const audio = await elevenLabsClient.textToSpeech.convert({
+            voice_id: process.env.ELEVENLABS_VOICE_ID,
+            text: cleanedText,
+            model_id: "eleven_multilingual_v2", // Best for Swedish
+            voice_settings: {
+              stability: 0.7, // Calm and consistent
+              similarity_boost: 0.8, // Natural sounding
+              style: 0.3, // Gentle coaching style
+              use_speaker_boost: true
+            }
+          });
+
+          // ElevenLabs returns ReadableStream, convert to buffer
+          const chunks: Buffer[] = [];
+          const reader = audio.getReader();
+          
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(Buffer.from(value));
+          }
+          
+          const audioBuffer = Buffer.concat(chunks);
+          
+          console.log(`ElevenLabs TTS successful, sending ${audioBuffer.length} bytes of audio`);
+          
+          // Set proper headers and send the audio buffer
+          res.set({
+            'Content-Type': 'audio/mpeg',
+            'Content-Length': audioBuffer.length.toString(),
+            'Cache-Control': 'no-cache'
+          });
+          
+          res.send(audioBuffer);
+          return;
+          
+        } catch (elevenLabsError) {
+          console.error("ElevenLabs TTS error, falling back to Google Cloud:", elevenLabsError);
+        }
+      }
+
+      // Fallback to Google Cloud TTS if ElevenLabs fails
       if (!process.env.GOOGLE_TTS_KEY) {
-        console.error("Google TTS API key not configured");
+        console.error("No TTS service available - both ElevenLabs and Google Cloud failed");
         return res.status(500).json({ error: "TTS service not configured" });
       }
 
@@ -710,10 +765,7 @@ Använd denna kunskap för att ge mer personlig coaching.`;
         voiceName = "sv-SE-Chirp3-HD-Gacrux"; // Female: Premium HD voice, perfect for coaching
       }
       
-      // Clean text for better TTS output
-      const cleanedText = cleanTextForTTS(text);
-      
-      console.log(`TTS request with voice ${voiceName} for text (${cleanedText.length} chars): ${cleanedText.slice(0, 50)}...`);
+      console.log(`Fallback to Google Cloud TTS with voice ${voiceName}`);
 
       // Construct the request for Google Cloud TTS with voice settings
       const request = {
@@ -734,14 +786,14 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       const [response] = await ttsClient.synthesizeSpeech(request);
       
       if (!response.audioContent) {
-        console.error("No audio content received from TTS service");
+        console.error("No audio content received from Google Cloud TTS service");
         return res.status(500).json({ error: "No audio content received from TTS service" });
       }
 
       // Convert base64 audio content to buffer
       const audioBuffer = Buffer.from(response.audioContent as string, 'base64');
       
-      console.log(`TTS successful, sending ${audioBuffer.length} bytes of MP3 audio`);
+      console.log(`Google Cloud TTS successful, sending ${audioBuffer.length} bytes of MP3 audio`);
       
       // Set proper headers and send the MP3 buffer
       res.set({
