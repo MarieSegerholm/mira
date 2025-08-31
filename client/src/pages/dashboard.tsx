@@ -191,7 +191,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </header>
-      
       <div className="p-4">
         {/* Subtle decorative elements */}
         <div className="absolute top-10 right-10 w-6 h-6 bg-rosa-200 rounded-full opacity-30"></div>
@@ -206,7 +205,7 @@ export default function DashboardPage() {
           <ShadcnCard className="accent-card bg-[var(--card)] backdrop-blur-sm shadow-lg new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
             <CardContent className="p-8 new-theme-enabled:p-[var(--spacing)]">
               <div className="flex items-center gap-6">
-                <div className={`w-16 h-16 rounded-full ${goalInfo.color} flex items-center justify-center text-white shadow-lg`}>
+                <div className="w-16 h-16 rounded-full from-blå-500 to-lila-500 flex items-center justify-center shadow-lg text-[#ffffff] bg-[#f1d1ee]">
                   {goalInfo.icon}
                 </div>
                 <div className="flex-1">
@@ -413,7 +412,6 @@ export default function DashboardPage() {
 
         </div>
       </div>
-
       {/* Floating Chat Button - Always visible */}
       <div className="fixed bottom-6 right-6 z-50">
         <Link href="/chat">
