@@ -1,0 +1,154 @@
+Skapa/uppdatera ett Node.js-backend för TTS/STT utan att röra /api/chat.
+Krav:
+- Lägg till paket: express, cors, helmet, express-rate-limit, node-fetch, @google-cloud/text-to-speech, @google-cloud/speech, crypto-js, dotenv.
+- Skapa mapp server/ med filer: policy.js, cache.js, tts-eleven.js, tts-google.js, stt.js, index.js.
+- /api/chat får INTE ändras. /api/tts och /api/stt är separata och får misslyckas tyst i klienten.
+- En röst i chatten: ElevenLabs för INTRO, cheap (Google) för system/widget och endast vid ”läs upp mer”.
+- Premium-intro klipps till målduration (trial d1-2=8s, d3-7=6s, paid=5s).
+- Cacha TTS MP3 på disk (audio-cache/), hash(text+context+voice).
+- Fallback: om ElevenLabs felar, prova Google en gång. Returnera alltid audio/mpeg på 200 om fallback lyckas.
+
+Skapa följande filer (exakt innehåll):
+
+// server/policy.js
+export const POLICY = {
+  cors: (process.env.ALLOWED_ORIGINS || "").split(",").map(s=>s.trim()).filter(Boolean),
+  tts: {
+    premiumVoiceId: process.env.ELEVENLABS_VOICE_ID || "4Ct5uMEndw4cJ7q0Jx0l",
+    cheap: { languageCode: "sv-SE", voiceName: "sv-SE-Wavenet-A", speakingRate: 0.95, pitch: 1.03 },
+    maxChars: 1200
+  },
+  trial: { introSecD1_2: 8, introSecD3_7: 6 },
+  paid:  { introSec: 5 },
+  stt: { maxUploadBytes: 5*1024*1024 },
+  limits: { ttsPerIpPerMin: 12, sttPerIpPerMin: 6 }
+};
+export function resolveTtsMode(context){
+  if (context==="system" || context==="widget") return "cheap";
+  return "premium";
+}
+
+// server/cache.js
+import CryptoJS from "crypto-js";
+import fs from "fs"; import path from "path";
+const ROOT = path.join(process.cwd(), "audio-cache");
+if (!fs.existsSync(ROOT)) fs.mkdirSync(ROOT);
+export const makeKey = o => CryptoJS.SHA256(JSON.stringify(o)).toString().slice(0,40);
+export const pathFor = (k,e="mp3") => path.join(ROOT, `${k}.${e}`);
+export const has = (k,e="mp3") => fs.existsSync(pathFor(k,e));
+export const read = (k,e="mp3") => fs.readFileSync(pathFor(k,e));
+export const write = (k,buf,e="mp3") => fs.writeFileSync(pathFor(k,e), buf);
+
+// server/tts-eleven.js
+import fetch from "node-fetch";
+export async function elevenTTS(text, {
+  voiceId=process.env.ELEVENLABS_VOICE_ID,
+  modelId="eleven_multilingual_v2",
+  style=0.4, stability=0.5, similarityBoost=0.85
+} = {}) {
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
+    method:"POST",
+    headers:{ "xi-api-key":process.env.ELEVENLABS_API_KEY, "Content-Type":"application/json", "Accept":"audio/mpeg" },
+    body: JSON.stringify({ text, model_id:modelId, voice_settings:{ style, stability, similarity_boost: similarityBoost } })
+  });
+  if (!r.ok) throw new Error(`EL ${r.status} ${await r.text()}`);
+  return Buffer.from(await r.arrayBuffer());
+}
+
+// server/tts-google.js
+import tts from "@google-cloud/text-to-speech";
+const client = new tts.TextToSpeechClient({
+  credentials:{ client_email:process.env.GOOGLE_CLIENT_EMAIL, private_key:process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g,"\n") },
+  projectId: process.env.GOOGLE_PROJECT_ID
+});
+export async function gcloudTTS(text, cfg){
+  const [resp] = await client.synthesizeSpeech({
+    input: { text },
+    voice: { languageCode: cfg?.languageCode || "sv-SE", name: cfg?.voiceName || "sv-SE-Wavenet-A" },
+    audioConfig: { audioEncoding:"MP3", speakingRate: cfg?.speakingRate ?? 0.95, pitch: cfg?.pitch ?? 1.03 }
+  });
+  return Buffer.from(resp.audioContent, "base64");
+}
+
+// server/stt.js
+import speech from "@google-cloud/speech";
+const client = new speech.SpeechClient({
+  credentials:{ client_email:process.env.GOOGLE_CLIENT_EMAIL, private_key:process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g,"\n") },
+  projectId: process.env.GOOGLE_PROJECT_ID
+});
+export async function transcribeWebmOpus(buffer){
+  const [response] = await client.recognize({
+    audio:{ content: buffer.toString("base64") },
+    config:{ encoding:"WEBM_OPUS", languageCode:"sv-SE", enableAutomaticPunctuation:true, model:"latest_long" }
+  });
+  return (response.results?.map(r=>r.alternatives?.[0]?.transcript).join(" ") || "").trim();
+}
+
+// server/index.js
+import "dotenv/config";
+import express from "express"; import cors from "cors"; import helmet from "helmet";
+import rateLimit from "express-rate-limit"; import multer from "multer";
+import { POLICY, resolveTtsMode } from "./policy.js";
+import { elevenTTS } from "./tts-eleven.js"; import { gcloudTTS } from "./tts-google.js";
+import { transcribeWebmOpus } from "./stt.js";
+import { makeKey, has, read, write } from "./cache.js";
+const app = express();
+app.use(helmet());
+app.use(cors({ origin:(o,cb)=> !o || POLICY.cors.length===0 || POLICY.cors.includes(o) ? cb(null,true) : cb(new Error("CORS")) }));
+app.use(express.json({ limit:"2mb" }));
+const ttsLimiter = rateLimit({ windowMs:60_000, max:POLICY.limits.ttsPerIpPerMin });
+const sttLimiter = rateLimit({ windowMs:60_000, max:POLICY.limits.sttPerIpPerMin });
+const upload = multer({ limits:{ fileSize:POLICY.stt.maxUploadBytes }});
+
+app.get("/health", (_req,res)=>res.json({ ok:true }));
+
+// Hjälp: kapa intro längd (≈14 tecken/sek vid rate 0.95)
+function clipForSeconds(txt, sec){ const max=Math.max(30, Math.floor(sec*14));
+  if (txt.length<=max) return txt; const cut=txt.slice(0,max);
+  const stop=Math.max(cut.lastIndexOf(". "),cut.lastIndexOf("! "),cut.lastIndexOf("? "));
+  return (stop>0? cut.slice(0,stop+1): cut+"…").trim();
+}
+// Bestäm intro-tak: trial vs paid via header (enkelt tills ni kopplar DB)
+function introBudgetSec(headers){
+  const trial = headers["x-mira-trial"]==="1"; const d = Number(headers["x-mira-trial-day"]||"1");
+  if (trial && d<=2) return POLICY.trial.introSecD1_2;
+  if (trial && d<=7) return POLICY.trial.introSecD3_7;
+  return POLICY.paid.introSec;
+}
+
+// TTS
+app.post("/api/tts", ttsLimiter, async (req,res)=>{
+  try{
+    let { text, context } = req.body || {};
+    if (!text || !context) return res.status(400).json({ error:"missing_text_or_context" });
+
+    // Klipp intro enligt plan, aldrig för system/widget
+    if (context==="chat_intro"){
+      text = clipForSeconds(text, introBudgetSec(req.headers));
+    }
+    const mode = resolveTtsMode(context);
+    const key  = makeKey({ t:text, m:mode, c:context, v:process.env.ELEVENLABS_VOICE_ID });
+    if (has(key)) { res.set("Content-Type","audio/mpeg"); return res.send(read(key)); }
+
+    let audio;
+    try{
+      audio = mode==="premium" ? await elevenTTS(text) : await gcloudTTS(text, POLICY.tts.cheap);
+    } catch(e){
+      if (mode==="premium"){ audio = await gcloudTTS(text, POLICY.tts.cheap); } else throw e;
+    }
+    write(key, audio);
+    res.set("Content-Type","audio/mpeg"); res.send(audio);
+  } catch(e){ res.status(500).json({ error:"tts_failed" }); }
+});
+
+// STT
+app.post("/api/stt", sttLimiter, upload.single("audio"), async (req,res)=>{
+  try{
+    if (!req.file?.buffer) return res.status(400).json({ error:"no_audio" });
+    const text = await transcribeWebmOpus(req.file.buffer);
+    res.json({ text });
+  } catch(e){ res.status(500).json({ error:"stt_failed" }); }
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, ()=>console.log(`Mira voice on ${PORT}`));
