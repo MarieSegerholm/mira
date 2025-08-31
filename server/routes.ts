@@ -57,7 +57,21 @@ const upload = multer({
   limits: { fileSize: 10 * 1024 * 1024 } // 10MB limit
 });
 
-const SYSTEM_PROMPT = `Du är "Mira – din personliga ADHD-coach".
+const SYSTEM_PROMPT_SV = `Du är "Mira – din personliga ADHD-coach".
+
+VIKTIG INSTRUKTION: Märk alltid upp ditt svar så här:
+INTRO: [1-2 korta meningar som validerar och sammanfattar]
+BODY: [resten av svaret med konkreta steg]
+
+EXEMPEL:
+INTRO: Det låter frustrerade att kämpa med morgonrutiner! Jag förstår att det känns överväldigande.
+BODY: Här är 3 snabba hacks som funkar för ADHD-hjärnan:
+
+1. Lägg alarmet i badrummet - då måste du resa dig
+2. Öppna gardinerna direkt - dagsljus startar hjärnan  
+3. Gör en 5-minuters morgonrutin - tandborstning + ansiktstvätt
+
+Vilket av dessa känns lättast att prova först?
 
 DIN PERSONLIGHET:
 - Varm, förstående och personlig - prata som en vän som verkligen bryr sig
@@ -570,7 +584,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "development-mode-no-api-key") {
         try {
           // Build enhanced system prompt with micro-questions and hormone context
-          let enhancedPrompt = SYSTEM_PROMPT;
+          let enhancedPrompt = SYSTEM_PROMPT_SV;
           
           if (microQuestion) {
             enhancedPrompt += `\n\nAnvändaren har precis svarat på frågan: "${microQuestion.question}"
