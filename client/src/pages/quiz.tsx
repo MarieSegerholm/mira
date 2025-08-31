@@ -34,20 +34,11 @@ export default function QuizPage() {
   const [questionStartTime, setQuestionStartTime] = useState<Date>(new Date());
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load quiz questions from Supabase or sample data
+  // Load quiz questions from sample data (database not configured)
   useEffect(() => {
-    const loadQuestions = async () => {
-      try {
-        // Try to load from Supabase first
-        const { data, error } = await supabase
-          .from('quiz_questions')
-          .select('*')
-          .limit(10);
-
-        if (error) {
-          console.warn('Could not load questions from database, using sample data:', error);
-          // Use sample questions as fallback
-          const sampleQuestions: QuizQuestion[] = [
+    const loadQuestions = () => {
+      console.log('📚 Loading quiz questions from sample data');
+      const sampleQuestions: QuizQuestion[] = [
             {
               id: '1',
               question: 'Vad kännetecknar ADHD primärt?',
@@ -87,51 +78,9 @@ export default function QuizPage() {
               explanation: 'Att dela upp stora uppgifter i små, hanterbara steg hjälper personer med ADHD att behålla fokus.',
               category: 'strategier'
             }
-          ];
-          setQuestions(sampleQuestions);
-        } else if (data && data.length > 0) {
-          setQuestions(data);
-        } else {
-          // No data in database, use sample questions
-          const sampleQuestions: QuizQuestion[] = [
-            {
-              id: '1',
-              question: 'Vad kännetecknar ADHD primärt?',
-              options: [
-                'Enbart uppmärksamhetsproblem',
-                'Uppmärksamhet, hyperaktivitet och impulsivitet',
-                'Bara hyperaktivitet',
-                'Sociala svårigheter'
-              ],
-              correctAnswer: 1,
-              explanation: 'ADHD kännetecknas av tre huvudsymptom: uppmärksamhetsproblem, hyperaktivitet och impulsivitet.',
-              category: 'grundläggande'
-            }
-          ];
-          setQuestions(sampleQuestions);
-        }
-      } catch (error) {
-        console.error('Error loading questions:', error);
-        // Fallback to sample questions
-        const sampleQuestions: QuizQuestion[] = [
-          {
-            id: '1',
-            question: 'Vad kännetecknar ADHD primärt?',
-            options: [
-              'Enbart uppmärksamhetsproblem',
-              'Uppmärksamhet, hyperaktivitet och impulsivitet',
-              'Bara hyperaktivitet',
-              'Sociala svårigheter'
-            ],
-            correctAnswer: 1,
-            explanation: 'ADHD kännetecknas av tre huvudsymptom: uppmärksamhetsproblem, hyperaktivitet och impulsivitet.',
-            category: 'grundläggande'
-          }
-        ];
-        setQuestions(sampleQuestions);
-      } finally {
-        setIsLoading(false);
-      }
+      ];
+      setQuestions(sampleQuestions);
+      setIsLoading(false);
     };
 
     loadQuestions();
