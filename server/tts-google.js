@@ -1,8 +1,5 @@
-import tts from "@google-cloud/text-to-speech";
-const client = new tts.TextToSpeechClient({
-  credentials:{ client_email:process.env.GOOGLE_CLIENT_EMAIL, private_key:process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g,"\n") },
-  projectId: process.env.GOOGLE_PROJECT_ID
-});
+// Using REST API with API key instead of service account
+const GOOGLE_API_KEY = process.env.GOOGLE_API_KEY;
 export async function gcloudTTS(text, cfg){
   // SSML escape function
   const escapeForSSML = (str) => {
@@ -26,10 +23,22 @@ export async function gcloudTTS(text, cfg){
     input = { ssml };
   }
 
-  const [resp] = await client.synthesizeSpeech({
+  const payload = {
     input,
     voice: { languageCode: cfg?.languageCode || "sv-SE", name: cfg?.voiceName || "sv-SE-Wavenet-A" },
     audioConfig: { audioEncoding:"MP3", speakingRate: cfg?.speakingRate ?? 0.95, pitch: cfg?.pitch ?? 1.03 }
+  };
+
+  const response = await fetch(`https://texttospeech.googleapis.com/v1/text:synthesize?key=${GOOGLE_API_KEY}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
   });
-  return Buffer.from(resp.audioContent, "base64");
+
+  if (!response.ok) {
+    throw new Error(`Google TTS API error: ${response.status} ${response.statusText}`);
+  }
+
+  const data = await response.json();
+  return Buffer.from(data.audioContent, "base64");
 }

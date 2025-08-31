@@ -30,6 +30,7 @@ import {
 } from "@shared/schema";
 import { z } from "zod";
 import { getMorningContext, getQuietPlaces } from "./externalServices";
+import { transcribeWebmOpus } from "./stt.js";
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
@@ -834,9 +835,9 @@ Använd denna kunskap för att ge mer personlig coaching.`;
         return res.status(400).json({ error: "No audio file provided" });
       }
 
-      // Check if Google STT key is available
-      if (!process.env.GOOGLE_STT_KEY) {
-        console.error("Google STT API key not configured");
+      // Check if Google API key is available
+      if (!process.env.GOOGLE_API_KEY) {
+        console.error("Google API key not configured");
         return res.status(500).json({ error: "STT service not configured" });
       }
 
@@ -845,27 +846,8 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       // Convert audio buffer to base64
       const audioBytes = req.file.buffer.toString('base64');
 
-      // Construct the request for Google Cloud STT
-      const request = {
-        audio: {
-          content: audioBytes,
-        },
-        config: {
-          encoding: 'WEBM_OPUS' as const, // Expected format from browser MediaRecorder
-          languageCode: 'sv-SE', // Swedish language
-          enableAutomaticPunctuation: true,
-          model: 'latest_long', // Better accuracy for longer utterances
-        },
-      };
-
-      // Perform the speech recognition
-      const [response] = await sttClient.recognize(request);
-      
-      // Extract transcription from response
-      const transcription = response.results
-        ?.map(result => result.alternatives?.[0]?.transcript)
-        .filter(Boolean)
-        .join(' ');
+      // Use the new STT function with REST API and pass MIME type for encoding detection
+      const transcription = await transcribeWebmOpus(req.file.buffer, req.file.mimetype);
 
       if (!transcription) {
         console.log("No transcription received from STT service");
