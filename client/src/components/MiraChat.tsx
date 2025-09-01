@@ -657,12 +657,10 @@ export default function MiraChat({
       };
       setMessages(prev => [...prev, assistantMessage]);
       
-      // Voice sidecart: only play intro automatically if voice is enabled
+      // Voice response: play full response automatically if voice is enabled
       if (!quietMode && ttsEnabled) {
-        const { intro, body } = splitForIntro(responseText);
-        if (intro) {
-          await safeSpeak(intro, "chat_intro");
-        }
+        // Play the full response with Mira's voice
+        await playMiraVoice(responseText);
       }
       
       // Save chat history
@@ -687,11 +685,12 @@ export default function MiraChat({
       
       // Auto-return to listening in handsfree mode after response
       if (handsfreeMode && !listening) {
+        // Wait longer to let TTS complete before starting to listen again
         setTimeout(() => {
-          if (handsfreeMode && buttonState !== 'speaking') {
+          if (handsfreeMode && buttonState !== 'speaking' && !isSpeaking) {
             startListening();
           }
-        }, 1000); // Small delay to let TTS start
+        }, 3000); // Longer delay to let full TTS response complete
       }
     },
     onError: (error) => {
