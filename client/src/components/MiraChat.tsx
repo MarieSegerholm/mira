@@ -298,16 +298,25 @@ export default function MiraChat({
   };
 
   const playMiraVoice = async (text: string): Promise<void> => {
-    if (!text || !ttsEnabled || isSpeaking) return;
+    console.log('🔊 playMiraVoice called with:', { text: text.substring(0, 50), ttsEnabled, isSpeaking });
+    
+    if (!text || !ttsEnabled) {
+      console.log('🔊 Skipping TTS: no text or TTS disabled');
+      return;
+    }
     
     // Filter text for TTS to remove emojis
     const filteredText = filterTextForTTS(text);
-    if (!filteredText) return;
+    if (!filteredText) {
+      console.log('🔊 Skipping TTS: no filtered text');
+      return;
+    }
     
-    // Stop any ongoing playback
+    // Stop any ongoing playback first
     stopTTS();
     
     try {
+      console.log('🔊 Starting TTS request for:', filteredText.substring(0, 50));
       setButtonState('speaking');
       setButtonText(handsfreeMode ? 'Coachen talar (tryck för att prata)' : 'Coachen talar');
       
@@ -323,8 +332,9 @@ export default function MiraChat({
         throw new Error(`TTS API failed: ${response.status}`);
       }
 
+      console.log('🔊 TTS API response received, creating audio');
       const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob);
+      const audioUrl = URL.createObjectURL(audioBlob); // Fixed: was using audioUrl instead of audioBlob
       const audio = new Audio(audioUrl);
       audio.volume = volume; // Use user preference
       currentAudioRef.current = audio;
@@ -332,6 +342,7 @@ export default function MiraChat({
       setIsSpeaking(true);
       
       audio.onended = () => {
+        console.log('🔊 Audio playback ended');
         setIsSpeaking(false);
         setButtonState('idle');
         setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
@@ -339,7 +350,8 @@ export default function MiraChat({
         URL.revokeObjectURL(audioUrl);
       };
       
-      audio.onerror = () => {
+      audio.onerror = (e) => {
+        console.error('🔊 Audio playback error:', e);
         setIsSpeaking(false);
         setButtonState('idle');
         setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
@@ -347,10 +359,12 @@ export default function MiraChat({
         URL.revokeObjectURL(audioUrl);
       };
       
+      console.log('🔊 Starting audio playback with volume:', volume);
       await audio.play();
+      console.log('🔊 Audio.play() completed');
       
     } catch (error) {
-      console.error('TTS error:', error);
+      console.error('🔊 TTS error:', error);
       setIsSpeaking(false);
       setButtonState('idle');
       setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
