@@ -647,35 +647,21 @@ Använd denna kunskap för att ge mer personlig coaching.`;
 
           const response = completion.choices[0].message.content || "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd.";
           
-          // Determine if we should ask a micro-question (progressive disclosure)
+          // Only ask micro-questions when contextually relevant and helpful
           let nextMicroQuestion = null;
-          const shouldAskQuestion = Math.random() > 0.8 && !microQuestion; // 20% chance, but not if we just asked one
+          const shouldAskContextualQuestion = !microQuestion && (
+            (message.toLowerCase().includes('verktyg') && message.toLowerCase().includes('plan')) ||
+            (message.toLowerCase().includes('kalender') && Math.random() > 0.7) ||
+            (message.toLowerCase().includes('veckoschema') && Math.random() > 0.8)
+          );
           
-          if (shouldAskQuestion) {
-            const context = message.toLowerCase().includes('fokus') ? 'focus' : 
-                          message.toLowerCase().includes('påminn') ? 'reminders' : 
-                          message.toLowerCase().includes('plan') ? 'planning' : null;
-            
-            if (context) {
-              const questions = {
-                'focus': {
-                  question: 'Förresten, fungerar 25-minutersfokus för dig?',
-                  explanation: 'Detta hjälper mig anpassa fokusperioder efter din rytm',
-                  options: ['Ja, perfekt', 'För kort', 'För långt', 'Det varierar']
-                },
-                'reminders': {
-                  question: 'Vill du ha påminnelser på morgonen?',
-                  explanation: 'Så jag kan tajma dem när du brukar vara mest mottaglig',
-                  options: ['Ja, tidigt', 'Ja, lite senare', 'Nej tack', 'Bara helger']
-                },
-                'planning': {
-                  question: 'Använder du kalendern för planering?',
-                  explanation: 'Då kan jag synka våra sessioner med din schema',
-                  options: ['Ja, alltid', 'Ibland', 'Sällan', 'Vill börja']
-                }
+          if (shouldAskContextualQuestion) {
+            if (message.toLowerCase().includes('verktyg') || message.toLowerCase().includes('plan')) {
+              nextMicroQuestion = {
+                question: 'Vill du att jag tar fram vårt planeringsverktyg nu?',
+                explanation: 'Så kan vi direkt börja strukturera din vecka tillsammans',
+                options: ['Ja, visa verktyget', 'Inte nu', 'Berätta mer först']
               };
-              
-              nextMicroQuestion = questions[context];
             }
           }
           
@@ -690,7 +676,6 @@ Använd denna kunskap för att ge mer personlig coaching.`;
       }
 
       // Fallback responses when OpenAI is not available
-      const lowerMessage = message.toLowerCase();
       
       // Check if the message is about ADHD/cycle/self-support topics
       if (!/adhd|fokus|cykel|pms|mens|hormon|stress|koncentrat|motivat|sova|energi|ångest|oro/i.test(lowerMessage)) {
