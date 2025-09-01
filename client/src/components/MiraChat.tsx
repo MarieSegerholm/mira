@@ -415,22 +415,15 @@ export default function MiraChat({
     const text = transcriptRef.current.trim();
     if (!text) return;
     
-    // Add message to chat
-    const userMessage: Msg = {
-      role: "user",
-      content: text
-    };
-    setMessages(prev => [...prev, userMessage]);
+    // Set input for handleSendMessage to use
     setInput(text);
     
     // Clear transcript
     setTranscript("");
     transcriptRef.current = "";
     
-    // Send message with voice flag
-    setTimeout(() => {
-      handleSendMessage(text, true);
-    }, 100);
+    // Send message with voice flag - handleSendMessage will add to chat
+    handleSendMessage(text, true);
   };
 
   // Start listening with silence detection
