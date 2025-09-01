@@ -1223,7 +1223,7 @@ export default function MiraChat({
         {/* GDPR Privacy Notice with AA contrast */}
         <div className="mt-2 px-3 py-2">
           <p className="text-xs text-gray-700 text-center leading-relaxed">
-            🔒 Din röst sparas aldrig. All bearbetning sker i realtid med Google TTS/STT. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-900 text-gray-800">Integritetspolicy</a>
+            🔒 Din röst sparas aldrig. All bearbetning sker i realtid. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-900 text-gray-800">Integritetspolicy</a>
           </p>
         </div>
       </section>
