@@ -250,63 +250,59 @@ export default function DashboardPage() {
           </ShadcnCard>
         </div>
 
-        {/* Section 2: Primära funktioner */}
-        <div className="dashboard-section">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">Huvudfunktioner</h2>
-          
-          {/* MEGA Hero Chat Button */}
-          <div className="mb-8">
-            <ShadcnCard className="hero-gradient text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300">
-              <CardContent className="py-12 px-8 text-center">
-                <div className="flex flex-col items-center gap-6">
-                  <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                    <MessageCircle className="w-12 h-12" />
-                  </div>
-                  <div>
-                    <h2 className="text-4xl font-black mb-3 tracking-wide">💬 CHATTA MED MIRA 💬</h2>
-                    <p className="text-white/95 mb-6 text-xl font-medium">Din personliga ADHD-coach väntar på dig!</p>
-                  </div>
-                  <Link href="/chat">
-                    <Button 
-                      size="lg" 
-                      className="bg-[var(--card)] text-rosa-600 hover:bg-[var(--bg)] font-black px-12 py-6 text-2xl shadow-2xl rounded-2xl border-4 border-[var(--card)] transform hover:scale-110 transition-all duration-300"
-                      data-testid="button-chat-mega"
-                    >
-                      <MessageCircle className="w-8 h-8 mr-3" />
-                      STARTA CHATT NU!
-                    </Button>
-                  </Link>
+        {/* MEGA Hero Chat Button - direkt efter välkomst */}
+        <div className="mb-8">
+          <ShadcnCard className="hero-gradient text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300">
+            <CardContent className="py-12 px-8 text-center">
+              <div className="flex flex-col items-center gap-6">
+                <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <MessageCircle className="w-12 h-12" />
                 </div>
-              </CardContent>
-            </ShadcnCard>
-          </div>
+                <div>
+                  <h2 className="text-4xl font-black mb-3 tracking-wide">💬 CHATTA MED MIRA 💬</h2>
+                  <p className="text-white/95 mb-6 text-xl font-medium">Din personliga ADHD-coach väntar på dig!</p>
+                </div>
+                <Link href="/chat">
+                  <Button 
+                    size="lg" 
+                    className="bg-[var(--card)] text-rosa-600 hover:bg-[var(--bg)] font-black px-12 py-6 text-2xl shadow-2xl rounded-2xl border-4 border-[var(--card)] transform hover:scale-110 transition-all duration-300"
+                    data-testid="button-chat-mega"
+                  >
+                    <MessageCircle className="w-8 h-8 mr-3" />
+                    STARTA CHATT NU!
+                  </Button>
+                </Link>
+              </div>
+            </CardContent>
+          </ShadcnCard>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {/* Fokus & Cykelspegling - direkt tillgängligt */}
+        <div className="dashboard-section mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Focus Sessions */}
+            <Card 
+              title="Fokussession"
+              description="Strukturerade arbetspass med pauser anpassade för ADHD."
+              icon={<Target className="w-6 h-6" />}
+              accentColor="#8B5CF6"
+              ctaLabel="Börja fokusera"
+              ctaLink="/focus"
+            />
 
-          {/* Focus Sessions */}
-          <Card 
-            title="Fokussession"
-            description="Strukturerade arbetspass med pauser anpassade för ADHD."
-            icon={<Target className="w-6 h-6" />}
-            accentColor="#8B5CF6"
-            ctaLabel="Börja fokusera"
-            ctaLink="/focus"
-          />
-
-          {/* Cycle Tracking */}
-          <Card 
-            title="Cykelspegling"
-            description="Spåra din menscykel och hur den påverkar ADHD-symtomen."
-            icon={<Calendar className="w-6 h-6" />}
-            accentColor="#06B6D4"
-            ctaLabel="Visa kalender"
-            ctaLink="/cycle"
-          />
-
+            {/* Cycle Tracking */}
+            <Card 
+              title="Cykelspegling"
+              description="Spåra din menscykel och hur den påverkar ADHD-symtomen."
+              icon={<Calendar className="w-6 h-6" />}
+              accentColor="#06B6D4"
+              ctaLabel="Visa kalender"
+              ctaLink="/cycle"
+            />
           </div>
         </div>
 
-        {/* Section 3: Sekundära funktioner */}
+        {/* Verktyg & Resurser - alla digitala verktyg samlade */}
         <div className="dashboard-section">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Verktyg & Resurser</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -341,13 +337,23 @@ export default function DashboardPage() {
             ctaLink="/emergency"
           />
 
+          {/* Interaktiva verktyg - flyttad hit från Community */}
+          <Card 
+            title="Interaktiva verktyg"
+            description="Praktiska verktyg för vardagen - rutiner, ekonomi, planering."
+            icon={<Gamepad2 className="w-6 h-6" />}
+            accentColor="#059669"
+            ctaLabel="Utforska verktyg"
+            ctaLink="/interaktiva-verktyg"
+          />
+
           </div>
         </div>
 
-        {/* Section 4: Community & Progress */}
+        {/* Community & Utveckling */}
         <div className="dashboard-section">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Community & Utveckling</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 
           {/* Community/Systerhood */}
           <Card 
@@ -369,20 +375,10 @@ export default function DashboardPage() {
             ctaLink="/history"
           />
 
-          {/* Interaktiva verktyg */}
-          <Card 
-            title="Interaktiva verktyg"
-            description="Praktiska verktyg för vardagen - rutiner, ekonomi, planering."
-            icon={<Gamepad2 className="w-6 h-6" />}
-            accentColor="#059669"
-            ctaLabel="Utforska verktyg"
-            ctaLink="/interaktiva-verktyg"
-          />
-
           </div>
         </div>
 
-        {/* Section 5: Settings & Analytics */}
+        {/* Inställningar */}
         <div className="dashboard-section">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">Inställningar</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
