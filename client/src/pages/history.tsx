@@ -16,46 +16,53 @@ interface HistoryItem {
 
 const ACTION_TYPES = {
   chat_message: { 
-    name: 'Chat med Mira', 
+    name: 'Chatt med Mira', 
     icon: MessageCircle, 
     color: 'bg-rosa-500',
-    description: 'Conversation med din ADHD-coach'
+    description: 'Fantastiskt! Du tog steget att prata med din coach',
+    encouragement: 'Varje fråga du ställer är ett steg framåt! 🌟'
   },
   focus_session: { 
     name: 'Fokussession', 
     icon: Target, 
     color: 'bg-blå-500',
-    description: 'Pomodoro eller fokusarbete'
+    description: 'Wow, du genomförde en hel fokussession!',
+    encouragement: 'Du bevisar att du kan fokusera - så stolt över dig! 🎯'
   },
   quiz_completed: { 
     name: 'Quiz slutfört', 
     icon: Brain, 
     color: 'bg-lila-500',
-    description: 'ADHD kunskapstest'
+    description: 'Grattis! Du expanderade din ADHD-kunskap',
+    encouragement: 'Kunskap är makt - du investerar i dig själv! 🧠✨'
   },
   tool_used: { 
-    name: 'Verktyg använt', 
+    name: 'Verktyg aktiverat', 
     icon: Wrench, 
     color: 'bg-gul-500',
-    description: 'ADHD-verktyg eller teknik'
+    description: 'Bra jobbat! Du använde ett ADHD-verktyg',
+    encouragement: 'Du tar ansvar för din utveckling - så imponerande! 🛠️'
   },
   cycle_tracking: { 
-    name: 'Cykelspegling', 
+    name: 'Cykelspårning', 
     icon: Calendar, 
     color: 'bg-rosa-400',
-    description: 'Hormoncykel registrering'
+    description: 'Perfekt! Du spårade din hormoncykel',
+    encouragement: 'Självkännedom är supermakt - fortsätt så! 🌸'
   },
   primary_cta: {
-    name: 'Primär knapp',
+    name: 'Tog initiativ',
     icon: Target,
     color: 'bg-blå-600',
-    description: 'Klickade på huvudknapp'
+    description: 'Toppen! Du tog ett aktivt steg framåt',
+    encouragement: 'Varje klick är en handling mot dina mål! 💪'
   },
   pdf_download: {
-    name: 'PDF nedladdning',
+    name: 'Planering hämtad',
     icon: Wrench,
     color: 'bg-gul-600',
-    description: 'Laddade ner planerings-PDF'
+    description: 'Smart! Du hämtade en planeringsmall',
+    encouragement: 'Förberedelse är nyckeln till framgång! 📋🌟'
   }
 };
 
@@ -96,7 +103,7 @@ export default function HistoryPage() {
                 isUser: msg.role === 'user'
               },
               createdAt: msg.timestamp || msg.created_at,
-              duration: null
+              duration: undefined
             }));
             allActivities.push(...chatActivities);
           }
@@ -132,7 +139,7 @@ export default function HistoryPage() {
               actionType: 'chat_message',
               actionData: { messageLength: 45, isUser: true },
               createdAt: new Date(today.getTime() - 2 * 60 * 60 * 1000).toISOString(), // 2 timmar sedan
-              duration: null
+              duration: undefined
             },
             {
               id: 'demo_2', 
@@ -146,7 +153,7 @@ export default function HistoryPage() {
               actionType: 'pdf_download',
               actionData: { template: 'Veckoplanering' },
               createdAt: new Date(today.getTime() - 24 * 60 * 60 * 1000).toISOString(), // 1 dag sedan
-              duration: null
+              duration: undefined
             }
           ];
           allActivities.push(...sampleActivities);
@@ -199,20 +206,14 @@ export default function HistoryPage() {
     const actionType = ACTION_TYPES[item.actionType as keyof typeof ACTION_TYPES];
     if (!actionType) return 'Okänd aktivitet';
 
-    switch (item.actionType) {
-      case 'chat_message':
-        return `Chattade med Mira${item.actionData?.messageLength ? ` (${item.actionData.messageLength} tecken)` : ''}`;
-      case 'focus_session':
-        return `Fokussession${item.actionData?.duration ? ` i ${item.actionData.duration} minuter` : ''}${item.actionData?.completed ? ' (slutförd)' : ' (avbruten)'}`;
-      case 'quiz_completed':
-        return `Quiz slutförd: ${item.actionData?.score || 0}/${item.actionData?.totalQuestions || 0} rätt${item.actionData?.timeSpent ? ` på ${Math.round(item.actionData.timeSpent / 1000)}s` : ''}`;
-      case 'tool_used':
-        return `Använde verktyget "${item.actionData?.toolName || 'Okänt verktyg'}"`;
-      case 'cycle_tracking':
-        return `Registrerade cykeldata för ${item.actionData?.date || 'okänt datum'}`;
-      default:
-        return actionType.description;
-    }
+    // Använd de uppmuntrande beskrivningarna istället för teknisk data
+    return actionType.description;
+  };
+
+  const getEncouragementMessage = (item: HistoryItem) => {
+    const actionType = ACTION_TYPES[item.actionType as keyof typeof ACTION_TYPES];
+    if (!actionType) return 'Bra jobbat!';
+    return actionType.encouragement;
   };
 
   const getActionTypeStats = () => {
@@ -253,9 +254,14 @@ export default function HistoryPage() {
               Tillbaka
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
-            Min Aktivitetshistorik
-          </h1>
+          <div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
+              Din Framstegsresa 🌟
+            </h1>
+            <p className="text-sm text-gray-600 mt-1">
+              Varje steg du tar är ett framsteg värt att fira!
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -266,12 +272,13 @@ export default function HistoryPage() {
             {/* Activity Stats */}
             <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200">
               <CardHeader>
-                <CardTitle className="text-lg text-gray-800">Aktivitetsstatistik</CardTitle>
+                <CardTitle className="text-lg text-gray-800">Dina Prestationer ✨</CardTitle>
+                <p className="text-xs text-gray-600 mt-1">Se allt fantastiskt du har gjort!</p>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="text-center p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
                   <div className="text-2xl font-bold text-blå-600">{historyItems.length}</div>
-                  <div className="text-sm text-gray-600">Totala aktiviteter</div>
+                  <div className="text-sm text-gray-600">Fantastiska insatser! 🎯</div>
                 </div>
                 
                 {Object.entries(ACTION_TYPES).map(([key, actionType]) => {
@@ -385,12 +392,15 @@ export default function HistoryPage() {
                           {/* Content */}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-start justify-between">
-                              <div>
-                                <h3 className="font-medium text-gray-800">
+                              <div className="flex-1">
+                                <h3 className="font-semibold text-gray-800 mb-1">
                                   {actionType?.name || 'Okänd aktivitet'}
                                 </h3>
-                                <p className="text-sm text-gray-600 mt-1">
+                                <p className="text-sm text-gray-700 mb-2 font-medium">
                                   {getActionDescription(item)}
+                                </p>
+                                <p className="text-sm text-rosa-600 dark:text-rosa-500 font-medium italic">
+                                  {getEncouragementMessage(item)}
                                 </p>
                               </div>
                               <div className="text-xs text-gray-500 flex-shrink-0 ml-4">
