@@ -785,7 +785,7 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       // Try ElevenLabs first (primary service)
       if (process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) {
         try {
-          const audio = await elevenLabsClient.textToSpeech.convert({
+          const audioStream = await elevenLabsClient.textToSpeech.convertAsStream({
             voice_id: process.env.ELEVENLABS_VOICE_ID,
             text: cleanedText,
             model_id: "eleven_multilingual_v2", // Best for Swedish
@@ -797,18 +797,13 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
             }
           });
 
-          // ElevenLabs returns ReadableStream, convert to buffer
+          // Convert stream to buffer
           const chunks: Buffer[] = [];
-          const reader = audio.getReader();
-          
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(Buffer.from(value));
+          for await (const chunk of audioStream) {
+            chunks.push(chunk);
           }
           
           const audioBuffer = Buffer.concat(chunks);
-          
           
           // Set proper headers and send the audio buffer
           res.set({
