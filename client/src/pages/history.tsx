@@ -19,50 +19,120 @@ const ACTION_TYPES = {
     name: 'Chatt med Mira', 
     icon: MessageCircle, 
     color: 'bg-rosa-500',
-    description: 'Fantastiskt! Du tog steget att prata med din coach',
-    encouragement: 'Varje fråga du ställer är ett steg framåt! 🌟'
+    descriptions: [
+      'Fantastiskt! Du tog steget att prata med din coach',
+      'Så bra att du sökte hjälp när du behövde det!',
+      'Vilket smart drag att chatta med Mira!',
+      'Du visar verklig självinsikt genom att fråga!'
+    ],
+    encouragements: [
+      'Varje fråga du ställer är ett steg framåt! 🌟',
+      'Du är så modig som vågar söka stöd! 💪',
+      'Kommunikation är superkraft - fortsätt! 🗣️✨',
+      'Varje samtal gör dig starkare! 🌱'
+    ]
   },
   focus_session: { 
     name: 'Fokussession', 
     icon: Target, 
     color: 'bg-blå-500',
-    description: 'Wow, du genomförde en hel fokussession!',
-    encouragement: 'Du bevisar att du kan fokusera - så stolt över dig! 🎯'
+    descriptions: [
+      'Wow, du genomförde en hel fokussession!',
+      'Vilken koncentration du visade upp!',
+      'Du bevisade att fokus går att träna!',
+      'Så imponerad av din uthållighet!'
+    ],
+    encouragements: [
+      'Du bevisar att du kan fokusera - så stolt över dig! 🎯',
+      'Varje minut fokus bygger mental styrka! 💎',
+      'Du utvecklar din superpower - fokus! ⚡',
+      'Fortsätt träna din koncentration så! 🧠💪'
+    ]
   },
   quiz_completed: { 
     name: 'Quiz slutfört', 
     icon: Brain, 
     color: 'bg-lila-500',
-    description: 'Grattis! Du expanderade din ADHD-kunskap',
-    encouragement: 'Kunskap är makt - du investerar i dig själv! 🧠✨'
+    descriptions: [
+      'Grattis! Du expanderade din ADHD-kunskap',
+      'Vilken lärsugenhet du visar!',
+      'Du investerar i din egen utveckling!',
+      'Så smart att utbilda dig själv!'
+    ],
+    encouragements: [
+      'Kunskap är makt - du investerar i dig själv! 🧠✨',
+      'Varje fråga du svarar på gör dig starkare! 📚',
+      'Du bygger verktyg för framtiden! 🔨✨',
+      'Lärande är livslång superkraft! 🎓🌟'
+    ]
   },
   tool_used: { 
     name: 'Verktyg aktiverat', 
     icon: Wrench, 
     color: 'bg-gul-500',
-    description: 'Bra jobbat! Du använde ett ADHD-verktyg',
-    encouragement: 'Du tar ansvar för din utveckling - så imponerande! 🛠️'
+    descriptions: [
+      'Bra jobbat! Du använde ett ADHD-verktyg',
+      'Smart val att ta hjälp av verktyg!',
+      'Du utnyttjar resurserna som finns!',
+      'Perfekt - du använder det som fungerar!'
+    ],
+    encouragements: [
+      'Du tar ansvar för din utveckling - så imponerande! 🛠️',
+      'Verktyg är dina vänner - använd dem! 🔧💛',
+      'Du visar klokhet genom att söka stöd! 🌟',
+      'Varje verktyg du använder stärker dig! ⚙️💪'
+    ]
   },
   cycle_tracking: { 
     name: 'Cykelspårning', 
     icon: Calendar, 
     color: 'bg-rosa-400',
-    description: 'Perfekt! Du spårade din hormoncykel',
-    encouragement: 'Självkännedom är supermakt - fortsätt så! 🌸'
+    descriptions: [
+      'Perfekt! Du spårade din hormoncykel',
+      'Så bra att du lyssnar på din kropp!',
+      'Vilken självkännedom du utvecklar!',
+      'Smart att följa dina naturliga rytmer!'
+    ],
+    encouragements: [
+      'Självkännedom är supermakt - fortsätt så! 🌸',
+      'Du lär känna dig själv bättre varje dag! 🌺',
+      'Din kropp är din allierade! 💃✨',
+      'Varje notering ger värdefull insikt! 📝🌙'
+    ]
   },
   primary_cta: {
     name: 'Tog initiativ',
     icon: Target,
     color: 'bg-blå-600',
-    description: 'Toppen! Du tog ett aktivt steg framåt',
-    encouragement: 'Varje klick är en handling mot dina mål! 💪'
+    descriptions: [
+      'Toppen! Du tog ett aktivt steg framåt',
+      'Så bra att du agerade när möjligheten kom!',
+      'Du visar mod genom att ta initiativ!',
+      'Perfekt timing att handla nu!'
+    ],
+    encouragements: [
+      'Varje klick är en handling mot dina mål! 💪',
+      'Handlingskraft är din styrka! ⚡',
+      'Du rör dig mot dina drömmar! 🎯✨',
+      'Initiativ är första steget till framgång! 🚀'
+    ]
   },
   pdf_download: {
     name: 'Planering hämtad',
     icon: Wrench,
     color: 'bg-gul-600',
-    description: 'Smart! Du hämtade en planeringsmall',
-    encouragement: 'Förberedelse är nyckeln till framgång! 📋🌟'
+    descriptions: [
+      'Smart! Du hämtade en planeringsmall',
+      'Så bra att du förbereder dig inför framtiden!',
+      'Vilken framsynt handling!',
+      'Du tar kontroll över din vardag!'
+    ],
+    encouragements: [
+      'Förberedelse är nyckeln till framgång! 📋🌟',
+      'Planering är din hemliga superkraft! 📅✨',
+      'Du bygger struktur som stöttar dig! 🏗️💛',
+      'Varje plan du gör stärker din framtid! 🗂️🌈'
+    ]
   }
 };
 
@@ -202,18 +272,31 @@ export default function HistoryPage() {
     });
   };
 
+  // Slumpmässigt val baserat på aktivitetens ID för konsistent men varierad upplevelse
+  const getVariationIndex = (itemId: string, arrayLength: number) => {
+    const hash = itemId.split('').reduce((a, b) => {
+      a = ((a << 5) - a) + b.charCodeAt(0);
+      return a & a;
+    }, 0);
+    return Math.abs(hash) % arrayLength;
+  };
+
   const getActionDescription = (item: HistoryItem) => {
     const actionType = ACTION_TYPES[item.actionType as keyof typeof ACTION_TYPES];
     if (!actionType) return 'Okänd aktivitet';
 
-    // Använd de uppmuntrande beskrivningarna istället för teknisk data
-    return actionType.description;
+    const descriptions = actionType.descriptions;
+    const index = getVariationIndex(item.id, descriptions.length);
+    return descriptions[index];
   };
 
   const getEncouragementMessage = (item: HistoryItem) => {
     const actionType = ACTION_TYPES[item.actionType as keyof typeof ACTION_TYPES];
     if (!actionType) return 'Bra jobbat!';
-    return actionType.encouragement;
+    
+    const encouragements = actionType.encouragements;
+    const index = getVariationIndex(item.id, encouragements.length);
+    return encouragements[index];
   };
 
   const getActionTypeStats = () => {
