@@ -574,6 +574,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "Message is required" });
       }
 
+      const lowerMessage = message.toLowerCase().trim();
+
+      // Check for numeric responses to planning suggestions
+      const numericMatch = message.trim().match(/^[1-9]$/);
+      if (numericMatch) {
+        const choice = parseInt(numericMatch[0]);
+        if (choice >= 1 && choice <= 3) {
+          const planningResponses = {
+            1: "Perfekt! Att sätta av tid på söndagar är ett bra första steg. \n\n📅 **Vill du prova Miras Veckoschema?** \nJag har ett interaktivt planeringsverktyg som hjälper dig strukturera hela veckan. Du hittar det under 'Verktyg' → 'Veckoschema'.\n\nVill du att jag visar dig hur det fungerar?",
+            2: "Utmärkt val! En kalender eller planeringsapp är verkligen grunden för bra struktur.\n\n🗒️ **Prova Miras Dagliga Planner!**\nJag har ett specialdesignat verktyg för ADHD-vänlig dagplanering. Det hjälper dig prioritera och dela upp dagen i hanterbara block.\n\nGå till 'Verktyg' → 'Daglig planner' för att komma igång. Vill du att jag guidar dig genom det?",
+            3: "Smart! Att prioritera är nyckeln för ADHD-hjärnan.\n\n✅ **Miras Prioriteringsverktyg**\nJag har flera verktyg som hjälper med prioritering:\n• **Daglig planner** - för daglig prioritering\n• **Veckoschema** - för veckoöversikt\n• **Vana-tracker** - för att följa viktiga rutiner\n\nVilket känns mest relevant för dig just nu?"
+          };
+          
+          return res.json({ 
+            response: planningResponses[choice] || "Tack för ditt svar! Låt oss fortsätta planera tillsammans."
+          });
+        }
+      }
+
       // Crisis detection with improved patterns
       if (detectCrisis(message)) {
         return res.json({
