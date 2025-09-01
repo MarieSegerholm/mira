@@ -59,6 +59,68 @@ const GOAL_INFO = {
   }
 };
 
+// Dagliga fokus-tips som roterar automatiskt
+const DAILY_FOCUS_TIPS = [
+  {
+    title: "Morgonrutiner för bättre fokus",
+    description: "Börja dagen med 5 minuters mindfulness eller lätt stretching för att förbereda hjärnan för fokuserade uppgifter.",
+    icon: <Clock className="w-4 h-4" />
+  },
+  {
+    title: "Dopamin-boost för motivation",
+    description: "Starta med en enkel uppgift du VET att du kan klara - det ger dopamin som hjälper dig fortsätta med svårare saker.",
+    icon: <Sparkles className="w-4 h-4" />
+  },
+  {
+    title: "Energisnåla fokusmetoder",
+    description: "När du känner dig utmattad - prova 10 minuters focused breathing eller lägg pussel istället för att tvinga produktivitet.",
+    icon: <Heart className="w-4 h-4" />
+  },
+  {
+    title: "Hormonbalans och ADHD",
+    description: "Menscykeln påverkar din koncentration. Vecka 1-2: kreativa projekt. Vecka 3-4: administrativa uppgifter och vila.",
+    icon: <Calendar className="w-4 h-4" />
+  },
+  {
+    title: "Perfektionism-pauser",
+    description: "'Bra nog' är ofta bättre än perfekt för ADHD-hjärnan. Sätt timer på 25 minuter och SLUTA sen, även om det inte är klart.",
+    icon: <Target className="w-4 h-4" />
+  },
+  {
+    title: "Miljöoptimering för fokus",
+    description: "Din omgivning påverkar allt. Rensa skrivbordet, tänd en lampa, sätt på lugnande musik eller total tystnad - vad funkar för DIG?",
+    icon: <Brain className="w-4 h-4" />
+  },
+  {
+    title: "Emotional regulation-trick",
+    description: "Känner du dig överväldigad? Prova 5-4-3-2-1 tekniken: 5 saker du ser, 4 du hör, 3 du känner, 2 du luktar, 1 du smakar.",
+    icon: <Users className="w-4 h-4" />
+  },
+  {
+    title: "Hyperfokus-hantering",
+    description: "Fastnar du i detaljer? Sätt en timer varje 45 minuter för att zooma ut och fråga: 'Är detta VIKTIGAST just nu?'",
+    icon: <Target className="w-4 h-4" />
+  },
+  {
+    title: "Social energi och gränser",
+    description: "ADHD-hjärnan blir snabbt utmattad av social stimuli. Planera in återhämtningstid efter möten och sociala aktiviteter.",
+    icon: <Heart className="w-4 h-4" />
+  },
+  {
+    title: "Kreativ produktivitet",
+    description: "När 'vanliga' metoder inte fungerar - prova att jobba stående, använda färgade pennor eller sätt dig på golvet. ADHD-hjärnan älskar variation!",
+    icon: <Sparkles className="w-4 h-4" />
+  }
+];
+
+// Funktion för att få dagens fokus baserat på datum
+function getDailyFocus() {
+  const today = new Date();
+  const dayOfYear = Math.floor((today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) / (1000 * 60 * 60 * 24));
+  const tipIndex = dayOfYear % DAILY_FOCUS_TIPS.length;
+  return DAILY_FOCUS_TIPS[tipIndex];
+}
+
 export default function DashboardPage() {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
@@ -141,6 +203,7 @@ export default function DashboardPage() {
   }
 
   const goalInfo = GOAL_INFO[userProfile.primaryGoal as keyof typeof GOAL_INFO] || GOAL_INFO.focus;
+  const dailyFocus = getDailyFocus();
 
   return (
     <div className="min-h-screen mira-surface-gradient mira-text">
@@ -238,11 +301,11 @@ export default function DashboardPage() {
               <div className="bg-[var(--card)] rounded-xl p-6 border border-rosa-200">
                 <div className="flex items-start gap-4">
                   <div className="w-8 h-8 btn-primary rounded-lg flex items-center justify-center text-white flex-shrink-0 mt-1 shadow-md">
-                    <Clock className="w-4 h-4" />
+                    {dailyFocus.icon}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-800 mb-2">Morgonrutiner för bättre fokus</h3>
-                    <p className="text-gray-600 text-sm">Börja dagen med 5 minuters mindfulness eller lätt stretching för att förbereda hjärnan för fokuserade uppgifter.</p>
+                    <h3 className="font-semibold text-gray-800 mb-2">{dailyFocus.title}</h3>
+                    <p className="text-gray-600 text-sm">{dailyFocus.description}</p>
                   </div>
                 </div>
               </div>
