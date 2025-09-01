@@ -6,7 +6,7 @@ import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
 import PaywallModal from "@/components/PaywallModal";
 import { userLearning } from "@/lib/userLearning";
 import { getCyclePhase } from "@/lib/cycle";
-import { splitForIntro, safeSpeak, stopCurrentAudio, isAudioPlaying } from "@/lib/voiceUtils";
+import { splitForIntro, stopCurrentAudio, isAudioPlaying } from "@/lib/voiceUtils";
 
 type Msg = { role: "user"|"assistant"; content: string };
 
@@ -753,9 +753,9 @@ export default function MiraChat({
       };
       setMessages(prev => [...prev, assistantMessage]);
       
-      // Voice response: play full response automatically if voice is enabled
-      if (!quietMode && ttsEnabled) {
-        // Play the full response with Mira's voice
+      // Voice response: only play automatically for voice-initiated messages
+      if (!quietMode && ttsEnabled && isVoice) {
+        // Play the full response with Mira's voice (only for voice messages)
         await playMiraVoice(responseText);
       }
       
@@ -880,24 +880,18 @@ export default function MiraChat({
                 } p-3 rounded-lg`}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
-                {/* Read More button for assistant messages */}
-                {msg.role === "assistant" && !quietMode && ttsEnabled && (
+                {/* Read Aloud button for assistant messages */}
+                {msg.role === "assistant" && ttsEnabled && (
                   <div className="mt-2">
                     <button
                       type="button"
                       onClick={async () => {
-                        const { body } = splitForIntro(msg.content);
-                        if (body) {
-                          await safeSpeak(body, "chat_body");
-                        } else {
-                          // If no body, speak the whole message
-                          await safeSpeak(msg.content, "chat_body");
-                        }
+                        await playMiraVoice(msg.content);
                       }}
                       className="text-xs px-2 py-1 bg-[var(--bg)] text-[var(--text)] rounded border border-gray-300 hover:bg-gray-100 transition-colors min-h-[32px] flex items-center gap-1"
-                      data-testid={`read-more-${i}`}
+                      data-testid={`read-aloud-${i}`}
                     >
-                      🔊 Läs upp mer
+                      🔊 Läs upp
                     </button>
                   </div>
                 )}
