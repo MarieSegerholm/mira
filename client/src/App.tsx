@@ -39,6 +39,13 @@ import MikrostegTool from "@/pages/verktyg/mikrosteg";
 import RutinerTool from "@/pages/verktyg/rutiner";
 import { PlaceholderTool } from "@/pages/verktyg/placeholder";
 import EtikettMaker from "@/pages/verktyg/etiketter";
+import StadschemaPro from "@/pages/verktyg/stadschema-pro";
+import MatsedelWizard from "@/pages/verktyg/matsedel-wizard";
+import KassakokEnkelt from "@/pages/verktyg/kassabok-enkelt";
+import Familjekalender from "@/pages/verktyg/familjekalender";
+import Energibalans from "@/pages/verktyg/energibalans";
+import MatvanorPlus from "@/pages/verktyg/matvanor-plus";
+import SpecialVerktyg from "@/pages/specialverktyg";
 import CommunityPage from "@/pages/community";
 import { MetricsPanel } from "@/metrics/panel";
 import Settings from "./pages/settings";
@@ -109,64 +116,17 @@ function Router() {
       <Route path="/verktyg/packlista" component={() => <SmartPacklista />} />
       <Route path="/verktyg/mikrosteg" component={() => <MikrostegTool />} />
       <Route path="/verktyg/rutiner" component={() => <RutinerTool />} />
-      <Route path="/verktyg/stadning" component={() => <PlaceholderTool 
-        title="Städschema Pro" 
-        subtitle="Veckovy + årsöversikt med återkommande uppgifter"
-        icon="🧹"
-        toolId="stadning"
-        description="Städschema Pro-verktyget är under utveckling. Det kommer hjälpa dig planera städning utan att bli överväldigad."
-        features={['Rums-uppdelning', 'Tidsestimat', 'Säsongsstädning', 'Auto-påminnelser']}
-        adhdBenefits={['Struktur och rutin', 'Inga överväldigande listor', 'Flexibel planering', 'Belöningssystem']}
-      />} />
-      <Route path="/verktyg/matsedel" component={() => <PlaceholderTool 
-        title="Matsedel Wizard" 
-        subtitle="7-dagars plan med auto-inköpslista"
-        icon="🍽️"
-        toolId="matsedel"
-        description="Matsedel Wizard-verktyget är under utveckling. Det kommer hjälpa dig planera måltider och handla smart."
-        features={['7-dagars planering', 'Auto-inköpslista', 'Näringskoll', 'Rester-hantering']}
-        adhdBenefits={['Färre måltidsbeslut', 'Struktur i vardagen', 'Mindre stress', 'Budget-kontroll']}
-      />} />
+      <Route path="/verktyg/stadning" component={() => <StadschemaPro />} />
+      <Route path="/specialverktyg" component={() => <SpecialVerktyg />} />
+      <Route path="/verktyg/matsedel" component={() => <MatsedelWizard />} />
       <Route path="/settings" component={() => <Settings />} />
       <Route path="/privacy-settings" component={() => <PrivacySettingsPage />} />
       <Route path="/design-system" component={() => <DesignSystem />} />
-      <Route path="/verktyg/ekonomi" component={() => <PlaceholderTool 
-        title="Kassabok Enkelt" 
-        subtitle="Enkel kassabok med kategorier och summering"
-        icon="💰"
-        toolId="ekonomi"
-        description="Kassabok Enkelt-verktyget är under utveckling. Det kommer hjälpa dig hålla koll på ekonomin utan komplex bokföring."
-        features={['Enkel inmatning', 'Visuella rapporter', 'Budget-varningar', 'ADHD-buffert']}
-        adhdBenefits={['Förenkla ekonomi', 'Visuell feedback', 'Stress-minskning', 'Impuls-kontroll']}
-      />} />
-      <Route path="/verktyg/familjeschema" component={() => <PlaceholderTool 
-        title="Familjekalender" 
-        subtitle="Delad kalender med färgkodning per person"
-        icon="👨‍👩‍👧‍👦"
-        toolId="familjeschema"
-        description="Familjekalender-verktyget är under utveckling. Det kommer hjälpa hela familjen hålla koll på scheman."
-        features={['Färgkodning', 'Delad access', 'Konflikt-varningar', 'Aktivitetsbalans']}
-        adhdBenefits={['Familjeöversikt', 'Mindre glömska', 'Bättre planering', 'Stress-minskning']}
-      />} />
-      <Route path="/verktyg/aktivitetsbalans" component={() => <PlaceholderTool 
-        title="Energibalans" 
-        subtitle="Daglig energireflektion med heatmap"
-        icon="⚖️"
-        toolId="aktivitetsbalans"
-        description="Energibalans-verktyget är under utveckling. Det kommer hjälpa dig förstå din energi och hitta balans."
-        features={['Energispårning', 'Heatmap-visualisering', 'Personliga rekommendationer', 'Burnout-varning']}
-        adhdBenefits={['Självkännedom', 'Burnout-prevention', 'Energioptimering', 'Mönsterigenkänning']}
-      />} />
+      <Route path="/verktyg/ekonomi" component={() => <KassakokEnkelt />} />
+      <Route path="/verktyg/familjeschema" component={() => <Familjekalender />} />
+      <Route path="/verktyg/aktivitetsbalans" component={() => <Energibalans />} />
       <Route path="/verktyg/etiketter" component={() => <EtikettMaker />} />
-      <Route path="/verktyg/matvanor" component={() => <PlaceholderTool 
-        title="Matvanor Plus" 
-        subtitle="Vanetracker med smarta nudges"
-        icon="🥗"
-        toolId="matvanor"
-        description="Matvanor Plus-verktyget är under utveckling. Det kommer hjälpa dig skapa hållbara matvanor."
-        features={['Vanetracking', 'Smarta påminnelser', 'Visuella streaks', 'Progressmätning']}
-        adhdBenefits={['Vanebyggande', 'Positiv förstärkning', 'Långsiktig hälsa', 'ADHD-anpassad nutrition']}
-      />} />
+      <Route path="/verktyg/matvanor" component={() => <MatvanorPlus />} />
       <Route path="/dev/metrics" component={() => <MetricsPanel />} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
