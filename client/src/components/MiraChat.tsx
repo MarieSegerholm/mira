@@ -319,7 +319,7 @@ export default function MiraChat({
     
     try {
       setButtonState('speaking');
-      setButtonText(handsfreeMode ? 'Coachen talar (tryck för att prata)' : 'Coachen talar');
+      setButtonText(handsfreeMode ? 'Coachen talar (tryck för att prata)' : 'Coachen talar - börja prata för att avbryta');
       
       const response = await fetch('/api/tts', {
         method: 'POST',
@@ -334,12 +334,54 @@ export default function MiraChat({
       }
 
       const audioBlob = await response.blob();
-      const audioUrl = URL.createObjectURL(audioBlob); // Fixed: was using audioUrl instead of audioBlob
+      const audioUrl = URL.createObjectURL(audioBlob);
       const audio = new Audio(audioUrl);
-      audio.volume = volume; // Use user preference
+      audio.volume = volume;
       currentAudioRef.current = audio;
       
       setIsSpeaking(true);
+      
+      // Start voice activity detection during TTS - automatic barge-in
+      let vadRecognition: any = null;
+      if (sttSupported && !handsfreeMode) {
+        try {
+          vadRecognition = new SRCtor();
+          vadRecognition.lang = 'sv-SE';
+          vadRecognition.continuous = true;
+          vadRecognition.interimResults = true;
+          
+          vadRecognition.onresult = (event: any) => {
+            // User started speaking - immediately interrupt TTS
+            if (currentAudioRef.current && isSpeaking) {
+              currentAudioRef.current.pause();
+              currentAudioRef.current.currentTime = 0;
+              URL.revokeObjectURL(audioUrl);
+              currentAudioRef.current = null;
+              setIsSpeaking(false);
+              
+              // Stop VAD and start regular listening
+              if (vadRecognition) {
+                vadRecognition.stop();
+                vadRecognition = null;
+              }
+              
+              // Start normal listening mode
+              setTimeout(() => {
+                startListening();
+              }, 100);
+            }
+          };
+          
+          vadRecognition.onerror = () => {
+            // Silently handle VAD errors - don't interrupt user experience
+            vadRecognition = null;
+          };
+          
+          vadRecognition.start();
+        } catch (vadError) {
+          // VAD failed - continue with normal TTS without interruption capability
+        }
+      }
       
       audio.onended = () => {
         setIsSpeaking(false);
@@ -347,6 +389,12 @@ export default function MiraChat({
         setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
+        
+        // Clean up VAD
+        if (vadRecognition) {
+          vadRecognition.stop();
+          vadRecognition = null;
+        }
       };
       
       audio.onerror = (e) => {
@@ -356,6 +404,12 @@ export default function MiraChat({
         setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
+        
+        // Clean up VAD
+        if (vadRecognition) {
+          vadRecognition.stop();
+          vadRecognition = null;
+        }
       };
       
       await audio.play();
