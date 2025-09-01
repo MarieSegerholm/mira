@@ -33,7 +33,7 @@ export default function MiraChat({
   const [buttonText, setButtonText] = useState('Tryck för att prata');
   
   // New voice modes according to specification
-  const [quietMode, setQuietMode] = useState(true); // Tyst läge (default)
+  const [quietMode, setQuietMode] = useState(false); // Tyst läge - defaulting to false for voice
   const [handsfreeMode, setHandsfreeMode] = useState(false); // One-tap handsfree
   const [fewerReminders, setFewerReminders] = useState(false); // Mindre påminnelser
   const [autoInactivityTimer, setAutoInactivityTimer] = useState<NodeJS.Timeout | null>(null);
@@ -665,6 +665,7 @@ export default function MiraChat({
       setMessages(prev => [...prev, assistantMessage]);
       
       // Voice response: play full response automatically if voice is enabled
+      console.log('🔊 TTS Check:', { quietMode, ttsEnabled, handsfreeMode, responseText: responseText?.substring(0, 50) });
       if (!quietMode && ttsEnabled) {
         // Play the full response with Mira's voice
         await playMiraVoice(responseText);
