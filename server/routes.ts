@@ -611,6 +611,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      // BUDGET-OPTIMERING: Kolla först om det är vanliga frågor som kan svaras direkt
+      const commonQuestions = {
+        'organiserad': 'Det låter överväldigande att få ordning på allt med ADHD! Här är 3 enkla sätt att börja: Välj EN liten yta som skrivbordet. Sätt timer på 15 minuter. Dela i tre högar: Behåll, Släng, Vet inte. ADHD-hjärnan mår bra av tydliga kategorier och korta pass.',
+        'stress': 'Det låter jobbigt att ha så intensiv oro med ADHD! Här är 3 verktyg som lugnar: 4-7-8 andning - in 4, håll 7, ut 8 sekunder. Hjärndumpa genom att skriva ner alla orostankar. Snabb promenad som sänker stresshormoner direkt. Prova det som känns mest naturligt just nu.',
+        'fokus': 'ADHD-hjärnan behöver rätt miljö för att fokusera! Ta bort distraktioner som telefon och irrelevanta flikar. Prova background-ljud eller tystnad. Sätt timer för fokuspass och belöna dig efteråt. Fidget-leksaker eller tuggummi kan hjälpa. Jobba med din naturliga energirytm för bästa resultat.',
+        'motivation': 'Motivationsbrist med ADHD beror på att dopaminsystemet fungerar annorlunda. Dela stora mål i små wins du kan klara på 10 minuter. Kombinera tråkiga uppgifter med något roligt som musik. Skapa accountability genom att berätta för någon vad du ska göra. Dopamin-hits genom checklistor och belöningar efter varje steg.',
+        'sömn': 'Sömnproblem är supervanliga med ADHD! Skapa en lugn nedvarvritual 1 timme innan sänggående. Undvik skärmar eller använd blåljusfilter. Håll sovrumstemperaturen sval. Om tankarna maler, skriv ner dem i en anteckningsbok. Melatonin kan hjälpa men prata med läkare först.'
+      };
+      
+      // Hitta matchande vanlig fråga
+      const matchedTopic = Object.keys(commonQuestions).find(topic => 
+        lowerMessage.includes(topic) || lowerMessage.includes(topic.substring(0, 4))
+      );
+      
+      if (matchedTopic && Math.random() > 0.3) { // 70% chans att använda cached svar
+        return res.json({ 
+          response: commonQuestions[matchedTopic as keyof typeof commonQuestions]
+        });
+      }
+
       // Try to use OpenAI if API key is available
       if (process.env.OPENAI_API_KEY && process.env.OPENAI_API_KEY !== "development-mode-no-api-key") {
         try {
@@ -648,88 +668,41 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
             }
           }
           
-          // Get user ID and load conversation history + profile for context
+          // BUDGET-OPTIMERAD INTELLIGENS - minimal kontext bara när nödvändigt
           const userId = getCurrentUserId(req);
-          let conversationHistory: any[] = [];
-          let userProfile: any = null;
           
-          if (userId) {
+          // Kolla om det är uppföljning av tidigare samtal (budget-smart)
+          if (userId && (lowerMessage.includes('hjälpte') || lowerMessage.includes('fungerade') || lowerMessage.includes('provade'))) {
             try {
-              // Load conversation history
-              const historyData = await storage.getChatMessages(userId, 10);
-              conversationHistory = historyData.slice(-10); // Last 10 messages for context
-              
-              // Load onboarding answers for better personalization
-              const onboardingAnswers = await storage.getOnboardingAnswers(userId);
-              if (onboardingAnswers.length > 0) {
-                userProfile = onboardingAnswers.reduce((acc: any, answer: any) => {
-                  acc[answer.questionKey] = answer.answer;
-                  return acc;
-                }, {});
+              const recentHistory = await storage.getChatMessages(userId, 2);
+              if (recentHistory.length > 0) {
+                const lastAssistantMessage = recentHistory.filter(msg => msg.role === 'assistant').slice(-1)[0];
+                if (lastAssistantMessage) {
+                  enhancedPrompt += `\n\nUPPFÖLJNING: Användaren svarar på tidigare råd: "${lastAssistantMessage.content.substring(0, 80)}...". Anpassa din respons baserat på deras feedback.`;
+                }
               }
             } catch (e) {
-              // If profile/history fails, continue without it
-              conversationHistory = [];
-              userProfile = null;
+              // Fortsätt utan kontext om det misslyckas
             }
           }
-          
-          // Build conversation context for AI
-          const messages: any[] = [
-            {
-              role: "system",
-              content: enhancedPrompt
-            }
-          ];
-          
-          // Add conversation history and profile context if available
-          if (conversationHistory.length > 0 || userProfile) {
-            let contextPrompt = `ANVÄNDARKONTEXT - ANPASSA SMART:`;
-            
-            if (userProfile) {
-              contextPrompt += `\n\nANVÄNDARPROFIL (från onboarding):
-${Object.entries(userProfile).map(([key, value]) => `- ${key}: ${value}`).join('\n')}
-Använd denna profil för att anpassa dina råd och kommunikationsstil!`;
-            }
-            
-            if (conversationHistory.length > 0) {
-              contextPrompt += `\n\nKONVERSATIONSHISTORIK - Analysera mönster:
-- Vad har de frågat om tidigare? 
-- Vilka råd har du gett som de verkar ha provat?
-- Vad verkar vara deras största utmaningar?
-- Hur kommunicerar de (kort/långt, tekniskt/enkelt)?
-- Anpassa ditt svar baserat på denna förhistoria.
-
-Tidigare meddelanden:
-${conversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}`;
-            }
-            
-            contextPrompt += `\n\nVIKTIGT: Använd denna information för att:
-- Nämna mönster du ser: "Jag märker att du ofta..."
-- Bygga vidare på framgångar: "Eftersom X hjälpte dig..."
-- Anpassa komplexitet och stil till deras preferenser
-- Vara mer personlig och relevant i dina råd`;
-            
-            messages.push({
-              role: "system", 
-              content: contextPrompt
-            });
-          }
-          
-          // Add current message
-          messages.push({
-            role: "user",
-            content: message
-          });
           
           const completion = await openai.chat.completions.create({
             model: "gpt-4o-mini",
-            messages: messages,
-            max_tokens: 500, // Enough for complete lists and detailed ADHD coaching
+            messages: [
+              {
+                role: "system",
+                content: enhancedPrompt
+              },
+              {
+                role: "user", 
+                content: message
+              }
+            ],
+            max_tokens: 300, // Minska tokens för budget
             temperature: 0.4, // More consistent responses
-            top_p: 0.9, // Limit token choices for speed
-            frequency_penalty: 0.2, // Natural flow
-            presence_penalty: 0.1 // Encourage conciseness
+            top_p: 0.8, // Mer begränsad för snabbare respons
+            frequency_penalty: 0.3, // Undvik upprepningar
+            presence_penalty: 0.2 // Mer koncis
           });
 
           const response = completion.choices[0].message.content || "Jag kan bara stötta dig kring ADHD, hormoncykel och självstöd.";
