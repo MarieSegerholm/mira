@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 
 // Ignore these dirs (no need to scan build output or dependencies)
-const IGNORE_DIRS = ["node_modules", ".next", "dist", "build", ".cache", ".git"];
+const IGNORE_DIRS = ["node_modules", ".next", "dist", "build"];
 
 // Skip binary/large files
 const SKIP_EXTENSIONS = [".png", ".jpg", ".jpeg", ".gif", ".ico", ".woff", ".woff2", ".ttf", ".eot"];
@@ -20,6 +20,14 @@ const PATTERNS = [
   { name: "GitHub Token", regex: /ghp_[0-9A-Za-z]{36}/ }
 ];
 
+// Track scan results
+let scanResults = {
+  filesScanned: 0,
+  secretsFound: 0,
+  envFilesFound: 0,
+  issues: []
+};
+
 // Scan function
 function scanDir(dir) {
   fs.readdirSync(dir).forEach(file => {
@@ -34,6 +42,8 @@ function scanDir(dir) {
         return;
       }
 
+      scanResults.filesScanned++;
+
       try {
         const content = fs.readFileSync(filepath, "utf8");
         const lines = content.split("\n");
@@ -43,12 +53,24 @@ function scanDir(dir) {
             if (pattern.regex.test(line)) {
               console.log(`⚠️  [${pattern.name}] in ${filepath}:${idx + 1}`);
               console.log(`    → ${line.trim().slice(0, 120)}`);
+              scanResults.secretsFound++;
+              scanResults.issues.push({
+                type: pattern.name,
+                file: filepath,
+                line: idx + 1
+              });
             }
           });
         });
 
         if (filepath.endsWith(".env")) {
           console.log(`⚠️  Found .env file: ${filepath} (should not be committed)`);
+          scanResults.envFilesFound++;
+          scanResults.issues.push({
+            type: ".env file",
+            file: filepath,
+            line: "N/A"
+          });
         }
       } catch (e) {
         // Skip files that can't be read as UTF-8
@@ -60,4 +82,20 @@ function scanDir(dir) {
 // Run scan
 console.log("🔍 Starting security scan...\n");
 scanDir(".");
+
+// Print summary
+console.log("\n" + "=".repeat(50));
+console.log("📊 SECURITY SCAN SUMMARY");
+console.log("=".repeat(50));
+console.log(`Files scanned: ${scanResults.filesScanned}`);
+console.log(`Secrets found: ${scanResults.secretsFound}`);
+console.log(`.env files found: ${scanResults.envFilesFound}`);
+console.log(`Total issues: ${scanResults.issues.length}`);
+
+if (scanResults.issues.length === 0) {
+  console.log("\n✅ No security issues found!");
+} else {
+  console.log(`\n⚠️  ${scanResults.issues.length} security issues found - review before deployment!`);
+}
+
 console.log("\n✅ Scan complete!");
