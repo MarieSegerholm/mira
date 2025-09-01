@@ -611,7 +611,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (microQuestion) {
             enhancedPrompt += `\n\nAnvändaren har precis svarat på frågan: "${microQuestion.question}"
 Detta hjälper oss: ${microQuestion.explanation}
-Använd denna kunskap för att ge mer personlig coaching.`;
+Använd denna kunskap för att ge mer personlig coaching och fortsätt konversationen naturligt baserat på deras svar.`;
+          }
+          
+          // Handle responses to planning questions
+          const isPlanningResponse = lowerMessage.includes('första') || lowerMessage.includes('andra') || lowerMessage.includes('tredje') || 
+            lowerMessage.includes('steg 1') || lowerMessage.includes('steg 2') || lowerMessage.includes('steg 3') ||
+            lowerMessage.includes('nummer 1') || lowerMessage.includes('nummer 2') || lowerMessage.includes('nummer 3') ||
+            /^\s*(det\s+)?(första|andra|tredje)\s*$/i.test(lowerMessage) ||
+            lowerMessage.includes('lättast') || lowerMessage.includes('börja med');
+          
+          if (isPlanningResponse && !microQuestion) {
+            enhancedPrompt += `\n\nOBS: Användaren svarar troligtvis på en tidigare planningsfråga. Fortsätt konversationen genom att ge konkret hjälp baserat på deras val och föreslå nästa steg eller verktyg som kan hjälpa.`;
           }
           
           // Add hormone phase context if available
@@ -651,10 +662,9 @@ Använd denna kunskap för att ge mer personlig coaching.`;
           
           // Only ask micro-questions when contextually relevant and helpful
           let nextMicroQuestion = null;
-          const shouldAskContextualQuestion = !microQuestion && (
-            (message.toLowerCase().includes('verktyg') && message.toLowerCase().includes('plan')) ||
-            (message.toLowerCase().includes('kalender') && Math.random() > 0.7) ||
-            (message.toLowerCase().includes('veckoschema') && Math.random() > 0.8)
+          // Reduce micro-questions even more - only when explicitly about tools
+          const shouldAskContextualQuestion = !microQuestion && !isPlanningResponse && (
+            (message.toLowerCase().includes('verktyg') && message.toLowerCase().includes('plan')) && Math.random() > 0.5
           );
           
           if (shouldAskContextualQuestion) {
