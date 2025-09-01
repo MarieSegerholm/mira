@@ -429,7 +429,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // For demo - always return success with mock user data
       // In production, this would verify credentials against database
-      console.log('Demo login attempt:', email);
       
       res.json({
         id: "demo-user-id",
@@ -449,13 +448,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { consentType, consentVersion, isGranted, metadata } = req.body;
       
       // For now, just log consents - later we can store them in database
-      console.log('Consent saved:', {
-        consentType,
-        consentVersion,
-        isGranted,
-        metadata,
-        timestamp: new Date().toISOString()
-      });
       
       res.json({ 
         success: true, 
@@ -505,12 +497,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // For now, just log the completion - later we can store detailed data
-      console.log('Onboarding completed for user:', userId, {
-        primaryGoal: onboardingData.primaryGoal,
-        adhdType: onboardingData.adhdType,
-        name: onboardingData.name,
-        completedAt: new Date().toISOString()
-      });
       
       res.json({ 
         success: true, 
@@ -551,7 +537,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Remove or adjust this middleware for production deployment
   app.use("/api/tts*", (req, res, next) => {
     if (getLocalOnly()) {
-      console.log("TTS blocked in local-only mode");
       return res.status(403).json({ error: "Rösttjänsten är inte tillgänglig i denna miljö." });
     }
     next();
@@ -559,7 +544,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.use("/api/stt*", (req, res, next) => {
     if (getLocalOnly()) {
-      console.log("STT blocked in local-only mode");
       return res.status(403).json({ error: "Rösttjänsten är inte tillgänglig i denna miljö." });
     }
     next();
@@ -587,7 +571,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
             3: "Smart! Att prioritera är nyckeln för ADHD-hjärnan.\n\n✅ **Miras Prioriteringsverktyg**\nJag har flera verktyg som hjälper med prioritering:\n• **Daglig planner** - för daglig prioritering\n• **Veckoschema** - för veckoöversikt\n• **Vana-tracker** - för att följa viktiga rutiner\n\nVilket känns mest relevant för dig just nu?"
           };
           
-          console.log(`✨ Numeric choice detected: ${choice}, sending response for planning option`);
           
           return res.json({ 
             response: planningResponses[choice] || "Tack för ditt svar! Låt oss fortsätta planera tillsammans."
@@ -734,7 +717,6 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       // Clean text for better TTS output
       const cleanedText = cleanTextForTTS(text);
       
-      console.log(`ElevenLabs TTS request for text (${cleanedText.length} chars): ${cleanedText.slice(0, 50)}...`);
 
       // Try ElevenLabs first (primary service)
       if (process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) {
@@ -763,7 +745,6 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
           
           const audioBuffer = Buffer.concat(chunks);
           
-          console.log(`ElevenLabs TTS successful, sending ${audioBuffer.length} bytes of audio`);
           
           // Set proper headers and send the audio buffer
           res.set({
@@ -796,7 +777,6 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
         voiceName = "sv-SE-Chirp3-HD-Gacrux"; // Female: Premium HD voice, perfect for coaching
       }
       
-      console.log(`Fallback to Google Cloud TTS with voice ${voiceName}`);
 
       // Construct the request for Google Cloud TTS with voice settings
       const request = {
@@ -824,7 +804,6 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       // Convert base64 audio content to buffer
       const audioBuffer = Buffer.from(response.audioContent as string, 'base64');
       
-      console.log(`Google Cloud TTS successful, sending ${audioBuffer.length} bytes of MP3 audio`);
       
       // Set proper headers and send the MP3 buffer
       res.set({
@@ -857,7 +836,6 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
         return res.status(500).json({ error: "STT service not configured" });
       }
 
-      console.log(`STT request for audio file: ${req.file.mimetype}, ${req.file.size} bytes`);
 
       // Convert audio buffer to base64
       const audioBytes = req.file.buffer.toString('base64');
@@ -866,11 +844,9 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       const transcription = await transcribeWebmOpus(req.file.buffer, req.file.mimetype);
 
       if (!transcription) {
-        console.log("No transcription received from STT service");
         return res.status(500).json({ error: "No transcription" });
       }
 
-      console.log(`STT successful: "${transcription}"`);
       
       // Return the transcribed text
       res.json({ text: transcription });
@@ -1545,7 +1521,6 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
           createdCategories.push(created);
         } catch (error) {
           // Category might already exist
-          console.log("Category already exists:", category.name);
         }
       }
 
@@ -1883,7 +1858,6 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       // 2. Implements Thompson sampling for nudge selection
       // 3. Updates learning models based on interaction outcomes
 
-      console.log("Running nightly aggregation...");
       
       // For now, just log that aggregation ran
       res.json({ 

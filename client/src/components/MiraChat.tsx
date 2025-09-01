@@ -298,10 +298,7 @@ export default function MiraChat({
   };
 
   const playMiraVoice = async (text: string): Promise<void> => {
-    console.log('🔊 playMiraVoice called with:', { text: text.substring(0, 50), ttsEnabled, isSpeaking, messagesCount: messages.length });
-    
     if (!text || !ttsEnabled) {
-      console.log('🔊 Skipping TTS: no text or TTS disabled');
       return;
     }
     
@@ -314,7 +311,6 @@ export default function MiraChat({
     // Filter text for TTS to remove emojis
     const filteredText = filterTextForTTS(text);
     if (!filteredText) {
-      console.log('🔊 Skipping TTS: no filtered text');
       return;
     }
     
@@ -322,7 +318,6 @@ export default function MiraChat({
     stopTTS();
     
     try {
-      console.log('🔊 Starting TTS request for:', filteredText.substring(0, 50));
       setButtonState('speaking');
       setButtonText(handsfreeMode ? 'Coachen talar (tryck för att prata)' : 'Coachen talar');
       
@@ -338,7 +333,6 @@ export default function MiraChat({
         throw new Error(`TTS API failed: ${response.status}`);
       }
 
-      console.log('🔊 TTS API response received, creating audio');
       const audioBlob = await response.blob();
       const audioUrl = URL.createObjectURL(audioBlob); // Fixed: was using audioUrl instead of audioBlob
       const audio = new Audio(audioUrl);
@@ -348,7 +342,6 @@ export default function MiraChat({
       setIsSpeaking(true);
       
       audio.onended = () => {
-        console.log('🔊 Audio playback ended');
         setIsSpeaking(false);
         setButtonState('idle');
         setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
@@ -365,9 +358,7 @@ export default function MiraChat({
         URL.revokeObjectURL(audioUrl);
       };
       
-      console.log('🔊 Starting audio playback with volume:', volume);
       await audio.play();
-      console.log('🔊 Audio.play() completed');
       
     } catch (error) {
       console.error('🔊 TTS error:', error);
@@ -446,7 +437,7 @@ export default function MiraChat({
     }
     
     // Set speaking state to false to interrupt TTS
-    setSpeaking(false);
+    setIsSpeaking(false);
     
     try {
       const recognition = new SRCtor();
@@ -680,7 +671,6 @@ export default function MiraChat({
       setMessages(prev => [...prev, assistantMessage]);
       
       // Voice response: play full response automatically if voice is enabled
-      console.log('🔊 TTS Check:', { quietMode, ttsEnabled, handsfreeMode, responseText: responseText?.substring(0, 50) });
       if (!quietMode && ttsEnabled) {
         // Play the full response with Mira's voice
         await playMiraVoice(responseText);
@@ -730,11 +720,9 @@ export default function MiraChat({
   const handleSendMessage = (text?: string, isVoice = false) => {
     const trimmedInput = text || input.trim();
     if (!trimmedInput || sendMessage.isPending) {
-      console.log('❌ Cannot send message:', { trimmedInput, isPending: sendMessage.isPending });
       return;
     }
     
-    console.log('✅ Sending message:', trimmedInput);
     
     // Track user engagement
     userLearning.trackSignal({
@@ -1053,7 +1041,6 @@ export default function MiraChat({
             <form onSubmit={(e) => { 
               e.preventDefault(); 
               if (input.trim() && !sendMessage.isPending) {
-                console.log('🚀 Quick input form submitted:', input);
                 handleSendMessage(input, false);
               }
             }}>
@@ -1062,14 +1049,12 @@ export default function MiraChat({
                   type="text"
                   value={input}
                   onChange={(e) => {
-                    console.log('⌨️ Quick input changed:', e.target.value);
                     setInput(e.target.value);
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !e.shiftKey && !sendMessage.isPending) {
                       e.preventDefault();
                       if (input.trim()) {
-                        console.log('⏎ Enter pressed, sending:', input);
                         handleSendMessage(input, false);
                       }
                     }
@@ -1084,7 +1069,6 @@ export default function MiraChat({
                   type="submit"
                   disabled={!input.trim() || sendMessage.isPending}
                   onClick={() => {
-                    console.log('🖱️ Quick send button clicked:', input);
                   }}
                   className="px-6 py-3 btn-primary text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors min-h-[44px] flex items-center gap-2"
                   data-testid="quick-send-button"
