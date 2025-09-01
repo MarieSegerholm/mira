@@ -275,7 +275,7 @@ export default function MiraChat({
 
   // Play initial greeting with TTS when component mounts (only once)
   useEffect(() => {
-    if (initialGreeting && ttsEnabled && !hasPlayedInitialGreeting.current) {
+    if (initialGreeting && ttsEnabled && !hasPlayedInitialGreeting.current && messages.length === 0) {
       hasPlayedInitialGreeting.current = true;
       // Small delay to ensure component is ready
       const timer = setTimeout(() => {
@@ -283,7 +283,7 @@ export default function MiraChat({
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [initialGreeting, ttsEnabled]);
+  }, [initialGreeting, ttsEnabled, messages.length]);
 
   // Google TTS integration with barge-in support
   // Filter out emojis and special characters for TTS
@@ -298,7 +298,7 @@ export default function MiraChat({
   };
 
   const playMiraVoice = async (text: string): Promise<void> => {
-    console.log('🔊 playMiraVoice called with:', { text: text.substring(0, 50), ttsEnabled, isSpeaking });
+    console.log('🔊 playMiraVoice called with:', { text: text.substring(0, 50), ttsEnabled, isSpeaking, messagesCount: messages.length });
     
     if (!text || !ttsEnabled) {
       console.log('🔊 Skipping TTS: no text or TTS disabled');
