@@ -1,7 +1,7 @@
 const request = require("supertest");
 
 // Byt URL till din Replit-apps publika adress
-const BASE_URL = "https://ditt-projekt.username.repl.co";
+const BASE_URL = "https://<projekt>.<dittnamn>.repl.co";
 
 const pages = [
   { path: "/", expectText: "Mira" },
