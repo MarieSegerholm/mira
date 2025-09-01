@@ -1,5 +1,5 @@
-const fs = require("fs");
-const path = require("path");
+import fs from "fs";
+import path from "path";
 
 // Ignore these dirs (no need to scan build output or dependencies)
 const IGNORE_DIRS = ["node_modules", ".next", "dist", "build", ".cache", ".git"];
