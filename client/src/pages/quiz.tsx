@@ -38,48 +38,210 @@ export default function QuizPage() {
   useEffect(() => {
     const loadQuestions = () => {
       console.log('📚 Loading quiz questions from sample data');
-      const sampleQuestions: QuizQuestion[] = [
-            {
-              id: '1',
-              question: 'Vad kännetecknar ADHD primärt?',
-              options: [
-                'Enbart uppmärksamhetsproblem',
-                'Uppmärksamhet, hyperaktivitet och impulsivitet',
-                'Bara hyperaktivitet',
-                'Sociala svårigheter'
-              ],
-              correctAnswer: 1,
-              explanation: 'ADHD kännetecknas av tre huvudsymptom: uppmärksamhetsproblem, hyperaktivitet och impulsivitet.',
-              category: 'grundläggande'
-            },
-            {
-              id: '2',
-              question: 'Vilken del av hjärnan påverkas mest av ADHD?',
-              options: [
-                'Lillhjärnan',
-                'Prefrontala cortex',
-                'Hippocampus',
-                'Hjärnstammen'
-              ],
-              correctAnswer: 1,
-              explanation: 'Prefrontala cortex ansvarar för exekutiva funktioner som påverkas vid ADHD.',
-              category: 'neurovetenskap'
-            },
-            {
-              id: '3',
-              question: 'Vilket är det bästa sättet att organisera uppgifter med ADHD?',
-              options: [
-                'Gör allt på en gång',
-                'Dela upp i små steg',
-                'Vänta till sista minuten',
-                'Bara använda minnet'
-              ],
-              correctAnswer: 1,
-              explanation: 'Att dela upp stora uppgifter i små, hanterbara steg hjälper personer med ADHD att behålla fokus.',
-              category: 'strategier'
-            }
+      const allQuestions: QuizQuestion[] = [
+        {
+          id: '1',
+          question: 'Vad kännetecknar ADHD primärt?',
+          options: [
+            'Enbart uppmärksamhetsproblem',
+            'Uppmärksamhet, hyperaktivitet och impulsivitet',
+            'Bara hyperaktivitet',
+            'Sociala svårigheter'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD kännetecknas av tre huvudsymptom: uppmärksamhetsproblem, hyperaktivitet och impulsivitet.',
+          category: 'grundläggande'
+        },
+        {
+          id: '2',
+          question: 'Vilken del av hjärnan påverkas mest av ADHD?',
+          options: [
+            'Lillhjärnan',
+            'Prefrontala cortex',
+            'Hippocampus',
+            'Hjärnstammen'
+          ],
+          correctAnswer: 1,
+          explanation: 'Prefrontala cortex ansvarar för exekutiva funktioner som påverkas vid ADHD.',
+          category: 'neurovetenskap'
+        },
+        {
+          id: '3',
+          question: 'Vilket är det bästa sättet att organisera uppgifter med ADHD?',
+          options: [
+            'Gör allt på en gång',
+            'Dela upp i små steg',
+            'Vänta till sista minuten',
+            'Bara använda minnet'
+          ],
+          correctAnswer: 1,
+          explanation: 'Att dela upp stora uppgifter i små, hanterbara steg hjälper personer med ADHD att behålla fokus.',
+          category: 'strategier'
+        },
+        {
+          id: '4',
+          question: 'Vad är "hyperfokus" vid ADHD?',
+          options: [
+            'När man inte kan fokusera alls',
+            'Intensivt fokus på intressanta aktiviteter',
+            'Normal koncentration',
+            'Medicininducerat fokus'
+          ],
+          correctAnswer: 1,
+          explanation: 'Hyperfokus innebär att personer med ADHD kan koncentrera sig extremt intensivt på aktiviteter de finner intressanta.',
+          category: 'symptom'
+        },
+        {
+          id: '5',
+          question: 'Vilken är den vanligaste behandlingen för ADHD?',
+          options: [
+            'Endast terapi',
+            'Endast medicin',
+            'Kombination av medicin och beteendestöd',
+            'Kostförändringar'
+          ],
+          correctAnswer: 2,
+          explanation: 'Forskning visar att en kombination av medicin och beteendestöd ger bäst resultat för de flesta.',
+          category: 'behandling'
+        },
+        {
+          id: '6',
+          question: 'Vad kallas exekutiva funktioner?',
+          options: [
+            'Fysiska rörelser',
+            'Minnesförmåga',
+            'Planering, organisering och impulskontroll',
+            'Språkfärdigheter'
+          ],
+          correctAnswer: 2,
+          explanation: 'Exekutiva funktioner inkluderar planering, organisering, tidshantering och impulskontroll - områden som ofta påverkas vid ADHD.',
+          category: 'neurovetenskap'
+        },
+        {
+          id: '7',
+          question: 'Hur vanligt är ADHD?',
+          options: [
+            'Mycket sällsynt (mindre än 1%)',
+            'Ovanligt (1-2%)',
+            'Ganska vanligt (5-8%)',
+            'Mycket vanligt (över 15%)'
+          ],
+          correctAnswer: 2,
+          explanation: 'ADHD förekommer hos cirka 5-8% av barn och 3-5% av vuxna, vilket gör det relativt vanligt.',
+          category: 'statistik'
+        },
+        {
+          id: '8',
+          question: 'Vilket påstående om ADHD och kön är mest korrekt?',
+          options: [
+            'Bara pojkar får ADHD',
+            'Flickor diagnostiseras ofta senare',
+            'Inga könsskillnader finns',
+            'Kvinnor växer ur ADHD automatiskt'
+          ],
+          correctAnswer: 1,
+          explanation: 'Flickor och kvinnor diagnostiseras ofta senare eftersom deras symptom kan vara mer inåtvända och mindre uppenbara.',
+          category: 'kön'
+        },
+        {
+          id: '9',
+          question: 'Vad är den bästa strategin för att komma ihåg saker med ADHD?',
+          options: [
+            'Bara använda minnet',
+            'Skriva listor och använda påminnelser',
+            'Vänta tills det blir akut',
+            'Be andra komma ihåg åt dig'
+          ],
+          correctAnswer: 1,
+          explanation: 'Externa stödsystem som listor, kalender och påminnelser kompenserar för minnessvårigheter vid ADHD.',
+          category: 'strategier'
+        },
+        {
+          id: '10',
+          question: 'Hur påverkas sömn av ADHD?',
+          options: [
+            'Inga sömnproblem',
+            'Svårt att somna och vakna',
+            'Bara för mycket sömn',
+            'Sömnen är bättre än normalt'
+          ],
+          correctAnswer: 1,
+          explanation: 'Många med ADHD har svårt att "stänga av" hjärnan på kvällen och vakna upp på morgonen.',
+          category: 'livsstil'
+        },
+        {
+          id: '11',
+          question: 'Vad händer oftast med ADHD-symptom i vuxen ålder?',
+          options: [
+            'De försvinner helt',
+            'De förändras men kvarstår ofta',
+            'De blir mycket värre',
+            'De påverkar bara barn'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD är livslångt, men symptomen kan förändras och strategier kan hjälpa att hantera dem bättre.',
+          category: 'utveckling'
+        },
+        {
+          id: '12',
+          question: 'Vilken miljö är bäst för att studera med ADHD?',
+          options: [
+            'Mycket ljud och aktivitet',
+            'Total tystnad',
+            'Individuellt anpassad miljö',
+            'Det spelar ingen roll'
+          ],
+          correctAnswer: 2,
+          explanation: 'Olika personer med ADHD fungerar bäst i olika miljöer - vissa behöver tystnad, andra lite bakgrundsljud.',
+          category: 'strategier'
+        },
+        {
+          id: '13',
+          question: 'Vad är "rejection sensitive dysphoria" (RSD)?',
+          options: [
+            'En typ av medicin',
+            'Överdriven känsla för kritik och avvisande',
+            'Ett fysiskt symptom',
+            'En terapiform'
+          ],
+          correctAnswer: 1,
+          explanation: 'RSD är vanligt vid ADHD och innebär intensiv känslomässig reaktion på upplevd kritik eller avvisning.',
+          category: 'känslor'
+        },
+        {
+          id: '14',
+          question: 'Hur kan motion hjälpa vid ADHD?',
+          options: [
+            'Det hjälper inte alls',
+            'Ökar dopamin och noradrenalin',
+            'Bara för viktminskning',
+            'Endast social nytta'
+          ],
+          correctAnswer: 1,
+          explanation: 'Fysisk aktivitet ökar naturligt de kemikalier i hjärnan (dopamin, noradrenalin) som påverkas vid ADHD.',
+          category: 'livsstil'
+        },
+        {
+          id: '15',
+          question: 'Vad är "masking" vid ADHD?',
+          options: [
+            'Att bära ansiktsmask',
+            'Dölja sina symptom',
+            'En medicinsk behandling',
+            'Ett diagnostiskt test'
+          ],
+          correctAnswer: 1,
+          explanation: 'Masking innebär att medvetet eller omedvetet dölja ADHD-symptom för att passa in socialt.',
+          category: 'coping'
+        }
       ];
-      setQuestions(sampleQuestions);
+      
+      // Slumpa ut 5 frågor från alla tillgängliga frågor
+      const shuffledQuestions = allQuestions.sort(() => Math.random() - 0.5);
+      const selectedQuestions = shuffledQuestions.slice(0, 5);
+      
+      console.log(`📚 Valde ${selectedQuestions.length} frågor från ${allQuestions.length} tillgängliga`);
+      setQuestions(selectedQuestions);
       setIsLoading(false);
     };
 
