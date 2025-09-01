@@ -341,46 +341,59 @@ export default function MiraChat({
       
       setIsSpeaking(true);
       
-      // Start voice activity detection during TTS - automatic barge-in
-      let vadRecognition: any = null;
+      // Simplified barge-in: listen for any audio input during TTS
+      let bargeInTimeout: NodeJS.Timeout | null = null;
       if (sttSupported && !handsfreeMode) {
-        try {
-          vadRecognition = new SRCtor();
-          vadRecognition.lang = 'sv-SE';
-          vadRecognition.continuous = true;
-          vadRecognition.interimResults = true;
-          
-          vadRecognition.onresult = (event: any) => {
-            // User started speaking - immediately interrupt TTS
-            if (currentAudioRef.current && isSpeaking) {
-              currentAudioRef.current.pause();
-              currentAudioRef.current.currentTime = 0;
-              URL.revokeObjectURL(audioUrl);
-              currentAudioRef.current = null;
-              setIsSpeaking(false);
+        bargeInTimeout = setTimeout(() => {
+          if (currentAudioRef.current && isSpeaking) {
+            // Start simplified voice detection
+            try {
+              const bargeInRecognition = new SRCtor();
+              bargeInRecognition.lang = 'sv-SE';
+              bargeInRecognition.continuous = false; // Single detection
+              bargeInRecognition.interimResults = true;
               
-              // Stop VAD and start regular listening
-              if (vadRecognition) {
-                vadRecognition.stop();
-                vadRecognition = null;
+              bargeInRecognition.onstart = () => {
+                // User can now interrupt by speaking
+              };
+              
+              bargeInRecognition.onresult = () => {
+                // User spoke - interrupt immediately
+                if (currentAudioRef.current && isSpeaking) {
+                  currentAudioRef.current.pause();
+                  currentAudioRef.current.currentTime = 0;
+                  URL.revokeObjectURL(audioUrl);
+                  currentAudioRef.current = null;
+                  setIsSpeaking(false);
+                  setButtonState('idle');
+                  
+                  // Clean up and start normal listening
+                  bargeInRecognition.stop();
+                  setTimeout(() => {
+                    startListening();
+                  }, 200);
+                }
+              };
+              
+              bargeInRecognition.onerror = () => {
+                // Silently fail - don't interrupt user experience
+                if (bargeInRecognition) {
+                  bargeInRecognition.stop();
+                }
+              };
+              
+              // Only start if still speaking
+              if (currentAudioRef.current && isSpeaking) {
+                bargeInRecognition.start();
+                
+                // Store reference for cleanup
+                audio.bargeInRecognition = bargeInRecognition;
               }
-              
-              // Start normal listening mode
-              setTimeout(() => {
-                startListening();
-              }, 100);
+            } catch (error) {
+              // Fail silently
             }
-          };
-          
-          vadRecognition.onerror = () => {
-            // Silently handle VAD errors - don't interrupt user experience
-            vadRecognition = null;
-          };
-          
-          vadRecognition.start();
-        } catch (vadError) {
-          // VAD failed - continue with normal TTS without interruption capability
-        }
+          }
+        }, 500); // Start listening for interruptions after 500ms
       }
       
       audio.onended = () => {
@@ -390,10 +403,18 @@ export default function MiraChat({
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         
-        // Clean up VAD
-        if (vadRecognition) {
-          vadRecognition.stop();
-          vadRecognition = null;
+        // Clean up barge-in
+        if (bargeInTimeout) {
+          clearTimeout(bargeInTimeout);
+          bargeInTimeout = null;
+        }
+        if ((audio as any).bargeInRecognition) {
+          try {
+            (audio as any).bargeInRecognition.stop();
+          } catch (e) {
+            // Ignore cleanup errors
+          }
+          (audio as any).bargeInRecognition = null;
         }
       };
       
@@ -405,10 +426,18 @@ export default function MiraChat({
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         
-        // Clean up VAD
-        if (vadRecognition) {
-          vadRecognition.stop();
-          vadRecognition = null;
+        // Clean up barge-in
+        if (bargeInTimeout) {
+          clearTimeout(bargeInTimeout);
+          bargeInTimeout = null;
+        }
+        if ((audio as any).bargeInRecognition) {
+          try {
+            (audio as any).bargeInRecognition.stop();
+          } catch (e) {
+            // Ignore cleanup errors
+          }
+          (audio as any).bargeInRecognition = null;
         }
       };
       
