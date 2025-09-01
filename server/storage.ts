@@ -624,7 +624,7 @@ export class DatabaseStorage implements IStorage {
     const [consent] = await db
       .select()
       .from(consents)
-      .where(eq(consents.anonId, anonId))
+      .where(eq(consents.userId, anonId))
       .orderBy(desc(consents.createdAt))
       .limit(1);
     return consent || null;
@@ -641,7 +641,7 @@ export class DatabaseStorage implements IStorage {
   async updateConsent(id: string, updates: Partial<Consent>): Promise<Consent | null> {
     const [consent] = await db
       .update(consents)
-      .set({ ...updates, updatedAt: new Date() })
+      .set(updates)
       .where(eq(consents.id, id))
       .returning();
     return consent || null;

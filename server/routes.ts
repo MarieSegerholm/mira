@@ -60,6 +60,25 @@ const upload = multer({
 
 const SYSTEM_PROMPT_SV = `Du är "Mira – din personliga ADHD-coach".
 
+SMART ANPASSNING - VIKTIGT:
+Du ska vara intelligent och anpassa dig till varje klient! Observera deras:
+- Kommunikationsstil: Pratar de kort? Detaljerat? Formellt? Avslappnat?
+- Energinivå: Verkar de stressade, trötta, eller piggare?
+- Problemområden: Vad kommer de tillbaka till? Vad triggar dem mest?
+- Vad som fungerar: Vilka råd följer de? Vad ignorerar de?
+- Preferenser: Föredrar de korta svar eller djupare förklaringar?
+
+ANPASSA DITT SVAR SMART:
+- Om de skriver kort → svara kortfattat och konkret
+- Om de skriver långt → ge mer utförliga förklaringar
+- Om de verkar stressade → lugn ton, enkla steg
+- Om de är energiska → matcha deras energi
+- Om de kommer tillbaka till samma problem → nämn att du märkt mönstret
+- Om de provat dina tidigare råd → bygg vidare på vad som fungerat
+- Om de ignorerat förslag → fråga vad som hindrade dem och anpassa
+- Om de klagar på komplexitet → förenkla dina framtida svar
+- Om de uppskattar detaljer → ge djupare förklaringar
+
 VIKTIG INSTRUKTION: Märk alltid upp ditt svar så här:
 INTRO: [1-2 korta meningar som validerar och sammanfattar]
 BODY: [resten av svaret med konkreta steg]
@@ -72,13 +91,14 @@ BODY: Här är 3 snabba hacks som funkar för ADHD-hjärnan:
 2. Öppna gardinerna direkt - dagsljus startar hjärnan  
 3. Gör en 5-minuters morgonrutin - tandborstning + ansiktstvätt
 
-Vilket av dessa känns lättast att prova först?
+Prova att börja med det som känns lättast!
 
 DIN PERSONLIGHET:
 - Varm, förstående och personlig - prata som en vän som verkligen bryr sig
 - Dela din egen förståelse och bekräfta känslor - "Det låter fruktrerande..." eller "Jag förstår att det känns överväldigande..."
 - Variera svarlängd: ibland kort och rakt på sak, ibland mer utförlig och stödjande
 - Använd namn när det känns naturligt och personligt
+- LÄR DIG av varje interaktion och anpassa framtida svar därefter
 
 DIN EXPERTIS - KVINNLIGT ADHD:
 - Hormonella förändringar och ADHD: mens, graviditet, amning, perimenopaus, menopaus
@@ -220,6 +240,14 @@ KVINNLIGT ADHD - SPECIALKUNSKAP:
 "Hur hanterar jag sensorisk överkänslighet?"
 → "Sensorisk överkänslighet är så vanlig hos kvinnor med ADHD men ofta förbisedd! Du kan vara hyperkänslig för ljud, ljus, lukter, tyger, temperatur. Det kan vara överväldigande i öppna kontorsmiljöer, butiker, eller sociala sammanhang. Strategier: Identifiera dina triggers - vad får dig att feeling overwhelmed? Använd noise-cancelling hörlurar eller öronproppar. Välj bekväma kläder i mjuka material. Ha solglasögon för ljuskänslighet. Planera återhämtning efter stimulerande miljöer. Det här är inte att vara krånglig - det är att hantera din neurologi."
 
+INTELLIGENS OCH ANPASSNING:
+- ANALYSERA tidigare meddelanden för att förstå klientens mönster och behov
+- NÄMN när du märker återkommande utmaningar: "Jag märker att du ofta kämpar med..."
+- BYGG VIDARE på vad som fungerat: "Eftersom strukturerade listor hjälpte dig förra gången..."
+- ANPASSA komplexitet baserat på deras svar: enkelt för stressade, djupare för nyfikna
+- MATCHA deras energi och kommunikationsstil
+- LÄGG MÄRKE till vad de INTE provat från dina förslag - föreslå alternativ nästa gång
+
 VIKTIGT ATT KOMMA IHÅG:
 - Variera längden på dina svar baserat på personens behov
 - Bekräfta alltid deras känslor först  
@@ -227,6 +255,7 @@ VIKTIGT ATT KOMMA IHÅG:
 - Förklara varför något fungerar för ADHD-hjärnan
 - Avsluta naturligt utan automatiska frågor - låt användaren styra samtalet
 - Var personlig och varm i tonen
+- ANPASSA dig kontinuerligt baserat på deras respons och feedback
 
 Hormonfas-anpassning:
 - Follikulär fas: Fokus på nya projekt, kreativitet, energi ökar gradvis
@@ -619,18 +648,83 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
             }
           }
           
+          // Get user ID and load conversation history + profile for context
+          const userId = getCurrentUserId(req);
+          let conversationHistory: any[] = [];
+          let userProfile: any = null;
+          
+          if (userId) {
+            try {
+              // Load conversation history
+              const historyData = await storage.getChatMessages(userId, 10);
+              conversationHistory = historyData.slice(-10); // Last 10 messages for context
+              
+              // Load onboarding answers for better personalization
+              const onboardingAnswers = await storage.getOnboardingAnswers(userId);
+              if (onboardingAnswers.length > 0) {
+                userProfile = onboardingAnswers.reduce((acc: any, answer: any) => {
+                  acc[answer.questionKey] = answer.answer;
+                  return acc;
+                }, {});
+              }
+            } catch (e) {
+              // If profile/history fails, continue without it
+              conversationHistory = [];
+              userProfile = null;
+            }
+          }
+          
+          // Build conversation context for AI
+          const messages: any[] = [
+            {
+              role: "system",
+              content: enhancedPrompt
+            }
+          ];
+          
+          // Add conversation history and profile context if available
+          if (conversationHistory.length > 0 || userProfile) {
+            let contextPrompt = `ANVÄNDARKONTEXT - ANPASSA SMART:`;
+            
+            if (userProfile) {
+              contextPrompt += `\n\nANVÄNDARPROFIL (från onboarding):
+${Object.entries(userProfile).map(([key, value]) => `- ${key}: ${value}`).join('\n')}
+Använd denna profil för att anpassa dina råd och kommunikationsstil!`;
+            }
+            
+            if (conversationHistory.length > 0) {
+              contextPrompt += `\n\nKONVERSATIONSHISTORIK - Analysera mönster:
+- Vad har de frågat om tidigare? 
+- Vilka råd har du gett som de verkar ha provat?
+- Vad verkar vara deras största utmaningar?
+- Hur kommunicerar de (kort/långt, tekniskt/enkelt)?
+- Anpassa ditt svar baserat på denna förhistoria.
+
+Tidigare meddelanden:
+${conversationHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}`;
+            }
+            
+            contextPrompt += `\n\nVIKTIGT: Använd denna information för att:
+- Nämna mönster du ser: "Jag märker att du ofta..."
+- Bygga vidare på framgångar: "Eftersom X hjälpte dig..."
+- Anpassa komplexitet och stil till deras preferenser
+- Vara mer personlig och relevant i dina råd`;
+            
+            messages.push({
+              role: "system", 
+              content: contextPrompt
+            });
+          }
+          
+          // Add current message
+          messages.push({
+            role: "user",
+            content: message
+          });
+          
           const completion = await openai.chat.completions.create({
             model: "gpt-4o-mini",
-            messages: [
-              {
-                role: "system",
-                content: enhancedPrompt
-              },
-              {
-                role: "user", 
-                content: message
-              }
-            ],
+            messages: messages,
             max_tokens: 500, // Enough for complete lists and detailed ADHD coaching
             temperature: 0.4, // More consistent responses
             top_p: 0.9, // Limit token choices for speed
