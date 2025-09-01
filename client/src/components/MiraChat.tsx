@@ -305,6 +305,12 @@ export default function MiraChat({
       return;
     }
     
+    // Stop any existing audio before starting new TTS
+    stopCurrentAudio();
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    
     // Filter text for TTS to remove emojis
     const filteredText = filterTextForTTS(text);
     if (!filteredText) {
@@ -431,7 +437,16 @@ export default function MiraChat({
     if (!sttSupported || listening) return;
     
     // Barge-in: stop any playing audio when mic starts
-    stopCurrentAudio();
+    stopTTS(); // Stop main TTS system
+    stopCurrentAudio(); // Stop secondary audio system
+    
+    // Also stop browser speech synthesis if running
+    if (typeof window !== "undefined" && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    
+    // Set speaking state to false to interrupt TTS
+    setSpeaking(false);
     
     try {
       const recognition = new SRCtor();
