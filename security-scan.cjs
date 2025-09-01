@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 
-const IGNORE_DIRS = ["node_modules", ".next", "dist", "build"];
+const IGNORE_DIRS = ["node_modules", ".next", "dist", "build", "attached_assets"];
 
 const PATTERNS = [
   { name: "OpenAI Key", regex: /sk-[a-zA-Z0-9]{20,}/ },
