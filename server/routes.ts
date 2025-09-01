@@ -1935,6 +1935,28 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
     }
   });
 
+  // ===== CHAT HISTORY API =====
+  app.get("/api/chat/history", async (req, res) => {
+    try {
+      const userId = getCurrentUserId(req);
+      const messages = await storage.getChatMessages(userId, 50);
+      
+      // Formatera för history-sidan
+      const formattedMessages = messages.map(msg => ({
+        id: msg.id || `msg_${Date.now()}_${Math.random()}`,
+        content: msg.content,
+        role: msg.role,
+        timestamp: msg.timestamp,
+        created_at: msg.timestamp
+      }));
+      
+      res.json(formattedMessages);
+    } catch (error) {
+      console.error("Error fetching chat history:", error);
+      res.status(500).json({ error: "Kunde inte hämta chatthistorik" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

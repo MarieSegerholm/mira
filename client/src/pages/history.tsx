@@ -44,47 +44,122 @@ const ACTION_TYPES = {
     icon: Calendar, 
     color: 'bg-rosa-400',
     description: 'Hormoncykel registrering'
+  },
+  primary_cta: {
+    name: 'Primär knapp',
+    icon: Target,
+    color: 'bg-blå-600',
+    description: 'Klickade på huvudknapp'
+  },
+  pdf_download: {
+    name: 'PDF nedladdning',
+    icon: Wrench,
+    color: 'bg-gul-600',
+    description: 'Laddade ner planerings-PDF'
   }
 };
+
+// Konvertera metrics-events till aktivitetstyper
+function getActionTypeFromMetric(eventType: string): string {
+  switch (eventType) {
+    case 'primary_cta_clicked': return 'primary_cta';
+    case 'pdf_downloaded': return 'pdf_download';
+    case 'focus_session_completed': return 'focus_session';
+    case 'quiz_completed': return 'quiz_completed';
+    case 'tool_opened': return 'tool_used';
+    case 'cycle_entry_saved': return 'cycle_tracking';
+    default: return 'tool_used';
+  }
+}
 
 export default function HistoryPage() {
   const [historyItems, setHistoryItems] = useState<HistoryItem[]>([]);
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load history from Supabase
+  // Load history from localStorage och backend API
   useEffect(() => {
     const loadHistory = async () => {
       try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          console.log('📡 No authenticated user, cannot load history');
-          setIsLoading(false);
-          return;
+        const allActivities: HistoryItem[] = [];
+
+        // 1. Ladda chat-meddelanden från backend API
+        try {
+          const chatResponse = await fetch('/api/chat/history');
+          if (chatResponse.ok) {
+            const chatData = await chatResponse.json();
+            const chatActivities = chatData.map((msg: any) => ({
+              id: `chat_${msg.id}`,
+              actionType: 'chat_message',
+              actionData: { 
+                messageLength: msg.content?.length || 0,
+                isUser: msg.role === 'user'
+              },
+              createdAt: msg.timestamp || msg.created_at,
+              duration: null
+            }));
+            allActivities.push(...chatActivities);
+          }
+        } catch (e) {
+          console.log('📡 Chat history inte tillgänglig:', e);
         }
 
-        console.log('📡 Loading history from Supabase for user:', user.id);
-        const { data, error } = await supabase
-          .from('history')
-          .select('*')
-          .eq('user_id', user.id)
-          .order('created_at', { ascending: false })
-          .limit(100);
-
-        if (error) {
-          console.error('📡 Supabase error loading history:', error);
-          setHistoryItems([]);
-        } else {
-          console.log('📡 Loaded history items:', data.length);
-          const formattedHistory = data.map(item => ({
-            id: item.id,
-            actionType: item.action_type,
-            actionData: item.action_data,
-            createdAt: item.created_at,
-            duration: item.duration
-          }));
-          setHistoryItems(formattedHistory);
+        // 2. Ladda andra aktiviteter från localStorage metrics
+        try {
+          const metricsEvents = JSON.parse(localStorage.getItem('metrics-events') || '[]');
+          const metricsActivities = metricsEvents
+            .filter((event: any) => event.event && event.timestamp)
+            .map((event: any) => ({
+              id: `metric_${event.timestamp}`,
+              actionType: getActionTypeFromMetric(event.event),
+              actionData: event.properties || {},
+              createdAt: new Date(event.timestamp).toISOString(),
+              duration: event.properties?.duration || null
+            }));
+          allActivities.push(...metricsActivities);
+          console.log('📡 Metrics events från localStorage:', metricsEvents.length);
+        } catch (e) {
+          console.log('📡 Metrics inte tillgängliga:', e);
         }
+
+        // 3. Om inga aktiviteter finns, visa exempel-aktiviteter för demo
+        if (allActivities.length === 0) {
+          console.log('📡 Ingen aktivitetshistorik hittades, skapar exempel-data');
+          const today = new Date();
+          const sampleActivities: HistoryItem[] = [
+            {
+              id: 'demo_1',
+              actionType: 'chat_message',
+              actionData: { messageLength: 45, isUser: true },
+              createdAt: new Date(today.getTime() - 2 * 60 * 60 * 1000).toISOString(), // 2 timmar sedan
+              duration: null
+            },
+            {
+              id: 'demo_2', 
+              actionType: 'tool_used',
+              actionData: { tool: 'Pomodoro Timer' },
+              createdAt: new Date(today.getTime() - 4 * 60 * 60 * 1000).toISOString(), // 4 timmar sedan
+              duration: 25
+            },
+            {
+              id: 'demo_3',
+              actionType: 'pdf_download',
+              actionData: { template: 'Veckoplanering' },
+              createdAt: new Date(today.getTime() - 24 * 60 * 60 * 1000).toISOString(), // 1 dag sedan
+              duration: null
+            }
+          ];
+          allActivities.push(...sampleActivities);
+        }
+
+        // 4. Sortera alla aktiviteter efter datum
+        const sortedActivities = allActivities.sort((a, b) => 
+          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        );
+
+        console.log('📡 Laddade totalt aktiviteter:', sortedActivities.length);
+        setHistoryItems(sortedActivities);
+
       } catch (error) {
         console.error('📡 Failed to load history:', error);
         setHistoryItems([]);
