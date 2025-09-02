@@ -4,13 +4,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Lock, LogIn, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, LogIn, Eye, EyeOff, UserPlus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { Checkbox } from '@/components/ui/checkbox';
 
 interface LoginFormData {
   email: string;
   password: string;
+  rememberMe: boolean;
 }
 
 export default function LoginPage() {
@@ -19,7 +21,8 @@ export default function LoginPage() {
   const { user, signIn } = useAuth();
   const [formData, setFormData] = useState<LoginFormData>({
     email: '',
-    password: ''
+    password: '',
+    rememberMe: true // Default to true for ADHD users
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<LoginFormData>>({});
@@ -34,7 +37,7 @@ export default function LoginPage() {
     }
   }, [user]);
 
-  const handleInputChange = (field: keyof LoginFormData, value: string) => {
+  const handleInputChange = (field: keyof LoginFormData, value: string | boolean) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     // Clear validation error when user starts typing
     if (validationErrors[field]) {
@@ -65,15 +68,27 @@ export default function LoginPage() {
     setIsSubmitting(true);
     
     try {
-      console.log('📡 Attempting Supabase login:', { email: formData.email });
+      console.log('📡 Attempting Supabase login:', { email: formData.email, rememberMe: formData.rememberMe });
       
       const { user: loggedInUser } = await signIn(formData.email, formData.password);
       
       console.log('📡 Login successful:', loggedInUser);
       
+      // Save remember me preference for persistent login
+      if (formData.rememberMe) {
+        localStorage.setItem('mira_remember_me', 'true');
+        const expireDate = new Date();
+        expireDate.setDate(expireDate.getDate() + 30); // 30 days
+        localStorage.setItem('mira_remember_expire', expireDate.toISOString());
+        console.log('📡 Remember me enabled for 30 days');
+      } else {
+        localStorage.removeItem('mira_remember_me');
+        localStorage.removeItem('mira_remember_expire');
+      }
+      
       toast({
         title: "Välkommen tillbaka! 👋",
-        description: "Du är nu inloggad och kan använda alla funktioner.",
+        description: formData.rememberMe ? "Du är inloggad och vi kommer ihåg dig!" : "Du är nu inloggad och kan använda alla funktioner.",
       });
 
       // Navigate to dashboard immediately
@@ -183,12 +198,29 @@ export default function LoginPage() {
                 <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.password}</p>
               )}
             </div>
+            
+            {/* Remember Me Checkbox - ADHD Friendly */}
+            <div className="flex items-center space-x-2 py-2">
+              <Checkbox
+                id="rememberMe"
+                checked={formData.rememberMe}
+                onCheckedChange={(checked) => handleInputChange('rememberMe', checked as boolean)}
+                className="w-5 h-5"
+                data-testid="checkbox-remember-me"
+              />
+              <Label 
+                htmlFor="rememberMe" 
+                className="text-sm font-medium cursor-pointer select-none text-gray-700 dark:text-gray-300"
+              >
+                💝 Kom ihåg mig (30 dagar) - För ADHD-hjärnan som glömmer!
+              </Label>
+            </div>
 
-            {/* Submit Button */}
+            {/* Submit Button - Larger for ADHD accessibility */}
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-12 text-lg font-medium bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-14 text-xl font-semibold bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed mb-4"
               data-testid="button-login"
             >
               {isSubmitting ? (
@@ -200,19 +232,70 @@ export default function LoginPage() {
                 </span>
               )}
             </Button>
+            
+            {/* Guest Mode - ADHD Friendly Alternative */}
+            <div className="text-center">
+              <p className="text-xs text-gray-500 mb-3">
+                Glömt inloggning? ADHD-hjärnan förstår! 🧠
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                className="w-full h-12 text-base border-2 border-gray-300 hover:border-fokus-pink hover:bg-rosa-50 transition-all duration-200"
+                onClick={() => {
+                  // Create temporary guest user
+                  const guestUser = {
+                    id: `guest-${Date.now()}`,
+                    email: 'guest@example.com',
+                    created_at: new Date().toISOString(),
+                    app_metadata: {},
+                    user_metadata: { name: 'Gäst' },
+                    aud: 'authenticated',
+                    role: 'authenticated'
+                  };
+                  
+                  const guestEntitlements = { plan: 'free' };
+                  const guestProfile = {
+                    name: "Gäst",
+                    primaryGoal: "focus",
+                    adhdType: "combined"
+                  };
+                  
+                  localStorage.setItem('backend_user', JSON.stringify(guestUser));
+                  localStorage.setItem('entitlements', JSON.stringify(guestEntitlements));
+                  localStorage.setItem('user_profile', JSON.stringify(guestProfile));
+                  
+                  toast({
+                    title: "Välkommen som gäst! 🎉",
+                    description: "Du kan nu testa alla grundfunktioner.",
+                  });
+                  
+                  window.location.href = '/dashboard';
+                }}
+                data-testid="button-guest-mode"
+              >
+                <UserPlus className="w-5 h-5 mr-2" />
+                Testa utan konto (3 gratis chattar)
+              </Button>
+            </div>
           </form>
 
-          {/* Links */}
-          <div className="space-y-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+          {/* Links - More ADHD friendly spacing */}
+          <div className="space-y-6 pt-6 border-t border-gray-200 dark:border-gray-700">
             <div className="text-center">
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Har du inget konto?{' '}
-                <Link href="/signup" className="text-blå-600 dark:text-blå-400 hover:underline font-medium">
-                  Registrera dig här
-                </Link>
+              <p className="text-base text-gray-600 dark:text-gray-400 mb-4">
+                Har du inget konto? Inga problem! ✨
               </p>
+              <Link href="/signup">
+                <Button 
+                  variant="outline" 
+                  className="w-full h-12 text-lg border-2 border-fokus-yellow hover:bg-gul-50 hover:border-fokus-yellow font-semibold text-gray-700 transition-all duration-200"
+                  data-testid="button-to-signup"
+                >
+                  Skapa konto → Kom igång på 2 min
+                </Button>
+              </Link>
             </div>
-
           </div>
 
         </CardContent>

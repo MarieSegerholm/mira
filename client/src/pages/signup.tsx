@@ -272,116 +272,113 @@ export default function SignupPage() {
             Välkommen till FokusNu
           </CardTitle>
           
-          <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:text-[var(--color-muted)] new-theme-enabled:leading-[1.6] new-theme-enabled:max-w-prose">
-            Skapa ditt konto för att komma igång med Mira, din personliga ADHD-coach på svenska.
+          <p className="text-gray-600 dark:text-gray-400 text-base leading-relaxed new-theme-enabled:text-[var(--text-base)] new-theme-enabled:text-[var(--color-muted)] new-theme-enabled:leading-[1.6] new-theme-enabled:max-w-prose">
+            🧠 Skapa konto på 2 minuter - För ADHD-hjärnan som vill komma igång snabbt! ✨
           </p>
         </CardHeader>
 
-        <CardContent className="space-y-6">
-          {/* Name Fields */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="firstName" className="text-sm font-medium text-gray-700 dark:text-gray-300 new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:text-[var(--color-fg)]">
-                Förnamn
-              </Label>
+        <CardContent className="space-y-8">
+          {/* Simplified Name Field - ADHD Friendly */}
+          <div className="space-y-2">
+            <Label htmlFor="firstName" className="text-base font-semibold text-gray-700 dark:text-gray-300 new-theme-enabled:text-[var(--text-base)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">
+              💫 Vad vill du kallas? (För- och efternamn)
+            </Label>
+            <div className="grid grid-cols-2 gap-3">
               <Input
                 id="firstName"
                 type="text"
                 value={formData.firstName}
                 onChange={(e) => handleInputChange('firstName', e.target.value)}
-                className={`h-12 text-base border-2 rounded-xl transition-colors new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20 ${
+                className={`h-14 text-lg border-2 rounded-xl transition-colors font-medium new-theme-enabled:min-h-[var(--touch-target-lg)] new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:border-2 new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-40 new-theme-enabled:rounded-[var(--radius)] new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:transition-[var(--transition-base)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-30 ${
                   validationErrors.firstName 
                     ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600 new-theme-enabled:border-[var(--color-error)] new-theme-enabled:focus:border-[var(--color-error)] new-theme-enabled:focus:ring-[var(--color-error)]' 
-                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                    : 'border-gray-200 focus:border-fokus-pink dark:border-gray-700 dark:focus:border-fokus-pink'
                 }`}
                 placeholder="Anna"
                 data-testid="input-firstName"
               />
-              {validationErrors.firstName && (
-                <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.firstName}</p>
-              )}
-            </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="lastName" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                Efternamn
-              </Label>
               <Input
                 id="lastName"
                 type="text"
                 value={formData.lastName}
                 onChange={(e) => handleInputChange('lastName', e.target.value)}
-                className={`h-12 text-base border-2 rounded-xl transition-colors ${
+                className={`h-14 text-lg border-2 rounded-xl transition-colors font-medium ${
                   validationErrors.lastName 
                     ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
-                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                    : 'border-gray-200 focus:border-fokus-pink dark:border-gray-700 dark:focus:border-fokus-pink'
                 }`}
                 placeholder="Andersson"
                 data-testid="input-lastName"
               />
-              {validationErrors.lastName && (
-                <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.lastName}</p>
-              )}
             </div>
+            {(validationErrors.firstName || validationErrors.lastName) && (
+              <p className="text-red-600 dark:text-red-400 text-sm bg-red-50 p-2 rounded-lg">
+                💭 Både för- och efternamn behövs för att skapa ditt konto
+              </p>
+            )}
           </div>
 
-          {/* Email Field */}
+          {/* Email Field - ADHD Friendly */}
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              E-postadress
+            <Label htmlFor="email" className="text-base font-semibold text-gray-700 dark:text-gray-300">
+              📧 Din e-postadress (för inloggning)
             </Label>
             <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
                 id="email"
                 type="email"
                 value={formData.email}
                 onChange={(e) => handleInputChange('email', e.target.value)}
-                className={`pl-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                className={`pl-12 h-14 text-lg border-2 rounded-xl transition-colors font-medium ${
                   validationErrors.email 
                     ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
-                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                    : 'border-gray-200 focus:border-fokus-pink dark:border-gray-700 dark:focus:border-fokus-pink'
                 }`}
                 placeholder="din.epost@exempel.se"
                 data-testid="input-email"
               />
             </div>
             {validationErrors.email && (
-              <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.email}</p>
+              <p className="text-red-600 dark:text-red-400 text-sm bg-red-50 p-2 rounded-lg">
+                💭 {validationErrors.email}
+              </p>
             )}
           </div>
 
-          {/* Password Field */}
+          {/* Password Field - ADHD Friendly */}
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Lösenord
+            <Label htmlFor="password" className="text-base font-semibold text-gray-700 dark:text-gray-300">
+              🔐 Välj lösenord (vi hjälper dig!)
             </Label>
             <div className="relative">
-              <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
                 id="password"
                 type={showPassword ? "text" : "password"}
                 value={formData.password}
                 onChange={(e) => handleInputChange('password', e.target.value)}
-                className={`pl-10 pr-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                className={`pl-12 pr-12 h-14 text-lg border-2 rounded-xl transition-colors font-medium ${
                   validationErrors.password 
                     ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
-                    : 'border-gray-200 focus:border-rosa-400 dark:border-gray-700 dark:focus:border-rosa-600'
+                    : 'border-gray-200 focus:border-fokus-pink dark:border-gray-700 dark:focus:border-fokus-pink'
                 }`}
-                placeholder="Välj ett säkert lösenord"
+                placeholder="Minst 8 tecken"
                 data-testid="input-password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
                 data-testid="button-toggle-password"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
               </button>
             </div>
             {validationErrors.password && (
-              <p className="text-red-600 dark:text-red-400 text-sm">{validationErrors.password}</p>
+              <p className="text-red-600 dark:text-red-400 text-sm bg-red-50 p-2 rounded-lg">
+                💭 {validationErrors.password}
+              </p>
             )}
             {strengthIndicator()}
           </div>
@@ -471,19 +468,22 @@ export default function SignupPage() {
             </div>
           </div>
 
-          {/* Submit Button */}
+          {/* Submit Button - ADHD Friendly Large */}
           <Button
             onClick={handleSubmit}
             disabled={!isFormValid() || isSubmitting}
-            className="w-full h-12 text-lg font-medium bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed new-theme-enabled:w-full new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-[var(--color-bg)] new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:shadow-[var(--shadow-button)] new-theme-enabled:transition-[var(--transition-fast)] new-theme-enabled:hover:bg-[var(--color-accent-hover)] new-theme-enabled:disabled:opacity-50 new-theme-enabled:disabled:pointer-events-none new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)]"
+            className="w-full h-16 text-xl font-semibold bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed mb-4 new-theme-enabled:w-full new-theme-enabled:min-h-[var(--touch-target-lg)] new-theme-enabled:text-[var(--text-xl)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-[var(--color-bg)] new-theme-enabled:rounded-[var(--radius)] new-theme-enabled:shadow-[var(--shadow-button)] new-theme-enabled:transition-[var(--transition-base)] new-theme-enabled:hover:bg-[var(--color-accent-hover)] new-theme-enabled:disabled:opacity-50 new-theme-enabled:disabled:pointer-events-none new-theme-enabled:px-[calc(var(--spacing)*1.5)] new-theme-enabled:py-[var(--spacing)]"
             data-testid="button-signup"
           >
             {isSubmitting ? (
-              "Skapar konto..."
+              <span className="flex items-center gap-3">
+                <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></div>
+                Skapar konto... Nästan klar! 🎉
+              </span>
             ) : (
-              <span className="flex items-center gap-2">
-                Skapa konto
-                <ArrowRight className="w-5 h-5" />
+              <span className="flex items-center justify-center gap-3">
+                ✨ Skapa mitt konto → Börja ADHD-resan ✨
+                <ArrowRight className="w-6 h-6" />
               </span>
             )}
           </Button>

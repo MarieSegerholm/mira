@@ -14,10 +14,37 @@ export function useAuth() {
       // If no Supabase session, check for backend user in localStorage
       if (!session?.user) {
         const backendUser = localStorage.getItem('backend_user');
-        if (backendUser) {
+        const rememberMe = localStorage.getItem('mira_remember_me');
+        const rememberExpire = localStorage.getItem('mira_remember_expire');
+        
+        if (backendUser && rememberMe === 'true' && rememberExpire) {
+          // Check if remember me session has expired
+          const expireDate = new Date(rememberExpire);
+          const now = new Date();
+          
+          if (expireDate > now) {
+            try {
+              const parsedUser = JSON.parse(backendUser);
+              console.log('📡 Found valid remembered user in localStorage:', parsedUser);
+              setUser(parsedUser);
+              setLoading(false);
+              return;
+            } catch (error) {
+              console.error('📡 Error parsing backend user from localStorage:', error);
+              localStorage.removeItem('backend_user');
+              localStorage.removeItem('mira_remember_me');
+              localStorage.removeItem('mira_remember_expire');
+            }
+          } else {
+            console.log('📡 Remember me session expired, clearing data');
+            localStorage.removeItem('backend_user');
+            localStorage.removeItem('mira_remember_me');
+            localStorage.removeItem('mira_remember_expire');
+          }
+        } else if (backendUser) {
           try {
             const parsedUser = JSON.parse(backendUser);
-            console.log('📡 Found backend user in localStorage:', parsedUser);
+            console.log('📡 Found backend user in localStorage (no remember me):', parsedUser);
             setUser(parsedUser);
             setLoading(false);
             return;
@@ -293,8 +320,13 @@ export function useAuth() {
   const signOut = async () => {
     console.log('📡 Signing out user');
     
-    // Clear backend user from localStorage
+    // Clear all user data from localStorage including remember me
     localStorage.removeItem('backend_user');
+    localStorage.removeItem('mira_remember_me');
+    localStorage.removeItem('mira_remember_expire');
+    localStorage.removeItem('entitlements');
+    localStorage.removeItem('user_profile');
+    localStorage.removeItem('dailyUsage');
     
     const { error } = await supabase.auth.signOut();
     if (error) {
