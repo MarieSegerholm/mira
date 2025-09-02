@@ -76,6 +76,7 @@ function Router() {
     '/widget',
     '/signup', 
     '/login',
+    '/onboarding',
     '/privacy',
     '/terms',
     '/cookie-policy',

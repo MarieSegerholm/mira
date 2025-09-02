@@ -116,15 +116,32 @@ export default function OnboardingPage() {
   });
 
   useEffect(() => {
-    // Get user ID from consent process or demo user
+    // Get user ID from various sources - handles regular users, guest users, and demo users
     let tempUserId = localStorage.getItem('temp_user_id');
+    
+    // Check if this is a guest user
+    const backendUser = localStorage.getItem('backend_user');
+    if (!tempUserId && backendUser) {
+      try {
+        const parsedUser = JSON.parse(backendUser);
+        if (parsedUser.id && parsedUser.id.startsWith('guest-')) {
+          tempUserId = parsedUser.id;
+          if (tempUserId) localStorage.setItem('temp_user_id', tempUserId);
+          console.log('🎯 Guest user onboarding:', tempUserId);
+        }
+      } catch (error) {
+        console.error('Error parsing backend user for onboarding:', error);
+      }
+    }
     
     // Demo mode fallback - if no temp_user_id but we have a demo user, create one
     if (!tempUserId && localStorage.getItem('supabase_demo_user')) {
       const demoUserData = JSON.parse(localStorage.getItem('supabase_demo_user') || '{}');
       tempUserId = demoUserData.id || `demo-temp-${Date.now()}`;
-      localStorage.setItem('temp_user_id', tempUserId!);
-      console.log('🔧 Demo mode: Created temp_user_id för onboarding:', tempUserId);
+      if (tempUserId) {
+        localStorage.setItem('temp_user_id', tempUserId);
+        console.log('🔧 Demo mode: Created temp_user_id för onboarding:', tempUserId);
+      }
     }
     
     if (!tempUserId) {
@@ -221,14 +238,42 @@ export default function OnboardingPage() {
         adhdType: formData.adhdType
       }));
       
+      // Update backend user with onboarding data
+      const backendUser = localStorage.getItem('backend_user');
+      if (backendUser) {
+        try {
+          const parsedUser = JSON.parse(backendUser);
+          parsedUser.user_metadata = {
+            ...parsedUser.user_metadata,
+            name: formData.name,
+            onboarding_completed: true,
+            primary_goal: formData.primaryGoal,
+            adhd_type: formData.adhdType
+          };
+          localStorage.setItem('backend_user', JSON.stringify(parsedUser));
+          console.log('📝 Updated backend user with onboarding data');
+        } catch (error) {
+          console.error('Error updating backend user:', error);
+        }
+      }
+      
       // Clean up temp user ID
       localStorage.removeItem('temp_user_id');
 
       toast({
         title: "Välkommen till FokusNu! 🎉",
-        description: `Hej ${formData.name}! Nu är allt klart för att börja din resa.`,
+        description: `Hej ${formData.name}! Nu är allt klart för att börja din ADHD-resa. Vi kommer ihåg allt! 💝`,
         variant: "default"
       });
+
+      // Check if remember me is enabled and extend session for onboarding completion
+      const rememberMe = localStorage.getItem('mira_remember_me');
+      if (rememberMe === 'true') {
+        const expireDate = new Date();
+        expireDate.setDate(expireDate.getDate() + 30); // Extend remember me for 30 days
+        localStorage.setItem('mira_remember_expire', expireDate.toISOString());
+        console.log('🔒 Extended remember me session for 30 days after onboarding');
+      }
 
       // Navigate to dashboard
       setLocation('/dashboard');
@@ -284,9 +329,9 @@ export default function OnboardingPage() {
         <div className="space-y-8">
           {/* Primary Goal Selection */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Target className="w-5 h-5 text-rosa-600 dark:text-rosa-400" />
-              <Label className="text-lg font-semibold new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">Vad är ditt huvudmål? <span className="text-rosa-600 new-theme-enabled:text-[var(--color-error)]">*</span></Label>
+            <div className="flex items-center gap-3 mb-4">
+              <Target className="w-6 h-6 text-rosa-600 dark:text-rosa-400" />
+              <Label className="text-xl font-bold new-theme-enabled:text-[var(--text-xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-fg)]">🎯 Vad är ditt huvudmål med FokusNu? <span className="text-rosa-600 new-theme-enabled:text-[var(--color-error)]">*</span></Label>
             </div>
             
             <ChoiceGrid
@@ -324,7 +369,7 @@ export default function OnboardingPage() {
 
           {/* Specific Goals */}
           <div className="space-y-4">
-            <Label className="text-lg font-semibold new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">Vilka specifika områden vill du förbättra? <span className="text-rosa-600 new-theme-enabled:text-[var(--color-error)]">*</span></Label>
+            <Label className="text-xl font-bold new-theme-enabled:text-[var(--text-xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-fg)]">🌱 Vilka specifika områden vill du förbättra? <span className="text-rosa-600 new-theme-enabled:text-[var(--color-error)]">*</span></Label>
             
             <ChoiceGrid
               choices={[
@@ -342,15 +387,15 @@ export default function OnboardingPage() {
 
           {/* Motivation */}
           <div className="space-y-3">
-            <Label htmlFor="motivation" className="text-lg font-semibold new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:font-[var(--font-semibold)] new-theme-enabled:text-[var(--color-fg)]">
-              Vad motiverar dig mest? (frivilligt)
+            <Label htmlFor="motivation" className="text-xl font-bold new-theme-enabled:text-[var(--text-xl)] new-theme-enabled:font-[var(--font-bold)] new-theme-enabled:text-[var(--color-fg)]">
+              💪 Vad motiverar dig mest? (kan hoppa över)
             </Label>
             <Textarea
               id="motivation"
               placeholder="T.ex. 'Jag vill känna mig mer i kontroll över mitt liv och ha mer energi för familjen...'"
               value={formData.motivation}
               onChange={(e) => updateFormData('motivation', e.target.value)}
-              className="min-h-24 text-base new-theme-enabled:min-h-[96px] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:p-[calc(var(--spacing)/2)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20 new-theme-enabled:resize-none"
+              className="min-h-32 text-lg p-4 border-2 rounded-xl new-theme-enabled:min-h-[128px] new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:p-[var(--spacing)] new-theme-enabled:border-2 new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[var(--radius)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20 new-theme-enabled:resize-none"
               data-testid="textarea-motivation"
             />
           </div>
@@ -361,9 +406,9 @@ export default function OnboardingPage() {
         <div className="space-y-8">
           {/* Current Challenges */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Lightbulb className="w-5 h-5 text-blå-600 dark:text-blå-400" />
-              <Label className="text-lg font-semibold">Vilka är dina största utmaningar? <span className="text-rosa-600">*</span></Label>
+            <div className="flex items-center gap-3 mb-4">
+              <Lightbulb className="w-6 h-6 text-blå-600 dark:text-blå-400" />
+              <Label className="text-xl font-bold">💡 Vilka är dina största ADHD-utmaningar? <span className="text-rosa-600">*</span></Label>
             </div>
             
             <ChoiceGrid
@@ -382,9 +427,9 @@ export default function OnboardingPage() {
 
           {/* Preferred Times */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Clock className="w-5 h-5 text-gul-600 dark:text-gul-400" />
-              <Label className="text-lg font-semibold">När fungerar du bäst? <span className="text-rosa-600">*</span></Label>
+            <div className="flex items-center gap-3 mb-4">
+              <Clock className="w-6 h-6 text-gul-600 dark:text-gul-400" />
+              <Label className="text-xl font-bold">⏰ När fungerar din ADHD-hjärna bäst? <span className="text-rosa-600">*</span></Label>
             </div>
             
             <ChoiceGrid
@@ -421,7 +466,7 @@ export default function OnboardingPage() {
 
           {/* Daily Routines */}
           <div className="space-y-4">
-            <Label className="text-lg font-semibold">Vilka rutiner vill du utveckla? (frivilligt)</Label>
+            <Label className="text-xl font-bold">🌅 Vilka rutiner vill du utveckla? (kan hoppa över)</Label>
             
             <ChoiceGrid
               choices={[
@@ -443,36 +488,36 @@ export default function OnboardingPage() {
         <div className="space-y-8">
           {/* Personal Information */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-base font-medium">
-                Vad heter du? <span className="text-rosa-600">*</span>
+            <div className="space-y-3">
+              <Label htmlFor="name" className="text-lg font-bold">
+                👤 Vad heter du? <span className="text-rosa-600">*</span>
               </Label>
               <Input
                 id="name"
                 type="text"
-                placeholder="Ditt förnamn"
+                placeholder="Ditt förnamn (t.ex. Anna)"
                 value={formData.name}
                 onChange={(e) => updateFormData('name', e.target.value)}
-                className="text-base h-12 new-theme-enabled:text-[var(--text-base)] new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20"
+                className="text-lg h-14 border-2 rounded-xl font-medium new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:min-h-[var(--touch-target-lg)] new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)] new-theme-enabled:border-2 new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[var(--radius)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:font-[var(--font-medium)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20"
                 data-testid="input-name"
               />
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="age" className="text-base font-medium">
-                Ålder <span className="text-rosa-600">*</span>
+            <div className="space-y-3">
+              <Label htmlFor="age" className="text-lg font-bold">
+                🎂 Hur gammal är du? <span className="text-rosa-600">*</span>
               </Label>
               <Select value={formData.age} onValueChange={(value) => updateFormData('age', value)}>
-                <SelectTrigger className="h-12 text-base new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:text-[var(--text-base)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:py-[calc(var(--spacing)/3)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[calc(var(--radius)/2)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20" data-testid="select-age">
-                  <SelectValue placeholder="Välj ålder" />
+                <SelectTrigger className="h-14 text-lg border-2 rounded-xl new-theme-enabled:min-h-[var(--touch-target-lg)] new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)] new-theme-enabled:border-2 new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-30 new-theme-enabled:rounded-[var(--radius)] new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:text-[var(--color-fg)] new-theme-enabled:focus:border-[var(--color-accent)] new-theme-enabled:focus:ring-2 new-theme-enabled:focus:ring-[var(--color-accent)] new-theme-enabled:focus:ring-opacity-20" data-testid="select-age">
+                  <SelectValue placeholder="Välj din åldersgrupp" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="under_18">Under 18</SelectItem>
-                  <SelectItem value="18_24">18-24</SelectItem>
-                  <SelectItem value="25_34">25-34</SelectItem>
-                  <SelectItem value="35_44">35-44</SelectItem>
-                  <SelectItem value="45_54">45-54</SelectItem>
-                  <SelectItem value="55_plus">55+</SelectItem>
+                  <SelectItem value="under_18">Under 18 år</SelectItem>
+                  <SelectItem value="18_24">18-24 år</SelectItem>
+                  <SelectItem value="25_34">25-34 år</SelectItem>
+                  <SelectItem value="35_44">35-44 år</SelectItem>
+                  <SelectItem value="45_54">45-54 år</SelectItem>
+                  <SelectItem value="55_plus">55+ år</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -480,9 +525,9 @@ export default function OnboardingPage() {
 
           {/* ADHD Type */}
           <div className="space-y-4">
-            <div className="flex items-center gap-2 mb-3">
-              <User className="w-5 h-5 text-lila-600 dark:text-lila-400" />
-              <Label className="text-lg font-semibold">Vilken typ av ADHD har du? <span className="text-rosa-600">*</span></Label>
+            <div className="flex items-center gap-3 mb-4">
+              <User className="w-6 h-6 text-lila-600 dark:text-lila-400" />
+              <Label className="text-xl font-bold">🧠 Vilken typ av ADHD har du? <span className="text-rosa-600">*</span></Label>
             </div>
             
             <ChoiceGrid
@@ -516,7 +561,7 @@ export default function OnboardingPage() {
 
           {/* Current Support */}
           <div className="space-y-4">
-            <Label className="text-lg font-semibold">Vilken hjälp får du idag? (frivilligt)</Label>
+            <Label className="text-xl font-bold">🤝 Vilken hjälp får du idag? (kan hoppa över)</Label>
             
             <ChoiceGrid
               choices={[
@@ -534,7 +579,7 @@ export default function OnboardingPage() {
 
           {/* Interests */}
           <div className="space-y-4">
-            <Label className="text-lg font-semibold">Vad tycker du om att göra? (frivilligt)</Label>
+            <Label className="text-xl font-bold">✨ Vad tycker du om att göra? (kan hoppa över)</Label>
             
             <ChoiceGrid
               choices={[
@@ -552,17 +597,17 @@ export default function OnboardingPage() {
         </div>
       )}
 
-      {/* Navigation */}
+      {/* Navigation - ADHD Friendly Large Buttons */}
       <div className="flex justify-between pt-8">
         <Button
           variant="outline"
           onClick={prevStep}
           disabled={currentStep === 1}
-          className="flex items-center gap-2 h-12 px-6 text-base"
+          className="flex items-center gap-2 h-14 px-8 text-lg font-medium border-2"
           data-testid="button-previous"
         >
-          <ArrowLeft className="w-5 h-5" />
-          Föregående
+          <ArrowLeft className="w-6 h-6" />
+          Tillbaka
         </Button>
 
         {currentStep < 3 ? (
@@ -572,26 +617,28 @@ export default function OnboardingPage() {
               (currentStep === 1 && !canProceedStep1()) ||
               (currentStep === 2 && !canProceedStep2())
             }
-            className="flex items-center gap-2 h-12 px-6 text-base bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+            className="flex items-center gap-3 h-16 px-12 text-xl font-semibold bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white shadow-lg"
             data-testid="button-next"
           >
-            Nästa
-            <ArrowRight className="w-5 h-5" />
+            ✨ Nästa steg ✨
+            <ArrowRight className="w-6 h-6" />
           </Button>
         ) : (
           <Button
             onClick={handleFinish}
             disabled={!canProceedStep3() || isSubmitting}
-            className="flex items-center gap-2 h-12 px-8 text-base bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600 text-white"
+            className="flex items-center gap-3 h-16 px-12 text-xl font-bold bg-gradient-to-r from-gul-500 to-rosa-500 hover:from-gul-600 hover:to-rosa-600 text-white shadow-xl"
             data-testid="button-finish"
           >
             {isSubmitting ? (
-              "Slutför..."
+              <span className="flex items-center gap-3">
+                <div className="animate-spin w-5 h-5 border-2 border-white border-t-transparent rounded-full"></div>
+                Skapar din profil...
+              </span>
             ) : (
-              <>
-                <CheckCircle className="w-5 h-5" />
-                Slutför och kom igång!
-              </>
+              <span className="flex items-center gap-3">
+                🎉 Slutför & börja ADHD-resan! 🚀
+              </span>
             )}
           </Button>
         )}
