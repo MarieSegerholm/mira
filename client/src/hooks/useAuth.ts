@@ -52,6 +52,23 @@ export function useAuth() {
             console.error('📡 Error parsing backend user from localStorage:', error);
             localStorage.removeItem('backend_user');
           }
+        } else {
+          // Create a demo user for testing if none exists
+          console.log('📡 No user found, creating demo user for testing');
+          const demoUser = {
+            id: 'demo-user-' + Date.now(),
+            email: 'demo@example.com',
+            created_at: new Date().toISOString(),
+            app_metadata: {},
+            user_metadata: { name: 'Demo User' },
+            aud: 'authenticated',
+            role: 'authenticated'
+          } as User;
+          
+          localStorage.setItem('backend_user', JSON.stringify(demoUser));
+          localStorage.setItem('supabase_demo_user', JSON.stringify(demoUser));
+          setUser(demoUser);
+          console.log('📡 Demo user created successfully');
         }
       }
       

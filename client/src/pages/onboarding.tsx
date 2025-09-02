@@ -30,7 +30,8 @@ import { ChoiceGrid } from '@/components/onboarding/ChoiceGrid';
 
 // Debug verktyg som körs när komponenten laddas
 if (typeof window !== 'undefined') {
-  setTimeout(() => {
+  // Run analysis when DOM is ready and component is actually rendered
+  const runAnalysis = () => {
     console.log('🎨 FÄRGANALYS - ONBOARDING LADDAD');
     
     // Kontrollera alla text element
@@ -55,19 +56,33 @@ if (typeof window !== 'undefined') {
     console.log(`📊 Analys klar: ${problemElements} element med potentiell kontrastproblem`);
     console.log('🧪 FUNKTIONSTEST KÖRS...');
     
-    // Testa kritiska funktioner
-    const tests = {
-      'Valkort funkar': document.querySelectorAll('[data-testid^="choice-"]').length > 0,
-      'Nästa-knapp finns': !!document.querySelector('[data-testid="button-next"]'),
-      'Formulärfält finns': !!document.querySelector('input, textarea'),
-      'Tema aktivt': document.documentElement.classList.contains('theme-calm') || !document.documentElement.classList.contains('theme-calm')
+    // Testa kritiska funktioner - wait for components to actually render
+    const checkTests = () => {
+      const tests = {
+        'Valkort funkar': document.querySelectorAll('[data-testid^="choice-"]').length > 0,
+        'Nästa-knapp finns': !!document.querySelector('[data-testid="button-next"]'),
+        'Formulärfält finns': !!document.querySelector('input, textarea'),
+        'Tema aktivt': document.documentElement.classList.contains('theme-calm') || !document.documentElement.classList.contains('theme-calm')
+      };
+      
+      Object.entries(tests).forEach(([test, passed]) => {
+        console.log(`${passed ? '✅' : '❌'} ${test}`);
+      });
     };
+
+    // Check immediately and then retry if elements not found
+    checkTests();
     
-    Object.entries(tests).forEach(([test, passed]) => {
-      console.log(`${passed ? '✅' : '❌'} ${test}`);
-    });
-    
-  }, 1500);
+    // Retry after components have had time to render
+    if (!document.querySelector('[data-testid^="choice-"]') || !document.querySelector('[data-testid="button-next"]')) {
+      setTimeout(checkTests, 1000);
+    }
+  };
+
+  // Use requestAnimationFrame to ensure DOM is ready
+  requestAnimationFrame(() => {
+    setTimeout(runAnalysis, 500);
+  });
 }
 
 interface OnboardingData {
