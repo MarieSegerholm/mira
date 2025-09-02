@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
+import Stripe from "stripe";
 import OpenAI from "openai";
 import { TextToSpeechClient } from '@google-cloud/text-to-speech';
 import { SpeechClient } from '@google-cloud/speech';
@@ -1950,6 +1951,123 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       console.error("Error fetching chat history:", error);
       res.status(500).json({ error: "Kunde inte hämta chatthistorik" });
     }
+  });
+
+  // Initialize Stripe
+  if (!process.env.STRIPE_SECRET_KEY) {
+    console.warn('⚠️ STRIPE_SECRET_KEY not found - subscription features disabled');
+  }
+  
+  const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2025-08-27.basil",
+  }) : null;
+
+  // ===== STRIPE SUBSCRIPTION ROUTES =====
+  
+  // Create subscription endpoint
+  app.post("/api/create-subscription", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe not configured" });
+    }
+
+    try {
+      const { priceId, planName } = req.body;
+      const userId = getCurrentUserId(req);
+      
+      // For now, create a simple subscription without user lookup
+      // TODO: Add user schema fields for Stripe integration
+      let customerId = `temp_customer_${userId}`;
+      
+      const customer = await stripe.customers.create({
+        email: `user-${userId}@mira.fokusnu.se`,
+        metadata: {
+          userId: userId,
+          planName: planName
+        }
+      });
+      customerId = customer.id;
+
+      // Create subscription
+      const subscription = await stripe.subscriptions.create({
+        customer: customerId,
+        items: [{
+          price: priceId,
+        }],
+        payment_behavior: 'default_incomplete',
+        expand: ['latest_invoice.payment_intent'],
+        metadata: {
+          userId: userId,
+          planName: planName
+        }
+      });
+
+      // TODO: Update user with subscription ID when schema is updated
+      console.log(`✅ Subscription created for user ${userId}: ${subscription.id}`);
+
+      const latestInvoice = subscription.latest_invoice as any;
+      const paymentIntent = latestInvoice.payment_intent;
+
+      res.json({
+        subscriptionId: subscription.id,
+        clientSecret: paymentIntent.client_secret,
+        status: 'new'
+      });
+
+    } catch (error: any) {
+      console.error('Subscription creation error:', error);
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Webhook for Stripe events
+  app.post("/webhook/stripe", async (req, res) => {
+    if (!stripe) {
+      return res.status(500).json({ error: "Stripe not configured" });
+    }
+
+    const sig = req.headers['stripe-signature'];
+    let event;
+
+    try {
+      event = stripe.webhooks.constructEvent(req.body, sig as string, process.env.STRIPE_WEBHOOK_SECRET || '');
+    } catch (err: any) {
+      console.log(`⚠️  Webhook signature verification failed.`, err.message);
+      return res.status(400).send(`Webhook Error: ${err.message}`);
+    }
+
+    // Handle the event
+    switch (event.type) {
+      case 'payment_intent.succeeded':
+        const paymentIntent = event.data.object;
+        console.log('💳 Payment succeeded:', paymentIntent.id);
+        break;
+
+      case 'customer.subscription.created':
+      case 'customer.subscription.updated':
+        const subscription = event.data.object as any;
+        const userId = subscription.metadata?.userId;
+        
+        if (userId) {
+          // TODO: Update user subscription status when schema is updated
+          console.log(`🔄 Subscription ${subscription.status} for user ${userId}`);
+        }
+        break;
+
+      case 'customer.subscription.deleted':
+        const deletedSubscription = event.data.object as any;
+        const deletedUserId = deletedSubscription.metadata?.userId;
+        
+        if (deletedUserId) {
+          // TODO: Update user subscription status when schema is updated
+          console.log(`❌ Subscription cancelled for user ${deletedUserId}`);
+        }
+        break;
+
+      default:
+        console.log(`🔔 Unhandled event type ${event.type}`);
+    }
+
+    res.json({ received: true });
   });
 
   const httpServer = createServer(app);

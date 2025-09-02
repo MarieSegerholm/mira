@@ -10,7 +10,7 @@ import {
   registerMarketingScript,
   registerNecessaryScript 
 } from "@/lib/scriptGating";
-import { useEffect } from "react";
+import { useEffect, lazy, Suspense } from "react";
 import { applyThemeFeatureFlag } from "@/lib/featureFlags";
 import { useAuth } from "@/hooks/useAuth";
 import NotFound from "@/pages/not-found";
@@ -77,6 +77,7 @@ function Router() {
     '/signup', 
     '/login',
     '/onboarding',
+    '/subscribe',
     '/privacy',
     '/terms',
     '/cookie-policy',
@@ -129,6 +130,7 @@ function Router() {
       <Route path="/verktyg/etiketter" component={() => <EtikettMaker />} />
       <Route path="/verktyg/matvanor" component={() => <MatvanorPlus />} />
       <Route path="/dev/metrics" component={() => <MetricsPanel />} />
+      <Route path="/subscribe" component={lazy(() => import("@/pages/subscribe"))} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
       <Route path="/cookie-policy" component={() => <CookiePolicy />} />
