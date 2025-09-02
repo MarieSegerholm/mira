@@ -22,14 +22,14 @@ export default function Home() {
   useEffect(() => {
     if (user) {
       console.log('📡 Home: User is authenticated, redirecting to dashboard', user);
-      // Use direct window navigation instead of wouter
-      window.location.href = '/dashboard';
+      // Use wouter navigation to avoid flash
+      setLocation('/dashboard');
       return;
     }
     
     const savedTab = loadActiveTab();
     setActiveTab(savedTab);
-  }, [user]);
+  }, [user, setLocation]);
 
   const handleTabChange = (tabId: string) => {
     setActiveTab(tabId);
