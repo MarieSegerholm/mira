@@ -7,6 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { loadTheme, saveTheme, applyTheme, type Theme } from '@/lib/themeManager';
 import fokusNuLogo from '@/assets/fokusnu-logo.png';
+import { SmartProgressBar, FeatureTeaser, ContextualUpgradeSuggestion } from '@/components/SmartUpgradeTriggers';
 import { 
   Brain, 
   Calendar, 
@@ -207,6 +208,11 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen mira-surface-gradient mira-text">
+      {/* Smart Progress Bar */}
+      <div className="max-w-4xl mx-auto px-4 pt-4">
+        <SmartProgressBar />
+      </div>
+      
       {/* Header with logout */}
       <header className="bg-[var(--card)] backdrop-blur-sm shadow-sm border-b border-rosa-200 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
         <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)]">
@@ -340,6 +346,11 @@ export default function DashboardPage() {
           </ShadcnCard>
         </div>
 
+        {/* Feature Teaser - Voice Chat */}
+        <div className="mb-6">
+          <FeatureTeaser feature="voice_chat" />
+        </div>
+        
         {/* Fokus & Cykelspegling - direkt tillgängligt */}
         <div className="dashboard-section mb-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
