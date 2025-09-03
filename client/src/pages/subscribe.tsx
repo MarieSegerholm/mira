@@ -19,68 +19,74 @@ interface SubscriptionPlan {
   id: string;
   name: string;
   price: number;
+  yearlyPrice?: number;
   priceId: string;
   interval: 'month' | 'year';
   description: string;
   features: string[];
   icon: React.ReactNode;
   popular?: boolean;
+  free?: boolean;
+  savings?: string;
   color: string;
 }
 
 const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
-    id: 'basic',
-    name: 'Basic',
-    price: 99,
-    priceId: 'price_basic_monthly', // Ska ersättas med riktiga Stripe price IDs
+    id: 'freemium',
+    name: 'Freemium',
+    price: 0,
+    priceId: 'free',
     interval: 'month',
-    description: 'Perfekt för att komma igång med ADHD-stöd',
+    description: 'Kom igång gratis och upptäck Mira',
     features: [
-      'Obegränsade chatsamtal med Mira',
-      'Grundläggande planeringsverktyg',
-      'Menstruationscykelspårning',
-      'Email-support'
+      '3 chattar per dag (text eller röst)',
+      'Dagplanerare + veckoschema',
+      'Basversion av cykelkalendern',
+      'Motiverande puffar'
     ],
     icon: <Zap className="w-6 h-6" />,
+    free: true,
     color: 'from-blue-500 to-blue-600'
   },
   {
     id: 'premium',
-    name: 'Premium',
-    price: 199,
+    name: '🌟 Premium',
+    price: 149,
+    yearlyPrice: 1499,
     priceId: 'price_premium_monthly',
     interval: 'month',
     description: 'Mest populära valet för ADHD-kvinnor',
     features: [
-      'Allt i Basic',
-      'Avancerade planeringsmallar',
-      'Personlig ADHD-coach tillgång',
-      'Krisfunktioner & grounding-övningar',
-      'Prioriterad support',
-      'Export av data'
+      'Obegränsad chatt (text & röst)',
+      'Alla 6 ADHD-verktyg',
+      'Full cykel- & hormonstöd',
+      'Motivation & streaks',
+      'PDF-utskrifter',
+      'Prioriterad support'
     ],
     icon: <Crown className="w-6 h-6" />,
     popular: true,
+    savings: 'Årsplan: spara 2 månader',
     color: 'from-purple-500 to-purple-600'
   },
   {
     id: 'pro',
-    name: 'Pro',
-    price: 399,
+    name: '🚀 Pro',
+    price: 299,
+    yearlyPrice: 2999,
     priceId: 'price_pro_monthly',
     interval: 'month',
     description: 'Komplett ADHD-ekosystem för proffs',
     features: [
       'Allt i Premium',
-      'Röststyrning & TTS-funktioner',
-      'Integration med externa kalendrar',
-      'Avancerad dataanalys & insikter',
-      'White-label widget för din webbplats',
-      'Telefonsupport',
-      'Anpassade funktioner'
+      'Smartare anpassning',
+      'Kalender- & påminnelsesynk (Google/Apple/Outlook)',
+      'Veckoinsikter & analyser',
+      'Exklusiva ADHD & hormon life-hacks'
     ],
     icon: <Star className="w-6 h-6" />,
+    savings: 'Årsplan: spara 3 månader',
     color: 'from-gradient-start to-gradient-end'
   }
 ];
@@ -157,6 +163,12 @@ export default function Subscribe() {
       if (plan) setSelectedPlan(plan);
     }
 
+    // Skip Stripe setup for free plans
+    if (selectedPlan.free) {
+      setClientSecret('free-plan');
+      return;
+    }
+
     // Create subscription as soon as the page loads
     apiRequest("POST", "/api/create-subscription", { 
       priceId: selectedPlan.priceId,
@@ -169,7 +181,7 @@ export default function Subscribe() {
       .catch((error) => {
         console.error('Subscription creation error:', error);
       });
-  }, [selectedPlan.priceId, selectedPlan.name]);
+  }, [selectedPlan.priceId, selectedPlan.name, selectedPlan.free]);
 
   if (!clientSecret) {
     return (
@@ -217,9 +229,18 @@ export default function Subscribe() {
                 </div>
                 <CardTitle className="text-2xl font-bold">{plan.name}</CardTitle>
                 <div className="text-3xl font-bold text-gray-900 dark:text-gray-100">
-                  {plan.price} kr<span className="text-lg font-normal text-gray-500">/mån</span>
+                  {plan.free ? (
+                    <span className="text-green-600">Gratis</span>
+                  ) : (
+                    <>{plan.price} kr<span className="text-lg font-normal text-gray-500">/mån</span></>
+                  )}
                 </div>
-                <CardDescription className="text-base">{plan.description}</CardDescription>
+                {plan.yearlyPrice && (
+                  <div className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    År: {plan.yearlyPrice} kr ({plan.savings})
+                  </div>
+                )}
+                <CardDescription className="text-base mt-2">{plan.description}</CardDescription>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-3">
@@ -239,16 +260,37 @@ export default function Subscribe() {
         <Card className="max-w-2xl mx-auto">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-bold">
-              Slutför din {selectedPlan.name}-prenumeration
+              {selectedPlan.free 
+                ? `Börja använda ${selectedPlan.name}` 
+                : `Slutför din ${selectedPlan.name}-prenumeration`
+              }
             </CardTitle>
             <CardDescription className="text-lg">
-              Säker betalning via Stripe. Du kan avbryta när som helst.
+              {selectedPlan.free 
+                ? 'Kom igång direkt med Miras ADHD-stöd. Inga bindningar eller kostnader.' 
+                : 'Säker betalning via Stripe. Du kan avbryta när som helst.'
+              }
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
-            <Elements stripe={stripePromise} options={{ clientSecret }}>
-              <SubscribeForm selectedPlan={selectedPlan} />
-            </Elements>
+            {selectedPlan.free ? (
+              <div className="text-center space-y-4">
+                <Button 
+                  onClick={() => window.location.href = '/dashboard?welcome=true&plan=freemium'}
+                  className="w-full h-12 text-lg font-semibold bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600"
+                  data-testid="button-start-free"
+                >
+                  🎆 Starta gratis nu
+                </Button>
+                <p className="text-sm text-gray-600 dark:text-gray-400">
+                  Ingen registrering krävs. Börja chatta med Mira direkt!
+                </p>
+              </div>
+            ) : (
+              <Elements stripe={stripePromise} options={{ clientSecret }}>
+                <SubscribeForm selectedPlan={selectedPlan} />
+              </Elements>
+            )}
           </CardContent>
         </Card>
 
