@@ -53,22 +53,26 @@ export function useAuth() {
             localStorage.removeItem('backend_user');
           }
         } else {
-          // Create a demo user for testing if none exists
-          console.log('📡 No user found, creating demo user for testing');
-          const demoUser = {
-            id: 'demo-user-' + Date.now(),
-            email: 'demo@example.com',
-            created_at: new Date().toISOString(),
-            app_metadata: {},
-            user_metadata: { name: 'Demo User' },
-            aud: 'authenticated',
-            role: 'authenticated'
-          } as User;
-          
-          localStorage.setItem('backend_user', JSON.stringify(demoUser));
-          localStorage.setItem('supabase_demo_user', JSON.stringify(demoUser));
-          setUser(demoUser);
-          console.log('📡 Demo user created successfully');
+          // Only create demo user in development mode
+          if (import.meta.env.DEV) {
+            console.log('📡 No user found, creating demo user for development');
+            const demoUser = {
+              id: 'demo-user-' + Date.now(),
+              email: 'demo@example.com',
+              created_at: new Date().toISOString(),
+              app_metadata: {},
+              user_metadata: { name: 'Demo User' },
+              aud: 'authenticated',
+              role: 'authenticated'
+            } as User;
+            
+            localStorage.setItem('backend_user', JSON.stringify(demoUser));
+            localStorage.setItem('supabase_demo_user', JSON.stringify(demoUser));
+            setUser(demoUser);
+            console.log('📡 Demo user created successfully');
+          } else {
+            console.log('📡 No user found, production mode - not creating demo user');
+          }
         }
       }
       
@@ -81,11 +85,19 @@ export function useAuth() {
     } = supabase.auth.onAuthStateChange(async (event, session) => {
       console.log('📡 Auth state change:', event, session?.user || 'No user');
       
-      // Don't override backend user from localStorage with null session
+      // Clear localStorage if Supabase session ends (unless it's a remember me session)
       if (!session?.user) {
         const backendUser = localStorage.getItem('backend_user');
-        if (backendUser) {
-          console.log('📡 Keeping backend user, ignoring Supabase state change');
+        const rememberMe = localStorage.getItem('mira_remember_me');
+        
+        if (backendUser && rememberMe !== 'true') {
+          // Clear stale backend user data if not in remember me mode
+          console.log('📡 Clearing stale backend user data');
+          localStorage.removeItem('backend_user');
+          localStorage.removeItem('supabase_demo_user');
+          setUser(null);
+        } else if (backendUser && rememberMe === 'true') {
+          console.log('📡 Keeping backend user due to remember me');
           setLoading(false);
           return;
         }

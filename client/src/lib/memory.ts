@@ -334,18 +334,17 @@ export async function loadEntitlements(): Promise<any> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, returning premium entitlements');
-      return { plan: 'premium' };
+      console.log('📡 No authenticated user, returning freemium entitlements');
+      return { plan: 'freemium' };
     }
-
 
     // For now, return default entitlements since we don't have a specific table
     // This could be extended to use a user_entitlements table later
     console.log('📡 Loading entitlements for user:', userId);
-    return { plan: 'free', userId };
+    return { plan: 'freemium', userId };
   } catch (error) {
     console.error('📡 Failed to load entitlements:', error);
-    return { plan: 'premium' }; // Give premium on error in demo
+    return { plan: 'freemium' }; // Default to freemium on error
   }
 }
 
