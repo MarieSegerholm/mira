@@ -6,6 +6,8 @@ import { TextToSpeechClient } from '@google-cloud/text-to-speech';
 import { SpeechClient } from '@google-cloud/speech';
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
 import multer from "multer";
+import bcrypt from 'bcryptjs';
+import rateLimit from 'express-rate-limit';
 import { storage } from "./storage";
 import {
   insertChatMessageSchema,
@@ -32,6 +34,46 @@ import {
 import { z } from "zod";
 import { getMorningContext, getQuietPlaces } from "./externalServices";
 import { transcribeWebmOpus } from "./stt.js";
+
+// Environment variable validation
+function validateEnvironment() {
+  const warnings: string[] = [];
+  const errors: string[] = [];
+  
+  if (!process.env.OPENAI_API_KEY && !process.env.OPENAI_KEY) {
+    warnings.push('OpenAI API key not configured - AI chat will be limited');
+  }
+  
+  if (!process.env.GOOGLE_TTS_KEY && !process.env.GOOGLE_API_KEY) {
+    warnings.push('Google Cloud TTS not configured - text-to-speech will be limited');
+  }
+  
+  if (!process.env.GOOGLE_STT_KEY && !process.env.GOOGLE_API_KEY) {
+    warnings.push('Google Cloud STT not configured - speech-to-text will be limited');
+  }
+  
+  if (!process.env.ELEVENLABS_API_KEY) {
+    warnings.push('ElevenLabs API key not configured - premium TTS unavailable');
+  }
+  
+  if (!process.env.STRIPE_SECRET_KEY) {
+    warnings.push('Stripe not configured - payment processing disabled');
+  }
+  
+  if (!process.env.VITE_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    warnings.push('Supabase not fully configured - authentication may be limited');
+  }
+  
+  warnings.forEach(warning => console.warn('⚠️', warning));
+  errors.forEach(error => console.error('❌', error));
+  
+  if (errors.length > 0) {
+    throw new Error(`Critical environment variables missing: ${errors.join(', ')}`);
+  }
+}
+
+// Validate environment on startup
+validateEnvironment();
 
 // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
@@ -340,20 +382,34 @@ function handleZodError(error: any, genericMessage: string) {
   return { error: genericMessage };
 }
 
-// Password hashing utility (simple for demo)
+// Password hashing utility with bcrypt
 function hashPassword(password: string): string {
-  // In production, use bcrypt or similar
-  return Buffer.from(password + 'salt').toString('base64');
+  const saltRounds = 12;
+  return bcrypt.hashSync(password, saltRounds);
 }
 
 function verifyPassword(password: string, hash: string): boolean {
-  return hashPassword(password) === hash;
+  try {
+    return bcrypt.compareSync(password, hash);
+  } catch (error) {
+    console.error('Password verification error:', error);
+    return false;
+  }
 }
+
+// Rate limiting for authentication endpoints
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // limit each IP to 10 requests per windowMs
+  message: { error: 'För många inloggningsförsök. Försök igen om 15 minuter.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
   // Authentication & Onboarding endpoints
-  app.post("/api/auth/signup", async (req, res) => {
+  app.post("/api/auth/signup", authLimiter, async (req, res) => {
     try {
       const { email, password } = req.body;
       
@@ -389,7 +445,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Alternative signup route for when Supabase fails
-  app.post("/api/signup", async (req, res) => {
+  app.post("/api/signup", authLimiter, async (req, res) => {
     try {
       const { username, password, consents } = req.body;
       

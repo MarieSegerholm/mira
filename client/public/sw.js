@@ -1,8 +1,6 @@
 const CACHE_NAME = 'mira-v1';
 const urlsToCache = [
   '/',
-  '/static/js/bundle.js',
-  '/static/css/main.css',
   '/manifest.json'
 ];
 
@@ -71,24 +69,68 @@ async function syncChats() {
   // Sync queued chats when back online
   try {
     const queuedChats = await getQueuedChats();
+    if (queuedChats.length === 0) return;
+    
     for (const chat of queuedChats) {
-      await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(chat)
-      });
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(chat)
+        });
+        
+        if (!response.ok) {
+          throw new Error(`Sync failed: ${response.status}`);
+        }
+      } catch (error) {
+        console.error('Individual chat sync failed:', error);
+        // Continue with other chats
+      }
     }
     await clearQueuedChats();
+    console.log('Chat sync completed successfully');
   } catch (error) {
     console.error('Chat sync failed:', error);
   }
 }
 
 async function getQueuedChats() {
-  // Implementation would depend on IndexedDB or similar
-  return [];
+  try {
+    // Use IndexedDB for proper offline storage
+    const db = await openIndexedDB();
+    const transaction = db.transaction(['queuedChats'], 'readonly');
+    const store = transaction.objectStore('queuedChats');
+    const chats = await store.getAll();
+    return chats || [];
+  } catch (error) {
+    console.error('Failed to get queued chats:', error);
+    return [];
+  }
 }
 
 async function clearQueuedChats() {
-  // Implementation would clear the queue
+  try {
+    const db = await openIndexedDB();
+    const transaction = db.transaction(['queuedChats'], 'readwrite');
+    const store = transaction.objectStore('queuedChats');
+    await store.clear();
+  } catch (error) {
+    console.error('Failed to clear queued chats:', error);
+  }
+}
+
+async function openIndexedDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('MiraOfflineDB', 1);
+    
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+    
+    request.onupgradeneeded = (event) => {
+      const db = event.target.result;
+      if (!db.objectStoreNames.contains('queuedChats')) {
+        db.createObjectStore('queuedChats', { keyPath: 'id', autoIncrement: true });
+      }
+    };
+  });
 }

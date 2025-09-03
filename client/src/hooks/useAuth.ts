@@ -142,45 +142,6 @@ export function useAuth() {
   const signUp = async (email: string, password: string, metadata?: { name?: string }) => {
     console.log('📡 Signing up user:', email);
     
-    // Check for built-in test user (allow both signup and signin)
-    if (email === 'StefanTest' && password === 'Gizmo@Jax12!?') {
-      console.log('📡 Built-in test user detected during signup - setting up premium access');
-      
-      const testUser = {
-        id: 'stefan-test-premium-123',
-        email: 'stefantest@example.com',
-        created_at: new Date().toISOString(),
-        app_metadata: {},
-        user_metadata: { name: 'StefanTest' },
-        aud: 'authenticated',
-        role: 'authenticated'
-      } as User;
-      
-      // Set up premium entitlements
-      const premiumEntitlements = {
-        plan: 'premium',
-        user: testUser
-      };
-      
-      // Create user profile
-      const userProfile = {
-        name: "StefanTest",
-        primaryGoal: "focus",
-        adhdType: "combined"
-      };
-      
-      // Store everything in localStorage
-      localStorage.setItem('backend_user', JSON.stringify(testUser));
-      localStorage.setItem('entitlements', JSON.stringify(premiumEntitlements));
-      localStorage.setItem('user_profile', JSON.stringify(userProfile));
-      localStorage.removeItem('dailyUsage'); // Reset usage for fresh start
-      
-      setUser(testUser);
-      console.log('📡 Premium test user registered successfully');
-      
-      return { user: testUser, session: null };
-    }
-    
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -240,45 +201,6 @@ export function useAuth() {
 
   const signIn = async (email: string, password: string) => {
     console.log('📡 Signing in user:', email);
-    
-    // Check for built-in test user
-    if (email === 'StefanTest' && password === 'Gizmo@Jax12!?') {
-      console.log('📡 Built-in test user detected - setting up premium access');
-      
-      const testUser = {
-        id: 'stefan-test-premium-123',
-        email: 'stefantest@example.com',
-        created_at: new Date().toISOString(),
-        app_metadata: {},
-        user_metadata: { name: 'StefanTest' },
-        aud: 'authenticated',
-        role: 'authenticated'
-      } as User;
-      
-      // Set up premium entitlements
-      const premiumEntitlements = {
-        plan: 'premium',
-        user: testUser
-      };
-      
-      // Create user profile
-      const userProfile = {
-        name: "StefanTest",
-        primaryGoal: "focus",
-        adhdType: "combined"
-      };
-      
-      // Store everything in localStorage
-      localStorage.setItem('backend_user', JSON.stringify(testUser));
-      localStorage.setItem('entitlements', JSON.stringify(premiumEntitlements));
-      localStorage.setItem('user_profile', JSON.stringify(userProfile));
-      localStorage.removeItem('dailyUsage'); // Reset usage for fresh start
-      
-      setUser(testUser);
-      console.log('📡 Premium test user logged in successfully');
-      
-      return { user: testUser, session: null };
-    }
     
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
