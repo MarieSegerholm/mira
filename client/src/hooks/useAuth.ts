@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
@@ -9,7 +9,7 @@ export function useAuth() {
   useEffect(() => {
     // Check active sessions and subscribe to auth changes
     supabase.auth.getSession().then(({ data: { session }, error }) => {
-      console.log('📡 Initial session check:', session?.user || 'No session', error);
+      // Session check completed
       
       // If no Supabase session, check for backend user in localStorage
       if (!session?.user) {
@@ -25,7 +25,7 @@ export function useAuth() {
           if (expireDate > now) {
             try {
               const parsedUser = JSON.parse(backendUser);
-              console.log('📡 Found valid remembered user in localStorage:', parsedUser);
+              // Found valid remembered user
               setUser(parsedUser);
               setLoading(false);
               return;
@@ -36,7 +36,7 @@ export function useAuth() {
               localStorage.removeItem('mira_remember_expire');
             }
           } else {
-            console.log('📡 Remember me session expired, clearing data');
+            // Remember me session expired, clearing data
             localStorage.removeItem('backend_user');
             localStorage.removeItem('mira_remember_me');
             localStorage.removeItem('mira_remember_expire');
@@ -44,7 +44,7 @@ export function useAuth() {
         } else if (backendUser) {
           try {
             const parsedUser = JSON.parse(backendUser);
-            console.log('📡 Found backend user in localStorage (no remember me):', parsedUser);
+            // Found backend user in localStorage
             setUser(parsedUser);
             setLoading(false);
             return;
@@ -55,7 +55,7 @@ export function useAuth() {
         } else {
           // Only create demo user in development mode
           if (import.meta.env.DEV) {
-            console.log('📡 No user found, creating demo user for development');
+            // Creating demo user for development
             const demoUser = {
               id: 'demo-user-' + Date.now(),
               email: 'demo@example.com',
@@ -69,9 +69,9 @@ export function useAuth() {
             localStorage.setItem('backend_user', JSON.stringify(demoUser));
             localStorage.setItem('supabase_demo_user', JSON.stringify(demoUser));
             setUser(demoUser);
-            console.log('📡 Demo user created successfully');
+            // Demo user created
           } else {
-            console.log('📡 No user found, production mode - not creating demo user');
+            // No user found in production mode
           }
         }
       }
@@ -83,7 +83,7 @@ export function useAuth() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      console.log('📡 Auth state change:', event, session?.user || 'No user');
+      // Auth state change detected
       
       // Clear localStorage if Supabase session ends (unless it's a remember me session)
       if (!session?.user) {
@@ -92,12 +92,12 @@ export function useAuth() {
         
         if (backendUser && rememberMe !== 'true') {
           // Clear stale backend user data if not in remember me mode
-          console.log('📡 Clearing stale backend user data');
+          // Clearing stale backend user data
           localStorage.removeItem('backend_user');
           localStorage.removeItem('supabase_demo_user');
           setUser(null);
         } else if (backendUser && rememberMe === 'true') {
-          console.log('📡 Keeping backend user due to remember me');
+          // Keeping backend user due to remember me
           setLoading(false);
           return;
         }
@@ -118,7 +118,7 @@ export function useAuth() {
   // Helper function to create or update user profile
   const createOrUpdateProfile = async (user: User) => {
     try {
-      console.log('📡 Creating/updating profile for user:', user.id);
+      // Creating/updating user profile
       
       // Check if profile exists in onboarding_answers
       const { data: existingOnboarding } = await supabase
