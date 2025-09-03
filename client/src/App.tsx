@@ -86,7 +86,7 @@ function Router() {
   const currentPath = window.location.pathname;
   const isPublicRoute = publicRoutes.includes(currentPath);
   
-  console.log('Router debug:', { currentPath, isPublicRoute, hasUser: !!user });
+  // Router debug logging removed to prevent performance issues
   
   // If user is not authenticated and not on a public route, show login
   // But allow some grace time for demo/guest users to be set up

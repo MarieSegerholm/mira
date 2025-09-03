@@ -22,6 +22,7 @@ interface SubscriptionPlan {
   price: number;
   yearlyPrice?: number;
   priceId: string;
+  yearlyPriceId?: string;
   interval: 'month' | 'year';
   description: string;
   features: string[];
@@ -31,6 +32,12 @@ interface SubscriptionPlan {
   savings?: string;
   color: string;
 }
+
+// Get Price IDs from environment variables
+const getPriceId = (plan: string, interval: 'monthly' | 'yearly') => {
+  const key = `STRIPE_PRICE_ID_${plan.toUpperCase()}_${interval.toUpperCase()}`;
+  return import.meta.env[key] || `price_${plan}_${interval}`;
+};
 
 const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
@@ -55,7 +62,8 @@ const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     name: '🌟 Premium',
     price: 149,
     yearlyPrice: 1499,
-    priceId: 'price_premium_monthly',
+    priceId: getPriceId('premium', 'monthly'),
+    yearlyPriceId: getPriceId('premium', 'yearly'),
     interval: 'month',
     description: 'Mest populära valet för ADHD-kvinnor',
     features: [
@@ -76,7 +84,8 @@ const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
     name: '🚀 Pro',
     price: 299,
     yearlyPrice: 2999,
-    priceId: 'price_pro_monthly',
+    priceId: getPriceId('pro', 'monthly'),
+    yearlyPriceId: getPriceId('pro', 'yearly'),
     interval: 'month',
     description: 'Komplett ADHD-ekosystem för proffs',
     features: [
