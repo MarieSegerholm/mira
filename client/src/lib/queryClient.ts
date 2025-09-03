@@ -12,9 +12,18 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  // Get user ID from localStorage for API requests
+  const backendUser = localStorage.getItem('mira_backend_user');
+  const userId = backendUser ? JSON.parse(backendUser).id : null;
+  
+  const headers: Record<string, string> = {
+    ...(data ? { "Content-Type": "application/json" } : {}),
+    ...(userId ? { "x-user-id": userId } : {})
+  };
+
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -29,7 +38,16 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
+    // Get user ID from localStorage for query requests
+    const backendUser = localStorage.getItem('mira_backend_user');
+    const userId = backendUser ? JSON.parse(backendUser).id : null;
+    
+    const headers: Record<string, string> = {
+      ...(userId ? { "x-user-id": userId } : {})
+    };
+
     const res = await fetch(queryKey.join("/") as string, {
+      headers,
       credentials: "include",
     });
 
