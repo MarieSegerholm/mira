@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Check, Zap, Crown, Star } from "lucide-react";
+import { updateEntitlements } from "@/lib/entitlements";
 
 // Make sure to call `loadStripe` outside of a component's render to avoid
 // recreating the `Stripe` object on every render.
@@ -120,6 +121,10 @@ const SubscribeForm = ({ selectedPlan }: { selectedPlan: SubscriptionPlan }) => 
         variant: "destructive",
       });
     } else {
+      // Set user plan based on successful payment
+      const planType = selectedPlan.id as 'premium' | 'pro';
+      updateEntitlements(planType);
+      
       toast({
         title: "Välkommen till Mira! 🎉",
         description: `Du är nu prenumerant på ${selectedPlan.name}-planen!`,
@@ -276,7 +281,11 @@ export default function Subscribe() {
             {selectedPlan.free ? (
               <div className="text-center space-y-4">
                 <Button 
-                  onClick={() => window.location.href = '/dashboard?welcome=true&plan=freemium'}
+                  onClick={() => {
+                    // Set user to freemium plan
+                    updateEntitlements('freemium');
+                    window.location.href = '/dashboard?welcome=true&plan=freemium';
+                  }}
                   className="w-full h-12 text-lg font-semibold bg-gradient-to-r from-rosa-500 to-lila-500 hover:from-rosa-600 hover:to-lila-600"
                   data-testid="button-start-free"
                 >
