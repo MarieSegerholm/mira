@@ -50,6 +50,7 @@ import CommunityPage from "@/pages/community";
 import { MetricsPanel } from "@/metrics/panel";
 import Settings from "./pages/settings";
 import DesignSystem from "@/pages/design-system";
+import Subscribe from "@/pages/subscribe";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -131,7 +132,7 @@ function Router() {
       <Route path="/verktyg/etiketter" component={() => <EtikettMaker />} />
       <Route path="/verktyg/matvanor" component={() => <MatvanorPlus />} />
       <Route path="/dev/metrics" component={() => <MetricsPanel />} />
-      <Route path="/subscribe" component={lazy(() => import("@/pages/subscribe"))} />
+      <Route path="/subscribe" component={() => <Subscribe />} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
       <Route path="/cookie-policy" component={() => <CookiePolicy />} />
