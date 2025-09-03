@@ -28,62 +28,7 @@ import { apiRequest } from '@/lib/queryClient';
 import { StepLayout } from '@/components/onboarding/StepLayout';
 import { ChoiceGrid } from '@/components/onboarding/ChoiceGrid';
 
-// Debug verktyg som körs när komponenten laddas
-if (typeof window !== 'undefined') {
-  // Run analysis when DOM is ready and component is actually rendered
-  const runAnalysis = () => {
-    console.log('🎨 FÄRGANALYS - ONBOARDING LADDAD');
-    
-    // Kontrollera alla text element
-    const textElements = document.querySelectorAll('p, h1, h2, h3, label, button, span, div');
-    let problemElements = 0;
-    
-    textElements.forEach((el, i) => {
-      if ((el as HTMLElement).offsetParent && el.textContent?.trim()) {
-        const styles = window.getComputedStyle(el as HTMLElement);
-        const color = styles.color;
-        const bg = styles.backgroundColor;
-        
-        // Leta efter låg kontrast
-        if (color.includes('rgba(156') || color.includes('rgb(156') || 
-            color.includes('gray-400') || bg.includes('gray-800')) {
-          problemElements++;
-          console.log(`❌ Låg kontrast: ${el.tagName} "${el.textContent?.slice(0, 30)}..." - färg: ${color}, bg: ${bg}`);
-        }
-      }
-    });
-    
-    console.log(`📊 Analys klar: ${problemElements} element med potentiell kontrastproblem`);
-    console.log('🧪 FUNKTIONSTEST KÖRS...');
-    
-    // Testa kritiska funktioner - wait for components to actually render
-    const checkTests = () => {
-      const tests = {
-        'Valkort funkar': document.querySelectorAll('[data-testid^="choice-"]').length > 0,
-        'Nästa-knapp finns': !!document.querySelector('[data-testid="button-next"]'),
-        'Formulärfält finns': !!document.querySelector('input, textarea'),
-        'Tema aktivt': document.documentElement.classList.contains('theme-calm') || !document.documentElement.classList.contains('theme-calm')
-      };
-      
-      Object.entries(tests).forEach(([test, passed]) => {
-        console.log(`${passed ? '✅' : '❌'} ${test}`);
-      });
-    };
-
-    // Check immediately and then retry if elements not found
-    checkTests();
-    
-    // Retry after components have had time to render
-    if (!document.querySelector('[data-testid^="choice-"]') || !document.querySelector('[data-testid="button-next"]')) {
-      setTimeout(checkTests, 1000);
-    }
-  };
-
-  // Use requestAnimationFrame to ensure DOM is ready
-  requestAnimationFrame(() => {
-    setTimeout(runAnalysis, 500);
-  });
-}
+// Onboarding-specifikt funktionstest
 
 interface OnboardingData {
   // Step 1: Goals

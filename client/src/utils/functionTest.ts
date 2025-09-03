@@ -124,9 +124,18 @@ function isLowContrast(textColor: string, bgColor: string): boolean {
   return false;
 }
 
-// Auto-run när sidan laddas
+// Auto-run när sidan laddas - bara på relevanta sidor
 if (typeof window !== 'undefined') {
   window.addEventListener('load', () => {
-    setTimeout(runSystematicFunctionTest, 2000);
+    // Kör bara funktionstest på sidor där det är relevant
+    const currentPath = window.location.pathname;
+    const relevantPaths = ['/onboarding', '/signup', '/tools', '/interaktiva-verktyg'];
+    
+    if (relevantPaths.some(path => currentPath.includes(path))) {
+      console.log('🧪 SYSTEMATISK FUNKTIONSTEST STARTAR...');
+      setTimeout(runSystematicFunctionTest, 2000);
+    } else {
+      console.log('🧪 Hoppar över funktionstest - inte relevant för denna sida:', currentPath);
+    }
   });
 }

@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Brain, Clock, Heart, Target, Lightbulb, BookOpen, Headphones, Trophy } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import MiraPlanningTemplates from '@/components/MiraPlanningTemplates'; // [MIRA-TOOLS]
+import { ToolsFunctionalTest } from './tools-functional-test';
 
 interface Tool {
   id: string;
