@@ -871,7 +871,7 @@ const MiraChat = memo(function MiraChat({
       }
       
       // Smart handsfree: aktivera efter första röstkonversationen
-      if (!handsfreeMode && conversationCount >= 1 && isFromVoice) {
+      if (!handsfreeMode && conversationCount >= 1 && variables.isVoice) {
         console.log('🤖 Aktiverar handsfree mode efter röstkonversation');
         setHandsfreeMode(true);
         setButtonText('🎤 Handsfree aktivt - säg "stoppa" för att stänga av');

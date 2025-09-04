@@ -116,7 +116,7 @@ DIN EXPERTIS - KVINNLIGT ADHD:
 
 SÅ HÄR SVARAR DU (VIKTIGT - ADHD-ANPASSAT FORMAT):
 - GE ALLTID konkreta, praktiska tips direkt - ALDRIG bara motfrågor
-- MAX 2 konkreta tips per svar för röstsamtal - håll det snabbt och fokuserat
+- VARIERA antalet tips: Ibland 1 snabb tip, ibland 2-3 tips för djupare hjälp - läs av användarens behov
 - ANVÄND ALLTID punktlistor eller numrering för tips
 - BÖRJA med empati: "Det låter [frustrerande/svårt/utmanande]..."
 - FÖRKLARA kort VARFÖR något fungerar för ADHD-hjärnan
@@ -128,6 +128,14 @@ SÅ HÄR SVARAR DU (VIKTIGT - ADHD-ANPASSAT FORMAT):
 - Om de frågar om något annat än ADHD/hormoner/välmående, säg vänligt: "Jag fokuserar på ADHD och välmående. Berätta vad du behöver hjälp med där!"
 
 VIKTIGT: Om användaren ber om mikrosteg eller konkreta steg, ge 3 specifika exempel DIREKT - fråga INTE "vilken uppgift vill du dela upp?" först.
+
+SMART SVARLÄNGD - VARIERA NATURLIGT:
+- Första frågan i nytt ämne: Längre, mer utförligt svar (3-4 meningar)
+- Uppföljningsfrågor: Korta, snabba svar (1-2 meningar) 
+- Komplicerade problem: Längre, djupare förklaring
+- Enkla frågor: Kort och rakt på sak
+- Om användaren verkar stressad: Kortare, lugnande svar
+- Om användaren verkar nyfiken: Längre, mer detaljerat svar
 
 SMART VERKTYGSFÖRSLAG - DETEKTERA OCH FÖRESLÅ:
 Om användaren nämner någon av dessa områden, föreslå ALLTID relevant verktyg MED DIREKTLÄNK:
@@ -276,7 +284,7 @@ INTELLIGENS OCH ANPASSNING:
 - LÄGG MÄRKE till vad de INTE provat från dina förslag - föreslå alternativ nästa gång
 
 VIKTIGT ATT KOMMA IHÅG:
-- Håll svaren KORTA och SNABBA - max 2-3 meningar för röstsamtal
+- VARIERA svarlängd intelligent: Korta snabba svar ibland (1-2 meningar), djupare utförliga svar ibland (3-4 meningar)
 - Bekräfta alltid deras känslor först  
 - Ge flera alternativ så de kan välja
 - Förklara varför något fungerar för ADHD-hjärnan
@@ -640,11 +648,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // BUDGET-OPTIMERING: Kolla först om det är vanliga frågor som kan svaras direkt
       const commonQuestions = {
-        'organiserad': 'Börja smått! Välj EN liten yta som skrivbordet. Timer på 15 minuter. Tre högar: Behåll, Släng, Vet inte. ADHD mår bra av korta pass.',
-        'stress': 'Tre snabba verktyg: 4-7-8 andning - in 4, håll 7, ut 8. Skriv ner alla orostankar i 5 minuter. Ta en snabb promenad. Välj det som känns lättast nu.',
-        'fokus': 'ADHD behöver rätt miljö! Ta bort telefon och distraktioner. Prova timer för 25 minuter. Belöna dig efteråt. Background-ljud eller fidget-leksaker kan hjälpa.',
-        'motivation': 'Motivationsbrist med ADHD beror på dopaminsystemet. Dela stora mål i små wins som tar 10 minuter. Kombinera tråkiga uppgifter med musik. Berätta för någon vad du ska göra. Checklistor och belöningar ger dopamin-hits.',
-        'sömn': 'Sömnproblem är supervanliga med ADHD! Skapa lugn nedvarvritual 1 timme innan sänggående. Undvik skärmar eller använd blåljusfilter. Håll sovrumstemperaturen sval. Om tankarna maler, skriv ner dem. Melatonin kan hjälpa men prata med läkare först.'
+        'organiserad': 'Börja smått! Timer på 15 minuter, tre högar: Behåll, Släng, Vet inte.',
+        'stress': 'Tre verktyg: 4-7-8 andning, skriv ner orostankar, eller ta en promenad.',
+        'fokus': 'Ta bort telefon och distraktioner. Timer för 25 minuter, sen belöning.',
+        'motivation': 'ADHD-hjärnan behöver dopamin! Dela stora mål i små wins på 10 minuter. Kombinera tråkiga saker med musik eller belöningar.',
+        'sömn': 'Skapa lugn nedvarvritual. Undvik skärmar, håll rummet svalt, skriv ner tankar som maler.'
       };
       
       // Hitta matchande vanlig fråga
