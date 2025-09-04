@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card as ShadcnCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -123,7 +123,7 @@ function getDailyFocus() {
   return DAILY_FOCUS_TIPS[tipIndex];
 }
 
-const DashboardPage = memo(function DashboardPage() {
+export default function DashboardPage() {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -218,10 +218,7 @@ const DashboardPage = memo(function DashboardPage() {
     );
   }
 
-  const goalInfo = useMemo(() => 
-    GOAL_INFO[userProfile.primaryGoal as keyof typeof GOAL_INFO] || GOAL_INFO.focus,
-    [userProfile.primaryGoal]
-  );
+  const goalInfo = GOAL_INFO[userProfile.primaryGoal as keyof typeof GOAL_INFO] || GOAL_INFO.focus;
   const dailyFocus = getDailyFocus();
 
   return (
@@ -517,6 +514,4 @@ const DashboardPage = memo(function DashboardPage() {
       </div>
     </div>
   );
-});
-
-export default DashboardPage;
+}
