@@ -30,7 +30,7 @@ const MiraChat = memo(function MiraChat({
   
   // ADHD-friendly voice button state
   const [buttonState, setButtonState] = useState<'idle' | 'listening' | 'speaking'>('idle');
-  const [buttonText, setButtonText] = useState('Tryck för att prata');
+  const [buttonText, setButtonText] = useState('🎤 Tryck för att prata');
   
   // New voice modes according to specification
   const [quietMode, setQuietMode] = useState(false); // Tyst läge - defaulting to false for voice
@@ -41,7 +41,7 @@ const MiraChat = memo(function MiraChat({
   // Settings state
   const [showSettings, setShowSettings] = useState(false);
   const [preferredVoice, setPreferredVoice] = useState<'sv-SE-Chirp3-HD-Gacrux' | 'sv-SE-Chirp3-HD-Umbriel'>('sv-SE-Chirp3-HD-Gacrux');
-  const [silenceTimeout, setSilenceTimeout] = useState(2000); // milliseconds
+  const [silenceTimeout, setSilenceTimeout] = useState(3000); // milliseconds - längre för svenska
   const [volume, setVolume] = useState(0.7);
   const [ttsEnabled, setTtsEnabled] = useState(true);
   const [textMode, setTextMode] = useState(false);
@@ -399,7 +399,7 @@ const MiraChat = memo(function MiraChat({
       audio.onended = () => {
         setIsSpeaking(false);
         setButtonState('idle');
-        setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
+        setButtonText(handsfreeMode ? '🎤 Du kan prata nu' : '🎤 Tryck för att prata');
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         
@@ -422,7 +422,7 @@ const MiraChat = memo(function MiraChat({
         console.error('🔊 Audio playback error:', e);
         setIsSpeaking(false);
         setButtonState('idle');
-        setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
+        setButtonText(handsfreeMode ? '🎤 Du kan prata nu' : '🎤 Tryck för att prata');
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         
@@ -447,7 +447,7 @@ const MiraChat = memo(function MiraChat({
       console.error('🔊 TTS error:', error);
       setIsSpeaking(false);
       setButtonState('idle');
-      setButtonText(handsfreeMode ? 'Du kan prata nu' : 'Tryck för att prata');
+      setButtonText(handsfreeMode ? '🎤 Du kan prata nu' : '🎤 Tryck för att prata');
       currentAudioRef.current = null;
     }
   };
@@ -461,7 +461,7 @@ const MiraChat = memo(function MiraChat({
       currentAudioRef.current = null;
       setIsSpeaking(false);
       setButtonState('idle');
-      setButtonText('Tryck och prata');
+      setButtonText('🎤 Tryck och prata');
     }
   };
 
@@ -527,13 +527,15 @@ const MiraChat = memo(function MiraChat({
       recognition.lang = 'sv-SE';
       recognition.continuous = true; // Keep listening
       recognition.interimResults = true;
+      recognition.maxAlternatives = 1; // Fokusera på bästa alternativet
+      recognition.serviceURI = ''; // Använd standardtjänst för bättre svenska
       
       let lastSpeechTime = Date.now();
       
       recognition.onstart = () => {
         setListening(true);
         setButtonState('listening');
-        setButtonText('Lyssnar...');
+        setButtonText('🎤 Lyssnar... Tala tydligt!');
         setTranscript("");
         transcriptRef.current = "";
       };
@@ -546,6 +548,7 @@ const MiraChat = memo(function MiraChat({
         }
         
         setTranscript(fullTranscript);
+        transcriptRef.current = fullTranscript; // Fix: Update ref så sendTranscript() kan använda det
         lastSpeechTime = Date.now();
         
         // Clear existing silence timer
@@ -583,9 +586,33 @@ const MiraChat = memo(function MiraChat({
       
       recognition.onerror = (event: any) => {
         console.error('Speech recognition error:', event.error);
-        if (event.error !== 'no-speech' && event.error !== 'aborted') {
-          setRecognitionError('Fel med mikrofonen');
-          setTimeout(() => setRecognitionError(""), 3000);
+        let errorMessage = '';
+        
+        switch(event.error) {
+          case 'no-speech':
+            errorMessage = 'Kunde inte höra dig. Tala högre och tydligare.';
+            break;
+          case 'audio-capture':
+            errorMessage = 'Mikrofonen fungerar inte. Kontrollera tillåtelsen.';
+            break;
+          case 'not-allowed':
+            errorMessage = 'Mikrofonåtkomst nekad. Aktivera i webbläsaren.';
+            break;
+          case 'network':
+            errorMessage = 'Nätverksproblem. Kontrollera internetanslutningen.';
+            break;
+          case 'service-not-allowed':
+            errorMessage = 'Taligenligenkänning inte tillgänglig. Prova igen.';
+            break;
+          default:
+            if (event.error !== 'aborted') {
+              errorMessage = 'Problem med mikrofonen. Prova att tala tydligare.';
+            }
+        }
+        
+        if (errorMessage) {
+          setRecognitionError(errorMessage);
+          setTimeout(() => setRecognitionError(""), 5000); // Längre tid för läsning
         }
         stopListening();
       };
@@ -628,7 +655,7 @@ const MiraChat = memo(function MiraChat({
     
     setListening(false);
     setButtonState('idle');
-    setButtonText('Tryck och prata');
+    setButtonText('🎤 Tryck och prata');
   };
 
   // Main voice button handler
