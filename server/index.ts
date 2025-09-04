@@ -4,6 +4,45 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 
 const app = express();
+
+// Health check endpoint - MUST be registered first to avoid middleware interference
+app.get('/health', (req: Request, res: Response) => {
+  console.log(`[HEALTH CHECK] ${new Date().toISOString()} - Health check requested from ${req.ip || 'unknown'}`);
+  
+  // Set timeout to ensure quick response
+  const timeout = setTimeout(() => {
+    if (!res.headersSent) {
+      console.error('[HEALTH CHECK] Timeout - responding with 500');
+      res.status(500).json({ status: 'timeout', timestamp: new Date().toISOString() });
+    }
+  }, 2000); // 2 second timeout
+
+  try {
+    // Quick response without any external dependencies
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.json({ 
+      status: 'ok', 
+      timestamp: new Date().toISOString(),
+      port: process.env.PORT || '5000',
+      uptime: process.uptime()
+    });
+    
+    console.log('[HEALTH CHECK] Successfully responded with status ok');
+    clearTimeout(timeout);
+  } catch (error) {
+    console.error('[HEALTH CHECK] Error occurred:', error);
+    clearTimeout(timeout);
+    
+    if (!res.headersSent) {
+      res.status(500).json({ 
+        status: 'error', 
+        timestamp: new Date().toISOString(),
+        error: 'Health check failed'
+      });
+    }
+  }
+});
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
@@ -40,11 +79,6 @@ app.use((req, res, next) => {
 (async () => {
   try {
     const server = await registerRoutes(app);
-
-    // Add health check endpoint
-    app.get('/health', (_req: Request, res: Response) => {
-      res.json({ ok: true, timestamp: new Date().toISOString() });
-    });
 
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
