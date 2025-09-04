@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, memo } from "react";
+import { useEffect, useRef } from "react";
 
 export type AppDialogProps = {
   open: boolean;
@@ -12,7 +12,7 @@ export type AppDialogProps = {
   children?: React.ReactNode;
 };
 
-const AppDialog = memo(function AppDialog({
+export default function AppDialog({
   open,
   title,
   onOK,
@@ -148,6 +148,4 @@ const AppDialog = memo(function AppDialog({
       </div>
     </dialog>
   );
-});
-
-export default AppDialog;
+}

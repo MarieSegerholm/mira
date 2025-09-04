@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, memo } from "react";
+import { useEffect, useRef } from "react";
 
 export interface MiraDrawerProps {
   open: boolean;
@@ -9,7 +9,7 @@ export interface MiraDrawerProps {
   title?: string;
 }
 
-const MiraDrawer = memo(function MiraDrawer({ open, onClose, children, title = "Meny" }: MiraDrawerProps) {
+export default function MiraDrawer({ open, onClose, children, title = "Meny" }: MiraDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
@@ -140,6 +140,4 @@ const MiraDrawer = memo(function MiraDrawer({ open, onClose, children, title = "
       </div>
     </div>
   );
-});
-
-export default MiraDrawer;
+}
