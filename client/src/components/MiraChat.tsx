@@ -343,74 +343,90 @@ const MiraChat = memo(function MiraChat({
       
       setIsSpeaking(true);
       
-      // Enklare och mer pålitlig barge-in
-      if (sttSupported && !handsfreeMode) {
+      // Mycket enkel barge-in med klick eller tangent
+      console.log('🎤 TTS startar, barge-in tillgänglig');
+      
+      // Lyssna på klick för att avbryta
+      const handleBargeIn = () => {
+        if (currentAudioRef.current && isSpeaking) {
+          console.log('🔇 Barge-in! Avbryter TTS');
+          currentAudioRef.current.pause();
+          currentAudioRef.current.currentTime = 0;
+          URL.revokeObjectURL(audioUrl);
+          currentAudioRef.current = null;
+          setIsSpeaking(false);
+          setButtonState('idle');
+          setButtonText('🎤 Tryck för att prata');
+          
+          // Starta lyssning direkt
+          setTimeout(() => {
+            if (!listening) {
+              startListening();
+            }
+          }, 100);
+          
+          // Ta bort event listeners
+          document.removeEventListener('keydown', keyHandler);
+          document.removeEventListener('click', handleBargeIn);
+        }
+      };
+      
+      // Lyssna på valfri tangent för att avbryta
+      const keyHandler = (e: KeyboardEvent) => {
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+          e.preventDefault();
+          handleBargeIn();
+        }
+      };
+      
+      // Aktivera barge-in efter kort väntan
+      setTimeout(() => {
+        if (currentAudioRef.current && isSpeaking) {
+          setButtonText('🔊💬 Klicka eller tryck MELLANSLAG för att avbryta');
+          document.addEventListener('keydown', keyHandler);
+          document.addEventListener('click', handleBargeIn);
+          
+          // Auto-cleanup efter 30 sekunder
+          setTimeout(() => {
+            document.removeEventListener('keydown', keyHandler);
+            document.removeEventListener('click', handleBargeIn);
+          }, 30000);
+        }
+      }, 500);
+      
+      // Även röst-baserad barge-in om tillgängligt
+      if (sttSupported) {
         bargeInTimeoutRef.current = setTimeout(() => {
           if (currentAudioRef.current && isSpeaking) {
             try {
-              console.log('🎤 Startar barge-in detection...');
+              console.log('🎤 Startar röst-barge-in...');
               const bargeInRecognition = new SRCtor();
               bargeInRecognition.lang = 'sv-SE';
-              bargeInRecognition.continuous = false; // Enklare - bara en detektion
-              bargeInRecognition.interimResults = false; // Bara slutresultat
-              
-              bargeInRecognition.onstart = () => {
-                console.log('🎤 Barge-in aktivt - säg något för att avbryta');
-                // Uppdatera UI för att visa barge-in är aktivt
-                setButtonText('🔊💬 Säg något för att avbryta');
-              };
+              bargeInRecognition.continuous = true;
+              bargeInRecognition.interimResults = true;
               
               bargeInRecognition.onresult = (event: any) => {
-                console.log('🎤 Tal detekterat för barge-in!');
-                
-                // Avbryt TTS omedelbart när tal detekteras
-                if (currentAudioRef.current && isSpeaking) {
-                  console.log('🔇 Avbryter TTS för barge-in');
-                  currentAudioRef.current.pause();
-                  URL.revokeObjectURL(audioUrl);
-                  currentAudioRef.current = null;
-                  setIsSpeaking(false);
-                  setButtonState('idle');
-                  setButtonText('🎤 Tryck för att prata');
-                  
-                  // Rensa barge-in
-                  if (bargeInRecognitionRef.current) {
-                    try {
-                      bargeInRecognitionRef.current.stop();
-                    } catch (e) {}
-                    bargeInRecognitionRef.current = null;
+                if (event.results && event.results.length > 0) {
+                  const transcript = event.results[0][0].transcript.trim();
+                  if (transcript.length > 1) {
+                    console.log('🎤 Röst-barge-in aktiverad:', transcript);
+                    handleBargeIn();
                   }
-                  
-                  // Starta vanlig lyssning efter kort paus
-                  setTimeout(() => {
-                    if (!listening) {
-                      console.log('🎤 Startar vanlig lyssning efter barge-in');
-                      startListening();
-                    }
-                  }, 300);
                 }
               };
               
-              bargeInRecognition.onerror = (event: any) => {
-                console.warn('🎤 Barge-in fel:', event.error);
-                // Tyst failover
+              bargeInRecognition.onerror = () => {
+                console.log('🎤 Röst-barge-in fel, men klick/tangent fungerar fortfarande');
               };
               
-              bargeInRecognition.onend = () => {
-                if (bargeInRecognitionRef.current === bargeInRecognition) {
-                  bargeInRecognitionRef.current = null;
-                }
-              };
-              
-              // Starta barge-in detection
               bargeInRecognitionRef.current = bargeInRecognition;
               bargeInRecognition.start();
               
             } catch (error) {
-              console.warn('🎤 Kunde inte starta barge-in:', error);
+              console.log('🎤 Röst-barge-in ej tillgängligt, men klick/tangent fungerar');
             }
           }
-        }, 800); // Vänta lite längre så TTS hinner starta
+        }, 1000);
       }
       
       audio.onended = () => {
@@ -433,6 +449,10 @@ const MiraChat = memo(function MiraChat({
           }
           bargeInRecognitionRef.current = null;
         }
+        
+        // Rensa event listeners
+        document.removeEventListener('keydown', keyHandler);
+        document.removeEventListener('click', handleBargeIn);
       };
       
       audio.onerror = (e) => {
