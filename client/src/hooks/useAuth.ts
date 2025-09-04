@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
 import type { User } from '@supabase/supabase-js';
 
@@ -9,7 +9,9 @@ export function useAuth() {
   useEffect(() => {
     // Check active sessions and subscribe to auth changes
     supabase.auth.getSession().then(({ data: { session }, error }) => {
-      console.log('📡 Initial session check:', session?.user || 'No session', error);
+      if (process.env.NODE_ENV === 'development') {
+        console.log('📡 Initial session check:', session?.user || 'No session', error);
+      }
       
       // If no Supabase session, check for backend user in localStorage
       if (!session?.user) {
@@ -25,7 +27,9 @@ export function useAuth() {
           if (expireDate > now) {
             try {
               const parsedUser = JSON.parse(backendUser);
-              console.log('📡 Found valid remembered user in localStorage:', parsedUser);
+              if (process.env.NODE_ENV === 'development') {
+                console.log('📡 Found valid remembered user in localStorage:', parsedUser);
+              }
               setUser(parsedUser);
               setLoading(false);
               return;
@@ -36,7 +40,9 @@ export function useAuth() {
               localStorage.removeItem('mira_remember_expire');
             }
           } else {
-            console.log('📡 Remember me session expired, clearing data');
+            if (process.env.NODE_ENV === 'development') {
+              console.log('📡 Remember me session expired, clearing data');
+            }
             localStorage.removeItem('backend_user');
             localStorage.removeItem('mira_remember_me');
             localStorage.removeItem('mira_remember_expire');
@@ -44,7 +50,9 @@ export function useAuth() {
         } else if (backendUser) {
           try {
             const parsedUser = JSON.parse(backendUser);
-            console.log('📡 Found backend user in localStorage (no remember me):', parsedUser);
+            if (process.env.NODE_ENV === 'development') {
+              console.log('📡 Found backend user in localStorage (no remember me):', parsedUser);
+            }
             setUser(parsedUser);
             setLoading(false);
             return;
@@ -54,7 +62,9 @@ export function useAuth() {
           }
         } else {
           // Create a demo user for testing if none exists
-          console.log('📡 No user found, creating demo user for testing');
+          if (process.env.NODE_ENV === 'development') {
+            console.log('📡 No user found, creating demo user for testing');
+          }
           const demoUser = {
             id: 'demo-user-' + Date.now(),
             email: 'demo@example.com',
@@ -68,7 +78,9 @@ export function useAuth() {
           localStorage.setItem('backend_user', JSON.stringify(demoUser));
           localStorage.setItem('supabase_demo_user', JSON.stringify(demoUser));
           setUser(demoUser);
-          console.log('📡 Demo user created successfully');
+          if (process.env.NODE_ENV === 'development') {
+            console.log('📡 Demo user created successfully');
+          }
         }
       }
       

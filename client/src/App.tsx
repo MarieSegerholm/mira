@@ -13,43 +13,47 @@ import {
 import { useEffect, lazy, Suspense } from "react";
 import { applyThemeFeatureFlag } from "@/lib/featureFlags";
 import { useAuth } from "@/hooks/useAuth";
-import NotFound from "@/pages/not-found";
+
+// Critical pages loaded immediately for better UX
+import Login from "@/pages/login";
 import Home from "@/pages/home";
 import Widget from "@/pages/widget";
-import Privacy from "@/pages/privacy";
-import Terms from "@/pages/terms";
-import CookiePolicy from "@/pages/cookie-policy";
-import Signup from "@/pages/signup";
-import Consent from "@/pages/consent";
-import PrivacySettingsPage from "@/pages/privacy-settings";
-import Onboarding from "@/pages/onboarding";
-import Dashboard from "@/pages/dashboard";
-import Login from "@/pages/login";
-import FocusPage from "@/pages/focus";
-import CyclePage from "@/pages/cycle";
-import EmergencyPage from "@/pages/emergency";
-import ChatPage from "@/pages/chat";
-import QuizPage from "@/pages/quiz";
-import ToolsPage from "@/pages/tools";
-import ToolsDebugPage from "@/pages/tools-debug";
-import HistoryPage from "@/pages/history";
-import InteraktivaVerktyg from "@/pages/interaktiva-verktyg";
-import SmartPacklista from "@/pages/verktyg/packlista";
-import MikrostegTool from "@/pages/verktyg/mikrosteg";
-import RutinerTool from "@/pages/verktyg/rutiner";
-import { PlaceholderTool } from "@/pages/verktyg/placeholder";
-import EtikettMaker from "@/pages/verktyg/etiketter";
-import StadschemaPro from "@/pages/verktyg/stadschema-pro";
-import MatsedelWizard from "@/pages/verktyg/matsedel-wizard";
-import KassakokEnkelt from "@/pages/verktyg/kassabok-enkelt";
-import Familjekalender from "@/pages/verktyg/familjekalender";
-import Energibalans from "@/pages/verktyg/energibalans";
-import MatvanorPlus from "@/pages/verktyg/matvanor-plus";
-import SpecialVerktyg from "@/pages/specialverktyg";
-import CommunityPage from "@/pages/community";
-import { MetricsPanel } from "@/metrics/panel";
-import Settings from "./pages/settings";
-import DesignSystem from "@/pages/design-system";
+
+// All other pages lazy loaded for better performance
+const NotFound = lazy(() => import("@/pages/not-found"));
+const Privacy = lazy(() => import("@/pages/privacy"));
+const Terms = lazy(() => import("@/pages/terms"));
+const CookiePolicy = lazy(() => import("@/pages/cookie-policy"));
+const Signup = lazy(() => import("@/pages/signup"));
+const Consent = lazy(() => import("@/pages/consent"));
+const PrivacySettingsPage = lazy(() => import("@/pages/privacy-settings"));
+const Onboarding = lazy(() => import("@/pages/onboarding"));
+const Dashboard = lazy(() => import("@/pages/dashboard"));
+const FocusPage = lazy(() => import("@/pages/focus"));
+const CyclePage = lazy(() => import("@/pages/cycle"));
+const EmergencyPage = lazy(() => import("@/pages/emergency"));
+const ChatPage = lazy(() => import("@/pages/chat"));
+const QuizPage = lazy(() => import("@/pages/quiz"));
+const ToolsPage = lazy(() => import("@/pages/tools"));
+const ToolsDebugPage = lazy(() => import("@/pages/tools-debug"));
+const HistoryPage = lazy(() => import("@/pages/history"));
+const InteraktivaVerktyg = lazy(() => import("@/pages/interaktiva-verktyg"));
+const SmartPacklista = lazy(() => import("@/pages/verktyg/packlista"));
+const MikrostegTool = lazy(() => import("@/pages/verktyg/mikrosteg"));
+const RutinerTool = lazy(() => import("@/pages/verktyg/rutiner"));
+const EtikettMaker = lazy(() => import("@/pages/verktyg/etiketter"));
+const StadschemaPro = lazy(() => import("@/pages/verktyg/stadschema-pro"));
+const MatsedelWizard = lazy(() => import("@/pages/verktyg/matsedel-wizard"));
+const KassakokEnkelt = lazy(() => import("@/pages/verktyg/kassabok-enkelt"));
+const Familjekalender = lazy(() => import("@/pages/verktyg/familjekalender"));
+const Energibalans = lazy(() => import("@/pages/verktyg/energibalans"));
+const MatvanorPlus = lazy(() => import("@/pages/verktyg/matvanor-plus"));
+const SpecialVerktyg = lazy(() => import("@/pages/specialverktyg"));
+const CommunityPage = lazy(() => import("@/pages/community"));
+const Settings = lazy(() => import("./pages/settings"));
+const DesignSystem = lazy(() => import("@/pages/design-system"));
+const MetricsPanel = lazy(() => import("@/metrics/panel").then(m => ({ default: m.MetricsPanel })));
+const Subscribe = lazy(() => import("@/pages/subscribe"));
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -95,48 +99,59 @@ function Router() {
     return <Login />;
   }
   
+  const LoadingFallback = () => (
+    <div className="min-h-screen hero-gradient flex items-center justify-center">
+      <div className="text-center space-y-4">
+        <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p className="text-blue-600 font-medium">Laddar...</p>
+      </div>
+    </div>
+  );
+
   return (
-    <Switch>
-      <Route path="/" component={() => <Home />} />
-      <Route path="/widget" component={() => <Widget />} />
-      <Route path="/signup" component={() => <Signup />} />
-      <Route path="/consent" component={() => <Consent />} />
-      <Route path="/onboarding" component={() => <Onboarding />} />
-      <Route path="/dashboard" component={() => <Dashboard />} />
-      <Route path="/login" component={() => <Login />} />
-      <Route path="/focus" component={() => <FocusPage />} />
-      <Route path="/cycle" component={() => <CyclePage />} />
-      <Route path="/emergency" component={() => <EmergencyPage />} />
-      <Route path="/chat" component={() => <ChatPage />} />
-      <Route path="/chatta" component={() => <ChatPage />} />
-      <Route path="/quiz" component={() => <QuizPage />} />
-      <Route path="/tools" component={() => <ToolsPage />} />
-      <Route path="/tools-debug" component={() => <ToolsDebugPage />} />
-      <Route path="/history" component={() => <HistoryPage />} />
-      <Route path="/interaktiva-verktyg" component={() => <InteraktivaVerktyg />} />
-      <Route path="/community" component={() => <CommunityPage />} />
-      <Route path="/systerhood" component={() => <CommunityPage />} />
-      <Route path="/verktyg/packlista" component={() => <SmartPacklista />} />
-      <Route path="/verktyg/mikrosteg" component={() => <MikrostegTool />} />
-      <Route path="/verktyg/rutiner" component={() => <RutinerTool />} />
-      <Route path="/verktyg/stadning" component={() => <StadschemaPro />} />
-      <Route path="/specialverktyg" component={() => <SpecialVerktyg />} />
-      <Route path="/verktyg/matsedel" component={() => <MatsedelWizard />} />
-      <Route path="/settings" component={() => <Settings />} />
-      <Route path="/privacy-settings" component={() => <PrivacySettingsPage />} />
-      <Route path="/design-system" component={() => <DesignSystem />} />
-      <Route path="/verktyg/ekonomi" component={() => <KassakokEnkelt />} />
-      <Route path="/verktyg/familjeschema" component={() => <Familjekalender />} />
-      <Route path="/verktyg/aktivitetsbalans" component={() => <Energibalans />} />
-      <Route path="/verktyg/etiketter" component={() => <EtikettMaker />} />
-      <Route path="/verktyg/matvanor" component={() => <MatvanorPlus />} />
-      <Route path="/dev/metrics" component={() => <MetricsPanel />} />
-      <Route path="/subscribe" component={lazy(() => import("@/pages/subscribe"))} />
-      <Route path="/privacy" component={() => <Privacy />} />
-      <Route path="/terms" component={() => <Terms />} />
-      <Route path="/cookie-policy" component={() => <CookiePolicy />} />
-      <Route component={() => <NotFound />} />
-    </Switch>
+    <Suspense fallback={<LoadingFallback />}>
+      <Switch>
+        <Route path="/" component={() => <Home />} />
+        <Route path="/widget" component={() => <Widget />} />
+        <Route path="/login" component={() => <Login />} />
+        <Route path="/signup" component={Signup} />
+        <Route path="/consent" component={Consent} />
+        <Route path="/onboarding" component={Onboarding} />
+        <Route path="/dashboard" component={Dashboard} />
+        <Route path="/focus" component={FocusPage} />
+        <Route path="/cycle" component={CyclePage} />
+        <Route path="/emergency" component={EmergencyPage} />
+        <Route path="/chat" component={ChatPage} />
+        <Route path="/chatta" component={ChatPage} />
+        <Route path="/quiz" component={QuizPage} />
+        <Route path="/tools" component={ToolsPage} />
+        <Route path="/tools-debug" component={ToolsDebugPage} />
+        <Route path="/history" component={HistoryPage} />
+        <Route path="/interaktiva-verktyg" component={InteraktivaVerktyg} />
+        <Route path="/community" component={CommunityPage} />
+        <Route path="/systerhood" component={CommunityPage} />
+        <Route path="/verktyg/packlista" component={SmartPacklista} />
+        <Route path="/verktyg/mikrosteg" component={MikrostegTool} />
+        <Route path="/verktyg/rutiner" component={RutinerTool} />
+        <Route path="/verktyg/stadning" component={StadschemaPro} />
+        <Route path="/specialverktyg" component={SpecialVerktyg} />
+        <Route path="/verktyg/matsedel" component={MatsedelWizard} />
+        <Route path="/settings" component={Settings} />
+        <Route path="/privacy-settings" component={PrivacySettingsPage} />
+        <Route path="/design-system" component={DesignSystem} />
+        <Route path="/verktyg/ekonomi" component={KassakokEnkelt} />
+        <Route path="/verktyg/familjeschema" component={Familjekalender} />
+        <Route path="/verktyg/aktivitetsbalans" component={Energibalans} />
+        <Route path="/verktyg/etiketter" component={EtikettMaker} />
+        <Route path="/verktyg/matvanor" component={MatvanorPlus} />
+        <Route path="/dev/metrics" component={MetricsPanel} />
+        <Route path="/subscribe" component={Subscribe} />
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/cookie-policy" component={CookiePolicy} />
+        <Route component={NotFound} />
+      </Switch>
+    </Suspense>
   );
 }
 

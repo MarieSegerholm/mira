@@ -1,5 +1,5 @@
 import { Memory } from "@/lib/memory";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo, memo } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { loadUserStats, saveUserStats, loadChatHistory, saveChatHistory } from "@/lib/memory";
 import { checkEntitlement, updateDailyUsage } from "@/lib/entitlements";
@@ -10,7 +10,7 @@ import { splitForIntro, stopCurrentAudio, isAudioPlaying } from "@/lib/voiceUtil
 
 type Msg = { role: "user"|"assistant"; content: string };
 
-export default function MiraChat({
+const MiraChat = memo(function MiraChat({
   greeting = "",
   chrome = false,
   mic = true,
@@ -59,13 +59,13 @@ export default function MiraChat({
   const transcriptRef = useRef<string>("");
   const hasPlayedInitialGreeting = useRef(false);
 
-  // Feature detection
-  const sttSupported = typeof window !== "undefined" && 
-    (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition));
-  const SRCtor: any = sttSupported && (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition));
+  // Feature detection - memoized to avoid recalculation
+  const sttSupported = useMemo(() => typeof window !== "undefined" && 
+    (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition)), []);
+  const SRCtor: any = useMemo(() => sttSupported && (((window as any).webkitSpeechRecognition) || ((window as any).SpeechRecognition)), [sttSupported]);
 
-  // Get current hormone phase from stored cycle data
-  const getHormonePhase = () => {
+  // Get current hormone phase from stored cycle data - memoized
+  const getHormonePhase = useCallback(() => {
     const cycleData = localStorage.getItem('mira-cycle-data');
     if (!cycleData) return null;
     
@@ -99,7 +99,7 @@ export default function MiraChat({
       console.error('Failed to get hormone phase:', e);
       return null;
     }
-  };
+  }, []);
 
   // Load initial data
   useEffect(() => {
@@ -387,7 +387,7 @@ export default function MiraChat({
                 bargeInRecognition.start();
                 
                 // Store reference for cleanup
-                audio.bargeInRecognition = bargeInRecognition;
+                (audio as any).bargeInRecognition = bargeInRecognition;
               }
             } catch (error) {
               // Fail silently
@@ -728,7 +728,7 @@ export default function MiraChat({
       });
       return response.json();
     },
-    onSuccess: async (data) => {
+    onSuccess: async (data, variables) => {
       if (!data) return;
       
       let responseText = data.response || data.reply; // Handle both response and reply
@@ -754,7 +754,7 @@ export default function MiraChat({
       setMessages(prev => [...prev, assistantMessage]);
       
       // Voice response: only play automatically for voice-initiated messages
-      if (!quietMode && ttsEnabled && isVoice) {
+      if (!quietMode && ttsEnabled && variables.isVoice) {
         // Play the full response with Mira's voice (only for voice messages)
         await playMiraVoice(responseText);
       }
@@ -1301,4 +1301,6 @@ export default function MiraChat({
       {showPaywall && <PaywallModal onClose={() => setShowPaywall(false)} />}
     </>
   );
-}
+});
+
+export default MiraChat;
