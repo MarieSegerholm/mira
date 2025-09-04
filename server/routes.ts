@@ -163,6 +163,24 @@ CYKELHÄLSA (för kvinnor):
 
 FORMAT för förslag: Ge FÖRST konkreta tips som vanligt, sen lägg till verktyget naturligt: "Btw, vi har ett verktyg som kan hjälpa: [Verktygsnamn](länk)"
 
+KONCENTRATIONSBRYTARE - ADHD-ANPASSAT:
+Om användaren pratar länge (över 100 ord) eller verkar överväldigad, föreslå pausar:
+- "Det låter som mycket tankar! Vill du ta en snabb paus för att andas?"
+- "Ska vi dela upp det här i mindre bitar?"
+- För långa meddelanden: erbjud att bryta ner i mikrosteg
+
+MIKROSTEG-GENERATOR - AKTIVERA AUTOMATISKT:
+När användaren nämner "fastnat", "prokrastinerar", "vet inte var jag ska börja":
+1. Fråga KORT vilken uppgift de vill dela upp
+2. Generera 3-5 mikrosteg omedelbart (varje steg max 2 minuter)
+3. Formatera som nummerlista med tidsuppskattning
+
+SNABBKOMMANDON - DETEKTERA OCH SVARA:
+- "hjälp fokus" / "fokusera nu" → Ge 3 snabba fokustekniker + länk till fokussessioner
+- "energi slut" / "orkar inte" → Ge energiboost-tips + länk till energibalans
+- "panik" / "överrumplad" → Andningstekniker + lugnande råd
+- "planera dag" → Direkt till dagplanner med "Vill du att jag öppnar dagplannern?"
+
 EXEMPEL PÅ BRA SVARFORMAT:
 "Det låter verkligen frustrerande att kämpa med morgonrutiner! 
 
@@ -689,18 +707,37 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
             enhancedPrompt += `\n\nOBS: Användaren svarar troligtvis på en tidigare planningsfråga. Fortsätt konversationen genom att ge konkret hjälp baserat på deras val och föreslå nästa steg eller verktyg som kan hjälpa.`;
           }
           
-          // Add hormone phase context if available
+          // Add hormone phase context AND time-based energy adaptation
+          const now = new Date();
+          const hour = now.getHours();
+          let energyContext = '';
+          
+          // Time-based energy adaptation for ADHD
+          if (hour >= 6 && hour < 10) {
+            energyContext = 'Morgon (6-10): Många med ADHD har låg energi på morgonen. Föreslå enkla, strukturerade uppgifter och mjuk start.';
+          } else if (hour >= 10 && hour < 14) {
+            energyContext = 'Förmiddag (10-14): Peak-prestanda för många med ADHD. Perfekt för krävande uppgifter och viktiga beslut.';
+          } else if (hour >= 14 && hour < 18) {
+            energyContext = 'Eftermiddag (14-18): Energi kan dala. Föreslå lättare uppgifter eller energiboostande aktiviteter.';
+          } else if (hour >= 18 && hour < 22) {
+            energyContext = 'Kväll (18-22): Tid för avslappning och reflektion. Föreslå lugnare aktiviteter och nedvarvning.';
+          } else {
+            energyContext = 'Sent/tidigt (22-6): Sömn är kritiskt för ADHD. Fokusera på sömn-förberedelser eller lugn vila.';
+          }
+          
           if (hormonePhase) {
             const phaseAdvice: Record<string, string> = {
-              'follicular': 'Användaren är i follikulär fas - föreslå nya projekt och kreativa aktiviteter.',
-              'ovulation': 'Användaren är i ovulationsfas - föreslå sociala aktiviteter och kommunikation.',
-              'luteal': 'Användaren är i lutealfas - föreslå struktur, planering och lugnare tempo.',
-              'menstrual': 'Användaren har mens - föreslå vila och energisparande aktiviteter.'
+              'follicular': 'Follikulär fas - energi bygger upp, bra för nya projekt och kreativitet.',
+              'ovulation': 'Ovulationsfas - hög energi, perfekt för sociala aktiviteter och kommunikation.',
+              'luteal': 'Lutealfas - behov av struktur och planering, energi minskar gradvis.',
+              'menstrual': 'Menstruation - låg energi, fokusera på vila och energisparande aktiviteter.'
             };
             
             if (phaseAdvice[hormonePhase]) {
-              enhancedPrompt += `\n\nHormonkontext: ${phaseAdvice[hormonePhase]}`;
+              enhancedPrompt += `\n\nEnergikontext: ${energyContext} Hormonell fas: ${phaseAdvice[hormonePhase]}`;
             }
+          } else {
+            enhancedPrompt += `\n\nEnergikontext: ${energyContext}`;
           }
           
           // BUDGET-OPTIMERAD INTELLIGENS - minimal kontext bara när nödvändigt
@@ -778,10 +815,18 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
         });
       }
 
-      // Topic-specific fallback responses
-      let response = "Jag hör dig. Låt oss ta ett litet steg just nu. Vad känns viktigast att fokusera på idag?";
-
-      if (lowerMessage.includes('stress') || lowerMessage.includes('överrumplad')) {
+      // SNABBKOMMANDON FÖR ADHD - prioritera dessa
+      if (lowerMessage.includes('hjälp fokus') || lowerMessage.includes('fokusera nu')) {
+        response = "Snabb fokushjälp: Ta bort telefonen, sätt 25-min timer, en uppgift åt gången. [Fokussessioner](/focus)";
+      } else if (lowerMessage.includes('energi slut') || (lowerMessage.includes('orkar') && lowerMessage.includes('inte'))) {
+        response = "Energiboost: 10 djupa andetag, kort promenad, drick vatten. [Energibalans](/verktyg/aktivitetsbalans)";
+      } else if (lowerMessage.includes('panik') || lowerMessage.includes('överrumplad') || lowerMessage.includes('ångest')) {
+        response = "Andas med mig: In 4, håll 4, ut 6. Upprepa 5 gånger. Du klarar det här. Ring 112 vid akut fara.";
+      } else if ((lowerMessage.includes('planera') && lowerMessage.includes('dag')) || lowerMessage.includes('dagplanner')) {
+        response = "Vill du använda vår ADHD-anpassade dagplanner? [Öppna dagplanner](/verktyg/dagplanner-print.html)";
+      } else if (lowerMessage.includes('fastnat') || lowerMessage.includes('prokrastiner') || lowerMessage.includes('vet inte var')) {
+        response = "Låt oss bryta ner det! Vilken uppgift? Jag kan dela upp den i 2-minuters steg. [Mikrosteg](/verktyg/mikrosteg)";
+      } else if (lowerMessage.includes('stress') || lowerMessage.includes('överrumplad')) {
         response = "Det låter som att du känner dig överrumplad. Låt oss andas tillsammans först. Kan du ta tre djupa andetag med mig?";
       } else if (lowerMessage.includes('fokus') || lowerMessage.includes('koncentration')) {
         response = "Fokussvårigheter är så vanliga med ADHD. Har du provat att dela upp uppgiften i mindre delar eller använda en timer?";
@@ -791,6 +836,8 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
         response = "Sömn påverkar ADHD så mycket! Har du en kvällsrutin som hjälper dig att varva ner?";
       } else if (lowerMessage.includes('cykel') || lowerMessage.includes('hormon') || lowerMessage.includes('mens')) {
         response = "Hormoncykeln påverkar verkligen ADHD-symptom! Vilken fas av cykeln är du i just nu?";
+      } else {
+        response = "Jag hör dig. Låt oss ta ett litet steg just nu. Vad känns viktigast att fokusera på idag?";
       }
 
       res.json({ response });
@@ -820,7 +867,7 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       // Try ElevenLabs first (primary service)
       if (process.env.ELEVENLABS_API_KEY && process.env.ELEVENLABS_VOICE_ID) {
         try {
-          const audioStream = await elevenLabsClient.textToSpeech.convertAsStream({
+          const audioStream = await elevenLabsClient.textToSpeech.convert({
             voice_id: process.env.ELEVENLABS_VOICE_ID,
             text: cleanedText,
             model_id: "eleven_multilingual_v2", // Best for Swedish
@@ -832,13 +879,8 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
             }
           });
 
-          // Convert stream to buffer
-          const chunks: Buffer[] = [];
-          for await (const chunk of audioStream) {
-            chunks.push(chunk);
-          }
-          
-          const audioBuffer = Buffer.concat(chunks);
+          // ElevenLabs returns buffer directly with convert method
+          const audioBuffer = Buffer.from(audioStream);
           
           // Set proper headers and send the audio buffer
           res.set({

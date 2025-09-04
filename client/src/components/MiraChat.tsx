@@ -32,6 +32,8 @@ const MiraChat = memo(function MiraChat({
   const [buttonState, setButtonState] = useState<'idle' | 'listening' | 'speaking'>('idle');
   const [buttonText, setButtonText] = useState('🎤 Tryck för att prata');
   const [conversationCount, setConversationCount] = useState(0);
+  const [isThinking, setIsThinking] = useState(false);
+  const [thinkingMessage, setThinkingMessage] = useState('');
   
   // New voice modes according to specification
   const [quietMode, setQuietMode] = useState(false); // Tyst läge - defaulting to false for voice
@@ -760,6 +762,9 @@ const MiraChat = memo(function MiraChat({
   // Send message mutation
   const sendMessage = useMutation({
     mutationFn: async ({ content, isVoice = false }: { content: string; isVoice?: boolean }) => {
+      // Show thinking indicator
+      setIsThinking(true);
+      setThinkingMessage('Mira tänker...');
       // Check for voice commands in Swedish
       const lowerMessage = content.toLowerCase().trim();
       if (isVoice) {
@@ -890,9 +895,18 @@ const MiraChat = memo(function MiraChat({
       
       // Räkna konversationer
       setConversationCount(prev => prev + 1);
+      
+      // Clear thinking indicator
+      setIsThinking(false);
+      setThinkingMessage('');
     },
     onError: (error) => {
       console.error("Chat error:", error);
+      
+      // Clear thinking indicator on error
+      setIsThinking(false);
+      setThinkingMessage('');
+      
       const errorMessage: Msg = {
         role: "assistant",
         content: "Oj, något gick fel. Försök igen om en stund! 🌟"
