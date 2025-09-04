@@ -29,6 +29,7 @@ const Consent = lazy(() => import("@/pages/consent"));
 const PrivacySettingsPage = lazy(() => import("@/pages/privacy-settings"));
 const Onboarding = lazy(() => import("@/pages/onboarding"));
 const Dashboard = lazy(() => import("@/pages/dashboard"));
+const SimpleDashboard = lazy(() => import("@/pages/simple-dashboard"));
 const FocusPage = lazy(() => import("@/pages/focus"));
 const CyclePage = lazy(() => import("@/pages/cycle"));
 const EmergencyPage = lazy(() => import("@/pages/emergency"));
@@ -116,6 +117,7 @@ function Router() {
         <Route path="/consent" component={Consent} />
         <Route path="/onboarding" component={Onboarding} />
         <Route path="/dashboard" component={Dashboard} />
+        <Route path="/simple-dashboard" component={SimpleDashboard} />
         <Route path="/focus" component={FocusPage} />
         <Route path="/cycle" component={CyclePage} />
         <Route path="/emergency" component={EmergencyPage} />
