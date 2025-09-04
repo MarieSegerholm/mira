@@ -34,6 +34,8 @@ const MiraChat = memo(function MiraChat({
   const [conversationCount, setConversationCount] = useState(0);
   const [isThinking, setIsThinking] = useState(false);
   const [thinkingMessage, setThinkingMessage] = useState('');
+  const [showHistory, setShowHistory] = useState(false);
+  const [chatHistory, setChatHistory] = useState<Msg[]>([]);
   
   // New voice modes according to specification
   const [quietMode, setQuietMode] = useState(false); // Tyst läge - defaulting to false for voice

@@ -49,6 +49,7 @@ const KassakokEnkelt = lazy(() => import("@/pages/verktyg/kassabok-enkelt"));
 const Familjekalender = lazy(() => import("@/pages/verktyg/familjekalender"));
 const Energibalans = lazy(() => import("@/pages/verktyg/energibalans"));
 const MatvanorPlus = lazy(() => import("@/pages/verktyg/matvanor-plus"));
+const InteraktivDagplanner = lazy(() => import("@/pages/verktyg/interaktiv-dagplanner"));
 const SpecialVerktyg = lazy(() => import("@/pages/specialverktyg"));
 const CommunityPage = lazy(() => import("@/pages/community"));
 const Settings = lazy(() => import("./pages/settings"));
@@ -144,6 +145,7 @@ function Router() {
         <Route path="/verktyg/aktivitetsbalans" component={Energibalans} />
         <Route path="/verktyg/etiketter" component={EtikettMaker} />
         <Route path="/verktyg/matvanor" component={MatvanorPlus} />
+        <Route path="/verktyg/interaktiv-dagplanner" component={InteraktivDagplanner} />
         <Route path="/dev/metrics" component={MetricsPanel} />
         <Route path="/subscribe" component={Subscribe} />
         <Route path="/privacy" component={Privacy} />

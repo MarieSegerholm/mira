@@ -76,10 +76,14 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     });
   };
 
-  const navigateToTab = (tab: string) => {
-    const url = new URL(window.location.href);
-    url.searchParams.set('tab', tab);
-    window.location.href = url.toString();
+  const navigateToTab = (tab: string, directUrl?: string) => {
+    if (directUrl) {
+      window.location.href = directUrl;
+    } else {
+      const url = new URL(window.location.href);
+      url.searchParams.set('tab', tab);
+      window.location.href = url.toString();
+    }
     setIsDrawerOpen(false);
   };
 
@@ -201,21 +205,21 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
         <nav className="space-y-2" data-testid="drawer-nav">
           {[
             { id: 'idag', label: 'Idag', icon: '🏠' },
+            { id: 'chatta', label: 'Chatta med Mira', icon: '💬' },
+            { id: 'min-resa', label: 'Min utveckling', icon: '🚀', url: '/history' },
             { id: 'energi-nu', label: 'Energi nu', icon: '⚡' },
             { id: 'fokus-nu', label: 'Fokus nu!', icon: '🎯' },
-            { id: 'mina-monster', label: 'Mina mönster', icon: '📊' },
-            { id: 'upptack', label: 'Upptäck dig själv', icon: '🌈' },
-            { id: 'systerhood', label: 'Systerhood', icon: '💕' },
-            { id: 'rutiner', label: 'Mina rutiner', icon: '🌟' },
             { id: 'cykelkalender', label: 'Min cykel', icon: '🌸' },
-            { id: 'chatta', label: 'Mira', icon: '💬' },
-            { id: 'min-resa', label: 'Min resa', icon: '🚀' },
-            { id: 'verktyg', label: 'Verktyg', icon: '🛠️' }
-          ].map((item) => (
+            { id: 'verktyg', label: 'Alla verktyg', icon: '🛠️' },
+            { id: 'rutiner', label: 'Mina rutiner', icon: '🌟' },
+            { id: 'systerhood', label: 'Community', icon: '💕' },
+            { id: 'mina-monster', label: 'Statistik', icon: '📊' },
+            { id: 'upptack', label: 'Quiz & Test', icon: '🌈' }
+          ].map((item: any) => (
             <button
               key={item.id}
               type="button"
-              onClick={() => navigateToTab(item.id)}
+              onClick={() => navigateToTab(item.id, item.url)}
               className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-gray-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
               data-testid={`nav-${item.id}`}
             >

@@ -145,13 +145,22 @@ export default function MiraPlanningTemplates() {
             <p>4. Mallarna är optimerade för A4-format och utskrift</p>
           </div>
           
-          <button 
-            className="mt-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all duration-300"
-            onClick={() => window.location.href = '/interaktiva-verktyg'}
-            data-mira-cta="primary"
-          >
-            Se alla interaktiva verktyg →
-          </button>
+          <div className="flex gap-3 justify-center">
+            <button 
+              className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all duration-300"
+              onClick={() => window.location.href = '/interaktiva-verktyg'}
+              data-mira-cta="primary"
+            >
+              🛠️ Interaktiva verktyg
+            </button>
+            <button 
+              className="bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-6 py-2 rounded-lg font-semibold hover:from-blue-600 hover:to-cyan-600 transition-all duration-300"
+              onClick={() => window.location.href = '/verktyg/interaktiv-dagplanner'}
+              data-mira-cta="secondary"
+            >
+              ✨ Prova interaktiv dagplanner
+            </button>
+          </div>
         </div>
       </div>
     </section>
