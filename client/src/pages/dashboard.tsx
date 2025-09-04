@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useCallback, memo } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card as ShadcnCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -20,7 +20,12 @@ import {
   CheckCircle,
   LogOut,
   Settings,
-  Edit
+  Edit,
+  Target,
+  Users,
+  Gamepad2,
+  TrendingUp,
+  BarChart3
 } from 'lucide-react';
 
 interface UserProfile {
@@ -118,7 +123,7 @@ function getDailyFocus() {
   return DAILY_FOCUS_TIPS[tipIndex];
 }
 
-export default function DashboardPage() {
+const DashboardPage = memo(function DashboardPage() {
   const { user, signOut } = useAuth();
   const { toast } = useToast();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
@@ -213,7 +218,10 @@ export default function DashboardPage() {
     );
   }
 
-  const goalInfo = GOAL_INFO[userProfile.primaryGoal as keyof typeof GOAL_INFO] || GOAL_INFO.focus;
+  const goalInfo = useMemo(() => 
+    GOAL_INFO[userProfile.primaryGoal as keyof typeof GOAL_INFO] || GOAL_INFO.focus,
+    [userProfile.primaryGoal]
+  );
   const dailyFocus = getDailyFocus();
 
   return (
@@ -509,4 +517,6 @@ export default function DashboardPage() {
       </div>
     </div>
   );
-}
+});
+
+export default DashboardPage;
