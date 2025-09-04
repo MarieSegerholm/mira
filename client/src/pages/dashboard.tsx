@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card as ShadcnCard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Card } from '@/components/Card';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
@@ -23,7 +24,9 @@ import {
   TrendingUp,
   Settings,
   Gamepad2,
-  BarChart3
+  BarChart3,
+  Edit,
+  Check
 } from 'lucide-react';
 
 interface UserProfile {
@@ -126,6 +129,7 @@ export default function DashboardPage() {
   const { toast } = useToast();
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [theme, setTheme] = useState<Theme>('normal');
+  const [isGoalDialogOpen, setIsGoalDialogOpen] = useState(false);
   
   const handleSignOut = async () => {
     try {
@@ -153,6 +157,20 @@ export default function DashboardPage() {
     
     // Theme handled by class-based token system
     localStorage.setItem('MIRA_CALM_MODE', newTheme === 'calm' ? '1' : '0');
+  };
+
+  const handleGoalChange = (newGoal: string) => {
+    if (userProfile) {
+      const updatedProfile = { ...userProfile, primaryGoal: newGoal };
+      setUserProfile(updatedProfile);
+      localStorage.setItem('user_profile', JSON.stringify(updatedProfile));
+      setIsGoalDialogOpen(false);
+      toast({
+        title: "Mål uppdaterat!",
+        description: `Ditt nya mål är: ${GOAL_INFO[newGoal as keyof typeof GOAL_INFO]?.title || newGoal}`,
+        variant: "default"
+      });
+    }
   };
 
   useEffect(() => {
@@ -274,9 +292,21 @@ export default function DashboardPage() {
                   <h1 className="text-3xl font-bold hero-gradient bg-clip-text text-transparent mb-2">
                     Hej {userProfile.name}! 👋
                   </h1>
-                  <p className="text-gray-600 text-lg new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:text-[var(--color-muted)]">
-                    Redo att jobba mot ditt mål: <span className="font-semibold text-gray-800">{goalInfo.title}</span>?
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <p className="text-gray-600 text-lg new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:text-[var(--color-muted)]">
+                      Redo att jobba mot ditt mål: <span className="font-semibold text-gray-800">{goalInfo.title}</span>?
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setIsGoalDialogOpen(true)}
+                      className="text-xs border-rosa-200 text-rosa-600 hover:bg-rosa-50 hover:border-rosa-300 gap-1"
+                      data-testid="button-change-goal"
+                    >
+                      <Edit className="w-3 h-3" />
+                      Byt mål
+                    </Button>
+                  </div>
                 </div>
                 <div className="hidden md:flex items-center gap-2 text-green-600 bg-green-50 px-3 py-2 rounded-full border border-green-200">
                   <CheckCircle className="w-5 h-5" />
