@@ -90,12 +90,10 @@ function Router() {
   const currentPath = window.location.pathname;
   const isPublicRoute = publicRoutes.includes(currentPath);
   
-  console.log('Router debug:', { currentPath, isPublicRoute, hasUser: !!user });
   
   // If user is not authenticated and not on a public route, show login
   // But allow some grace time for demo/guest users to be set up
   if (!user && !isPublicRoute && !loading) {
-    console.log('Redirecting to login because user not authenticated and not on public route');
     return <Login />;
   }
   
@@ -207,7 +205,6 @@ function App() {
     registerNecessaryScript({
       id: 'essential-functionality',
       innerHTML: `
-        console.log('🔧 Loading essential scripts');
         // CSRF protection, session management, security headers
         // Basic error reporting (anonymized)
       `

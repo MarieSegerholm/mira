@@ -1,6 +1,5 @@
 // [MIRA-TOOLS] Färgkontrast-analys för WCAG AAA/AA compliance
 export function analyzeColorContrast() {
-  console.log('🎨 FÄRGKONTRAST-ANALYS STARTAR...');
   
   // Hämta alla relevanta element för analys
   const elements = [
@@ -49,7 +48,6 @@ export function analyzeColorContrast() {
         type
       });
       
-      console.log(`${passes ? '✅' : '❌'} ${name}: ${contrast.toFixed(2)}:1 (kräver: ${requiredContrast}:1 för ${type})`);
     }
   });
   

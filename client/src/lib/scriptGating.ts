@@ -79,7 +79,6 @@ class ScriptGatingManager {
     document.head.appendChild(script);
     this.initializedScripts.add(config.id);
 
-    console.log(`✅ Loaded script: ${config.id}`);
   }
 
   /**

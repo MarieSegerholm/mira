@@ -117,7 +117,6 @@ export default function FocusPage() {
     try {
       // Save session to database
       await saveFocusSession(session);
-      console.log('📡 Focus session saved to database');
 
       if (currentSession === 'focus') {
         // Completed focus session
@@ -176,7 +175,6 @@ export default function FocusPage() {
         });
       }
     } catch (error) {
-      console.error('📡 Failed to save focus session:', error);
       toast({
         title: "Kunde inte spara session",
         description: "Sessionen slutfördes men sparades inte",

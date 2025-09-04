@@ -130,11 +130,9 @@ export default function CyclePage() {
         if (data) {
           // For now, we'll work with a simpler data structure
           // In a full implementation, you'd want to store daily entries separately
-          console.log('📡 Loaded cycle data:', data);
         }
         setCycleData({}); // Initialize with empty data for now
       } catch (error) {
-        console.error('📡 Failed to load cycle data:', error);
       }
     };
     loadData();
@@ -186,9 +184,7 @@ export default function CyclePage() {
         [currentEntry.date]: currentEntry
       }));
       
-      console.log('📡 Auto-saved cycle data');
     } catch (error) {
-      console.error('📡 Failed to auto-save cycle data:', error);
     }
   };
 

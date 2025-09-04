@@ -7,12 +7,10 @@ const app = express();
 
 // Health check endpoint - MUST be registered first to avoid middleware interference
 app.get('/health', (req: Request, res: Response) => {
-  console.log(`[HEALTH CHECK] ${new Date().toISOString()} - Health check requested from ${req.ip || 'unknown'}`);
   
   // Set timeout to ensure quick response
   const timeout = setTimeout(() => {
     if (!res.headersSent) {
-      console.error('[HEALTH CHECK] Timeout - responding with 500');
       res.status(500).json({ status: 'timeout', timestamp: new Date().toISOString() });
     }
   }, 2000); // 2 second timeout
@@ -27,10 +25,8 @@ app.get('/health', (req: Request, res: Response) => {
       uptime: process.uptime()
     });
     
-    console.log('[HEALTH CHECK] Successfully responded with status ok');
     clearTimeout(timeout);
   } catch (error) {
-    console.error('[HEALTH CHECK] Error occurred:', error);
     clearTimeout(timeout);
     
     if (!res.headersSent) {

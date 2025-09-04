@@ -40,7 +40,6 @@ export default function SignupPage() {
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
-      console.log('📡 Signup: User detected, redirecting to dashboard', user);
       // Use direct window navigation instead of wouter
       window.location.href = '/dashboard';
     }
@@ -152,13 +151,11 @@ export default function SignupPage() {
     setIsSubmitting(true);
 
     try {
-      console.log('📡 Attempting Supabase signup:', { email: formData.email });
       
       const { user: newUser } = await signUp(formData.email, formData.password, {
         name: `${formData.firstName} ${formData.lastName}`.trim()
       });
       
-      console.log('📡 Signup successful:', newUser);
       
       if (!newUser) {
         throw new Error('User creation failed');
@@ -201,7 +198,6 @@ export default function SignupPage() {
       }, 500);
       
     } catch (error: any) {
-      console.error('📡 Signup error:', error);
       
       let errorMessage = 'Försök igen om en stund.';
       

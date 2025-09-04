@@ -147,7 +147,6 @@ export default function Tools() {
 
   useEffect(() => {
     // Use sample tools directly
-    console.log('📡 Using sample tools directly:', SAMPLE_TOOLS.length);
     setTools(SAMPLE_TOOLS);
     setIsLoading(false);
   }, []);

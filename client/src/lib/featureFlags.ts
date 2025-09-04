@@ -48,9 +48,7 @@ export const applyThemeFeatureFlag = () => {
   
   if (featureFlags.UI_THEMING_ENABLED) {
     root.classList.add('new-theme-enabled');
-    console.log('🎨 New UI theme enabled via feature flag');
   } else {
     root.classList.remove('new-theme-enabled');
-    console.log('🎨 Using original theme (feature flag OFF)');
   }
 };

@@ -31,7 +31,6 @@ export default function LoginPage() {
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
-      console.log('📡 Login: User detected, redirecting to dashboard', user);
       // Use direct window navigation instead of wouter
       window.location.href = '/dashboard';
     }
@@ -68,11 +67,9 @@ export default function LoginPage() {
     setIsSubmitting(true);
     
     try {
-      console.log('📡 Attempting Supabase login:', { email: formData.email, rememberMe: formData.rememberMe });
       
       const { user: loggedInUser } = await signIn(formData.email, formData.password);
       
-      console.log('📡 Login successful:', loggedInUser);
       
       // Save remember me preference for persistent login
       if (formData.rememberMe) {
@@ -80,7 +77,6 @@ export default function LoginPage() {
         const expireDate = new Date();
         expireDate.setDate(expireDate.getDate() + 30); // 30 days
         localStorage.setItem('mira_remember_expire', expireDate.toISOString());
-        console.log('📡 Remember me enabled for 30 days');
       } else {
         localStorage.removeItem('mira_remember_me');
         localStorage.removeItem('mira_remember_expire');
@@ -92,11 +88,9 @@ export default function LoginPage() {
       });
 
       // Navigate to dashboard immediately
-      console.log('📡 Navigating to dashboard...');
       setLocation('/dashboard');
       
     } catch (error: any) {
-      console.error('📡 Login error:', error);
       
       let errorMessage = 'Kontrollera dina uppgifter och försök igen.';
       

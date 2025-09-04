@@ -7,7 +7,14 @@ import { transcribeWebmOpus } from "./stt.js";
 import { makeKey, has, read, write } from "./cache.js";
 const app = express();
 app.use(helmet());
-app.use(cors({ origin:(o,cb)=> !o || POLICY.cors.length===0 || POLICY.cors.includes(o) ? cb(null,true) : cb(new Error("CORS")) }));
+app.use(cors({ origin:(o,cb)=> {
+  // Allow same-origin requests (no origin header)
+  if (!o) return cb(null,true);
+  // If no allowed origins are configured, deny cross-origin requests for security
+  if (POLICY.cors.length === 0) return cb(new Error("CORS: No origins configured"));
+  // Allow if origin is in the allowed list
+  return POLICY.cors.includes(o) ? cb(null,true) : cb(new Error("CORS"));
+}}));
 app.use(express.json({ limit:"2mb" }));
 const ttsLimiter = rateLimit({ windowMs:60_000, max:POLICY.limits.ttsPerIpPerMin });
 const sttLimiter = rateLimit({ windowMs:60_000, max:POLICY.limits.sttPerIpPerMin });

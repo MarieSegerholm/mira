@@ -13,7 +13,6 @@ export async function transcribeWebmOpus(buffer, mimeType = "audio/webm"){
     sampleRateHertz = 16000;
   }
   
-  console.log(`STT auto-detection: mimeType=${mimeType}, encoding=${encoding}, sampleRate=${sampleRateHertz}, bufferStart=${buffer.slice(0,4).toString('hex')}`);
 
   const payload = {
     audio: { content: buffer.toString("base64") },
@@ -28,11 +27,9 @@ export async function transcribeWebmOpus(buffer, mimeType = "audio/webm"){
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error(`Google STT API error details: ${response.status} ${response.statusText} - ${errorText}`);
     throw new Error(`Google STT API error: ${response.status} ${response.statusText}`);
   }
 
   const data = await response.json();
-  console.log(`STT API response:`, JSON.stringify(data));
   return (data.results?.map(r => r.alternatives?.[0]?.transcript).join(" ") || "").trim();
 }

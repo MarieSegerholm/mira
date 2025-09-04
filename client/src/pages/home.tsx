@@ -21,7 +21,6 @@ export default function Home() {
   // Redirect authenticated users to dashboard
   useEffect(() => {
     if (user) {
-      console.log('📡 Home: User is authenticated, redirecting to dashboard', user);
       // Use wouter navigation to avoid flash
       setLocation('/dashboard');
       return;

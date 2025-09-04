@@ -20,7 +20,6 @@ async function getCurrentUserId(): Promise<string | null> {
     const { data: { user } } = await supabase.auth.getUser();
     return user?.id || null;
   } catch (error) {
-    console.error('📡 Failed to get current user ID:', error);
     return null;
   }
 }
@@ -30,12 +29,10 @@ export async function loadChatHistory(): Promise<ChatMessage[]> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, returning empty chat history');
       return [];
     }
 
 
-    console.log('📡 Loading chat history for user:', userId);
     const { data, error } = await supabase
       .from('chat_messages')
       .select('*')
@@ -43,14 +40,11 @@ export async function loadChatHistory(): Promise<ChatMessage[]> {
       .order('timestamp', { ascending: true });
 
     if (error) {
-      console.error('📡 Failed to load chat history from Supabase:', error);
       return [];
     }
 
-    console.log('📡 Loaded chat history:', data?.length || 0, 'messages');
     return data || [];
   } catch (error) {
-    console.error('📡 Failed to load chat history:', error);
     return [];
   }
 }
@@ -59,12 +53,10 @@ export async function saveChatHistory(messages: ChatMessage[]): Promise<void> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot save chat history');
       return;
     }
 
 
-    console.log('📡 Saving chat history for user:', userId, 'messages:', messages.length);
 
     // Clear existing messages first
     const { error: deleteError } = await supabase
@@ -73,7 +65,6 @@ export async function saveChatHistory(messages: ChatMessage[]): Promise<void> {
       .eq('userId', userId);
 
     if (deleteError) {
-      console.error('📡 Failed to clear existing chat history:', deleteError);
       return;
     }
 
@@ -89,14 +80,11 @@ export async function saveChatHistory(messages: ChatMessage[]): Promise<void> {
         .insert(messagesToInsert);
 
       if (insertError) {
-        console.error('📡 Failed to save chat history to Supabase:', insertError);
         return;
       }
     }
 
-    console.log('📡 Chat history saved successfully');
   } catch (error) {
-    console.error('📡 Failed to save chat history:', error);
   }
 }
 
@@ -104,23 +92,18 @@ export async function clearChatHistory(): Promise<void> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot clear chat history');
       return;
     }
 
-    console.log('📡 Clearing chat history for user:', userId);
     const { error } = await supabase
       .from('chat_messages')
       .delete()
       .eq('userId', userId);
 
     if (error) {
-      console.error('📡 Failed to clear chat history:', error);
     } else {
-      console.log('📡 Chat history cleared successfully');
     }
   } catch (error) {
-    console.error('📡 Failed to clear chat history:', error);
   }
 }
 
@@ -129,7 +112,6 @@ export async function loadUserStats(): Promise<UserStats | null> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, returning default stats');
       return {
         id: 'default',
         userId: 'default-user',
@@ -142,7 +124,6 @@ export async function loadUserStats(): Promise<UserStats | null> {
     }
 
 
-    console.log('📡 Loading user stats for user:', userId);
     const { data, error } = await supabase
       .from('user_stats')
       .select('*')
@@ -152,7 +133,6 @@ export async function loadUserStats(): Promise<UserStats | null> {
     if (error) {
       if (error.code === 'PGRST116') {
         // No stats found, return default
-        console.log('📡 No user stats found, returning default');
         return {
           id: 'default',
           userId: userId,
@@ -163,11 +143,9 @@ export async function loadUserStats(): Promise<UserStats | null> {
           lastActiveDate: new Date().toISOString().split('T')[0]
         };
       }
-      console.error('📡 Failed to load user stats from Supabase:', error);
       return null;
     }
 
-    console.log('📡 Loaded user stats:', data);
     return {
       id: data.id,
       userId: data.user_id,
@@ -178,7 +156,6 @@ export async function loadUserStats(): Promise<UserStats | null> {
       lastActiveDate: data.last_active_date
     };
   } catch (error) {
-    console.error('📡 Failed to load user stats:', error);
     return null;
   }
 }
@@ -187,12 +164,10 @@ export async function saveUserStats(stats: UserStats): Promise<void> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot save user stats');
       return;
     }
 
 
-    console.log('📡 Saving user stats for user:', userId, stats);
     const { error } = await supabase
       .from('user_stats')
       .upsert({
@@ -205,12 +180,9 @@ export async function saveUserStats(stats: UserStats): Promise<void> {
       }, { onConflict: 'user_id' });
 
     if (error) {
-      console.error('📡 Failed to save user stats to Supabase:', error);
     } else {
-      console.log('📡 User stats saved successfully');
     }
   } catch (error) {
-    console.error('📡 Failed to save user stats:', error);
   }
 }
 
@@ -218,11 +190,9 @@ export async function saveFocusSession(session: any): Promise<void> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot save focus session');
       return;
     }
 
-    console.log('📡 Saving focus session for user:', userId, session);
     const { error } = await supabase
       .from('focus_sessions')
       .insert({
@@ -235,13 +205,10 @@ export async function saveFocusSession(session: any): Promise<void> {
       });
 
     if (error) {
-      console.error('📡 Failed to save focus session to Supabase:', error);
       throw error;
     }
 
-    console.log('📡 Focus session saved successfully');
   } catch (error) {
-    console.error('📡 Failed to save focus session:', error);
     throw error;
   }
 }
@@ -252,11 +219,9 @@ export async function loadCycleData(): Promise<CycleData | null> {
 
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot load cycle data');
       return null;
     }
 
-    console.log('📡 Loading cycle data for user:', userId);
     const { data, error } = await supabase
       .from('cycle_data')
       .select('*')
@@ -265,14 +230,11 @@ export async function loadCycleData(): Promise<CycleData | null> {
 
     if (error) {
       if (error.code === 'PGRST116') {
-        console.log('📡 No cycle data found');
         return null;
       }
-      console.error('📡 Failed to load cycle data from Supabase:', error);
       return null;
     }
 
-    console.log('📡 Loaded cycle data:', data);
     return {
       id: data.id,
       userId: data.user_id,
@@ -288,7 +250,6 @@ export async function loadCycleData(): Promise<CycleData | null> {
       lastUpdated: data.last_updated
     };
   } catch (error) {
-    console.error('📡 Failed to load cycle data:', error);
     return null;
   }
 }
@@ -298,11 +259,9 @@ export async function saveCycleData(data: CycleData): Promise<void> {
 
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot save cycle data');
       return;
     }
 
-    console.log('📡 Saving cycle data for user:', userId, data);
     const { error } = await supabase
       .from('cycle_data')
       .upsert({
@@ -320,12 +279,9 @@ export async function saveCycleData(data: CycleData): Promise<void> {
       }, { onConflict: 'user_id' });
 
     if (error) {
-      console.error('📡 Failed to save cycle data to Supabase:', error);
     } else {
-      console.log('📡 Cycle data saved successfully');
     }
   } catch (error) {
-    console.error('📡 Failed to save cycle data:', error);
   }
 }
 
@@ -334,17 +290,14 @@ export async function loadEntitlements(): Promise<any> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, returning premium entitlements');
       return { plan: 'premium' };
     }
 
 
     // For now, return default entitlements since we don't have a specific table
     // This could be extended to use a user_entitlements table later
-    console.log('📡 Loading entitlements for user:', userId);
     return { plan: 'free', userId };
   } catch (error) {
-    console.error('📡 Failed to load entitlements:', error);
     return { plan: 'premium' }; // Give premium on error in demo
   }
 }
@@ -353,15 +306,12 @@ export async function saveEntitlements(entitlements: any): Promise<void> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot save entitlements');
       return;
     }
 
-    console.log('📡 Saving entitlements for user:', userId, entitlements);
     // For now, just log since we don't have a specific table
     // This could be extended to use a user_entitlements table later
   } catch (error) {
-    console.error('📡 Failed to save entitlements:', error);
   }
 }
 
@@ -371,11 +321,9 @@ export async function loadDailyUsage(): Promise<{ date: string; chats: number }>
     const today = new Date().toISOString().split('T')[0];
     
     if (!userId) {
-      console.log('📡 No authenticated user, returning default daily usage');
       return { date: today, chats: 0 };
     }
 
-    console.log('📡 Loading daily usage for user:', userId);
     const { data, error } = await supabase
       .from('user_stats')
       .select('daily_chats, last_active_date')
@@ -383,7 +331,6 @@ export async function loadDailyUsage(): Promise<{ date: string; chats: number }>
       .single();
 
     if (error) {
-      console.log('📡 No daily usage found, returning default');
       return { date: today, chats: 0 };
     }
 
@@ -399,10 +346,8 @@ export async function loadDailyUsage(): Promise<{ date: string; chats: number }>
       await saveDailyUsage(usage);
     }
     
-    console.log('📡 Loaded daily usage:', usage);
     return usage;
   } catch (error) {
-    console.error('📡 Failed to load daily usage:', error);
     const today = new Date().toISOString().split('T')[0];
     return { date: today, chats: 0 };
   }
@@ -412,11 +357,9 @@ export async function saveDailyUsage(usage: { date: string; chats: number }): Pr
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot save daily usage');
       return;
     }
 
-    console.log('📡 Saving daily usage for user:', userId, usage);
     const { error } = await supabase
       .from('user_stats')
       .upsert({
@@ -426,12 +369,9 @@ export async function saveDailyUsage(usage: { date: string; chats: number }): Pr
       }, { onConflict: 'user_id' });
 
     if (error) {
-      console.error('📡 Failed to save daily usage to Supabase:', error);
     } else {
-      console.log('📡 Daily usage saved successfully');
     }
   } catch (error) {
-    console.error('📡 Failed to save daily usage:', error);
   }
 }
 
@@ -440,11 +380,9 @@ export async function clearAllData(): Promise<void> {
   try {
     const userId = await getCurrentUserId();
     if (!userId) {
-      console.log('📡 No authenticated user, cannot clear data');
       return;
     }
 
-    console.log('📡 Clearing all data for user:', userId);
     
     // Clear chat history
     await clearChatHistory();
@@ -467,9 +405,7 @@ export async function clearAllData(): Promise<void> {
       .delete()
       .eq('user_id', userId);
     
-    console.log('📡 All data cleared successfully');
   } catch (error) {
-    console.error('📡 Failed to clear all data:', error);
   }
 }
 
@@ -479,12 +415,10 @@ export const Memory = {
     try {
       const userId = await getCurrentUserId();
       if (!userId) {
-        console.log('📡 No authenticated user, returning empty memory');
         return {};
       }
 
 
-      console.log('📡 Loading memory for user:', userId);
       const { data, error } = await supabase
         .from('mira_profile_seeds')
         .select('*')
@@ -493,14 +427,11 @@ export const Memory = {
 
       if (error) {
         if (error.code === 'PGRST116') {
-          console.log('📡 No memory found, returning empty');
           return {};
         }
-        console.error('📡 Failed to load memory from Supabase:', error);
         return {};
       }
 
-      console.log('📡 Loaded memory:', data);
       return {
         user: {
           focus_window: data.focus_window,
@@ -511,7 +442,6 @@ export const Memory = {
         }
       };
     } catch (error) {
-      console.error('📡 Failed to get memory:', error);
       return {};
     }
   },
@@ -520,11 +450,9 @@ export const Memory = {
     try {
       const userId = await getCurrentUserId();
       if (!userId) {
-        console.log('📡 No authenticated user, cannot update memory');
         return {};
       }
 
-      console.log('📡 Updating memory for user:', userId, data);
       const current = await this.get();
       const updated = { ...current, ...data };
 
@@ -541,14 +469,11 @@ export const Memory = {
         }, { onConflict: 'user_id' });
 
       if (error) {
-        console.error('📡 Failed to update memory in Supabase:', error);
         return {};
       }
 
-      console.log('📡 Memory updated successfully');
       return updated;
     } catch (error) {
-      console.error('📡 Failed to update memory:', error);
       return {};
     }
   },
@@ -560,7 +485,6 @@ export const Memory = {
     if (!prefs.convo) {
       prefs.convo = { on: false, windowSec: 6 };
     }
-    console.log('📡 Loaded user prefs:', prefs);
     return prefs;
   },
 
@@ -568,7 +492,6 @@ export const Memory = {
     const cur = await this.get();
     const user = { ...(cur.user || {}), ...p };
     await this.update({ user });
-    console.log('📡 Updated user prefs:', user);
     return user as UserPrefs;
   }
 };

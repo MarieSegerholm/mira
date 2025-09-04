@@ -173,7 +173,6 @@ export default function DashboardPage() {
       };
       setUserProfile(defaultProfile);
       localStorage.setItem('user_profile', JSON.stringify(defaultProfile));
-      console.log('📡 Created default profile for authenticated user:', defaultProfile);
     }
     
     // Load and apply theme

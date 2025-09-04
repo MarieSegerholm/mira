@@ -24,4 +24,3 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   }
 });
 
-console.log("✅ Supabase client initialized");

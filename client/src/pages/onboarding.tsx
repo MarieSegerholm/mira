@@ -100,7 +100,6 @@ export default function OnboardingPage() {
       tempUserId = demoUserData.id || `demo-temp-${Date.now()}`;
       if (tempUserId) {
         localStorage.setItem('temp_user_id', tempUserId);
-        console.log('🔧 Demo mode: Created temp_user_id för onboarding:', tempUserId);
       }
     }
     

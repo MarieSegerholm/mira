@@ -178,7 +178,6 @@ export default function HistoryPage() {
             allActivities.push(...chatActivities);
           }
         } catch (e) {
-          console.log('📡 Chat history inte tillgänglig:', e);
         }
 
         // 2. Ladda andra aktiviteter från localStorage metrics
@@ -194,14 +193,11 @@ export default function HistoryPage() {
               duration: event.properties?.duration || null
             }));
           allActivities.push(...metricsActivities);
-          console.log('📡 Metrics events från localStorage:', metricsEvents.length);
         } catch (e) {
-          console.log('📡 Metrics inte tillgängliga:', e);
         }
 
         // 3. Om inga aktiviteter finns, visa exempel-aktiviteter för demo
         if (allActivities.length === 0) {
-          console.log('📡 Ingen aktivitetshistorik hittades, skapar exempel-data');
           const today = new Date();
           const sampleActivities: HistoryItem[] = [
             {
@@ -234,11 +230,9 @@ export default function HistoryPage() {
           new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
         );
 
-        console.log('📡 Laddade totalt aktiviteter:', sortedActivities.length);
         setHistoryItems(sortedActivities);
 
       } catch (error) {
-        console.error('📡 Failed to load history:', error);
         setHistoryItems([]);
       } finally {
         setIsLoading(false);

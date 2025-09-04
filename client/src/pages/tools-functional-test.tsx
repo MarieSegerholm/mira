@@ -15,7 +15,6 @@ export function ToolsFunctionalTest() {
       };
       
       Object.entries(tests).forEach(([test, passed]) => {
-        console.log(`${passed ? '✅' : '❌'} ${test}`);
       });
       
     }, 1000);
