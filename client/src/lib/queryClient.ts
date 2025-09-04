@@ -12,18 +12,9 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  // Get user ID from localStorage for API requests
-  const backendUser = localStorage.getItem('mira_backend_user');
-  const userId = backendUser ? JSON.parse(backendUser).id : null;
-  
-  const headers: Record<string, string> = {
-    ...(data ? { "Content-Type": "application/json" } : {}),
-    ...(userId ? { "x-user-id": userId } : {})
-  };
-
   const res = await fetch(url, {
     method,
-    headers,
+    headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
@@ -38,16 +29,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    // Get user ID from localStorage for query requests
-    const backendUser = localStorage.getItem('mira_backend_user');
-    const userId = backendUser ? JSON.parse(backendUser).id : null;
-    
-    const headers: Record<string, string> = {
-      ...(userId ? { "x-user-id": userId } : {})
-    };
-
     const res = await fetch(queryKey.join("/") as string, {
-      headers,
       credentials: "include",
     });
 
@@ -65,14 +47,8 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 minutes - balance between freshness and performance
-      gcTime: 10 * 60 * 1000, // 10 minutes - keep in cache longer
-      retry: (failureCount, error: any) => {
-        // Don't retry auth errors or client errors
-        if (error?.message?.includes('401') || error?.message?.includes('403')) return false;
-        if (error?.message?.includes('400')) return false;
-        return failureCount < 2; // Retry up to 2 times for network issues
-      },
+      staleTime: Infinity,
+      retry: false,
     },
     mutations: {
       retry: false,

@@ -21,7 +21,6 @@ export default function MiraChat({
   const [input, setInput] = useState("");
   const [listening, setListening] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
-  const [paywallContext, setShowPaywallContext] = useState<'chat_limit' | 'feature_discovery' | 'milestone' | 'gentle_nudge'>('chat_limit');
   const [dailyChats, setDailyChats] = useState(0);
   const [quota] = useState(3); // Free tier quota
   const [transcript, setTranscript] = useState(""); // Current transcript
@@ -703,10 +702,9 @@ export default function MiraChat({
         }
       }
       
-      // Check entitlement with context
+      // Check entitlement
       const canSend = await checkEntitlement();
       if (!canSend) {
-        setShowPaywallContext('chat_limit');
         setShowPaywall(true);
         return null;
       }
@@ -1300,17 +1298,7 @@ export default function MiraChat({
         </div>
       </section>
 
-      {showPaywall && (
-        <PaywallModal 
-          context={paywallContext}
-          userProgress={{
-            chatsUsed: messages.length,
-            daysActive: Math.floor((Date.now() - new Date(2024, 0, 1).getTime()) / (1000 * 60 * 60 * 24)),
-            featuresExplored: 3
-          }}
-          onClose={() => setShowPaywall(false)} 
-        />
-      )}
+      {showPaywall && <PaywallModal onClose={() => setShowPaywall(false)} />}
     </>
   );
 }

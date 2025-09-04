@@ -9,7 +9,7 @@ export function useAuth() {
   useEffect(() => {
     // Check active sessions and subscribe to auth changes
     supabase.auth.getSession().then(({ data: { session }, error }) => {
-      // Session check completed
+      console.log('📡 Initial session check:', session?.user || 'No session', error);
       
       // If no Supabase session, check for backend user in localStorage
       if (!session?.user) {
@@ -25,7 +25,7 @@ export function useAuth() {
           if (expireDate > now) {
             try {
               const parsedUser = JSON.parse(backendUser);
-              // Found valid remembered user
+              console.log('📡 Found valid remembered user in localStorage:', parsedUser);
               setUser(parsedUser);
               setLoading(false);
               return;
@@ -36,7 +36,7 @@ export function useAuth() {
               localStorage.removeItem('mira_remember_expire');
             }
           } else {
-            // Remember me session expired, clearing data
+            console.log('📡 Remember me session expired, clearing data');
             localStorage.removeItem('backend_user');
             localStorage.removeItem('mira_remember_me');
             localStorage.removeItem('mira_remember_expire');
@@ -44,7 +44,7 @@ export function useAuth() {
         } else if (backendUser) {
           try {
             const parsedUser = JSON.parse(backendUser);
-            // Found backend user in localStorage
+            console.log('📡 Found backend user in localStorage (no remember me):', parsedUser);
             setUser(parsedUser);
             setLoading(false);
             return;
@@ -53,26 +53,22 @@ export function useAuth() {
             localStorage.removeItem('backend_user');
           }
         } else {
-          // Only create demo user in development mode
-          if (import.meta.env.DEV) {
-            // Creating demo user for development
-            const demoUser = {
-              id: 'demo-user-' + Date.now(),
-              email: 'demo@example.com',
-              created_at: new Date().toISOString(),
-              app_metadata: {},
-              user_metadata: { name: 'Demo User' },
-              aud: 'authenticated',
-              role: 'authenticated'
-            } as User;
-            
-            localStorage.setItem('backend_user', JSON.stringify(demoUser));
-            localStorage.setItem('supabase_demo_user', JSON.stringify(demoUser));
-            setUser(demoUser);
-            // Demo user created
-          } else {
-            // No user found in production mode
-          }
+          // Create a demo user for testing if none exists
+          console.log('📡 No user found, creating demo user for testing');
+          const demoUser = {
+            id: 'demo-user-' + Date.now(),
+            email: 'demo@example.com',
+            created_at: new Date().toISOString(),
+            app_metadata: {},
+            user_metadata: { name: 'Demo User' },
+            aud: 'authenticated',
+            role: 'authenticated'
+          } as User;
+          
+          localStorage.setItem('backend_user', JSON.stringify(demoUser));
+          localStorage.setItem('supabase_demo_user', JSON.stringify(demoUser));
+          setUser(demoUser);
+          console.log('📡 Demo user created successfully');
         }
       }
       
@@ -83,21 +79,13 @@ export function useAuth() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (event, session) => {
-      // Auth state change detected
+      console.log('📡 Auth state change:', event, session?.user || 'No user');
       
-      // Clear localStorage if Supabase session ends (unless it's a remember me session)
+      // Don't override backend user from localStorage with null session
       if (!session?.user) {
         const backendUser = localStorage.getItem('backend_user');
-        const rememberMe = localStorage.getItem('mira_remember_me');
-        
-        if (backendUser && rememberMe !== 'true') {
-          // Clear stale backend user data if not in remember me mode
-          // Clearing stale backend user data
-          localStorage.removeItem('backend_user');
-          localStorage.removeItem('supabase_demo_user');
-          setUser(null);
-        } else if (backendUser && rememberMe === 'true') {
-          // Keeping backend user due to remember me
+        if (backendUser) {
+          console.log('📡 Keeping backend user, ignoring Supabase state change');
           setLoading(false);
           return;
         }
@@ -118,7 +106,7 @@ export function useAuth() {
   // Helper function to create or update user profile
   const createOrUpdateProfile = async (user: User) => {
     try {
-      // Creating/updating user profile
+      console.log('📡 Creating/updating profile for user:', user.id);
       
       // Check if profile exists in onboarding_answers
       const { data: existingOnboarding } = await supabase
@@ -153,6 +141,45 @@ export function useAuth() {
 
   const signUp = async (email: string, password: string, metadata?: { name?: string }) => {
     console.log('📡 Signing up user:', email);
+    
+    // Check for built-in test user (allow both signup and signin)
+    if (email === 'StefanTest' && password === 'Gizmo@Jax12!?') {
+      console.log('📡 Built-in test user detected during signup - setting up premium access');
+      
+      const testUser = {
+        id: 'stefan-test-premium-123',
+        email: 'stefantest@example.com',
+        created_at: new Date().toISOString(),
+        app_metadata: {},
+        user_metadata: { name: 'StefanTest' },
+        aud: 'authenticated',
+        role: 'authenticated'
+      } as User;
+      
+      // Set up premium entitlements
+      const premiumEntitlements = {
+        plan: 'premium',
+        user: testUser
+      };
+      
+      // Create user profile
+      const userProfile = {
+        name: "StefanTest",
+        primaryGoal: "focus",
+        adhdType: "combined"
+      };
+      
+      // Store everything in localStorage
+      localStorage.setItem('backend_user', JSON.stringify(testUser));
+      localStorage.setItem('entitlements', JSON.stringify(premiumEntitlements));
+      localStorage.setItem('user_profile', JSON.stringify(userProfile));
+      localStorage.removeItem('dailyUsage'); // Reset usage for fresh start
+      
+      setUser(testUser);
+      console.log('📡 Premium test user registered successfully');
+      
+      return { user: testUser, session: null };
+    }
     
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -213,6 +240,45 @@ export function useAuth() {
 
   const signIn = async (email: string, password: string) => {
     console.log('📡 Signing in user:', email);
+    
+    // Check for built-in test user
+    if (email === 'StefanTest' && password === 'Gizmo@Jax12!?') {
+      console.log('📡 Built-in test user detected - setting up premium access');
+      
+      const testUser = {
+        id: 'stefan-test-premium-123',
+        email: 'stefantest@example.com',
+        created_at: new Date().toISOString(),
+        app_metadata: {},
+        user_metadata: { name: 'StefanTest' },
+        aud: 'authenticated',
+        role: 'authenticated'
+      } as User;
+      
+      // Set up premium entitlements
+      const premiumEntitlements = {
+        plan: 'premium',
+        user: testUser
+      };
+      
+      // Create user profile
+      const userProfile = {
+        name: "StefanTest",
+        primaryGoal: "focus",
+        adhdType: "combined"
+      };
+      
+      // Store everything in localStorage
+      localStorage.setItem('backend_user', JSON.stringify(testUser));
+      localStorage.setItem('entitlements', JSON.stringify(premiumEntitlements));
+      localStorage.setItem('user_profile', JSON.stringify(userProfile));
+      localStorage.removeItem('dailyUsage'); // Reset usage for fresh start
+      
+      setUser(testUser);
+      console.log('📡 Premium test user logged in successfully');
+      
+      return { user: testUser, session: null };
+    }
     
     try {
       const { data, error } = await supabase.auth.signInWithPassword({

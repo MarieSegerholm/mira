@@ -5,13 +5,13 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ===== NORMAL MODE (Colorful Dark) ===== */
+/* ===== NORMAL MODE (WCAG AA) ===== */
 :root{
-  --bg:#0F0F1A; --card:rgba(255,255,255,0.1); --text:#FFFFFF; --muted-text:#B0B0B0;
-  --primary:#ec4899; --primary-hover:#db2777; /* Fokus pink */
-  --accent:#8b5cf6; /* Fokus purple */
-  --warn-bg:#451a03; --warn-text:#fbbf24;
-  --err-bg:#450a0a; --err-text:#fca5a5;
+  --bg:#FFFFFF; --card:#FFFFFF; --text:#0F172A; --muted-text:#475569;
+  --primary:#0C7A74; --primary-hover:#0A5F5B; /* AA on white */
+  --accent:#6D28D9; /* AA on white */
+  --warn-bg:#FEF3C7; --warn-text:#92400E;
+  --err-bg:#FEE2E2; --err-text:#991B1B;
   --grad-1:#ec4899; --grad-2:#8b5cf6; /* strong gradient */
 }
 
@@ -26,13 +26,12 @@ html.theme-calm{
 }
 
 /* Base usage */
-html,body{background:linear-gradient(135deg, #0F0F1A 0%, #1a1a2e 50%, #16213e 100%);color:var(--text);min-height:100vh}
-.card{background:var(--card);color:var(--text);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,0.1)}
-.btn-primary{background:var(--primary);color:white}
+html,body{background:var(--bg);color:var(--text)}
+.card{background:var(--card);color:var(--text)}
+.btn-primary{background:var(--primary);color:var(--text)}
 .btn-primary:hover{background:var(--primary-hover)}
 .text-muted{color:var(--muted-text)}
 .hero-gradient{background:linear-gradient(90deg,var(--grad-1),var(--grad-2));}
-.gradient-bg{background:linear-gradient(135deg, #0F0F1A 0%, #1a1a2e 50%, #16213e 100%);min-height:100vh}
 
 /* ===== CALM MODE ACCESSIBILITY ===== */
 html.theme-calm .card{

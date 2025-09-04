@@ -1,6 +1,6 @@
 import { loadEntitlements, saveEntitlements, loadDailyUsage, saveDailyUsage } from './memory';
 
-export type Plan = 'freemium' | 'premium' | 'pro';
+export type Plan = 'free' | 'premium' | 'pro';
 
 export interface Entitlements {
   plan: Plan;
@@ -10,30 +10,30 @@ export interface Entitlements {
 }
 
 const PLAN_FEATURES: Record<Plan, Entitlements> = {
-  freemium: {
-    plan: 'freemium',
+  free: {
+    plan: 'free',
     dailyChatQuota: 3,
     forecastDays: 7,
-    features: ['basic_chat', 'cycle_tracking', 'daily_planner', 'weekly_schedule', 'motivational_nudges']
+    features: ['basic_chat', 'cycle_tracking']
   },
   premium: {
     plan: 'premium',
     dailyChatQuota: -1, // unlimited
     forecastDays: 14,
-    features: ['unlimited_chat', 'voice_chat', 'all_adhd_tools', 'full_cycle_support', 'hormone_support', 'motivation_streaks', 'pdf_exports', 'priority_support']
+    features: ['unlimited_chat', 'advanced_cycle', 'export_data']
   },
   pro: {
     plan: 'pro',
     dailyChatQuota: -1, // unlimited
     forecastDays: 14,
-    features: ['unlimited_chat', 'voice_chat', 'all_adhd_tools', 'full_cycle_support', 'hormone_support', 'motivation_streaks', 'pdf_exports', 'priority_support', 'smart_adaptation', 'calendar_sync', 'weekly_insights', 'data_analysis', 'exclusive_lifehacks']
+    features: ['unlimited_chat', 'advanced_cycle', 'export_data', 'priority_support', 'custom_coaching']
   }
 };
 
 export async function getCurrentEntitlements(): Promise<Entitlements> {
   
   const stored = await loadEntitlements();
-  return PLAN_FEATURES[stored.plan as Plan] || PLAN_FEATURES.freemium; // Default to freemium
+  return PLAN_FEATURES[stored.plan as Plan] || PLAN_FEATURES.premium; // Default to premium in demo
 }
 
 export function updateEntitlements(plan: Plan, user?: any): void {
@@ -84,18 +84,18 @@ export async function canUseForecast(days: number): Promise<boolean> {
 
 export function getPlanDisplayName(plan: Plan): string {
   const names = {
-    freemium: 'Freemium',
-    premium: '🌟 Premium',
-    pro: '🚀 Pro'
+    free: 'Gratis',
+    premium: 'Premium',
+    pro: 'Pro'
   };
   return names[plan];
 }
 
 export function getPlanPrice(plan: Plan): string {
   const prices = {
-    freemium: 'Gratis',
-    premium: '149 kr/mån',
-    pro: '299 kr/mån'
+    free: '0 kr',
+    premium: '99 kr/mån',
+    pro: '199 kr/mån'
   };
   return prices[plan];
 }

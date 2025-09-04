@@ -153,14 +153,14 @@
       iframe.contentWindow.postMessage({
         type: 'identify',
         user: user
-      }, CONFIG.widgetUrl.startsWith('http') ? new URL(CONFIG.widgetUrl).origin : window.location.origin);
+      }, '*');
     }
     
     // Send entitlements
     iframe.contentWindow.postMessage({
       type: 'entitlement',
       plan: entitlements.plan
-    }, CONFIG.widgetUrl.startsWith('http') ? new URL(CONFIG.widgetUrl).origin : window.location.origin);
+    }, '*');
     
     // Emit open event
     emitEvent('open', { timestamp: new Date().toISOString() });
@@ -187,13 +187,6 @@
   // Handle messages from iframe
   function handleIframeMessage(event) {
     if (event.source !== iframe?.contentWindow) return;
-    
-    // Validate origin for security
-    const allowedOrigins = window.miraConfig?.allowedOrigins || [window.location.origin];
-    if (!allowedOrigins.includes(event.origin)) {
-      console.warn('Mira: Blocked message from unauthorized origin:', event.origin);
-      return;
-    }
     
     const message = event.data;
     

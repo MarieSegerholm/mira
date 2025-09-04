@@ -170,8 +170,8 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
                 </div>
               )}
               
-              {/* Theme Toggle - temporarily disabled to fix error */}
-              {/* <ThemeToggle /> */}
+              {/* Theme Toggle */}
+              <ThemeToggle />
 
               {/* Menu Button */}
               <button 

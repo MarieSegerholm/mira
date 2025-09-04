@@ -13,47 +13,43 @@ import {
 import { useEffect, lazy, Suspense } from "react";
 import { applyThemeFeatureFlag } from "@/lib/featureFlags";
 import { useAuth } from "@/hooks/useAuth";
-// Essential pages - loaded immediately
+import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Widget from "@/pages/widget";
+import Privacy from "@/pages/privacy";
+import Terms from "@/pages/terms";
+import CookiePolicy from "@/pages/cookie-policy";
+import Signup from "@/pages/signup";
+import Consent from "@/pages/consent";
+import PrivacySettingsPage from "@/pages/privacy-settings";
+import Onboarding from "@/pages/onboarding";
+import Dashboard from "@/pages/dashboard";
 import Login from "@/pages/login";
-import Subscribe from "@/pages/subscribe";
-
-// Lazy-loaded pages for better performance
-const NotFound = lazy(() => import("@/pages/not-found"));
-const Privacy = lazy(() => import("@/pages/privacy"));
-const Terms = lazy(() => import("@/pages/terms"));
-const CookiePolicy = lazy(() => import("@/pages/cookie-policy"));
-const Signup = lazy(() => import("@/pages/signup"));
-const Consent = lazy(() => import("@/pages/consent"));
-const PrivacySettingsPage = lazy(() => import("@/pages/privacy-settings"));
-const Onboarding = lazy(() => import("@/pages/onboarding"));
-const Dashboard = lazy(() => import("@/pages/dashboard"));
-const FocusPage = lazy(() => import("@/pages/focus"));
-const CyclePage = lazy(() => import("@/pages/cycle"));
-const EmergencyPage = lazy(() => import("@/pages/emergency"));
-const ChatPage = lazy(() => import("@/pages/chat"));
-const QuizPage = lazy(() => import("@/pages/quiz"));
-const ToolsPage = lazy(() => import("@/pages/tools"));
-const ToolsDebugPage = lazy(() => import("@/pages/tools-debug"));
-const HistoryPage = lazy(() => import("@/pages/history"));
-const InteraktivaVerktyg = lazy(() => import("@/pages/interaktiva-verktyg"));
-const SmartPacklista = lazy(() => import("@/pages/verktyg/packlista"));
-const MikrostegTool = lazy(() => import("@/pages/verktyg/mikrosteg"));
-const RutinerTool = lazy(() => import("@/pages/verktyg/rutiner"));
-const EtikettMaker = lazy(() => import("@/pages/verktyg/etiketter"));
-const StadschemaPro = lazy(() => import("@/pages/verktyg/stadschema-pro"));
-const MatsedelWizard = lazy(() => import("@/pages/verktyg/matsedel-wizard"));
-const KassakokEnkelt = lazy(() => import("@/pages/verktyg/kassabok-enkelt"));
-const Familjekalender = lazy(() => import("@/pages/verktyg/familjekalender"));
-const Energibalans = lazy(() => import("@/pages/verktyg/energibalans"));
-const MatvanorPlus = lazy(() => import("@/pages/verktyg/matvanor-plus"));
-const SpecialVerktyg = lazy(() => import("@/pages/specialverktyg"));
-const CommunityPage = lazy(() => import("@/pages/community"));
-const MetricsPanel = lazy(() => import("@/metrics/panel").then(m => ({ default: m.MetricsPanel })));
-const Settings = lazy(() => import("./pages/settings"));
-const DesignSystem = lazy(() => import("@/pages/design-system"));
-const PlaceholderTool = lazy(() => import("@/pages/verktyg/placeholder").then(m => ({ default: m.PlaceholderTool })));
+import FocusPage from "@/pages/focus";
+import CyclePage from "@/pages/cycle";
+import EmergencyPage from "@/pages/emergency";
+import ChatPage from "@/pages/chat";
+import QuizPage from "@/pages/quiz";
+import ToolsPage from "@/pages/tools";
+import ToolsDebugPage from "@/pages/tools-debug";
+import HistoryPage from "@/pages/history";
+import InteraktivaVerktyg from "@/pages/interaktiva-verktyg";
+import SmartPacklista from "@/pages/verktyg/packlista";
+import MikrostegTool from "@/pages/verktyg/mikrosteg";
+import RutinerTool from "@/pages/verktyg/rutiner";
+import { PlaceholderTool } from "@/pages/verktyg/placeholder";
+import EtikettMaker from "@/pages/verktyg/etiketter";
+import StadschemaPro from "@/pages/verktyg/stadschema-pro";
+import MatsedelWizard from "@/pages/verktyg/matsedel-wizard";
+import KassakokEnkelt from "@/pages/verktyg/kassabok-enkelt";
+import Familjekalender from "@/pages/verktyg/familjekalender";
+import Energibalans from "@/pages/verktyg/energibalans";
+import MatvanorPlus from "@/pages/verktyg/matvanor-plus";
+import SpecialVerktyg from "@/pages/specialverktyg";
+import CommunityPage from "@/pages/community";
+import { MetricsPanel } from "@/metrics/panel";
+import Settings from "./pages/settings";
+import DesignSystem from "@/pages/design-system";
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -77,7 +73,6 @@ function Router() {
   
   // Public routes that don't require authentication
   const publicRoutes = [
-    '/',
     '/widget',
     '/signup', 
     '/login',
@@ -91,24 +86,17 @@ function Router() {
   const currentPath = window.location.pathname;
   const isPublicRoute = publicRoutes.includes(currentPath);
   
-  // Router debug logging removed to prevent performance issues
+  console.log('Router debug:', { currentPath, isPublicRoute, hasUser: !!user });
   
   // If user is not authenticated and not on a public route, show login
-  // Optimized to reduce unnecessary redirects
+  // But allow some grace time for demo/guest users to be set up
   if (!user && !isPublicRoute && !loading) {
+    console.log('Redirecting to login because user not authenticated and not on public route');
     return <Login />;
   }
   
   return (
-    <Suspense fallback={
-      <div className="min-h-screen hero-gradient flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-blue-600 font-medium">Laddar...</p>
-        </div>
-      </div>
-    }>
-      <Switch>
+    <Switch>
       <Route path="/" component={() => <Home />} />
       <Route path="/widget" component={() => <Widget />} />
       <Route path="/signup" component={() => <Signup />} />
@@ -143,13 +131,12 @@ function Router() {
       <Route path="/verktyg/etiketter" component={() => <EtikettMaker />} />
       <Route path="/verktyg/matvanor" component={() => <MatvanorPlus />} />
       <Route path="/dev/metrics" component={() => <MetricsPanel />} />
-      <Route path="/subscribe" component={() => <Subscribe />} />
+      <Route path="/subscribe" component={lazy(() => import("@/pages/subscribe"))} />
       <Route path="/privacy" component={() => <Privacy />} />
       <Route path="/terms" component={() => <Terms />} />
       <Route path="/cookie-policy" component={() => <CookiePolicy />} />
       <Route component={() => <NotFound />} />
-      </Switch>
-    </Suspense>
+    </Switch>
   );
 }
 
