@@ -31,6 +31,7 @@ const MiraChat = memo(function MiraChat({
   // ADHD-friendly voice button state
   const [buttonState, setButtonState] = useState<'idle' | 'listening' | 'speaking'>('idle');
   const [buttonText, setButtonText] = useState('🎤 Tryck för att prata');
+  const [conversationCount, setConversationCount] = useState(0);
   
   // New voice modes according to specification
   const [quietMode, setQuietMode] = useState(false); // Tyst läge - defaulting to false for voice
@@ -432,7 +433,7 @@ const MiraChat = memo(function MiraChat({
       audio.onended = () => {
         setIsSpeaking(false);
         setButtonState('idle');
-        setButtonText(handsfreeMode ? '🎤 Du kan prata nu' : '🎤 Tryck för att prata');
+        setButtonText(handsfreeMode ? '🎤 Du kan prata nu (säg "stoppa" för att stänga av)' : '🎤 Tryck för att prata');
         currentAudioRef.current = null;
         URL.revokeObjectURL(audioUrl);
         
@@ -453,6 +454,16 @@ const MiraChat = memo(function MiraChat({
         // Rensa event listeners
         document.removeEventListener('keydown', keyHandler);
         document.removeEventListener('click', handleBargeIn);
+        
+        // Auto-start listening in handsfree mode
+        if (handsfreeMode && !listening) {
+          setTimeout(() => {
+            if (handsfreeMode && !listening && !isSpeaking) {
+              console.log('🤖 Auto-startar lyssning efter TTS slutat');
+              startListening();
+            }
+          }, 1000);
+        }
       };
       
       audio.onerror = (e) => {
@@ -759,10 +770,12 @@ const MiraChat = memo(function MiraChat({
           startListening();
           return { response: "Handsfree-läge aktiverat. Du kan prata nu." };
         }
-        if (lowerMessage.includes('stoppa') || lowerMessage.includes('tyst') || lowerMessage === 'stoppa') {
+        if (lowerMessage.includes('stoppa') || lowerMessage.includes('tyst') || lowerMessage === 'stoppa' || lowerMessage.includes('sluta')) {
           setHandsfreeMode(false);
+          setConversationCount(0);
           stopListening();
-          return { response: "Handsfree-läge stoppat." };
+          setButtonText('🎤 Tryck för att prata');
+          return { response: "Okej, jag stänger av röstläget. Tryck på mikrofonknappen när du vill prata igen." };
         }
         if (lowerMessage.includes('textläge') || lowerMessage.includes('text läge')) {
           setQuietMode(true);
@@ -857,15 +870,26 @@ const MiraChat = memo(function MiraChat({
         await saveUserStats(stats);
       }
       
+      // Smart handsfree: aktivera efter första röstkonversationen
+      if (!handsfreeMode && conversationCount >= 1 && isFromVoice) {
+        console.log('🤖 Aktiverar handsfree mode efter röstkonversation');
+        setHandsfreeMode(true);
+        setButtonText('🎤 Handsfree aktivt - säg "stoppa" för att stänga av');
+      }
+      
       // Auto-return to listening in handsfree mode after response
       if (handsfreeMode && !listening) {
-        // Wait longer to let TTS complete before starting to listen again
+        // Wait for TTS to complete before starting to listen again
         setTimeout(() => {
           if (handsfreeMode && buttonState !== 'speaking' && !isSpeaking) {
+            console.log('🤖 Återgår till lyssning i handsfree mode');
             startListening();
           }
-        }, 3000); // Longer delay to let full TTS response complete
+        }, 2000); // Kortare delay för smidigare flöde
       }
+      
+      // Räkna konversationer
+      setConversationCount(prev => prev + 1);
     },
     onError: (error) => {
       console.error("Chat error:", error);
