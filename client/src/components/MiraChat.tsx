@@ -321,7 +321,7 @@ const MiraChat = memo(function MiraChat({
     
     try {
       setButtonState('speaking');
-      setButtonText(handsfreeMode ? 'Coachen talar (tryck för att prata)' : 'Coachen talar - börja prata för att avbryta');
+      setButtonText(handsfreeMode ? 'Coachen talar (tryck för att prata)' : '🔊 Coachen talar - börja prata för att avbryta');
       
       const response = await fetch('/api/tts', {
         method: 'POST',
@@ -343,84 +343,74 @@ const MiraChat = memo(function MiraChat({
       
       setIsSpeaking(true);
       
-      // Förbättrad barge-in: lyssna på tal för att avbryta TTS
-      if (sttSupported) {
+      // Enklare och mer pålitlig barge-in
+      if (sttSupported && !handsfreeMode) {
         bargeInTimeoutRef.current = setTimeout(() => {
           if (currentAudioRef.current && isSpeaking) {
-            // Start simplified voice detection
             try {
+              console.log('🎤 Startar barge-in detection...');
               const bargeInRecognition = new SRCtor();
               bargeInRecognition.lang = 'sv-SE';
-              bargeInRecognition.continuous = true; // Kontinuerlig för bättre detektering
-              bargeInRecognition.interimResults = true;
-              
-              let hasSpoken = false;
+              bargeInRecognition.continuous = false; // Enklare - bara en detektion
+              bargeInRecognition.interimResults = false; // Bara slutresultat
               
               bargeInRecognition.onstart = () => {
-                console.log('🎤 Barge-in lyssnar...');
+                console.log('🎤 Barge-in aktivt - säg något för att avbryta');
+                // Uppdatera UI för att visa barge-in är aktivt
+                setButtonText('🔊💬 Säg något för att avbryta');
               };
               
               bargeInRecognition.onresult = (event: any) => {
-                // Kontrollera om användaren faktiskt sa något
-                if (event.results && event.results.length > 0) {
-                  const transcript = event.results[0][0].transcript.trim();
+                console.log('🎤 Tal detekterat för barge-in!');
+                
+                // Avbryt TTS omedelbart när tal detekteras
+                if (currentAudioRef.current && isSpeaking) {
+                  console.log('🔇 Avbryter TTS för barge-in');
+                  currentAudioRef.current.pause();
+                  URL.revokeObjectURL(audioUrl);
+                  currentAudioRef.current = null;
+                  setIsSpeaking(false);
+                  setButtonState('idle');
+                  setButtonText('🎤 Tryck för att prata');
                   
-                  // Avbryt bara om användaren sa något meningsfullt (> 2 tecken)
-                  if (transcript.length > 2 && !hasSpoken) {
-                    hasSpoken = true;
-                    console.log('🎤 Barge-in aktiverad:', transcript);
-                    
-                    // Avbryt TTS omedelbart
-                    if (currentAudioRef.current && isSpeaking) {
-                      currentAudioRef.current.pause();
-                      currentAudioRef.current.currentTime = 0;
-                      URL.revokeObjectURL(audioUrl);
-                      currentAudioRef.current = null;
-                      setIsSpeaking(false);
-                      setButtonState('listening');
-                      setButtonText('🎤 Lyssnar... Tala tydligt!');
-                      
-                      // Stoppa barge-in recognition
-                      bargeInRecognitionRef.current = null;
-                      bargeInRecognition.stop();
-                      
-                      // Starta normal lyssning med transkriptet
-                      setTimeout(() => {
-                        if (!listening) {
-                          setInput(transcript);
-                          setTranscript(transcript);
-                          transcriptRef.current = transcript;
-                          startListening();
-                        }
-                      }, 100);
-                    }
+                  // Rensa barge-in
+                  if (bargeInRecognitionRef.current) {
+                    try {
+                      bargeInRecognitionRef.current.stop();
+                    } catch (e) {}
+                    bargeInRecognitionRef.current = null;
                   }
+                  
+                  // Starta vanlig lyssning efter kort paus
+                  setTimeout(() => {
+                    if (!listening) {
+                      console.log('🎤 Startar vanlig lyssning efter barge-in');
+                      startListening();
+                    }
+                  }, 300);
                 }
               };
               
               bargeInRecognition.onerror = (event: any) => {
                 console.warn('🎤 Barge-in fel:', event.error);
-                if (bargeInRecognitionRef.current) {
-                  bargeInRecognitionRef.current = null;
-                }
+                // Tyst failover
               };
               
               bargeInRecognition.onend = () => {
-                if (bargeInRecognitionRef.current) {
+                if (bargeInRecognitionRef.current === bargeInRecognition) {
                   bargeInRecognitionRef.current = null;
                 }
               };
               
-              // Starta bara om fortfarande pratar
-              if (currentAudioRef.current && isSpeaking) {
-                bargeInRecognitionRef.current = bargeInRecognition;
-                bargeInRecognition.start();
-              }
+              // Starta barge-in detection
+              bargeInRecognitionRef.current = bargeInRecognition;
+              bargeInRecognition.start();
+              
             } catch (error) {
               console.warn('🎤 Kunde inte starta barge-in:', error);
             }
           }
-        }, 500); // Start listening for interruptions after 500ms
+        }, 800); // Vänta lite längre så TTS hinner starta
       }
       
       audio.onended = () => {
