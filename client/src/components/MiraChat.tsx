@@ -462,7 +462,7 @@ const MiraChat = memo(function MiraChat({
               console.log('🤖 Auto-startar lyssning efter TTS slutat');
               startListening();
             }
-          }, 1000);
+          }, 500); // Snabbare auto-start efter TTS
         }
       };
       
@@ -885,7 +885,7 @@ const MiraChat = memo(function MiraChat({
             console.log('🤖 Återgår till lyssning i handsfree mode');
             startListening();
           }
-        }, 2000); // Kortare delay för smidigare flöde
+        }, 800); // Mycket snabbare för flyt i konversationen
       }
       
       // Räkna konversationer

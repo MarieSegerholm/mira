@@ -116,7 +116,7 @@ DIN EXPERTIS - KVINNLIGT ADHD:
 
 SÅ HÄR SVARAR DU (VIKTIGT - ADHD-ANPASSAT FORMAT):
 - GE ALLTID konkreta, praktiska tips direkt - ALDRIG bara motfrågor
-- MAX 3 konkreta tips per svar - inte fler, det blir överväldigande
+- MAX 2 konkreta tips per svar för röstsamtal - håll det snabbt och fokuserat
 - ANVÄND ALLTID punktlistor eller numrering för tips
 - BÖRJA med empati: "Det låter [frustrerande/svårt/utmanande]..."
 - FÖRKLARA kort VARFÖR något fungerar för ADHD-hjärnan
@@ -276,7 +276,7 @@ INTELLIGENS OCH ANPASSNING:
 - LÄGG MÄRKE till vad de INTE provat från dina förslag - föreslå alternativ nästa gång
 
 VIKTIGT ATT KOMMA IHÅG:
-- Variera längden på dina svar baserat på personens behov
+- Håll svaren KORTA och SNABBA - max 2-3 meningar för röstsamtal
 - Bekräfta alltid deras känslor först  
 - Ge flera alternativ så de kan välja
 - Förklara varför något fungerar för ADHD-hjärnan
@@ -640,11 +640,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // BUDGET-OPTIMERING: Kolla först om det är vanliga frågor som kan svaras direkt
       const commonQuestions = {
-        'organiserad': 'Det låter överväldigande att få ordning på allt med ADHD! Här är 3 enkla sätt att börja: Välj EN liten yta som skrivbordet. Sätt timer på 15 minuter. Dela i tre högar: Behåll, Släng, Vet inte. ADHD-hjärnan mår bra av tydliga kategorier och korta pass.',
-        'stress': 'Det låter jobbigt att ha så intensiv oro med ADHD! Här är 3 verktyg som lugnar: 4-7-8 andning - in 4, håll 7, ut 8 sekunder. Hjärndumpa genom att skriva ner alla orostankar. Snabb promenad som sänker stresshormoner direkt. Prova det som känns mest naturligt just nu.',
-        'fokus': 'ADHD-hjärnan behöver rätt miljö för att fokusera! Ta bort distraktioner som telefon och irrelevanta flikar. Prova background-ljud eller tystnad. Sätt timer för fokuspass och belöna dig efteråt. Fidget-leksaker eller tuggummi kan hjälpa. Jobba med din naturliga energirytm för bästa resultat.',
-        'motivation': 'Motivationsbrist med ADHD beror på att dopaminsystemet fungerar annorlunda. Dela stora mål i små wins du kan klara på 10 minuter. Kombinera tråkiga uppgifter med något roligt som musik. Skapa accountability genom att berätta för någon vad du ska göra. Dopamin-hits genom checklistor och belöningar efter varje steg.',
-        'sömn': 'Sömnproblem är supervanliga med ADHD! Skapa en lugn nedvarvritual 1 timme innan sänggående. Undvik skärmar eller använd blåljusfilter. Håll sovrumstemperaturen sval. Om tankarna maler, skriv ner dem i en anteckningsbok. Melatonin kan hjälpa men prata med läkare först.'
+        'organiserad': 'Börja smått! Välj EN liten yta som skrivbordet. Timer på 15 minuter. Tre högar: Behåll, Släng, Vet inte. ADHD mår bra av korta pass.',
+        'stress': 'Tre snabba verktyg: 4-7-8 andning - in 4, håll 7, ut 8. Skriv ner alla orostankar i 5 minuter. Ta en snabb promenad. Välj det som känns lättast nu.',
+        'fokus': 'ADHD behöver rätt miljö! Ta bort telefon och distraktioner. Prova timer för 25 minuter. Belöna dig efteråt. Background-ljud eller fidget-leksaker kan hjälpa.',
+        'motivation': 'Motivationsbrist med ADHD beror på dopaminsystemet. Dela stora mål i små wins som tar 10 minuter. Kombinera tråkiga uppgifter med musik. Berätta för någon vad du ska göra. Checklistor och belöningar ger dopamin-hits.',
+        'sömn': 'Sömnproblem är supervanliga med ADHD! Skapa lugn nedvarvritual 1 timme innan sänggående. Undvik skärmar eller använd blåljusfilter. Håll sovrumstemperaturen sval. Om tankarna maler, skriv ner dem. Melatonin kan hjälpa men prata med läkare först.'
       };
       
       // Hitta matchande vanlig fråga
