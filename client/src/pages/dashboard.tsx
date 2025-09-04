@@ -8,25 +8,19 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { loadTheme, saveTheme, applyTheme, type Theme } from '@/lib/themeManager';
 import fokusNuLogo from '@/assets/fokusnu-logo.png';
+// Optimerad import - ladda endast ikoner som används direkt
 import { 
   Brain, 
   Calendar, 
   Trophy, 
   Heart, 
   MessageCircle, 
-  Target,
   Clock,
   Sparkles,
-  ArrowRight,
   CheckCircle,
   LogOut,
-  Users,
-  TrendingUp,
   Settings,
-  Gamepad2,
-  BarChart3,
-  Edit,
-  Check
+  Edit
 } from 'lucide-react';
 
 interface UserProfile {
