@@ -1,0 +1,75 @@
+Du är Replit Agent. Skapa/uppdatera WordPress-pluginet “mira-pwa/” och packa till ZIP säkert (idempotent).
+
+SÄKERHET
+- Om fil finns: skapa backup <fil>.bak.<YYYYMMDD-HHMMSS> före ändring.
+- Om “mira-pwa.zip” redan finns: skapa “mira-pwa-<YYYYMMDD-HHMMSS>.zip”.
+- Logga allt; inga påhitt.
+
+STRUKTUR
+mira-pwa/
+  mira-pwa.php
+  manifest.webmanifest
+  sw.js
+  offline.html
+  pwa-install-hint.css
+  pwa-install-hint.js
+  price-format.js
+  README.txt
+  icons/
+    icon-192.png
+    icon-512.png
+    maskable-512.png
+
+KRAV (mira-pwa.php)
+- if (!defined('ABSPATH')) exit;
+- wp_head: skriv PWA-head-taggar (manifest, theme-color, apple meta, apple-touch-icon) utan dubletter.
+- add_rewrite_rule + query_vars + template_redirect för att exponera i domänroten:
+    /manifest.webmanifest → Content-Type: application/manifest+json
+    /sw.js               → Content-Type: application/javascript
+    /offline.html        → Content-Type: text/html
+- enqueue front-end: pwa-install-hint.css/js och price-format.js.
+- REST:
+  GET  /wp-json/mira/v1/community/posts → {data:[],categoryMap:{}}
+  POST /wp-json/mira/v1/subscription/sync:
+    * kräver header "X-Mira-Secret" som matchar get_option('mira_webhook_secret')
+    * body: { email, status, plan, interval }
+    * hitta WP-user via email; om finns → update_user_meta('mira_plan','mira_status','mira_interval'); annars 404.
+- register_activation_hook: add_option('mira_webhook_secret','').
+- Admin-sida under Settings → “Mira” för att spara secret.
+- Shortcode för premium-gating:
+  [mira_premium]…innehåll…[/mira_premium] visar innehåll om inloggad användare har mira_status ∈ {active, trialing}.
+
+manifest.webmanifest
+- sv-SE, id:"/", start_url:"/?source=pwa", scope:"/", display:"standalone", icons 192/512 + maskable, shortcuts till /focus och /community.
+
+sw.js
+- Precache "/", "/offline.html", "/manifest.webmanifest", ikoner.
+- Navigation Preload → network → cache("/") → offline.html.
+- Cache ENDAST GET + same-origin + response.ok.
+- EXKLUDERA /wp-admin, /wp-login, /wp-json.
+- Rensa gamla cacher; clients.claim().
+- Lyssna på "SKIP_WAITING".
+
+offline.html
+- Enkel sida + “Försök igen”-knapp (location.reload()).
+
+pwa-install-hint.js/.css
+- beforeinstallprompt-knapp + iOS-hint.
+
+price-format.js
+// BEGIN MIRA BLOCK
+window.formatKrMax2 = function(ore){
+  const kronor = Math.round(Number(ore)) / 100;
+  return new Intl.NumberFormat('sv-SE',{ minimumFractionDigits:0, maximumFractionDigits:2 }).format(kronor) + ' kr';
+};
+// END MIRA BLOCK
+
+README.txt
+- Installera: ladda upp ZIP → Aktivera → Inställningar → Permalänkar → Spara.
+- Inställningar → Mira: klistra in samma secret som MIRA_WEBHOOK_SHARED_SECRET (Replit).
+- Testa https://fokusnu.se/manifest.webmanifest och /sw.js.
+- Divi-exempel (pris, max 2 decimaler):
+  <span class="price" data-ore="19900"></span>
+  <script>document.querySelectorAll('.price').forEach(n=>n.textContent=window.formatKrMax2(+n.dataset.ore||0));</script>
+
+PACKA till ZIP och skriv ut nedladdningslänk + lista backuper.

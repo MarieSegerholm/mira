@@ -1,0 +1,43 @@
+{
+  "id": "/",
+  "name": "Mira – Fokus & Systerhood",
+  "short_name": "Mira",
+  "description": "Fokus, community och AI-coach för kvinnor med ADHD.",
+  "lang": "sv-SE",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#FF69B4",
+  "categories": ["productivity", "health", "lifestyle"],
+  "shortcuts": [
+    { 
+      "name": "Dagens fokus", 
+      "url": "/focus", 
+      "description": "Hoppa till dagens fokus" 
+    },
+    { 
+      "name": "Community", 
+      "url": "/community", 
+      "description": "Öppna Systerhood" 
+    }
+  ],
+  "icons": [
+    { 
+      "src": "/wp-content/plugins/mira-pwa/icons/icon-192.png", 
+      "sizes": "192x192", 
+      "type": "image/png" 
+    },
+    { 
+      "src": "/wp-content/plugins/mira-pwa/icons/icon-512.png", 
+      "sizes": "512x512", 
+      "type": "image/png" 
+    },
+    { 
+      "src": "/wp-content/plugins/mira-pwa/icons/maskable-512.png", 
+      "sizes": "512x512", 
+      "type": "image/png", 
+      "purpose": "maskable any" 
+    }
+  ]
+}
