@@ -282,22 +282,62 @@
         // Lägg till event listeners för automatisk sparning
         document.addEventListener('DOMContentLoaded', function() {
             loadData();
+            setTodayAsDefault();
+            setupEnterNavigation();
             
             // Spara när användaren skriver
             document.querySelectorAll('input[type="text"], input[type="date"]').forEach(input => {
                 input.addEventListener('input', saveData);
             });
+
+            // Automatisk veckodag-uppdatering när datum ändras
+            const dateInput = document.getElementById('datum');
+            if (dateInput) {
+                dateInput.addEventListener('change', updateWeekday);
+                dateInput.addEventListener('input', updateWeekday);
+            }
         });
 
         // Rensa all data
         function clearData() {
+            if (confirm('Planeringsmallar\n\nÄr du säker på att du vill rensa all data från dagplannern?')) {
+                localStorage.removeItem('dagplanner_data');
+                location.reload();
+            }
+        }
+
+        // Funktion för att uppdatera veckodag automatiskt
+        function updateWeekday() {
+            const dateInput = document.getElementById('datum');
+            const weekdayInput = document.getElementById('veckodag');
+            
+            if (dateInput.value) {
+                const date = new Date(dateInput.value);
+                const weekdays = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
+                weekdayInput.value = weekdays[date.getDay()];
+                saveData();
+            }
+        }
+
+        // Sätt dagens datum som standard
+        function setTodayAsDefault() {
+            const dateInput = document.getElementById('datum');
+            if (!dateInput.value) {
+                const today = new Date();
+                const year = today.getFullYear();
+                const month = String(today.getMonth() + 1).padStart(2, '0');
+                const day = String(today.getDate()).padStart(2, '0');
+                dateInput.value = `${year}-${month}-${day}`;
+                updateWeekday();
+            }
+        }
 
         // Enter-navigation
-        document.addEventListener("DOMContentLoaded", function() {
-            const inputs = document.querySelectorAll("input[type="number"], input[type="text"], input[type="date"], textarea");
+        function setupEnterNavigation() {
+            const inputs = document.querySelectorAll('input[type="number"], input[type="text"], input[type="date"], textarea');
             inputs.forEach((input, index) => {
-                input.addEventListener("keydown", function(e) {
-                    if (e.key === "Enter") {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
                         e.preventDefault();
                         const nextIndex = index + 1;
                         if (nextIndex < inputs.length) {
@@ -306,11 +346,6 @@
                     }
                 });
             });
-        });
-            if (confirm('Planeringsmallar\n\nÄr du säker på att du vill rensa all data från dagplannern?')) {
-                localStorage.removeItem('dagplanner_data');
-                location.reload();
-            }
         }
     </script>
 </body>

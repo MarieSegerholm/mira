@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +7,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Clock, Star, Battery, AlertCircle, CheckCircle2, Download, Save } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { useDateWeekday } from '@/hooks/useDateWeekday';
+import { useEnterNavigation } from '@/hooks/useEnterNavigation';
 
 interface TimeBlock {
   id: string;
@@ -31,9 +33,13 @@ const PRIORITY_COLORS = {
 
 export default function InteraktivDagplanner() {
   const { toast } = useToast();
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { date, weekday, updateDate } = useDateWeekday();
   const [mainGoal, setMainGoal] = useState('');
   const [energyLevel, setEnergyLevel] = useState<'låg' | 'medel' | 'hög'>('medel');
+
+  // Enable Enter navigation for the form
+  useEnterNavigation(containerRef);
   const [timeBlocks, setTimeBlocks] = useState<TimeBlock[]>([
     { id: '1', time: '07:00', task: '', energy: 'låg', priority: 'medel', completed: false },
     { id: '2', time: '08:00', task: '', energy: 'låg', priority: 'medel', completed: false },
@@ -159,7 +165,7 @@ export default function InteraktivDagplanner() {
   const totalTasks = timeBlocks.filter(block => block.task.trim()).length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+    <div ref={containerRef} className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
       <div className="container mx-auto px-4 py-6 max-w-6xl">
         
         {/* Header */}
@@ -196,9 +202,15 @@ export default function InteraktivDagplanner() {
                   <Input
                     type="date"
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => updateDate(e.target.value)}
                     className="w-full"
+                    data-testid="input-date"
                   />
+                  {weekday && (
+                    <div className="mt-2 text-sm text-gray-600 font-medium">
+                      📅 {weekday}
+                    </div>
+                  )}
                 </div>
                 
                 <div>

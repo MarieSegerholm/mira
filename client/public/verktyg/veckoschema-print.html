@@ -189,14 +189,41 @@
         <strong>www.fokusnu.se</strong> • Mira - Din coach i vardagen ❤️
     </div>
 <script>
-        function clearData() {
+        // Global utility functions for all tools
+        function updateWeekday() {
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            const weekdayInputs = document.querySelectorAll('input[placeholder*="Måndag"], input[placeholder*="veckodag"], input[id*="veckodag"]');
+            
+            dateInputs.forEach((dateInput, index) => {
+                if (dateInput.value && weekdayInputs[index]) {
+                    const date = new Date(dateInput.value);
+                    const weekdays = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
+                    weekdayInputs[index].value = weekdays[date.getDay()];
+                }
+            });
+        }
 
-        // Enter-navigation
-        document.addEventListener("DOMContentLoaded", function() {
-            const inputs = document.querySelectorAll("input[type="number"], input[type="text"], input[type="date"], textarea");
+        function setTodayAsDefault() {
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            const todayString = `${year}-${month}-${day}`;
+            
+            dateInputs.forEach(dateInput => {
+                if (!dateInput.value) {
+                    dateInput.value = todayString;
+                }
+            });
+            updateWeekday();
+        }
+
+        function setupEnterNavigation() {
+            const inputs = document.querySelectorAll('input[type="number"], input[type="text"], input[type="date"], textarea');
             inputs.forEach((input, index) => {
-                input.addEventListener("keydown", function(e) {
-                    if (e.key === "Enter") {
+                input.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
                         e.preventDefault();
                         const nextIndex = index + 1;
                         if (nextIndex < inputs.length) {
@@ -205,11 +232,26 @@
                     }
                 });
             });
-        });
+        }
+
+        // Clear data function
+        function clearData() {
             if (confirm("Planeringsmallar\n\nÄr du säker på att du vill ladda om sidan? All ifylld data kommer försvinna.")) {
                 location.reload();
             }
         }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTodayAsDefault();
+            setupEnterNavigation();
+            
+            // Automatisk veckodag-uppdatering när datum ändras
+            document.querySelectorAll('input[type="date"]').forEach(dateInput => {
+                dateInput.addEventListener('change', updateWeekday);
+                dateInput.addEventListener('input', updateWeekday);
+            });
+        });
     </script>
 </body>
 </html>
