@@ -59,6 +59,9 @@ const MetricsPanel = lazy(() => import("@/metrics/panel").then(m => ({ default: 
 const Subscribe = lazy(() => import("@/pages/subscribe"));
 const Checkout = lazy(() => import("@/pages/checkout"));
 const SubscriptionSuccess = lazy(() => import("@/pages/subscription-success"));
+const PricingPage = lazy(() => import("@/pages/pricing"));
+const ThankYouPage = lazy(() => import("@/pages/thank-you"));
+const CancelledPage = lazy(() => import("@/pages/cancelled"));
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -155,6 +158,9 @@ function Router() {
         <Route path="/subscribe" component={Subscribe} />
         <Route path="/checkout" component={Checkout} />
         <Route path="/subscription-success" component={SubscriptionSuccess} />
+        <Route path="/priser" component={PricingPage} />
+        <Route path="/tack" component={ThankYouPage} />
+        <Route path="/avbrutet" component={CancelledPage} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/terms" component={Terms} />
         <Route path="/cookie-policy" component={CookiePolicy} />
