@@ -94,7 +94,7 @@
     <div class="container">
         <div class="header">
             <div class="plan-name"><%= productName %></div>
-            <div class="price" id="price-display">...</div>
+            <div class="price" id="price-display"><%= unit_amount %></div>
             <div class="interval"><%= interval === 'year' ? 'per år' : 'per månad' %></div>
             <% if (couponKey) { %>
                 <div class="intro-badge">Introduktionserbjudande!</div>
@@ -111,19 +111,30 @@
         </div>
     </div>
 
-    <script type="module">
-        import { formatKrMax2 } from '/public/pwa-price.js';
-
-        // Display price
-        window.addEventListener('DOMContentLoaded', () => {
+    <script type="module" src="/public/pwa-price.js"></script>
+    <script>
+        // Price formatting using imported function
+        import('/public/pwa-price.js').then(module => {
+            const { formatKrMax2 } = module;
+            const priceElement = document.getElementById('price-display');
+            priceElement.textContent = formatKrMax2(<%= unit_amount %>);
+        }).catch(() => {
+            // Fallback inline function if module import fails
+            function formatKrMax2(ore) {
+                const kronor = Math.round(Number(ore)) / 100;
+                return new Intl.NumberFormat('sv-SE', { 
+                    minimumFractionDigits: 0, 
+                    maximumFractionDigits: 2 
+                }).format(kronor) + ' kr';
+            }
             const priceElement = document.getElementById('price-display');
             priceElement.textContent = formatKrMax2(<%= unit_amount %>);
         });
 
-        // Initialize Stripe and payment
-        const stripe = Stripe('<%= process.env.STRIPE_PUBLISHABLE_KEY || "pk_test_..." %>');
+        // Initialize Stripe with publishable key from server
+        const PUBLISHABLE_KEY = "<%= publishableKey %>";
+        const stripe = Stripe(PUBLISHABLE_KEY);
         let elements;
-        let paymentIntent;
 
         async function initializePayment() {
             try {
@@ -132,6 +143,9 @@
                 const plan = urlParams.get('plan') || '<%= plan %>';
                 const interval = urlParams.get('interval') || '<%= interval %>';
                 const intro = urlParams.get('intro') === 'true' || <%= couponKey ? 'true' : 'false' %>;
+
+                // Get email from user (you may want to add an email input field)
+                const email = prompt('Ange din e-postadress:') || 'user@example.com';
 
                 // Create subscription on server
                 const response = await fetch('/create-subscription', {
@@ -143,18 +157,19 @@
                         plan,
                         interval,
                         intro,
-                        email: 'user@example.com', // TODO: Get real email
-                        payment_method_id: 'temp' // Will be replaced
+                        email,
+                        payment_method_id: 'pm_card_visa' // Temporary, will be replaced by Stripe Elements
                     }),
                 });
 
                 if (!response.ok) {
-                    throw new Error('Failed to create subscription');
+                    const error = await response.json();
+                    throw new Error(error.error || 'Failed to create subscription');
                 }
 
                 const { client_secret } = await response.json();
 
-                // Initialize Elements
+                // Initialize Elements with client secret
                 elements = stripe.elements({
                     clientSecret: client_secret,
                     appearance: {
@@ -199,7 +214,7 @@
 
             } catch (error) {
                 console.error('Payment initialization failed:', error);
-                showError('Kunde inte ladda betalningsformulär. Försök igen.');
+                showError('Kunde inte ladda betalningsformulär: ' + error.message);
             }
         }
 
@@ -209,8 +224,12 @@
             errorDiv.style.display = 'block';
         }
 
-        // Start initialization
-        initializePayment();
+        // Start initialization when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initializePayment);
+        } else {
+            initializePayment();
+        }
     </script>
 </body>
 </html>

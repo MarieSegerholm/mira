@@ -14,7 +14,14 @@ dotenv.config();
 const app = express();
 const ORIGIN = process.env.CORS_ORIGIN;
 app.use(cors({ origin: ORIGIN, methods: ["GET","POST"], credentials: false }));
-app.use(bodyParser.json());
+
+// RAW body for webhook BEFORE global JSON parser
+app.use((req, res, next) => {
+  if (req.originalUrl === "/webhook") {
+    return express.raw({ type: "application/json" })(req, res, next);
+  }
+  return bodyParser.json()(req, res, next);
+});
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
 
@@ -47,7 +54,8 @@ app.get("/subscribe", async (req, res) => {
     plan, interval,
     productName: product?.name || `Mira ${plan}`,
     unit_amount: price.unit_amount,
-    couponKey
+    couponKey,
+    publishableKey: process.env.STRIPE_PUBLISHABLE_KEY
   });
 });
 
@@ -97,9 +105,8 @@ app.post("/create-subscription", async (req, res) => {
   }
 });
 
-// RAW body for webhook
-import expressRaw from "express";
-app.post("/webhook", expressRaw.raw({ type: "application/json" }), async (req, res) => {
+// Webhook endpoint (RAW body handled by middleware above)
+app.post("/webhook", async (req, res) => {
   let event;
   try {
     const sig = req.headers["stripe-signature"];

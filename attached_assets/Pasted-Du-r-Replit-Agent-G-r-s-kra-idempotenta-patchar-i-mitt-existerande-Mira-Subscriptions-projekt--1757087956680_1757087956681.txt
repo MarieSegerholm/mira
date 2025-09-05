@@ -1,0 +1,47 @@
+Du är Replit Agent. Gör säkra, idempotenta patchar i mitt existerande “Mira Subscriptions”-projekt. INNAN varje ändring:
+- Om filen finns: skapa backup <fil>.bak.<YYYYMMDD-HHMMSS>
+- Patcha ENDAST inom // BEGIN MIRA BLOCK ... // END MIRA BLOCK
+- Logga alla backuper och ändringar
+
+MÅL
+1) Lägg till STRIPE_PUBLISHABLE_KEY i .env.example
+2) Se till att subscribe.ejs använder STRIPE_PUBLISHABLE_KEY och formatKrMax2
+3) Säkerställ att /webhook får RAW body och ej påverkas av global JSON-parser
+4) Lägg "start": "node index.js" i package.json om saknas
+
+PATCH .env.example
+- Lägg rad: STRIPE_PUBLISHABLE_KEY=
+
+PATCH package.json
+- Merg:a scripts utan att ta bort befintliga. Sätt "start": "node index.js" om det inte finns.
+
+PATCH index.js (inom MIRA BLOCK)
+- Flytta/garantera att route:
+    app.post("/webhook", expressRaw.raw({ type: "application/json" }), ...)
+  är DEFINIERAD FÖRE global body-parser json, eller skydda global parser:
+    app.use((req,res,next)=> req.originalUrl==="/webhook" ? next() : bodyParser.json()(req,res,next));
+- Vid render av /subscribe: skicka även publishableKey: process.env.STRIPE_PUBLISHABLE_KEY till vyn:
+    res.render("subscribe", { ..., publishableKey: process.env.STRIPE_PUBLISHABLE_KEY })
+
+PATCH public/pwa-price.js (inom MIRA BLOCK)
+- Bekräfta att export function formatKrMax2(ore){ ... } finns (0–2 decimaler). Lämna oförändrat om korrekt.
+
+PATCH views/subscribe.ejs (skapa/uppdatera)
+- Krav:
+  * Inkludera <script type="module" src="/public/pwa-price.js"></script> ELLER inlinad funktion som anropar window.formatKrMax2 om bundling kräver det.
+  * Visa pris med formatKrMax2(unit_amount): <span id="price"><%= unit_amount %></span> → ersätt via script till formatKrMax2.
+  * Init Stripe på klient med publishableKey från server:
+      <script src="https://js.stripe.com/v3/"></script>
+      <script>
+        const PUBLISHABLE_KEY = "<%= publishableKey %>";
+        const stripe = Stripe(PUBLISHABLE_KEY);
+        // hämta client_secret via POST /create-subscription (med plan/interval/intro/email)
+        // render Payment Element och confirmCardPayment
+      </script>
+  * Se till att “Betala nu”-flödet anropar POST /create-subscription och sedan confirmCardPayment(client_secret, { elements })
+- Lämna övriga delar orörda.
+
+RAPPORTERA
+- Vilka filer patchades och vilka .bak skapades
+- Bekräfta ordningen för /webhook vs bodyParser.json
+- Bekräfta att publishableKey injiceras och används i subscribe.ejs

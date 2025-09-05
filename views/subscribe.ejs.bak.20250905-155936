@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prenumerera på <%= productName %> - Mira</title>
+    <script src="https://js.stripe.com/v3/"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .plan-name {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        .price {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 4px;
+        }
+        .interval {
+            color: #666;
+            font-size: 14px;
+        }
+        .intro-badge {
+            background: #10b981;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 8px;
+            display: inline-block;
+        }
+        #payment-element {
+            margin: 20px 0;
+        }
+        .pay-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.2s;
+        }
+        .pay-button:hover:not(:disabled) {
+            background: #5a67d8;
+        }
+        .pay-button:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+        }
+        .error-message {
+            color: #e53e3e;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="plan-name"><%= productName %></div>
+            <div class="price" id="price-display">...</div>
+            <div class="interval"><%= interval === 'year' ? 'per år' : 'per månad' %></div>
+            <% if (couponKey) { %>
+                <div class="intro-badge">Introduktionserbjudande!</div>
+            <% } %>
+        </div>
+
+        <div id="payment-form">
+            <div class="loading">Laddar betalningsformulär...</div>
+            <div id="payment-element" style="display: none;"></div>
+            <button id="pay-button" class="pay-button" style="display: none;" disabled>
+                Betala nu
+            </button>
+            <div id="error-message" class="error-message"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { formatKrMax2 } from '/public/pwa-price.js';
+
+        // Display price
+        window.addEventListener('DOMContentLoaded', () => {
+            const priceElement = document.getElementById('price-display');
+            priceElement.textContent = formatKrMax2(<%= unit_amount %>);
+        });
+
+        // Initialize Stripe and payment
+        const stripe = Stripe('<%= process.env.STRIPE_PUBLISHABLE_KEY || "pk_test_..." %>');
+        let elements;
+        let paymentIntent;
+
+        async function initializePayment() {
+            try {
+                // Get plan details from URL or page data
+                const urlParams = new URLSearchParams(window.location.search);
+                const plan = urlParams.get('plan') || '<%= plan %>';
+                const interval = urlParams.get('interval') || '<%= interval %>';
+                const intro = urlParams.get('intro') === 'true' || <%= couponKey ? 'true' : 'false' %>;
+
+                // Create subscription on server
+                const response = await fetch('/create-subscription', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        plan,
+                        interval,
+                        intro,
+                        email: 'user@example.com', // TODO: Get real email
+                        payment_method_id: 'temp' // Will be replaced
+                    }),
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to create subscription');
+                }
+
+                const { client_secret } = await response.json();
+
+                // Initialize Elements
+                elements = stripe.elements({
+                    clientSecret: client_secret,
+                    appearance: {
+                        theme: 'stripe',
+                        variables: {
+                            colorPrimary: '#667eea',
+                        }
+                    }
+                });
+
+                // Create payment element
+                const paymentElement = elements.create('payment');
+                paymentElement.mount('#payment-element');
+
+                // Show form
+                document.querySelector('.loading').style.display = 'none';
+                document.getElementById('payment-element').style.display = 'block';
+                document.getElementById('pay-button').style.display = 'block';
+                document.getElementById('pay-button').disabled = false;
+
+                // Handle form submission
+                document.getElementById('pay-button').addEventListener('click', async (e) => {
+                    e.preventDefault();
+                    
+                    const button = e.target;
+                    button.disabled = true;
+                    button.textContent = 'Bearbetar...';
+
+                    const { error } = await stripe.confirmPayment({
+                        elements,
+                        confirmParams: {
+                            return_url: window.location.origin + '/success',
+                        },
+                    });
+
+                    if (error) {
+                        showError(error.message);
+                        button.disabled = false;
+                        button.textContent = 'Betala nu';
+                    }
+                });
+
+            } catch (error) {
+                console.error('Payment initialization failed:', error);
+                showError('Kunde inte ladda betalningsformulär. Försök igen.');
+            }
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error-message');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+        }
+
+        // Start initialization
+        initializePayment();
+    </script>
+</body>
+</html>
