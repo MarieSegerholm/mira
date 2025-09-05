@@ -288,6 +288,166 @@ export default function CyclePage() {
 
   const getCurrentPhaseInfo = () => PHASES[currentEntry.phase];
 
+  // Generate monthly summary for doctor
+  const generateMonthlySummary = () => {
+    const currentMonth = new Date().toLocaleDateString('sv-SE', { year: 'numeric', month: 'long' });
+    const today = new Date().toLocaleDateString('sv-SE');
+    
+    // Collect all cycle data for the month
+    const monthlyEntries = Object.values(cycleData);
+    
+    // Calculate averages
+    const avgMood = monthlyEntries.length > 0 
+      ? (monthlyEntries.reduce((sum, entry) => sum + entry.mood, 0) / monthlyEntries.length).toFixed(1)
+      : currentEntry.mood;
+    const avgEnergy = monthlyEntries.length > 0
+      ? (monthlyEntries.reduce((sum, entry) => sum + entry.energy, 0) / monthlyEntries.length).toFixed(1) 
+      : currentEntry.energy;
+    const avgFocus = monthlyEntries.length > 0
+      ? (monthlyEntries.reduce((sum, entry) => sum + entry.focus, 0) / monthlyEntries.length).toFixed(1)
+      : currentEntry.focus;
+
+    // Collect all unique symptoms
+    const allSymptoms = new Set();
+    const allAdhdSymptoms = new Set();
+    monthlyEntries.forEach(entry => {
+      entry.symptoms.forEach(symptom => allSymptoms.add(symptom));
+      entry.adhdSymptoms.forEach(symptom => allAdhdSymptoms.add(symptom));
+    });
+
+    const summary = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Menscykel & ADHD Sammanställning - ${currentMonth}</title>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; margin: 20px; color: #333; }
+    .header { text-align: center; border-bottom: 2px solid #e91e63; padding-bottom: 10px; margin-bottom: 20px; }
+    .section { margin-bottom: 25px; page-break-inside: avoid; }
+    .section h3 { color: #e91e63; border-bottom: 1px solid #e91e63; padding-bottom: 5px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .info-box { border: 1px solid #ddd; padding: 15px; border-radius: 8px; }
+    .medication-list { background: #f9f9f9; padding: 15px; border-radius: 8px; }
+    .medication-list label { font-weight: bold; display: block; margin-top: 10px; }
+    .scale { background: #e3f2fd; padding: 10px; border-radius: 8px; margin: 10px 0; }
+    @media print { body { margin: 15px; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🌸 Menscykel & ADHD Månadsrapport</h1>
+    <h2>${currentMonth}</h2>
+    <p>Genererad: ${today} | Mira ADHD Coaching Platform</p>
+  </div>
+
+  <div class="section">
+    <h3>📊 Översikt</h3>
+    <div class="info-grid">
+      <div class="info-box">
+        <h4>🩸 Cykelinformation</h4>
+        <p><strong>Aktuell fas:</strong> ${PHASES[currentEntry.phase].icon} ${PHASES[currentEntry.phase].name}</p>
+        <p><strong>Genomsnittlig cykellängd:</strong> 28 dagar</p>
+        <p><strong>Antal registrerade dagar:</strong> ${monthlyEntries.length}</p>
+      </div>
+      <div class="info-box">
+        <h4>🧠 ADHD-påverkan</h4>
+        <p><strong>Genomsnittlig humör:</strong> ${avgMood}/5</p>
+        <p><strong>Genomsnittlig energi:</strong> ${avgEnergy}/5</p>
+        <p><strong>Genomsnittligt fokus:</strong> ${avgFocus}/5</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>💊 Aktuell Medicinering</h3>
+    <div class="medication-list">
+      <label>ADHD-medicin:</label>
+      <p>${currentEntry.adhdMedicine || 'Ej angivet'}</p>
+      
+      <label>Dosering:</label>
+      <p>${currentEntry.dosage || 'Ej angivet'}</p>
+      
+      <label>Preventivmedel:</label>
+      <p>${currentEntry.birthControl || 'Ej angivet'}</p>
+      
+      <label>Kosttillskott:</label>
+      <p>${currentEntry.supplements || 'Ej angivet'}</p>
+      
+      <label>Receptfria mediciner:</label>
+      <p>${currentEntry.overTheCounter || 'Ej angivet'}</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>🔍 Symtomsammanställning</h3>
+    <div class="info-grid">
+      <div class="info-box">
+        <h4>🩹 Menssymptom (hela månaden)</h4>
+        ${allSymptoms.size > 0 
+          ? Array.from(allSymptoms).map(symptom => `<p>• ${symptom}</p>`).join('')
+          : '<p>Inga symtom rapporterade</p>'
+        }
+      </div>
+      <div class="info-box">
+        <h4>🧠 ADHD-symtom (hela månaden)</h4>
+        ${allAdhdSymptoms.size > 0
+          ? Array.from(allAdhdSymptoms).map(symptom => `<p>• ${symptom}</p>`).join('')
+          : '<p>Inga ADHD-symtom rapporterade</p>'
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>❓ Viktiga frågor för läkaren</h3>
+    <div class="info-box">
+      <p>• Hur påverkar hormoner mitt ADHD?</p>
+      <p>• Kan preventivmedel förbättra/förvärra symtom?</p>
+      <p>• Vilken ADHD-medicinering passar mitt hormonmönster?</p>
+      <p>• Ska jag justera medicin under PMS-veckan?</p>
+      <p>• Finns andra behandlingar för hormonal ADHD?</p>
+      <p>• Kan mina symptom bero på järnbrist eller hormoner?</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>📈 Observerade mönster</h3>
+    <div class="info-box">
+      <p><strong>Cykelfaser och ADHD:</strong></p>
+      <p>• <strong>Mens (dag 1-5):</strong> Låg energi, behöver extra vila och struktur</p>
+      <p>• <strong>Follikelfas (dag 6-14):</strong> Ökande energi, bra för nya projekt</p>
+      <p>• <strong>Ägglossning (dag 15-17):</strong> Topp energi och fokus, maximalt prestanda</p>
+      <p>• <strong>Lutealfas (dag 18-28):</strong> Gradvis minskning, PMS-symtom, behöver extra struktur</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>📝 Anteckningar</h3>
+    <div class="info-box">
+      ${currentEntry.notes || 'Inga anteckningar har lagts till.'}
+    </div>
+  </div>
+
+  <div class="section scale">
+    <p><strong>💡 Skala-förklaring:</strong> 1 = Mycket låg/dålig, 2 = Låg/dålig, 3 = Medel/okej, 4 = Hög/bra, 5 = Mycket hög/utmärkt</p>
+  </div>
+
+  <script>
+    window.onload = function() {
+      window.print();
+    }
+  </script>
+</body>
+</html>`;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(summary);
+      printWindow.document.close();
+    }
+  };
+
   return (
     <div className="min-h-screen hero-gradient">
       <div className="container mx-auto px-4 py-6 max-w-6xl">
@@ -617,10 +777,10 @@ export default function CyclePage() {
                   </div>
                   <Button 
                     className="mt-3 bg-rosa-500 hover:bg-rosa-600 text-white text-xs"
-                    onClick={() => window.print()}
+                    onClick={generateMonthlySummary}
                     data-testid="button-print-cycle-report"
                   >
-                    🖨️ Skriv ut för läkare
+                    🖨️ Skriv ut månadsrapport
                   </Button>
                 </div>
 
