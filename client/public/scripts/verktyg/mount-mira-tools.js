@@ -97,12 +97,33 @@
     a.className = 'mira-tools-card';
     a.setAttribute('role','listitem');
     a.setAttribute('aria-label', `Öppna ${title}`);
-    a.innerHTML = `
-      <div class="mira-tools-icon" aria-hidden="true" style="font-size:1.6rem">${icon}</div>
-      <h3>${title}</h3>
-      <p>${desc}</p>
-      <div class="mira-tools-actions"><span class="btn">Öppna</span></div>
-    `;
+    
+    // Create elements safely without innerHTML
+    const iconDiv = document.createElement('div');
+    iconDiv.className = 'mira-tools-icon';
+    iconDiv.setAttribute('aria-hidden', 'true');
+    iconDiv.style.fontSize = '1.6rem';
+    iconDiv.textContent = icon;
+    
+    const h3 = document.createElement('h3');
+    h3.textContent = title;
+    
+    const p = document.createElement('p');
+    p.textContent = desc;
+    
+    const actionsDiv = document.createElement('div');
+    actionsDiv.className = 'mira-tools-actions';
+    const btnSpan = document.createElement('span');
+    btnSpan.className = 'btn';
+    btnSpan.textContent = 'Öppna';
+    actionsDiv.appendChild(btnSpan);
+    
+    // Assemble the card
+    a.appendChild(iconDiv);
+    a.appendChild(h3);
+    a.appendChild(p);
+    a.appendChild(actionsDiv);
+    
     return a;
   }
 
