@@ -2250,9 +2250,9 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
       const plans = {
         'welcome-premium': {
           priceId: 'price_welcome_premium', // TODO: Replace with actual Stripe price ID
-          planName: 'Welcome Premium Offer',
+          planName: 'Välkomst Premium Erbjudande',
           trialDays: 30,
-          couponId: 'welcome50off' // 50% off coupon for months 2-4
+          couponId: 'valkomst50rabatt' // 50% rabatt månader 2-4
         },
         'standard': {
           priceId: 'price_standard_premium', // TODO: Replace with actual Stripe price ID  
