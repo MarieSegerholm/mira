@@ -1,220 +1,153 @@
-import express from 'express';
-import cors from 'cors';
-import bodyParser from 'body-parser';
-import Stripe from 'stripe';
-import dotenv from 'dotenv';
+// BEGIN MIRA BLOCK
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import bodyParser from "body-parser";
+import Stripe from "stripe";
+import path from "path";
+import { fileURLToPath } from "url";
+import fetch from "node-fetch";
+import { ensureStripeSetup, getPriceId, getCouponId } from "./stripeSetup.js";
 
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3001;
-
-// Initialize Stripe
-const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
-
-// Middleware
-app.use(cors());
+const ORIGIN = process.env.CORS_ORIGIN;
+app.use(cors({ origin: ORIGIN, methods: ["GET","POST"], credentials: false }));
 app.use(bodyParser.json());
 
-// For webhook endpoint, we need raw body
-app.use('/webhook', bodyParser.raw({ type: 'application/json' }));
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, { apiVersion: "2024-06-20" });
 
-// Root endpoint
-app.get('/', (req, res) => {
-  res.json({
-    status: "ok",
-    service: "Mira Subscriptions API"
+await ensureStripeSetup(stripe);
+
+// static + views
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+app.use("/public", express.static(path.join(__dirname, "public")));
+app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
+
+app.get("/", (_req, res) => res.json({ status: "ok", service: "Mira Subscriptions API" }));
+
+app.get("/subscribe", async (req, res) => {
+  const plan = (req.query.plan === "pro") ? "pro" : "plus";
+  const interval = (req.query.interval === "year") ? "year" : "month";
+  const intro = String(req.query.intro) === "true";
+  const lookup = `mira_${plan}_${interval === "month" ? "monthly" : "yearly"}_sek`;
+  const priceId = await getPriceId(stripe, lookup);
+  if (!priceId) return res.status(500).send("Price not found");
+  const price = await stripe.prices.retrieve(priceId);
+  const product = typeof price.product === "string" ? await stripe.products.retrieve(price.product) : price.product;
+  const couponKey =
+    intro ? (interval==="month"
+      ? (plan==="plus" ? "MONTHLY_PLUS_INTRO" : "MONTHLY_PRO_INTRO")
+      : (plan==="plus" ? "YEARLY_PLUS_INTRO" : "YEARLY_PRO_INTRO")) : null;
+
+  res.render("subscribe", {
+    plan, interval,
+    productName: product?.name || `Mira ${plan}`,
+    unit_amount: price.unit_amount,
+    couponKey
   });
 });
 
-// Create checkout session endpoint
-app.post('/create-checkout-session', async (req, res) => {
+app.post("/create-subscription", async (req, res) => {
   try {
-    const { plan, interval, intro = false } = req.body;
+    const { plan, interval, intro, email, payment_method_id } = req.body || {};
+    if (!email || !payment_method_id) return res.status(400).json({ error: "Missing email or payment_method_id" });
 
-    // Validate input
-    if (!plan || !interval) {
-      return res.status(400).json({ 
-        error: 'Missing required fields: plan and interval' 
-      });
+    const lookup = `mira_${plan==="pro"?"pro":"plus"}_${interval==="year"?"yearly":"monthly"}_sek`;
+    const priceId = await getPriceId(stripe, lookup);
+    if (!priceId) return res.status(400).json({ error: "Invalid plan/interval" });
+
+    // find or create customer by email
+    let customer = (await stripe.customers.list({ email, limit: 1 })).data[0];
+    if (!customer) customer = await stripe.customers.create({ email });
+
+    // attach payment method
+    await stripe.paymentMethods.attach(payment_method_id, { customer: customer.id });
+    await stripe.customers.update(customer.id, { invoice_settings: { default_payment_method: payment_method_id } });
+
+    // coupon?
+    let discounts;
+    if (intro === true) {
+      const couponKey =
+        interval==="month"
+          ? (plan==="plus" ? "MONTHLY_PLUS_INTRO" : "MONTHLY_PRO_INTRO")
+          : (plan==="plus" ? "YEARLY_PLUS_INTRO" : "YEARLY_PRO_INTRO");
+      const couponId = await getCouponId(stripe, couponKey);
+      discounts = couponId ? [{ coupon: couponId }] : undefined;
     }
 
-    if (!['plus', 'pro'].includes(plan)) {
-      return res.status(400).json({ 
-        error: 'Invalid plan. Must be "plus" or "pro"' 
-      });
-    }
-
-    if (!['month', 'year'].includes(interval)) {
-      return res.status(400).json({ 
-        error: 'Invalid interval. Must be "month" or "year"' 
-      });
-    }
-
-    // Create lookup key for the price
-    const lookupKey = `mira_${plan}_${interval}ly_sek`;
-
-    // Find price by lookup key
-    const prices = await stripe.prices.list({
-      lookup_keys: [lookupKey],
-      expand: ['data.product']
+    const sub = await stripe.subscriptions.create({
+      customer: customer.id,
+      items: [{ price: priceId }],
+      discounts,
+      payment_behavior: "default_incomplete",
+      expand: ["latest_invoice.payment_intent", "items.data.price.product"],
+      metadata: { app: "mira", plan, interval, intro: String(!!intro) }
     });
 
-    if (prices.data.length === 0) {
-      return res.status(404).json({ 
-        error: `Price not found for lookup key: ${lookupKey}` 
-      });
-    }
+    const client_secret = sub.latest_invoice?.payment_intent?.client_secret;
+    res.json({ client_secret, sub_id: sub.id, plan, interval });
 
-    const priceId = prices.data[0].id;
-    const priceAmount = prices.data[0].unit_amount;
-
-    // Define intro coupons mapping
-    const introCoupons = {
-      'plus-month': 'MONTHLY_PLUS_INTRO',    // 30 kr rabatt, 3 månader
-      'pro-month': 'MONTHLY_PRO_INTRO',      // 50 kr rabatt, 3 månader
-      'plus-year': 'YEARLY_PLUS_INTRO',      // 300 kr rabatt, engångs
-      'pro-year': 'YEARLY_PRO_INTRO'         // 500 kr rabatt, engångs
-    };
-
-    // Determine coupon if intro pricing is requested
-    let couponId = null;
-    if (intro) {
-      const couponKey = `${plan}-${interval}`;
-      couponId = introCoupons[couponKey];
-    }
-
-    // Build session configuration
-    const sessionConfig = {
-      mode: 'subscription',
-      line_items: [
-        {
-          price: priceId,
-          quantity: 1,
-        },
-      ],
-      success_url: process.env.FRONTEND_SUCCESS_URL || 'http://localhost:3000/success',
-      cancel_url: process.env.FRONTEND_CANCEL_URL || 'http://localhost:3000/cancel',
-      subscription_data: {
-        metadata: {
-          intro: intro ? "true" : "false",
-          plan: plan,
-          interval: interval
-        }
-      }
-    };
-
-    // Add coupon if intro pricing is enabled
-    if (couponId) {
-      sessionConfig.discounts = [
-        {
-          coupon: couponId
-        }
-      ];
-    }
-
-    // Create checkout session
-    const session = await stripe.checkout.sessions.create(sessionConfig);
-
-    // Log checkout session creation details
-    console.log('🛒 Checkout session created:', {
-      sessionId: session.id,
-      lookupKey: lookupKey,
-      priceId: priceId,
-      priceAmount: `${priceAmount/100} SEK`,
-      plan: plan,
-      interval: interval,
-      intro: intro,
-      couponId: couponId || 'none',
-      url: session.url
-    });
-
-    res.json({ url: session.url });
-
-  } catch (error) {
-    console.error('Error creating checkout session:', error);
-    res.status(500).json({ 
-      error: 'Failed to create checkout session',
-      details: error.message 
-    });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: "Failed to create subscription" });
   }
 });
 
-// Webhook endpoint
-app.post('/webhook', (req, res) => {
-  const sig = req.headers['stripe-signature'];
+// RAW body for webhook
+import expressRaw from "express";
+app.post("/webhook", expressRaw.raw({ type: "application/json" }), async (req, res) => {
   let event;
-
   try {
-    // Verify webhook signature
+    const sig = req.headers["stripe-signature"];
     event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
   } catch (err) {
-    console.error('Webhook signature verification failed:', err.message);
+    console.error("Webhook verification failed:", err.message);
     return res.status(400).send(`Webhook Error: ${err.message}`);
   }
 
-  // Handle the event
-  console.log('Received webhook event:', event.type);
+  try {
+    if (["invoice.payment_succeeded","customer.subscription.created","customer.subscription.updated","customer.subscription.deleted"].includes(event.type)) {
+      const obj = event.data.object;
+      // Derive email + status + plan + interval
+      let email = obj.customer_email || obj.customer_details?.email || null;
+      let status = obj.status || obj.subscription?.status || obj.object;
+      let plan=null, interval=null;
 
-  switch (event.type) {
-    case 'checkout.session.completed':
-      const session = event.data.object;
-      console.log('Checkout session completed:', {
-        sessionId: session.id,
-        customerId: session.customer,
-        subscriptionId: session.subscription,
-        customerEmail: session.customer_email
-      });
-      break;
+      if (event.type.startsWith("customer.subscription")) {
+        const price = obj.items?.data?.[0]?.price;
+        plan = price?.metadata?.tier || (price?.lookup_key?.includes("_pro_") ? "pro":"plus");
+        interval = price?.recurring?.interval || (price?.lookup_key?.includes("_yearly_") ? "year":"month");
+        if (!email && obj.customer) {
+          const cust = await stripe.customers.retrieve(obj.customer);
+          email = cust?.email || null;
+        }
+      }
 
-    case 'invoice.paid':
-      const invoice = event.data.object;
-      console.log('Invoice paid:', {
-        invoiceId: invoice.id,
-        customerId: invoice.customer,
-        subscriptionId: invoice.subscription,
-        amountPaid: invoice.amount_paid,
-        currency: invoice.currency
-      });
-      break;
-
-    case 'customer.subscription.updated':
-      const updatedSubscription = event.data.object;
-      console.log('Subscription updated:', {
-        subscriptionId: updatedSubscription.id,
-        customerId: updatedSubscription.customer,
-        status: updatedSubscription.status,
-        currentPeriodStart: new Date(updatedSubscription.current_period_start * 1000),
-        currentPeriodEnd: new Date(updatedSubscription.current_period_end * 1000)
-      });
-      break;
-
-    case 'customer.subscription.deleted':
-      const deletedSubscription = event.data.object;
-      console.log('Subscription deleted:', {
-        subscriptionId: deletedSubscription.id,
-        customerId: deletedSubscription.customer,
-        canceledAt: new Date(deletedSubscription.canceled_at * 1000)
-      });
-      break;
-
-    default:
-      console.log(`Unhandled event type: ${event.type}`);
+      // POST to WP sync if we have email
+      if (email && process.env.WP_SYNC_URL && process.env.MIRA_WEBHOOK_SHARED_SECRET) {
+        const r = await fetch(process.env.WP_SYNC_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type":"application/json",
+            "X-Mira-Secret": process.env.MIRA_WEBHOOK_SHARED_SECRET
+          },
+          body: JSON.stringify({ email, status, plan, interval })
+        });
+        console.log("WP sync status", r.status);
+      }
+    }
+  } catch (e) {
+    console.error("Webhook handler error:", e);
+    // do not throw
   }
 
-  // Return a 200 response to acknowledge receipt of the event
   res.json({ received: true });
 });
 
-// Start server
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`🚀 Mira Subscriptions API running on port ${PORT}`);
-  console.log(`📍 Health check: http://localhost:${PORT}/`);
-  
-  // Log environment status
-  console.log('\n📋 Environment Status:');
-  console.log(`✅ STRIPE_SECRET_KEY: ${process.env.STRIPE_SECRET_KEY ? 'configured' : '❌ missing'}`);
-  console.log(`✅ STRIPE_WEBHOOK_SECRET: ${process.env.STRIPE_WEBHOOK_SECRET ? 'configured' : '❌ missing'}`);
-  console.log(`✅ FRONTEND_SUCCESS_URL: ${process.env.FRONTEND_SUCCESS_URL || 'using default'}`);
-  console.log(`✅ FRONTEND_CANCEL_URL: ${process.env.FRONTEND_CANCEL_URL || 'using default'}`);
-});
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Mira Subscriptions API on ${PORT}`));
+// END MIRA BLOCK
