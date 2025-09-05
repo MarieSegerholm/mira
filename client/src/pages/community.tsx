@@ -55,10 +55,10 @@ export default function CommunityPage() {
   const [newPost, setNewPost] = useState({ title: '', content: '', category: 'Tips' });
   const [newReply, setNewReply] = useState('');
 
-  // Fetch community posts
+  // Fetch community posts (always enabled - public content)
   const { data: posts = [], isLoading } = useQuery<CommunityPost[]>({
     queryKey: ['/api/community/posts', selectedCategory],
-    enabled: !!user,
+    enabled: true, // Community posts should be visible to all
   });
 
   // Fetch replies for selected post
@@ -190,23 +190,8 @@ export default function CommunityPage() {
     return `${Math.floor(diffInHours / 24)} dagar sedan`;
   };
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <Card className="max-w-md mx-auto">
-          <CardContent className="pt-6">
-            <div className="text-center space-y-4">
-              <h2 className="text-2xl font-bold">💕 Systerhood</h2>
-              <p className="text-gray-600">Du måste vara inloggad för att delta i communityn.</p>
-              <Link href="/login">
-                <Button className="w-full">Logga in</Button>
-              </Link>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  // Removed authentication requirement for viewing community
+  // Users can view posts but need to log in to create posts/replies
 
   if (selectedPost) {
     return (
