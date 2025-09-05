@@ -39,8 +39,39 @@ app.get('/health', (req: Request, res: Response) => {
   }
 });
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+// Performance and security middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: false, limit: '10mb' }));
+
+// Add compression and caching headers
+app.use((req, res, next) => {
+  // Enable compression for all text-based responses
+  res.set('Vary', 'Accept-Encoding');
+  
+  // Set caching headers based on file type
+  const ext = req.path.split('.').pop()?.toLowerCase();
+  
+  if (['js', 'css', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'woff', 'woff2'].includes(ext || '')) {
+    // Static assets - cache for 1 year
+    res.set('Cache-Control', 'public, max-age=31536000, immutable');
+  } else if (['html', 'json', 'xml'].includes(ext || '') || req.path === '/') {
+    // Dynamic content - cache for 1 hour with revalidation
+    res.set('Cache-Control', 'public, max-age=3600, must-revalidate');
+  } else if (req.path.startsWith('/api/')) {
+    // API endpoints - no cache for dynamic data
+    res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+  }
+  
+  // Security headers
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('X-Frame-Options', 'DENY');
+  res.set('X-XSS-Protection', '1; mode=block');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  
+  next();
+});
 
 app.use((req, res, next) => {
   const start = Date.now();

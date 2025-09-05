@@ -3,8 +3,49 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
-    <title>Mira – din ADHD-coach</title>
-    <meta name="description" content="Din personliga ADHD-coach som förstår dig. AI-driven coaching på svenska med verktyg för vardagen." />
+    <title>Mira – din ADHD-coach | AI-driven coaching på svenska</title>
+    <meta name="description" content="Mira är din personliga ADHD-coach som förstår dig. Få AI-driven coaching på svenska med verktyg för vardagen, community stöd och fokusträning. Gratis att börja." />
+    
+    <!-- Enhanced SEO -->
+    <meta name="keywords" content="ADHD coach, ADHD hjälp, svenska, AI coaching, fokusträning, kvinnor ADHD, verktyg ADHD, community ADHD">
+    <meta name="author" content="Mira ADHD Coach">
+    <link rel="canonical" href="https://mira.replit.app/">
+    
+    <!-- Open Graph meta tags -->
+    <meta property="og:title" content="Mira – din ADHD-coach | AI-driven coaching på svenska">
+    <meta property="og:description" content="Mira är din personliga ADHD-coach som förstår dig. Få AI-driven coaching på svenska med verktyg för vardagen, community stöd och fokusträning.">
+    <meta property="og:image" content="/icons/icon-512.png">
+    <meta property="og:url" content="https://mira.replit.app/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Mira ADHD Coach">
+    <meta property="og:locale" content="sv_SE">
+    
+    <!-- Twitter Card meta tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Mira – din ADHD-coach">
+    <meta name="twitter:description" content="Personlig AI-driven ADHD-coaching på svenska. Verktyg, community och fokusträning.">
+    <meta name="twitter:image" content="/icons/icon-512.png">
+    
+    <!-- Structured data for better SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Mira",
+      "description": "AI-driven ADHD-coaching på svenska med verktyg för vardagen",
+      "applicationCategory": "HealthApplication",
+      "operatingSystem": "All",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "SEK"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "Mira ADHD Coach"
+      }
+    }
+    </script>
     
     <!-- PWA Manifest och ikoner -->
     <link rel="manifest" href="/manifest.webmanifest">
@@ -20,9 +61,14 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
     
+    <!-- Optimized font loading - only Inter font used -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fira+Code:wght@300..700&family=Geist+Mono:wght@100..900&family=Geist:wght@100..900&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400..700;1,400..700&family=Merriweather:ital,opsz,wght@0,18..144,300..900;1,18..144,300..900&family=Montserrat:ital,wght@0,100..900;1,100..900&family=Open+Sans:ital,wght@0,300..800;1,300..800&family=Outfit:wght@100..900&family=Oxanium:wght@200..800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&family=Roboto:ital,wght@0,100..900;1,100..900&family=Source+Code+Pro:ital,wght@0,200..900;1,200..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&family=Space+Grotesk:wght@300..700&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"></noscript>
+    
+    <!-- Performance: Preload critical resources -->
+    <link rel="preload" href="/fokusnu-logo.png" as="image" type="image/png">
     
     <!-- [MIRA-TOOLS] Pre-hydration theme script to prevent FOUC -->
     <script>

@@ -109,42 +109,50 @@ export default function Home() {
     {
       id: 'idag',
       label: '🏠 Idag',
-      icon: '🏠'
+      icon: '🏠',
+      content: <div>Idag content</div>
     },
     {
       id: 'energi-nu',
       label: '⚡ Energi nu',
-      icon: '⚡'
+      icon: '⚡',
+      content: <div>Energi content</div>
     },
     {
       id: 'fokus-nu',
       label: '🎯 Fokus nu',
-      icon: '🎯'
+      icon: '🎯',
+      content: <div>Fokus content</div>
     },
     {
       id: 'mina-monster',
       label: '📊 Mina mönster',
-      icon: '📊'
+      icon: '📊',
+      content: <div>Monster content</div>
     },
     {
       id: 'min-resa',
       label: '🚀 Min resa',
-      icon: '🚀'
+      icon: '🚀',
+      content: <div>Resa content</div>
     },
     {
       id: 'cykel',
       label: '🌸 Cykel',
-      icon: '🌸'
+      icon: '🌸',
+      content: <div>Cykel content</div>
     },
     {
       id: 'fokus',
       label: '🎯 Fokus',
-      icon: '🎯'
+      icon: '🎯',
+      content: <div>Fokus content</div>
     },
     {
       id: 'upptack-dig-sjalv',
       label: '🌈 Upptäck dig själv',
-      icon: '🌈'
+      icon: '🌈',
+      content: <div>Upptäck content</div>
     },
     {
       id: 'emergency-kit',

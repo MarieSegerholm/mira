@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
+/* Font loading moved to HTML head for better performance */
 @import '../../styles/verktyg/mira-tools.css'; /* [MIRA-TOOLS] */
 @import './styles/design-tokens.css'; /* Design tokens för feature flag */
 @tailwind base;
@@ -13,6 +13,30 @@
   --warn-bg:#FEF3C7; --warn-text:#92400E;
   --err-bg:#FEE2E2; --err-text:#991B1B;
   --grad-1:#ec4899; --grad-2:#8b5cf6; /* strong gradient */
+}
+
+/* Critical performance optimizations */
+.hero-gradient{
+  will-change: background;
+}
+
+/* Optimize animations for performance */
+*,
+*::before,
+*::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: revert !important;
+    animation-iteration-count: revert !important;
+    transition-duration: revert !important;
+  }
 }
 
 /* ===== CALM MODE (ADHD-adapted, softer) ===== */
