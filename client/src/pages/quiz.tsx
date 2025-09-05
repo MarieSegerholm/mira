@@ -1402,29 +1402,6 @@ export default function QuizPage() {
     loadQuestions();
   }, []);
 
-  // Handle Enter key to proceed to next question
-  useEffect(() => {
-    const handleKeyPress = (event: KeyboardEvent) => {
-      if (event.key === 'Enter' && selectedAnswer !== null && !showResult) {
-        event.preventDefault();
-        // Same logic as handleNext function
-        if (currentQuestionIndex < questions.length - 1) {
-          setCurrentQuestionIndex(currentQuestionIndex + 1);
-          setSelectedAnswer(null);
-          setQuestionStartTime(new Date());
-          setAnswerFeedback(null);
-        } else {
-          setShowResult(true);
-          saveQuizResults(quizResults);
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyPress);
-    return () => {
-      document.removeEventListener('keydown', handleKeyPress);
-    };
-  }, [selectedAnswer, showResult, currentQuestionIndex, questions.length, quizResults]);
 
   const currentQuestion = questions[currentQuestionIndex];
 

@@ -53,6 +53,44 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
       }
     }
   }, []);
+
+  // Global keyboard navigation for better accessibility
+  useEffect(() => {
+    const handleGlobalKeyPress = (event: KeyboardEvent) => {
+      // Only handle Enter key
+      if (event.key !== 'Enter') return;
+      
+      const activeElement = document.activeElement as HTMLElement;
+      if (!activeElement) return;
+
+      // Don't interfere with form inputs where Enter has default behavior
+      if (
+        activeElement.tagName === 'INPUT' || 
+        activeElement.tagName === 'TEXTAREA' ||
+        activeElement.contentEditable === 'true' ||
+        activeElement.closest('form')
+      ) {
+        return; // Let default behavior handle it
+      }
+
+      // Handle buttons, links, and interactive elements
+      if (
+        activeElement.tagName === 'BUTTON' ||
+        activeElement.role === 'button' ||
+        activeElement.tagName === 'A' ||
+        activeElement.getAttribute('tabindex') === '0' ||
+        activeElement.classList.contains('cursor-pointer')
+      ) {
+        event.preventDefault();
+        activeElement.click();
+      }
+    };
+
+    document.addEventListener('keydown', handleGlobalKeyPress);
+    return () => {
+      document.removeEventListener('keydown', handleGlobalKeyPress);
+    };
+  }, []);
   
   const handleColorBlindToggle = async () => {
     const newColorBlindSafe = !colorBlindSafe;
