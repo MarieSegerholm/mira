@@ -5,6 +5,7 @@ import OpenAI from "openai";
 import { TextToSpeechClient } from '@google-cloud/text-to-speech';
 import { SpeechClient } from '@google-cloud/speech';
 import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js';
+import * as brevo from '@getbrevo/brevo';
 import multer from "multer";
 import { storage } from "./storage";
 import {
@@ -52,6 +53,180 @@ const sttClient = new SpeechClient({
 const elevenLabsClient = new ElevenLabsClient({
   apiKey: process.env.ELEVENLABS_API_KEY
 });
+
+// Initialize Brevo client
+const brevoApiInstance = new brevo.TransactionalEmailsApi();
+brevoApiInstance.setApiKey(brevo.TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY || '');
+
+const brevoContactsApi = new brevo.ContactsApi();
+brevoContactsApi.setApiKey(brevo.ContactsApiApiKeys.apiKey, process.env.BREVO_API_KEY || '');
+
+// Brevo email functions
+async function sendWelcomeEmail(email: string, userId: string) {
+  if (!process.env.BREVO_API_KEY) {
+    console.warn('Brevo API key not configured - skipping email');
+    return;
+  }
+
+  try {
+    // Add contact to Brevo
+    const createContact = new brevo.CreateContact({
+      email: email,
+      attributes: {
+        USERID: userId,
+        SIGNUP_DATE: new Date().toISOString(),
+        SUBSCRIPTION_STATUS: 'free',
+        CAMPAIGN_ID: '#5'
+      },
+      listIds: [1] // Add to main list (ID 1)
+    });
+
+    await brevoContactsApi.createContact(createContact);
+
+    // Send welcome email
+    const sendSmtpEmail = new brevo.SendSmtpEmail({
+      to: [{ email: email }],
+      sender: { email: 'mira@fokusnu.se', name: 'Mira - ADHD Coach' },
+      subject: '✨ Välkommen till Mira-familjen! Ditt ADHD-stöd börjar nu',
+      htmlContent: `
+        <div style="max-width: 600px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+          <div style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); padding: 40px 20px; text-align: center; border-radius: 12px 12px 0 0;">
+            <h1 style="color: white; margin: 0; font-size: 28px; font-weight: bold;">Välkommen till Mira! ✨</h1>
+            <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0; font-size: 18px;">Din personliga ADHD-coach är här för dig</p>
+          </div>
+          
+          <div style="background: white; padding: 40px 30px;">
+            <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 25px;">
+              Hej och så varmt välkommen! 🎉
+            </p>
+            
+            <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 25px;">
+              Jag är så glad att du bestämt dig för att börja din ADHD-resa med mig. Som någon som förstår utmaningarna med ADHD, särskilt för kvinnor, vet jag att det kan kännas överväldigande att komma igång.
+            </p>
+            
+            <div style="background: #F3E8FF; border-radius: 12px; padding: 25px; margin: 30px 0;">
+              <h3 style="color: #7C3AED; margin: 0 0 15px 0; font-size: 18px;">🚀 Vad händer nu?</h3>
+              <ul style="margin: 0; padding-left: 20px; color: #4B5563;">
+                <li style="margin-bottom: 8px;">Utforska vårt community Systerhood</li>
+                <li style="margin-bottom: 8px;">Chatta med mig när du behöver stöd</li>
+                <li style="margin-bottom: 8px;">Använd våra ADHD-anpassade verktyg</li>
+                <li>Börja spåra din cykel och energi</li>
+              </ul>
+            </div>
+            
+            <div style="text-align: center; margin: 35px 0;">
+              <a href="https://fokusnu.se/dashboard" style="background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%); color: white; padding: 15px 30px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">
+                Börja använda Mira →
+              </a>
+            </div>
+            
+            <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-top: 30px;">
+              PS: Håll utkik efter ett speciellt erbjudande som kommer inom kort! Som ny medlem får du chansen att uppleva allt Mira har att erbjuda. 💝
+            </p>
+            
+            <p style="font-size: 16px; line-height: 1.6; color: #374151;">
+              Kärlek och stöd,<br>
+              <strong>Mira</strong> ✨<br>
+              <em>Din personliga ADHD-coach</em>
+            </p>
+          </div>
+          
+          <div style="background: #F9FAFB; padding: 20px; text-align: center; border-radius: 0 0 12px 12px;">
+            <p style="font-size: 14px; color: #6B7280; margin: 0;">
+              FokusNu - ADHD-stöd för kvinnor<br>
+              <a href="https://fokusnu.se/community" style="color: #8B5CF6;">Besök Systerhood</a> • 
+              <a href="https://fokusnu.se/settings" style="color: #8B5CF6;">Hantera prenumeration</a>
+            </p>
+          </div>
+        </div>
+      `,
+      tags: ['welcome', 'signup', 'campaign-5']
+    });
+
+    await brevoApiInstance.sendTransacEmail(sendSmtpEmail);
+
+    // Schedule follow-up offer email for 1 hour later
+    await scheduleOfferEmail(email, userId);
+
+  } catch (error) {
+    console.error('Brevo email error:', error);
+    throw error;
+  }
+}
+
+async function scheduleOfferEmail(email: string, userId: string) {
+  // For now, just schedule a follow-up email for the offer
+  // In production, you'd use Brevo's automation features
+  setTimeout(async () => {
+    try {
+      const offerEmail = new brevo.SendSmtpEmail({
+        to: [{ email: email }],
+        sender: { email: 'mira@fokusnu.se', name: 'Mira - ADHD Coach' },
+        subject: '🔥 Exklusivt välkomsterbjudande - Bara för dig!',
+        htmlContent: `
+          <div style="max-width: 600px; margin: 0 auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
+            <div style="background: linear-gradient(135deg, #DC2626 0%, #F59E0B 100%); padding: 30px 20px; text-align: center; border-radius: 12px 12px 0 0;">
+              <h1 style="color: white; margin: 0; font-size: 26px; font-weight: bold;">🔥 Exklusivt erbjudande!</h1>
+              <p style="color: rgba(255,255,255,0.95); margin: 10px 0 0 0; font-size: 16px;">Bara för nya Mira-medlemmar</p>
+            </div>
+            
+            <div style="background: white; padding: 35px 25px;">
+              <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 20px;">
+                Hej igen! 👋
+              </p>
+              
+              <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-bottom: 25px;">
+                Jag hoppas du redan börjat utforska Mira. Som ny medlem vill jag erbjuda dig något riktigt speciellt...
+              </p>
+              
+              <div style="background: linear-gradient(135deg, #FEE2E2 0%, #FEF3C7 100%); border-radius: 12px; padding: 25px; margin: 25px 0; text-align: center;">
+                <h2 style="color: #DC2626; margin: 0 0 15px 0; font-size: 24px;">FÖRSTA MÅNADEN GRATIS</h2>
+                <p style="color: #DC2626; font-size: 18px; margin: 0 0 10px 0;">+ 50% rabatt månader 2-4</p>
+                <p style="color: #059669; font-size: 16px; font-weight: bold; margin: 0;">💰 Du sparar 398kr totalt!</p>
+              </div>
+              
+              <div style="background: #F0FDF4; border-radius: 8px; padding: 20px; margin: 25px 0;">
+                <h3 style="color: #16A34A; margin: 0 0 15px 0; font-size: 16px;">✨ Premium ger dig:</h3>
+                <ul style="margin: 0; padding-left: 20px; color: #374151; font-size: 15px;">
+                  <li style="margin-bottom: 5px;">Obegränsade AI-samtal med mig</li>
+                  <li style="margin-bottom: 5px;">Avancerade verktyg & spårning</li>
+                  <li style="margin-bottom: 5px;">Premium community-funktioner</li>
+                  <li>Djupanalys av dina mönster</li>
+                </ul>
+              </div>
+              
+              <div style="text-align: center; margin: 30px 0;">
+                <a href="https://fokusnu.se/checkout?offer=welcome-premium" style="background: linear-gradient(135deg, #DC2626 0%, #F59E0B 100%); color: white; padding: 16px 32px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 16px;">
+                  Aktivera mitt erbjudande! ✨
+                </a>
+              </div>
+              
+              <p style="font-size: 14px; color: #6B7280; text-align: center; margin: 20px 0;">
+                ⏰ Erbjudandet löper ut om 24 timmar<br>
+                🔒 Kan sägas upp när som helst
+              </p>
+              
+              <p style="font-size: 16px; line-height: 1.6; color: #374151; margin-top: 25px;">
+                Varför vänta? Låt oss börja din transformation redan idag! 💪
+              </p>
+              
+              <p style="font-size: 16px; line-height: 1.6; color: #374151;">
+                Med kärlek,<br>
+                <strong>Mira</strong> 💕
+              </p>
+            </div>
+          </div>
+        `,
+        tags: ['offer', 'welcome-premium', 'campaign-5']
+      });
+
+      await brevoApiInstance.sendTransacEmail(offerEmail);
+      console.log(`📧 Offer email sent to ${email}`);
+    } catch (error) {
+      console.warn('Failed to send offer email:', error);
+    }
+  }, 60 * 60 * 1000); // 1 hour delay
+}
 
 // Configure multer for handling file uploads
 const upload = multer({
@@ -428,6 +603,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         username: email, // Use email as username
         password: hashPassword(password)
       });
+
+      // Send welcome email via Brevo
+      try {
+        await sendWelcomeEmail(email, newUser.id);
+        console.log(`📧 Welcome email sent to ${email}`);
+      } catch (emailError) {
+        console.warn('Failed to send welcome email:', emailError);
+        // Don't fail signup if email fails
+      }
       
       res.status(201).json({
         id: newUser.id,
