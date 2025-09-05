@@ -1,5 +1,5 @@
 import type { ChatMessage, UserStats, CycleData } from "@shared/schema";
-import { supabase } from './supabase';
+import { supabase } from '@/lib/supabase';
 
 export type UserPrefs = {
   name?: string;

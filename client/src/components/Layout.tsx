@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import fokusNuLogo from "@/assets/fokusnu-logo.png";
 import miraButterfly from "@/assets/mira-butterfly.png";
 import MiraDrawer from "@/components/ui/MiraDrawer";
-import ThemeToggle from "./ThemeToggle";
+import ThemeToggle from "@/components/ThemeToggle";
 import { Memory } from "@/lib/memory";
 import { CookieSettings } from "@/components/CookieSettings";
 import type { ConsentPreferences } from "@/components/CookieBanner";

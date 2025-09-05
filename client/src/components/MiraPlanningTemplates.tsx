@@ -66,6 +66,51 @@ const MIRA_PLANNING_TEMPLATES: PlanningTemplate[] = [
     color: 'green',
     url: '/verktyg/vanor-tracker-print.html',
     filename: 'vanor-tracker-print.html'
+  },
+  {
+    id: 'stad-rutin',
+    name: 'Städ- & rutinchecklista',
+    description: 'Dagliga, veckovis och månadsvis rutiner - små steg som blir gjorda',
+    icon: '🧹',
+    color: 'blue',
+    url: '/verktyg/stad-rutin.html',
+    filename: 'stad-rutin.html'
+  },
+  {
+    id: 'morgon-kvall',
+    name: 'Morgon- & kvällsrutin',
+    description: 'Starta lugnt, avsluta mjukt – två tydliga checklistor',
+    icon: '🌅',
+    color: 'yellow',
+    url: '/verktyg/morgon-kvall.html',
+    filename: 'morgon-kvall.html'
+  },
+  {
+    id: 'humor-cykel',
+    name: 'Humör- & cykelspårning',
+    description: 'Se mönster i mående och energi över cykeln',
+    icon: '🌙',
+    color: 'purple',
+    url: '/verktyg/humor-cykel.html',
+    filename: 'humor-cykel.html'
+  },
+  {
+    id: 'snabbguide-tidsblock',
+    name: 'Snabbguide tidsblockering',
+    description: 'Lär dig dela upp dagen i block och undvik vanliga fällor',
+    icon: '⏰',
+    color: 'red',
+    url: '/verktyg/snabbguide-tidsblock.html',
+    filename: 'snabbguide-tidsblock.html'
+  },
+  {
+    id: 'allt-i-ett',
+    name: 'Allt-i-ett',
+    description: 'Alla mallar samlade – klart att skriva ut',
+    icon: '📖',
+    color: 'purple',
+    url: '/verktyg/allt-i-ett.html',
+    filename: 'allt-i-ett.html'
   }
 ];
 

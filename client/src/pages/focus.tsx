@@ -37,6 +37,7 @@ export default function FocusPage() {
   
   const intervalRef = useRef<number | null>(null);
   const startTimeRef = useRef<Date | null>(null);
+  const celebrationTimeoutRef = useRef<number | null>(null);
 
   const currentMinutes = currentSession === 'focus' ? focusMinutes : 
                         currentSession === 'shortBreak' ? shortBreakMinutes : longBreakMinutes;
@@ -157,7 +158,16 @@ export default function FocusPage() {
   // Trigger celebration animation
   const triggerCelebration = () => {
     setShowCelebration(true);
-    setTimeout(() => setShowCelebration(false), 3000);
+    
+    // Clear any existing celebration timeout
+    if (celebrationTimeoutRef.current) {
+      clearTimeout(celebrationTimeoutRef.current);
+    }
+    
+    celebrationTimeoutRef.current = window.setTimeout(() => {
+      setShowCelebration(false);
+      celebrationTimeoutRef.current = null;
+    }, 3000);
   };
 
   // Handle session completion
@@ -266,6 +276,9 @@ export default function FocusPage() {
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
+      }
+      if (celebrationTimeoutRef.current) {
+        clearTimeout(celebrationTimeoutRef.current);
       }
     };
   }, []);

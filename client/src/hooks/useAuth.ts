@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { supabase } from '@/lib/supabase';
-import type { User } from '@supabase/supabase-js';
+import type { User, Subscription } from '@supabase/supabase-js';
 
 export function useAuth() {
   const [user, setUser] = useState<User | null>(null);
@@ -8,36 +8,45 @@ export function useAuth() {
 
   useEffect(() => {
     // Check active sessions and subscribe to auth changes
-    supabase.auth.getSession().then(({ data: { session }, error }) => {
-      
-      // If no Supabase session, check for backend user in localStorage
-      if (!session?.user) {
-        const backendUser = localStorage.getItem('backend_user');
-        const rememberMe = localStorage.getItem('mira_remember_me');
-        const rememberExpire = localStorage.getItem('mira_remember_expire');
+    const initializeAuth = async () => {
+      try {
+        // Check if Supabase is available
+        if (!supabase?.auth) {
+          console.warn('Supabase client not available, falling back to localStorage auth');
+          // Fallback to localStorage authentication only
+          checkBackendAuth();
+          return;
+        }
+
+        const { data: { session }, error } = await supabase.auth.getSession();
         
-        if (backendUser && rememberMe === 'true' && rememberExpire) {
-          // Check if remember me session has expired
-          const expireDate = new Date(rememberExpire);
-          const now = new Date();
-          
-          if (expireDate > now) {
-            try {
-              const parsedUser = JSON.parse(backendUser);
-              setUser(parsedUser);
-              setLoading(false);
-              return;
-            } catch (error) {
-              localStorage.removeItem('backend_user');
-              localStorage.removeItem('mira_remember_me');
-              localStorage.removeItem('mira_remember_expire');
-            }
-          } else {
-            localStorage.removeItem('backend_user');
-            localStorage.removeItem('mira_remember_me');
-            localStorage.removeItem('mira_remember_expire');
-          }
-        } else if (backendUser) {
+        if (error) {
+          console.error('Supabase session error:', error);
+          // Fall back to localStorage authentication
+          checkBackendAuth();
+          return;
+        }
+
+        handleAuthSession(session);
+      } catch (error) {
+        console.error('Failed to get Supabase session:', error);
+        // Fall back to localStorage authentication
+        checkBackendAuth();
+      }
+    };
+
+    const checkBackendAuth = () => {
+      // Check for backend user in localStorage when Supabase is not available
+      const backendUser = localStorage.getItem('backend_user');
+      const rememberMe = localStorage.getItem('mira_remember_me');
+      const rememberExpire = localStorage.getItem('mira_remember_expire');
+      
+      if (backendUser && rememberMe === 'true' && rememberExpire) {
+        // Check if remember me session has expired
+        const expireDate = new Date(rememberExpire);
+        const now = new Date();
+        
+        if (expireDate > now) {
           try {
             const parsedUser = JSON.parse(backendUser);
             setUser(parsedUser);
@@ -45,41 +54,91 @@ export function useAuth() {
             return;
           } catch (error) {
             localStorage.removeItem('backend_user');
+            localStorage.removeItem('mira_remember_me');
+            localStorage.removeItem('mira_remember_expire');
           }
+        } else {
+          localStorage.removeItem('backend_user');
+          localStorage.removeItem('mira_remember_me');
+          localStorage.removeItem('mira_remember_expire');
         }
-      }
-      
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange(async (event, session) => {
-      
-      // Don't override backend user from localStorage with null session
-      if (!session?.user) {
-        const backendUser = localStorage.getItem('backend_user');
-        if (backendUser) {
+      } else if (backendUser) {
+        try {
+          const parsedUser = JSON.parse(backendUser);
+          setUser(parsedUser);
           setLoading(false);
           return;
+        } catch (error) {
+          localStorage.removeItem('backend_user');
         }
       }
       
-      setUser(session?.user ?? null);
+      setUser(null);
       setLoading(false);
-      
-      // Create user profile in database when user signs up/logs in
-      if (session?.user && event === 'SIGNED_IN') {
-        await createOrUpdateProfile(session.user);
-      }
-    });
+    };
 
-    return () => subscription.unsubscribe();
+    const handleAuthSession = (session: any) => {
+      // If no Supabase session, check for backend user in localStorage
+      if (!session?.user) {
+        checkBackendAuth();
+        return;
+      }
+      
+      setUser(session.user);
+      setLoading(false);
+    };
+
+    initializeAuth();
+
+    // Set up auth state subscription only if Supabase is available
+    let subscription: Subscription | null = null;
+    try {
+      if (supabase?.auth) {
+        const {
+          data: { subscription: authSubscription },
+        } = supabase.auth.onAuthStateChange(async (event, session) => {
+          
+          // Don't override backend user from localStorage with null session
+          if (!session?.user) {
+            const backendUser = localStorage.getItem('backend_user');
+            if (backendUser) {
+              setLoading(false);
+              return;
+            }
+          }
+          
+          setUser(session?.user ?? null);
+          setLoading(false);
+          
+          // Create user profile in database when user signs up/logs in
+          if (session?.user && event === 'SIGNED_IN') {
+            try {
+              await createOrUpdateProfile(session.user);
+            } catch (error) {
+              console.error('Failed to create/update profile:', error);
+            }
+          }
+        });
+        subscription = authSubscription;
+      }
+    } catch (error) {
+      console.error('Failed to set up auth state change listener:', error);
+    }
+
+    return () => {
+      if (subscription) {
+        subscription.unsubscribe();
+      }
+    };
   }, []);
 
   // Helper function to create or update user profile
   const createOrUpdateProfile = async (user: User) => {
+    if (!supabase) {
+      console.warn('Supabase not available, skipping profile creation');
+      return;
+    }
+
     try {
       
       // Check if profile exists in onboarding_answers
@@ -112,6 +171,10 @@ export function useAuth() {
   const signUp = async (email: string, password: string, metadata?: { name?: string }) => {
     
     try {
+      if (!supabase?.auth) {
+        throw new Error('Supabase not available');
+      }
+      
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -167,6 +230,10 @@ export function useAuth() {
   const signIn = async (email: string, password: string) => {
     
     try {
+      if (!supabase?.auth) {
+        throw new Error('Supabase not available');
+      }
+      
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password
@@ -226,9 +293,11 @@ export function useAuth() {
     localStorage.removeItem('user_profile');
     localStorage.removeItem('dailyUsage');
     
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      throw error;
+    if (supabase?.auth) {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        throw error;
+      }
     }
   };
 

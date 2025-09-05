@@ -1,0 +1,80 @@
+[
+  {
+    "id": "1",
+    "question": "Vad kännetecknar ADHD primärt?",
+    "options": [
+      "Enbart hyperaktivitet",
+      "Uppmärksamhetsproblem, hyperaktivitet och impulsivitet",
+      "Endast inlärningssvårigheter",
+      "Social fobi"
+    ],
+    "correctAnswer": 1,
+    "explanation": "ADHD kännetecknas av tre huvudsymptom: uppmärksamhetsproblem, hyperaktivitet och impulsivitet. Alla tre behöver inte alltid vara närvarande.",
+    "category": "grundkunskap"
+  },
+  {
+    "id": "2",
+    "question": "Vad står ADHD för?",
+    "options": [
+      "Attention Deficit Hyperactivity Disorder",
+      "Attention Disorder and Hyperactivity",
+      "Active Disorder of Hyperactivity",
+      "Attention Development and Hyperactivity Disorder"
+    ],
+    "correctAnswer": 0,
+    "explanation": "ADHD står för Attention Deficit Hyperactivity Disorder, vilket på svenska betyder uppmärksamhetsstörning med hyperaktivitet.",
+    "category": "grundkunskap"
+  },
+  {
+    "id": "3",
+    "question": "ADHD är främst en störning i:",
+    "options": [
+      "Muskelkoordination",
+      "Syn och hörsel",
+      "Hjärnans exekutiva funktioner",
+      "Matsmältning"
+    ],
+    "correctAnswer": 2,
+    "explanation": "ADHD påverkar främst hjärnans exekutiva funktioner som planering, impulskontroll, uppmärksamhet och arbetsminne.",
+    "category": "grundkunskap"
+  },
+  {
+    "id": "4",
+    "question": "Vilken är den vanligaste missuppfattningen om ADHD?",
+    "options": [
+      "Det finns bara hos barn",
+      "Det orsakas av dålig uppfostran",
+      "Det påverkar bara pojkar",
+      "Alla ovanstående"
+    ],
+    "correctAnswer": 3,
+    "explanation": "Alla dessa är vanliga myter. ADHD finns hos både barn och vuxna, orsakas inte av uppfostran, och påverkar alla kön.",
+    "category": "grundkunskap"
+  },
+  {
+    "id": "5",
+    "question": "ADHD-symtom kan variera beroende på:",
+    "options": [
+      "Årstid",
+      "Situation och miljö",
+      "Vad personen åt till frukost",
+      "Månfas"
+    ],
+    "correctAnswer": 1,
+    "explanation": "ADHD-symtom kan vara mer eller mindre framträdande beroende på situation, struktur, stress och intresse för aktiviteten.",
+    "category": "grundkunskap"
+  },
+  {
+    "id": "6",
+    "question": "Vad är \"hyperfokus\" inom ADHD?",
+    "options": [
+      "En myt - personer med ADHD kan aldrig fokusera",
+      "Förmågan att bli extremt fokuserad på intressanta uppgifter",
+      "En typ av medicinering",
+      "Ett symtom som endast finns hos vuxna"
+    ],
+    "correctAnswer": 1,
+    "explanation": "Hyperfokus är när personer med ADHD blir så absorberade av något intressant att de glömmer tid och omgivning. Det är paradoxalt men verkligt.",
+    "category": "grundkunskap"
+  }
+]

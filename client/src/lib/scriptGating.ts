@@ -3,7 +3,7 @@
  * Prevents loading analytics, marketing, and personalization scripts until explicit consent
  */
 
-import { isAllowed, onConsentChange, type Consent } from './consent';
+import { isAllowed, onConsentChange, type Consent } from '@/lib/consent';
 
 interface ScriptConfig {
   id: string;

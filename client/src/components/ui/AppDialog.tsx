@@ -68,6 +68,10 @@ export default function AppDialog({
         const focusableElements = dialog.querySelectorAll(
           'button, input, select, textarea, [tabindex]:not([tabindex="-1"])'
         );
+        
+        // Check if we have focusable elements before accessing them
+        if (focusableElements.length === 0) return;
+        
         const firstElement = focusableElements[0] as HTMLElement;
         const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
 

@@ -1,9 +1,10 @@
 import { Switch, Route } from "wouter";
-import { queryClient } from "./lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { CookieBanner } from "@/components/CookieBanner";
+import ErrorBoundary from "@/components/ErrorBoundary";
 import { 
   registerAnalyticsScript, 
   registerPersonalizationScript, 
@@ -52,7 +53,7 @@ const MatvanorPlus = lazy(() => import("@/pages/verktyg/matvanor-plus"));
 const InteraktivDagplanner = lazy(() => import("@/pages/verktyg/interaktiv-dagplanner"));
 const SpecialVerktyg = lazy(() => import("@/pages/specialverktyg"));
 const CommunityPage = lazy(() => import("@/pages/community"));
-const Settings = lazy(() => import("./pages/settings"));
+const Settings = lazy(() => import("@/pages/settings"));
 const DesignSystem = lazy(() => import("@/pages/design-system"));
 const MetricsPanel = lazy(() => import("@/metrics/panel").then(m => ({ default: m.MetricsPanel })));
 const Subscribe = lazy(() => import("@/pages/subscribe"));
@@ -223,13 +224,15 @@ function App() {
   }, []);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-        <CookieBanner />
-      </TooltipProvider>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+          <CookieBanner />
+        </TooltipProvider>
+      </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

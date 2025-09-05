@@ -18,7 +18,17 @@ export function initHostBridge(): void {
   // Listen for messages from parent window
   window.addEventListener('message', (event) => {
     try {
+      // Validate event data before processing
+      if (!event.data || typeof event.data !== 'object') {
+        return;
+      }
+      
       const message = event.data as HostMessage;
+      
+      // Ensure message has a valid type
+      if (!message.type || typeof message.type !== 'string') {
+        return;
+      }
       
       switch (message.type) {
         case 'identify':

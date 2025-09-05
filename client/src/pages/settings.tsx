@@ -4,36 +4,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Palette, Eye, Zap } from "lucide-react";
-import { featureFlags, setFeatureFlag, applyThemeFeatureFlag } from "@/lib/featureFlags";
-import { useUserPreferences } from "../hooks/useUserPreferences";
+import { ArrowLeft, Palette, Eye } from "lucide-react";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { toast } from "@/hooks/use-toast";
 
 export default function Settings() {
-  const [uiThemeEnabled, setUiThemeEnabled] = useState(featureFlags.UI_THEMING_ENABLED);
   const { preferences, updateTheme } = useUserPreferences();
   const [calmMode, setCalmMode] = useState(preferences?.theme?.calm ?? false);
   
-  // Handle UI theme toggle (feature flag)
-  const handleUiThemeToggle = (checked: boolean) => {
-    setUiThemeEnabled(checked);
-    setFeatureFlag('UI_THEMING_ENABLED', checked);
-    applyThemeFeatureFlag();
-    
-    toast({
-      title: checked ? "Nytt UI-tema aktiverat" : "Original UI återställt",
-      description: checked 
-        ? "Det nya temat med förbättrad tillgänglighet är nu aktivt."
-        : "Originaltemat har återställts.",
-    });
-    
-    // Reload för att tillämpa ändringarna helt
-    setTimeout(() => {
-      window.location.reload();
-    }, 1500);
-  };
-  
-  // Handle calm mode toggle (existing functionality)
+  // Handle calm mode toggle
   const handleCalmModeToggle = async (checked: boolean) => {
     setCalmMode(checked);
     await updateTheme({ calm: checked });
@@ -75,58 +54,6 @@ export default function Settings() {
           <h1 className="text-3xl font-bold text-white">Inställningar</h1>
         </div>
         
-        {/* Feature Flag Section - Development Only */}
-        {import.meta.env.DEV && (
-          <Card className="glass-card mb-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-white">
-                <Zap className="w-5 h-5" />
-                Utvecklingsfunktioner
-              </CardTitle>
-              <CardDescription className="text-white/80">
-                Experimentella funktioner för testning
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Label 
-                  htmlFor="ui-theme-toggle" 
-                  className="flex flex-col gap-1 text-white"
-                >
-                  <span className="font-medium">Nytt UI-tema (Feature Flag)</span>
-                  <span className="text-sm text-white/70">
-                    Aktivera det nya designsystemet med förbättrad WCAG AA-compliance
-                  </span>
-                </Label>
-                <Switch
-                  id="ui-theme-toggle"
-                  checked={uiThemeEnabled}
-                  onCheckedChange={handleUiThemeToggle}
-                  aria-label="Växla nytt UI-tema"
-                />
-              </div>
-              
-              {uiThemeEnabled && (
-                <div className="space-y-3">
-                  <div className="p-3 bg-white/10 rounded-lg text-sm text-white/90">
-                    ⚠️ Feature flag aktiv: Nytt tema tillämpas efter omladdning.
-                    Alla ändringar är isolerade och kan återställas genom att stänga av flaggan.
-                  </div>
-                  <Link href="/design-system">
-                    <Button 
-                      variant="secondary" 
-                      className="w-full"
-                      data-testid="button-view-design-system"
-                    >
-                      <Palette className="w-4 h-4 mr-2" />
-                      Visa Design System Preview
-                    </Button>
-                  </Link>
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        )}
         
         {/* Accessibility Settings */}
         <Card className="glass-card mb-6">
