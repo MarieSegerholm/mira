@@ -231,7 +231,7 @@ export default function CommunityPage() {
                     </span>
                     {selectedPost.authorId === 'mira-ai' && (
                       <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-medium">
-                        ✨ ADHD-Coach
+                        ✨ Coach
                       </span>
                     )}
                     <span className="text-sm text-gray-500">{formatDate(selectedPost.createdAt)}</span>
@@ -306,12 +306,12 @@ export default function CommunityPage() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2">
                         <span className="font-medium">
-                          {reply.isMiraResponse ? 'Mira (AI-coach)' : reply.authorName}
+                          {reply.isMiraResponse ? 'Mira (Coach)' : reply.authorName}
                         </span>
                         <span className="text-sm text-gray-500">{formatDate(reply.createdAt)}</span>
                         {reply.isMiraResponse && (
                           <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">
-                            AI-stöd
+                            Coaching-stöd
                           </span>
                         )}
                         {reply.crisisLevel && (

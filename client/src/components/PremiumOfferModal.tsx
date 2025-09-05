@@ -142,7 +142,7 @@ export default function PremiumOfferModal({ isOpen, onClose, onAccept, userEmail
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-                  <span>AI-coaching personligt anpassad</span>
+                  <span>Personlig coaching anpassad</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
@@ -160,7 +160,7 @@ export default function PremiumOfferModal({ isOpen, onClose, onAccept, userEmail
                 </div>
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />
-                  <span>Obegränsade AI-samtal</span>
+                  <span>Obegränsade samtal</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0" />

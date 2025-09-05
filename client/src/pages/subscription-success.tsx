@@ -63,7 +63,7 @@ export default function SubscriptionSuccessPage() {
                 <div className="w-12 h-12 bg-pink-500 rounded-full flex items-center justify-center mx-auto mb-3">
                   <MessageCircle className="w-6 h-6 text-white" />
                 </div>
-                <h4 className="font-semibold mb-2">AI-coach Mira</h4>
+                <h4 className="font-semibold mb-2">Din coach Mira</h4>
                 <p className="text-sm text-gray-600">Obegränsade samtal med din personliga coach</p>
               </div>
               
@@ -85,7 +85,7 @@ export default function SubscriptionSuccessPage() {
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-green-500" />
-                  <span>Obegränsade AI-samtal med Mira</span>
+                  <span>Obegränsade samtal med Mira</span>
                 </div>
                 <div className="flex items-center gap-3">
                   <CheckCircle className="w-5 h-5 text-green-500" />
