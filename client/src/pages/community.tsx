@@ -227,15 +227,28 @@ export default function CommunityPage() {
           </div>
 
           {/* Selected Post */}
-          <Card className="mb-6">
+          <Card className={`mb-6 ${
+            selectedPost.authorId === 'mira-ai' ? 'border-l-4 border-gradient-to-r from-purple-500 to-pink-500 bg-gradient-to-r from-purple-50 to-pink-50' : ''
+          }`}>
             <CardContent className="pt-6">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
-                  {selectedPost.authorName.charAt(0).toUpperCase()}
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold ${
+                  selectedPost.authorId === 'mira-ai' ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-purple-500'
+                }`}>
+                  {selectedPost.authorId === 'mira-ai' ? '✨' : selectedPost.authorName.charAt(0).toUpperCase()}
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="font-semibold">{selectedPost.authorName}</span>
+                    <span className={`font-semibold ${
+                      selectedPost.authorId === 'mira-ai' ? 'text-purple-700' : ''
+                    }`}>
+                      {selectedPost.authorId === 'mira-ai' ? 'Mira' : selectedPost.authorName}
+                    </span>
+                    {selectedPost.authorId === 'mira-ai' && (
+                      <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                        ✨ ADHD-Coach
+                      </span>
+                    )}
                     <span className="text-sm text-gray-500">{formatDate(selectedPost.createdAt)}</span>
                     <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">
                       {selectedPost.category}
@@ -556,15 +569,28 @@ export default function CommunityPage() {
             </Card>
           ) : (
             posts.map((post) => (
-              <Card key={post.id} className="cursor-pointer hover:shadow-lg transition-shadow">
+              <Card key={post.id} className={`cursor-pointer hover:shadow-lg transition-shadow ${
+                post.authorId === 'mira-ai' ? 'border-l-4 border-gradient-to-r from-purple-500 to-pink-500 bg-gradient-to-r from-purple-50 to-pink-50' : ''
+              }`}>
                 <CardContent className="pt-6" onClick={() => setSelectedPost(post)}>
                   <div className="flex items-start gap-4">
-                    <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-semibold">
-                      {post.authorName.charAt(0).toUpperCase()}
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold ${
+                      post.authorId === 'mira-ai' ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-purple-500'
+                    }`}>
+                      {post.authorId === 'mira-ai' ? '✨' : post.authorName.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-2 flex-wrap">
-                        <span className="font-semibold">{post.authorName}</span>
+                        <span className={`font-semibold ${
+                          post.authorId === 'mira-ai' ? 'text-purple-700' : ''
+                        }`}>
+                          {post.authorId === 'mira-ai' ? 'Mira' : post.authorName}
+                        </span>
+                        {post.authorId === 'mira-ai' && (
+                          <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                            ✨ ADHD-Coach
+                          </span>
+                        )}
                         <span className="text-sm text-gray-500">{formatDate(post.createdAt)}</span>
                         <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">
                           {post.category}

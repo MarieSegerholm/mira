@@ -1622,6 +1622,18 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
     }
   });
 
+  // ===== SEED DATA FOR COMMUNITY SYSTEM =====
+  app.post("/api/admin/seed-mira-posts", async (req, res) => {
+    try {
+      const { seedMiraPosts } = await import('./seedMiraPosts');
+      await seedMiraPosts();
+      res.json({ message: "Mira posts seedades framgångsrikt", success: true });
+    } catch (error) {
+      console.error("Error seeding Mira posts:", error);
+      res.status(500).json({ error: "Kunde inte seeda Mira posts" });
+    }
+  });
+
   // ===== SEED DATA FOR QUIZ SYSTEM =====
   app.post("/api/admin/seed-quiz-data", async (req, res) => {
     try {

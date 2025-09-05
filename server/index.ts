@@ -104,8 +104,19 @@ app.use((req, res, next) => {
       port,
       host: "0.0.0.0",
       reusePort: true,
-    }, () => {
+    }, async () => {
       log(`serving on port ${port}`);
+      
+      // Auto-seed Mira posts on server start (development only)
+      if (app.get("env") === "development") {
+        try {
+          const { seedMiraPosts } = await import('./seedMiraPosts');
+          await seedMiraPosts();
+          log(`🌱 Mira community posts seeded successfully`);
+        } catch (error) {
+          log(`⚠️ Failed to seed Mira posts: ${error}`);
+        }
+      }
     });
 
     // Graceful shutdown handling
