@@ -3,7 +3,8 @@ import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { ArrowLeft, Play, Pause, RotateCcw, Settings, Target } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Play, Pause, RotateCcw, Settings, Target, Trophy, Zap, Star, Sparkles } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { saveFocusSession, loadUserStats, saveUserStats } from '@/lib/memory';
 
@@ -29,6 +30,10 @@ export default function FocusPage() {
   const [currentSession, setCurrentSession] = useState<'focus' | 'shortBreak' | 'longBreak'>('focus');
   const [completedPomodoros, setCompletedPomodoros] = useState(0);
   const [lastMilestoneTime, setLastMilestoneTime] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [achievements, setAchievements] = useState<string[]>([]);
+  const [totalSessions, setTotalSessions] = useState(0);
   
   const intervalRef = useRef<number | null>(null);
   const startTimeRef = useRef<Date | null>(null);
@@ -100,6 +105,61 @@ export default function FocusPage() {
     startTimeRef.current = null;
   };
 
+  // Check for achievements
+  const checkAchievements = (newCount: number, newStreak: number) => {
+    const newAchievements: string[] = [];
+    
+    // Session milestones
+    if (newCount === 1 && !achievements.includes('first-session')) {
+      newAchievements.push('first-session');
+    }
+    if (newCount === 5 && !achievements.includes('five-sessions')) {
+      newAchievements.push('five-sessions');
+    }
+    if (newCount === 10 && !achievements.includes('ten-sessions')) {
+      newAchievements.push('ten-sessions');
+    }
+    
+    // Streak achievements
+    if (newStreak === 3 && !achievements.includes('streak-3')) {
+      newAchievements.push('streak-3');
+    }
+    if (newStreak === 5 && !achievements.includes('streak-5')) {
+      newAchievements.push('streak-5');
+    }
+    
+    if (newAchievements.length > 0) {
+      setAchievements(prev => [...prev, ...newAchievements]);
+      triggerCelebration();
+      
+      // Show achievement toast
+      const achievementMessages = {
+        'first-session': { title: '🎯 Första sessionen!', desc: 'Grattis till din första fokussession!' },
+        'five-sessions': { title: '🔥 5 sessioner!', desc: 'Du bygger verkligen momentum!' },
+        'ten-sessions': { title: '🏆 10 sessioner!', desc: 'Du är en riktig fokushjälte!' },
+        'streak-3': { title: '⚡ 3 i rad!', desc: 'Vilken streak! Du är på gång!' },
+        'streak-5': { title: '🌟 5 i rad!', desc: 'Otrolig koncentration! Du rullar på!' }
+      };
+      
+      newAchievements.forEach(achievement => {
+        const msg = achievementMessages[achievement as keyof typeof achievementMessages];
+        if (msg) {
+          toast({
+            title: msg.title,
+            description: msg.desc,
+            variant: "default"
+          });
+        }
+      });
+    }
+  };
+
+  // Trigger celebration animation
+  const triggerCelebration = () => {
+    setShowCelebration(true);
+    setTimeout(() => setShowCelebration(false), 3000);
+  };
+
   // Handle session completion
   const handleSessionComplete = async () => {
     if (intervalRef.current) {
@@ -121,7 +181,18 @@ export default function FocusPage() {
       if (currentSession === 'focus') {
         // Completed focus session
         const newCount = completedPomodoros + 1;
+        const newStreak = streak + 1;
+        const newTotal = totalSessions + 1;
+        
         setCompletedPomodoros(newCount);
+        setStreak(newStreak);
+        setTotalSessions(newTotal);
+        
+        // Check for achievements
+        checkAchievements(newCount, newStreak);
+        
+        // Trigger celebration for focus completion
+        triggerCelebration();
 
         // Update user stats
         const stats = await loadUserStats();
@@ -258,20 +329,65 @@ export default function FocusPage() {
           </div>
         </div>
 
+        {/* Celebration overlay */}
+        {showCelebration && (
+          <div className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center">
+            <div className="text-8xl animate-bounce">🎉</div>
+            <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/20 via-pink-400/20 to-purple-400/20 animate-pulse"></div>
+          </div>
+        )}
+
+        {/* Achievement badges */}
+        {achievements.length > 0 && (
+          <div className="mb-4 flex flex-wrap gap-2 justify-center">
+            {achievements.map((achievement, index) => (
+              <Badge 
+                key={achievement} 
+                className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white font-semibold px-3 py-1 shadow-lg animate-pulse"
+              >
+                {achievement === 'first-session' && '🎯 Första!'}
+                {achievement === 'five-sessions' && '🔥 5 sessioner!'}
+                {achievement === 'ten-sessions' && '🏆 10 sessioner!'}
+                {achievement === 'streak-3' && '⚡ 3 i rad!'}
+                {achievement === 'streak-5' && '🌟 5 i rad!'}
+              </Badge>
+            ))}
+          </div>
+        )}
+
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           {/* Main Timer */}
           <div className="lg:col-span-2">
-            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-xl border border-blå-200">
+            <Card className="bg-[var(--card)] backdrop-blur-sm shadow-xl border border-blå-200 relative overflow-hidden">
+              {/* Progress confetti effect */}
+              {showCelebration && (
+                <div className="absolute inset-0 z-10 pointer-events-none">
+                  <div className="absolute top-4 left-4 text-2xl animate-bounce">✨</div>
+                  <div className="absolute top-4 right-4 text-2xl animate-bounce delay-100">🎉</div>
+                  <div className="absolute bottom-4 left-4 text-2xl animate-bounce delay-200">🔥</div>
+                  <div className="absolute bottom-4 right-4 text-2xl animate-bounce delay-300">⭐</div>
+                </div>
+              )}
+              
               <CardHeader className="text-center pb-4">
                 <div className="flex items-center justify-center gap-3 mb-2">
-                  <div className="w-12 h-12 #8B5CF6 rounded-xl flex items-center justify-center text-white shadow-md bg-[#b2a3ff]">
+                  <div className="w-12 h-12 rounded-xl flex items-center justify-center text-white shadow-md bg-gradient-to-br from-purple-500 to-pink-500 animate-pulse">
                     <Target className="w-6 h-6" />
                   </div>
-                  <CardTitle className="text-2xl text-gray-800">{getSessionTitle()}</CardTitle>
+                  <CardTitle className="text-2xl text-gray-800 bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+                    {getSessionTitle()}
+                  </CardTitle>
                 </div>
-                <div className="text-sm text-gray-600">
-                  Pomodoro {completedPomodoros + 1} • {completedPomodoros} slutförda idag
+                <div className="text-sm text-gray-600 space-y-1">
+                  <div>Pomodoro {completedPomodoros + 1} • {completedPomodoros} slutförda idag</div>
+                  {streak > 0 && (
+                    <div className="flex items-center justify-center gap-1">
+                      <Zap className="w-4 h-4 text-orange-500" />
+                      <span className="text-orange-600 font-semibold">{streak} i rad!</span>
+                      <Zap className="w-4 h-4 text-orange-500" />
+                    </div>
+                  )}
                 </div>
               </CardHeader>
               
@@ -294,17 +410,21 @@ export default function FocusPage() {
                   <Button
                     onClick={toggleTimer}
                     size="lg"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold transition-colors focus:outline-none focus:outline-2 focus:outline-offset-2 focus:outline-[#1D4ED8] data-[calm]:focus:outline-[#2563EB] disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 new-theme-enabled:transition-[var(--transition-base)] new-theme-enabled:rounded-[calc(var(--radius)/2)] hover:bg-[#15803D] active:bg-[#14532D] data-[calm]:bg-[#86EFAC] data-[calm]:text-[#064E3B] data-[calm]:hover:bg-[#4ADE80] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:hover:opacity-90 new-theme-enabled:active:opacity-80 new-theme-enabled:data-[calm]:bg-[var(--color-accent)] h-12 min-h-[44px] new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:min-h-[calc(var(--touch-target)*1.1)] px-8 py-3 text-lg #8B5CF6 hover:opacity-90 text-white shadow-md bg-[#0d3b1f]"
+                    className={`px-8 py-3 text-lg font-bold text-white shadow-lg transform transition-all duration-200 hover:scale-105 active:scale-95 ${
+                      isRunning 
+                        ? 'bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600' 
+                        : 'bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600'
+                    } border-0 rounded-full min-h-[56px]`}
                     data-testid="button-toggle-timer"
                   >
                     {isRunning ? (
                       <>
-                        <Pause className="w-5 h-5 mr-2" />
+                        <Pause className="w-6 h-6 mr-2" />
                         Pausa
                       </>
                     ) : (
                       <>
-                        <Play className="w-5 h-5 mr-2" />
+                        <Play className="w-6 h-6 mr-2" />
                         Starta
                       </>
                     )}
@@ -314,7 +434,7 @@ export default function FocusPage() {
                     onClick={resetTimer}
                     variant="outline"
                     size="lg"
-                    className="px-6 py-3 border-blå-200 text-blå-600 hover:bg-blå-50"
+                    className="px-6 py-3 border-2 border-purple-300 text-purple-600 hover:bg-purple-50 hover:border-purple-400 font-semibold transform transition-all duration-200 hover:scale-105 active:scale-95 rounded-full min-h-[56px]"
                     data-testid="button-reset-timer"
                   >
                     <RotateCcw className="w-5 h-5 mr-2" />
@@ -447,31 +567,77 @@ export default function FocusPage() {
               </CardContent>
             </Card>
 
-            {/* Today's Stats */}
+            {/* Achievements & Stats */}
             <Card className="bg-[var(--card)] backdrop-blur-sm shadow-lg border border-blå-200">
               <CardHeader>
-                <CardTitle className="text-lg text-gray-800">Dagens statistik</CardTitle>
+                <div className="flex items-center gap-2">
+                  <Trophy className="w-5 h-5 text-yellow-500" />
+                  <CardTitle className="text-lg text-gray-800">Prestationer & Stats</CardTitle>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Slutförda sessioner:</span>
-                    <span className="font-semibold text-blå-600" data-testid="text-completed-sessions">
-                      {completedPomodoros}
-                    </span>
+                <div className="space-y-4">
+                  
+                  {/* Streak Display */}
+                  {streak > 0 && (
+                    <div className="bg-gradient-to-r from-orange-100 to-red-100 p-3 rounded-lg border border-orange-200">
+                      <div className="flex items-center justify-center gap-2 mb-1">
+                        <Sparkles className="w-5 h-5 text-orange-500" />
+                        <span className="font-bold text-orange-700">Streak: {streak}</span>
+                        <Sparkles className="w-5 h-5 text-orange-500" />
+                      </div>
+                      <div className="text-xs text-center text-orange-600">
+                        Fokussessioner i rad!
+                      </div>
+                    </div>
+                  )}
+                  
+                  {/* Daily Progress */}
+                  <div className="bg-gradient-to-r from-blue-100 to-purple-100 p-3 rounded-lg border border-blue-200">
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <Target className="w-4 h-4 text-blue-600" />
+                      <span className="font-semibold text-blue-700">Dagens Progress</span>
+                    </div>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-blue-600">Slutförda:</span>
+                        <span className="font-bold text-blue-700">{completedPomodoros} 🎯</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-blue-600">Fokustid:</span>
+                        <span className="font-bold text-blue-700">{completedPomodoros * focusMinutes} min ⏱️</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-blue-600">Till lång paus:</span>
+                        <span className="font-bold text-purple-700">
+                          {pomodorosUntilLongBreak - (completedPomodoros % pomodorosUntilLongBreak)} 🏆
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Total fokustid:</span>
-                    <span className="font-semibold text-blå-600" data-testid="text-total-focus-time">
-                      {completedPomodoros * focusMinutes} min
-                    </span>
+
+                  {/* Achievements Progress */}
+                  <div className="bg-gradient-to-r from-yellow-100 to-orange-100 p-3 rounded-lg border border-yellow-200">
+                    <div className="flex items-center justify-center gap-2 mb-2">
+                      <Star className="w-4 h-4 text-yellow-600" />
+                      <span className="font-semibold text-yellow-700">Achievements</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-1 text-xs">
+                      <div className={`p-1 rounded ${achievements.includes('first-session') ? 'bg-green-200 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                        🎯 Första
+                      </div>
+                      <div className={`p-1 rounded ${achievements.includes('five-sessions') ? 'bg-green-200 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                        🔥 5 sess
+                      </div>
+                      <div className={`p-1 rounded ${achievements.includes('streak-3') ? 'bg-green-200 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                        ⚡ 3 rad
+                      </div>
+                      <div className={`p-1 rounded ${achievements.includes('ten-sessions') ? 'bg-green-200 text-green-800' : 'bg-gray-100 text-gray-500'}`}>
+                        🏆 10 sess
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Nästa långa paus:</span>
-                    <span className="font-semibold text-lila-600">
-                      {pomodorosUntilLongBreak - (completedPomodoros % pomodorosUntilLongBreak)} till
-                    </span>
-                  </div>
+                  
                 </div>
               </CardContent>
             </Card>
