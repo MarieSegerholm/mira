@@ -113,25 +113,25 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 flex items-center justify-center p-4" style={{background: 'var(--bg)'}}>
+    <div className="min-h-screen bg-gradient-to-br from-rosa-50 via-lila-50 to-blå-50 flex items-center justify-center p-3 sm:p-4" style={{background: 'var(--bg)'}}>
       <Card className="w-full max-w-md bg-[var(--card)] backdrop-blur-sm shadow-xl border-0">
-        <CardHeader className="text-center space-y-4">
+        <CardHeader className="text-center space-y-3 sm:space-y-4 px-4 sm:px-6">
           <div className="flex justify-center">
-            <div className="w-16 h-16 bg-gradient-to-r from-blå-500 to-lila-500 rounded-full flex items-center justify-center">
-              <LogIn className="text-white w-8 h-8" />
+            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-blå-500 to-lila-500 rounded-full flex items-center justify-center">
+              <LogIn className="text-white w-6 h-6 sm:w-8 sm:h-8" />
             </div>
           </div>
           
-          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
+          <CardTitle className="text-xl sm:text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
             Logga in
           </CardTitle>
           
-          <p className="text-[var(--muted-text)] text-sm leading-relaxed">
+          <p className="text-[var(--muted-text)] text-xs sm:text-sm leading-relaxed px-2">
             Välkommen tillbaka! Logga in för att fortsätta din ADHD-resa med Mira.
           </p>
         </CardHeader>
 
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-4 sm:space-y-6 px-4 sm:px-6">
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {/* Email Field */}
@@ -146,7 +146,7 @@ export default function LoginPage() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
-                  className={`pl-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                  className={`pl-10 h-11 sm:h-12 text-sm sm:text-base border-2 rounded-xl transition-colors ${
                     validationErrors.email 
                       ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
                       : 'border-gray-200 focus:border-blå-400 dark:border-gray-700 dark:focus:border-blå-600'
@@ -172,7 +172,7 @@ export default function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   value={formData.password}
                   onChange={(e) => handleInputChange('password', e.target.value)}
-                  className={`pl-10 pr-10 h-12 text-base border-2 rounded-xl transition-colors ${
+                  className={`pl-10 pr-10 h-11 sm:h-12 text-sm sm:text-base border-2 rounded-xl transition-colors ${
                     validationErrors.password 
                       ? 'border-red-300 focus:border-red-400 dark:border-red-700 dark:focus:border-red-600' 
                       : 'border-gray-200 focus:border-blå-400 dark:border-gray-700 dark:focus:border-blå-600'
@@ -204,7 +204,7 @@ export default function LoginPage() {
               />
               <Label 
                 htmlFor="rememberMe" 
-                className="text-sm font-medium cursor-pointer select-none text-gray-700 dark:text-gray-300"
+                className="text-xs sm:text-sm font-medium cursor-pointer select-none text-gray-700 dark:text-gray-300 leading-tight"
               >
                 💝 Kom ihåg mig (30 dagar) - För ADHD-hjärnan som glömmer!
               </Label>
@@ -214,7 +214,7 @@ export default function LoginPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-14 text-xl font-semibold bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed mb-4"
+              className="w-full h-12 sm:h-14 text-lg sm:text-xl font-semibold bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white rounded-xl shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed mb-4"
               data-testid="button-login"
             >
               {isSubmitting ? (
@@ -235,7 +235,7 @@ export default function LoginPage() {
               <Button
                 type="button"
                 variant="outline"
-                className="w-full h-12 text-base border-2 border-gray-300 hover:border-fokus-pink hover:bg-rosa-50 transition-all duration-200"
+                className="w-full h-11 sm:h-12 text-sm sm:text-base border-2 border-gray-300 hover:border-fokus-pink hover:bg-rosa-50 transition-all duration-200"
                 onClick={() => {
                   // Create temporary guest user
                   const guestUser = {
@@ -283,7 +283,7 @@ export default function LoginPage() {
               <Link href="/signup">
                 <Button 
                   variant="outline" 
-                  className="w-full h-12 text-lg border-2 border-fokus-yellow hover:bg-gul-50 hover:border-fokus-yellow font-semibold text-gray-700 transition-all duration-200"
+                  className="w-full h-11 sm:h-12 text-sm sm:text-lg border-2 border-fokus-yellow hover:bg-gul-50 hover:border-fokus-yellow font-semibold text-gray-700 transition-all duration-200"
                   data-testid="button-to-signup"
                 >
                   Skapa konto → Kom igång på 2 min

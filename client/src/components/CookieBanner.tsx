@@ -131,10 +131,12 @@ export function CookieBanner() {
   return (
     <>
       {isVisible && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 p-4">
+        <div className="fixed bottom-0 left-0 right-0 z-50 p-3 sm:p-4">
           <Card className="mx-auto max-w-6xl bg-white border border-gray-300 shadow-lg calm:bg-white calm:border-gray-300">
-            <div className="p-6">
-              <div className="flex items-center justify-between gap-8">
+            <div className="p-4 sm:p-6">
+              
+              {/* Desktop layout */}
+              <div className="hidden lg:flex items-center justify-between gap-8">
                 {/* Logga till vänster */}
                 <div className="flex items-center gap-3 flex-shrink-0">
                   <img 
@@ -184,6 +186,64 @@ export function CookieBanner() {
                   </Button>
                 </div>
               </div>
+
+              {/* Mobile layout */}
+              <div className="lg:hidden space-y-4">
+                {/* Logo och titel */}
+                <div className="flex items-center gap-3 justify-center">
+                  <img 
+                    src={fokusNuLogo} 
+                    alt="FokusNu logo" 
+                    className="h-6 sm:h-8"
+                  />
+                </div>
+                
+                {/* Text */}
+                <div className="text-center">
+                  <h3 className="text-base sm:text-lg font-semibold text-gray-900 mb-2 calm:text-gray-900">
+                    Hjälp oss göra Mira bättre för kvinnor med ADHD
+                  </h3>
+                  <p className="text-gray-600 text-xs sm:text-sm leading-relaxed calm:text-gray-700">
+                    Vi använder kakor för personliga råd och anonymiserad forskning. Vi säljer aldrig din data. Du kan ändra ditt val när som helst.
+                  </p>
+                </div>
+
+                {/* Knappar - staplad layout för mobil */}
+                <div className="space-y-2 sm:space-y-3">
+                  <Button
+                    onClick={acceptAll}
+                    variant="primary"
+                    size="default"
+                    className="w-full h-11 text-sm font-medium"
+                    data-testid="button-accept-all-cookies"
+                  >
+                    Acceptera alla
+                  </Button>
+                  
+                  <div className="flex gap-2 sm:gap-3">
+                    <Button
+                      onClick={acceptNecessaryOnly}
+                      variant="outline"
+                      size="default"
+                      className="flex-1 h-10 text-xs sm:text-sm"
+                      data-testid="button-accept-necessary-cookies"
+                    >
+                      Avböj
+                    </Button>
+                    
+                    <Button
+                      onClick={() => setShowSettings(true)}
+                      variant="secondary"
+                      size="default"
+                      className="flex-1 h-10 text-xs sm:text-sm"
+                      data-testid="button-cookie-settings"
+                    >
+                      Anpassa
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
             </div>
           </Card>
         </div>
