@@ -38,9 +38,9 @@ export default function QuizPage() {
   const [answerFeedback, setAnswerFeedback] = useState<string | null>(null);
 
   // Load quiz questions from sample data
-  useEffect(() => {
-    const loadQuestions = () => {
+  const loadQuestions = () => {
       const allQuestions: QuizQuestion[] = [
+        // Grundkunskap om ADHD (20 frågor)
         {
           id: '1',
           question: 'Vad kännetecknar ADHD primärt?',
@@ -56,55 +56,55 @@ export default function QuizPage() {
         },
         {
           id: '2',
-          question: 'Vilken ålder måste symtom ha funnits före för att få en ADHD-diagnos?',
+          question: 'Vad står ADHD för?',
           options: [
-            '7 år',
-            '12 år',
-            '16 år',
-            '18 år'
+            'Attention Deficit Hyperactivity Disorder',
+            'Attention Disorder and Hyperactivity',
+            'Active Disorder of Hyperactivity',
+            'Attention Development and Hyperactivity Disorder'
           ],
-          correctAnswer: 1,
-          explanation: 'Enligt DSM-5 måste flera symtom ha funnits före 12 års ålder för att uppfylla kriterierna för ADHD-diagnos.',
-          category: 'diagnos'
+          correctAnswer: 0,
+          explanation: 'ADHD står för Attention Deficit Hyperactivity Disorder, vilket på svenska betyder uppmärksamhetsstörning med hyperaktivitet.',
+          category: 'grundkunskap'
         },
         {
           id: '3',
-          question: 'Vilken av dessa är INTE en erkänd ADHD-undertyp?',
+          question: 'ADHD är främst en störning i:',
           options: [
-            'Uppmärksamhetsbrist (ADHD-I)',
-            'Hyperaktivitet/Impulsivitet (ADHD-H)',
-            'Kombinerad typ (ADHD-C)',
-            'Emotionell dysreglering (ADHD-E)'
+            'Muskelkoordination',
+            'Syn och hörsel',
+            'Hjärnans exekutiva funktioner',
+            'Matsmältning'
           ],
-          correctAnswer: 3,
-          explanation: 'ADHD-E (emotionell dysreglering) är inte en officiell undertyp. De tre erkända typerna är ADHD-I, ADHD-H och ADHD-C.',
-          category: 'diagnos'
+          correctAnswer: 2,
+          explanation: 'ADHD påverkar främst hjärnans exekutiva funktioner som planering, impulskontroll, uppmärksamhet och arbetsminne.',
+          category: 'grundkunskap'
         },
         {
           id: '4',
-          question: 'Vilken behandlingsmetod har starkast vetenskapligt stöd för ADHD?',
+          question: 'Vilken är den vanligaste missuppfattningen om ADHD?',
           options: [
-            'Enbart samtalsterapi',
-            'Specialkost utan socker',
-            'Kombination av medicinering och beteendeterapi',
-            'Mindfulness-meditation'
+            'Det finns bara hos barn',
+            'Det orsakas av dålig uppfostran',
+            'Det påverkar bara pojkar',
+            'Alla ovanstående'
           ],
-          correctAnswer: 2,
-          explanation: 'Kombinerad behandling med medicinering och beteendeterapi/psykosocial intervention har starkast evidens för ADHD.',
-          category: 'behandling'
+          correctAnswer: 3,
+          explanation: 'Alla dessa är vanliga myter. ADHD finns hos både barn och vuxna, orsakas inte av uppfostran, och påverkar alla kön.',
+          category: 'grundkunskap'
         },
         {
           id: '5',
-          question: 'Hur vanligt är ADHD hos barn?',
+          question: 'ADHD-symtom kan variera beroende på:',
           options: [
-            'Cirka 1-2%',
-            'Cirka 5-8%',
-            'Cirka 15-20%',
-            'Cirka 25-30%'
+            'Årstid',
+            'Situation och miljö',
+            'Vad personen åt till frukost',
+            'Månfas'
           ],
           correctAnswer: 1,
-          explanation: 'ADHD förekommer hos cirka 5-8% av alla barn enligt internationella studier. Det är en av de vanligaste neuropsykiatriska diagnoserna.',
-          category: 'epidemiologi'
+          explanation: 'ADHD-symtom kan vara mer eller mindre framträdande beroende på situation, struktur, stress och intresse för aktiviteten.',
+          category: 'grundkunskap'
         },
         {
           id: '6',
@@ -117,10 +117,718 @@ export default function QuizPage() {
           ],
           correctAnswer: 1,
           explanation: 'Hyperfokus är när personer med ADHD blir så absorberade av något intressant att de glömmer tid och omgivning. Det är paradoxalt men verkligt.',
-          category: 'symtom'
+          category: 'grundkunskap'
         },
         {
           id: '7',
+          question: 'ADHD påverkar vilken del av hjärnan mest?',
+          options: [
+            'Lillhjärnan',
+            'Prefrontala cortex',
+            'Hjärnstammen',
+            'Synbarken'
+          ],
+          correctAnswer: 1,
+          explanation: 'Prefrontala cortex, som ansvarar för exekutiva funktioner som planering och impulskontroll, är mest påverkad vid ADHD.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '8',
+          question: 'Är ADHD en verklig medicinsk diagnos?',
+          options: [
+            'Nej, det är påhittat',
+            'Ja, erkänd av WHO och medicinska organisationer',
+            'Bara i vissa länder',
+            'Endast för barn'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD är en välgrundad neurologisk diagnos som erkänns av WHO, amerikanska psykiatriförbundet och medicinska organisationer världen över.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '9',
+          question: 'Kan ADHD "botas"?',
+          options: [
+            'Ja, med rätt medicin',
+            'Ja, genom att växa ur det',
+            'Nej, men symtomen kan hanteras effektivt',
+            'Ja, genom strikt disciplin'
+          ],
+          correctAnswer: 2,
+          explanation: 'ADHD är en livslång neurobiologisk skillnad, men symtomen kan hanteras mycket effektivt med rätt stöd och behandling.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '10',
+          question: 'Vad händer med ADHD när man blir vuxen?',
+          options: [
+            'Det försvinner automatiskt',
+            'Det blir alltid värre',
+            'Symtomen kan förändras men kvarstår',
+            'Det förvandlas till andra diagnoser'
+          ],
+          correctAnswer: 2,
+          explanation: 'ADHD kvarstår ofta i vuxenåldern, men symtomen kan förändras. Hyperaktivitet kan minska medan uppmärksamhetsproblem kvarstår.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '11',
+          question: 'Vilken andel av befolkningen har ADHD?',
+          options: [
+            'Cirka 1%',
+            'Cirka 5-8%',
+            'Cirka 15%',
+            'Cirka 25%'
+          ],
+          correctAnswer: 1,
+          explanation: 'Omkring 5-8% av befolkningen har ADHD enligt internationella studier, vilket gör det till en av de vanligaste neuropsykiatriska diagnoserna.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '12',
+          question: 'ADHD är ärftligt i ungefär:',
+          options: [
+            '20% av fallen',
+            '50% av fallen',
+            '80% av fallen',
+            '100% av fallen'
+          ],
+          correctAnswer: 2,
+          explanation: 'ADHD är en av de mest ärftliga psykiska tillstånden, med en arvbarhetsgrad på cirka 80%.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '13',
+          question: 'Vilken är den största utmaningen för personer med ADHD?',
+          options: [
+            'Fysiska begränsningar',
+            'Exekutiva funktionssvårigheter',
+            'Synproblem',
+            'Språkförvirring'
+          ],
+          correctAnswer: 1,
+          explanation: 'Svårigheter med exekutiva funktioner som planering, tidsuppfattning, impulskontroll och arbetsminne är den största utmaningen.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '14',
+          question: 'Kan personer med ADHD vara mycket framgångsrika?',
+          options: [
+            'Nej, ADHD hindrar alltid framgång',
+            'Ja, med rätt stöd och strategier',
+            'Endast inom vissa områden',
+            'Bara om de tar medicin'
+          ],
+          correctAnswer: 1,
+          explanation: 'Många personer med ADHD är mycket framgångsrika inom olika områden, särskilt när de får rätt stöd och kan använda sina styrkor.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '15',
+          question: 'Vad är arbetsminnesproblem vid ADHD?',
+          options: [
+            'Svårighet att komma ihåg barndomsminnen',
+            'Problem att hålla information aktiv i medvetandet',
+            'Svårighet att lära sig nya språk',
+            'Problem med långtidsminne'
+          ],
+          correctAnswer: 1,
+          explanation: 'Arbetsminne handlar om att kunna hålla och manipulera information i medvetandet under kort tid, vilket ofta är svårt vid ADHD.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '16',
+          question: 'Vilken är en vanlig positiv egenskap hos personer med ADHD?',
+          options: [
+            'Alltid punktliga',
+            'Kreativitet och innovativ problemlösning',
+            'Perfekt tidsuppfattning',
+            'Aldrig glömska'
+          ],
+          correctAnswer: 1,
+          explanation: 'Personer med ADHD har ofta stark kreativitet, "out-of-the-box" tänkande, energi och förmåga att se nya lösningar på problem.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '17',
+          question: 'Hur påverkar ADHD relationer?',
+          options: [
+            'Gör alla relationer omöjliga',
+            'Kan skapa utmaningar men också unika styrkor',
+            'Påverkar endast romantiska relationer',
+            'Har ingen påverkan alls'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD kan skapa utmaningar i relationer genom glömska eller impulsivitet, men också bidra med entusiasm, empati och kreativitet.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '18',
+          question: 'Vad är "ADHD-skam"?',
+          options: [
+            'En typ av medicin',
+            'Känslor av skam och otillräcklighet kopplat till ADHD',
+            'En behandlingsmetod',
+            'Ett annat namn för ADHD'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-skam är vanligt och handlar om negativa känslor som uppstår från att konstant misslyckas med saker som andra verkar göra lätt.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '19',
+          question: 'Kan ADHD upptäckas på hjärnskanning?',
+          options: [
+            'Ja, alltid tydligt',
+            'Nej, diagnos baseras på beteendeobservation',
+            'Endast hos barn',
+            'Bara med specialutrustning'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD diagnostiseras genom klinisk bedömning av symtom och funktion, inte genom hjärnskanningar eller laboratorietester.',
+          category: 'grundkunskap'
+        },
+        {
+          id: '20',
+          question: 'Vad betyder "neurodivergent"?',
+          options: [
+            'Sjuk i hjärnan',
+            'Annorlunda hjärnfunktion utan sjukdomsstämpel',
+            'Samma som mental sjukdom',
+            'Endast för personer med autism'
+          ],
+          correctAnswer: 1,
+          explanation: 'Neurodivergent beskriver naturlig variation i hjärnfunktion och inkluderar ADHD, autism och andra neurobiologiska skillnader.',
+          category: 'grundkunskap'
+        },
+
+        // Diagnos och utredning (20 frågor)  
+        {
+          id: '21',
+          question: 'Vilken ålder måste symtom ha funnits före för att få en ADHD-diagnos?',
+          options: [
+            '7 år',
+            '12 år',
+            '16 år',
+            '18 år'
+          ],
+          correctAnswer: 1,
+          explanation: 'Enligt DSM-5 måste flera symtom ha funnits före 12 års ålder för att uppfylla kriterierna för ADHD-diagnos.',
+          category: 'diagnos'
+        },
+        {
+          id: '22',
+          question: 'Vilken av dessa är INTE en erkänd ADHD-undertyp?',
+          options: [
+            'Uppmärksamhetsbrist (ADHD-I)',
+            'Hyperaktivitet/Impulsivitet (ADHD-H)',
+            'Kombinerad typ (ADHD-C)',
+            'Emotionell dysreglering (ADHD-E)'
+          ],
+          correctAnswer: 3,
+          explanation: 'ADHD-E (emotionell dysreglering) är inte en officiell undertyp. De tre erkända typerna är ADHD-I, ADHD-H och ADHD-C.',
+          category: 'diagnos'
+        },
+        {
+          id: '23',
+          question: 'Hur många symtom krävs för ADHD-diagnos hos vuxna?',
+          options: [
+            '3 symtom',
+            '5 symtom',
+            '6 symtom',
+            '9 symtom'
+          ],
+          correctAnswer: 1,
+          explanation: 'För vuxna krävs minst 5 symtom från antingen uppmärksamhetsbrist eller hyperaktivitet/impulsivitet. För barn krävs 6 symtom.',
+          category: 'diagnos'
+        },
+        {
+          id: '24',
+          question: 'Vem kan ställa en ADHD-diagnos?',
+          options: [
+            'Alla läkare',
+            'Psykolog eller psykiater med rätt kompetens',
+            'Skolkuratorer',
+            'Föräldrar'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-diagnos ska ställas av legitimerad psykolog eller läkare med specialistkompetens inom neuropsykiatri eller psykiatri.',
+          category: 'diagnos'
+        },
+        {
+          id: '25',
+          question: 'Vilken utredningsmetod används INTE för ADHD-diagnos?',
+          options: [
+            'Anamnesintervju',
+            'Beteendeobservation',
+            'Blodprov för ADHD-markör',
+            'Neuropsykologisk testning'
+          ],
+          correctAnswer: 2,
+          explanation: 'Det finns inget blodprov eller laboratorietest som kan diagnostisera ADHD. Diagnosen baseras på klinisk bedömning.',
+          category: 'diagnos'
+        },
+        {
+          id: '26',
+          question: 'Hur lång tid tar en ADHD-utredning vanligtvis?',
+          options: [
+            '30 minuter',
+            'Några timmar på en dag',
+            'Flera veckor till månader',
+            'Flera år'
+          ],
+          correctAnswer: 2,
+          explanation: 'En noggrann ADHD-utredning tar tid och inkluderar flera möten, information från olika källor och ibland observation över tid.',
+          category: 'diagnos'
+        },
+        {
+          id: '27',
+          question: 'Vad är viktigt att ta med till ADHD-utredning?',
+          options: [
+            'Endast aktuella problem',
+            'Barndomsminnen och tidigare svårigheter',
+            'Bara skolbetyg',
+            'Ingenting speciellt'
+          ],
+          correctAnswer: 1,
+          explanation: 'Information om barndom och utveckling är avgörande eftersom ADHD-symtom ska ha funnits redan tidigt i livet.',
+          category: 'diagnos'
+        },
+        {
+          id: '28',
+          question: 'Kan vuxna få ADHD-diagnos första gången?',
+          options: [
+            'Nej, bara barn kan diagnostiseras',
+            'Ja, många upptäcker ADHD först som vuxna',
+            'Endast om de hade diagnos som barn',
+            'Bara kvinnor'
+          ],
+          correctAnswer: 1,
+          explanation: 'Många vuxna, särskilt kvinnor och personer med uppmärksamhetsproblem utan hyperaktivitet, får diagnos först som vuxna.',
+          category: 'diagnos'
+        },
+        {
+          id: '29',
+          question: 'Vad är differentialdiagnostik vid ADHD?',
+          options: [
+            'En typ av medicin',
+            'Utesluta andra tillstånd som kan ge liknande symtom',
+            'Ett IQ-test',
+            'En operation'
+          ],
+          correctAnswer: 1,
+          explanation: 'Differentialdiagnostik innebär att utesluta andra tillstånd som depression, ångest eller autism som kan ge liknande symtom.',
+          category: 'diagnos'
+        },
+        {
+          id: '30',
+          question: 'Vilka frågeformulär används ofta vid ADHD-utredning?',
+          options: [
+            'IQ-test',
+            'ASRS, ADHD-RS eller liknande symtomformulär',
+            'Personlighetstest',
+            'Minnestest'
+          ],
+          correctAnswer: 1,
+          explanation: 'Standardiserade symtomformulär som ASRS (Adult Self-Report Scale) används för att systematiskt bedöma ADHD-symtom.',
+          category: 'diagnos'
+        },
+        {
+          id: '31',
+          question: 'Måste båda föräldrarna ha ADHD för att barnet ska få det?',
+          options: [
+            'Ja, båda måste ha det',
+            'Nej, men risken ökar om en förälder har ADHD',
+            'Endast modern påverkar',
+            'Arv spelar ingen roll'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD är starkt ärftligt. Om en förälder har ADHD är risken 20-50% att barnet också får det, jämfört med 5-8% i allmänna befolkningen.',
+          category: 'diagnos'
+        },
+        {
+          id: '32',
+          question: 'Kan man ha ADHD tillsammans med andra diagnoser?',
+          options: [
+            'Nej, bara en diagnos åt gången',
+            'Ja, samsjuklighet är vanligt',
+            'Endast med fysiska sjukdomar',
+            'Bara hos barn'
+          ],
+          correctAnswer: 1,
+          explanation: 'Samsjuklighet är mycket vanligt vid ADHD. Många har även ångest, depression, autism eller inlärningssvårigheter.',
+          category: 'diagnos'
+        },
+        {
+          id: '33',
+          question: 'Vad är viktigt att berätta för utredaren?',
+          options: [
+            'Bara positiva saker',
+            'Bara nuvarande problem',
+            'Ärligt om alla svårigheter och styrkor',
+            'Bara det som stör andra'
+          ],
+          correctAnswer: 2,
+          explanation: 'Ärlighet är avgörande för korrekt diagnos. Berätta om både svårigheter och styrkor, i olika miljöer och genom livet.',
+          category: 'diagnos'
+        },
+        {
+          id: '34',
+          question: 'Kan man få ADHD-diagnos utan att ta medicin?',
+          options: [
+            'Nej, medicin är obligatoriskt',
+            'Ja, diagnos och behandling är separata beslut',
+            'Bara temporärt',
+            'Endast barn kan avstå medicin'
+          ],
+          correctAnswer: 1,
+          explanation: 'Diagnos och behandling är två separata beslut. Många väljer andra behandlingsformer eller kombinationer av insatser.',
+          category: 'diagnos'
+        },
+        {
+          id: '35',
+          question: 'Vad händer efter att man fått ADHD-diagnos?',
+          options: [
+            'Automatisk medicinering',
+            'Individuell behandlingsplanering',
+            'Ingenting mer behövs',
+            'Omedelbar förbättring'
+          ],
+          correctAnswer: 1,
+          explanation: 'Efter diagnos följer behandlingsplanering som kan inkludera medicin, terapi, stödinsatser och livsstilsförändringar.',
+          category: 'diagnos'
+        },
+        {
+          id: '36',
+          question: 'Kan ADHD-diagnos tas bort?',
+          options: [
+            'Ja, om symtomen försvinner',
+            'Nej, det är en livslång neurologisk skillnad',
+            'Bara hos barn',
+            'Efter 5 år automatiskt'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD är en livslång neurobiologisk skillnad, även om symtom och funktion kan förändras över tid med stöd och strategier.',
+          category: 'diagnos'
+        },
+        {
+          id: '37',
+          question: 'Varför är ADHD underdiagnostiserat hos flickor?',
+          options: [
+            'Flickor får aldrig ADHD',
+            'Flickor visar ofta mer inåtvända symtom',
+            'Flickor är smartare',
+            'Läkare vill inte diagnostisera flickor'
+          ],
+          correctAnswer: 1,
+          explanation: 'Flickor visar ofta mer inåtvända symtom som dagdrömmar och inre oro, vilket är mindre störande och upptäcks senare.',
+          category: 'diagnos'
+        },
+        {
+          id: '38',
+          question: 'Vad kostar en ADHD-utredning?',
+          options: [
+            'Alltid gratis',
+            'Varierar mellan regioner och vårdgivare',
+            'Alltid 10 000 kr',
+            'Bara privat, aldrig inom vården'
+          ],
+          correctAnswer: 1,
+          explanation: 'Kostnaden varierar kraftigt mellan regioner, vårdgivare och ålder. Barnpsykiatri är oftast gratis, vuxenpsykiatri kan ha avgifter.',
+          category: 'diagnos'
+        },
+        {
+          id: '39',
+          question: 'Kan man få ADHD av att använda smartphones för mycket?',
+          options: [
+            'Ja, smartphones orsakar ADHD',
+            'Nej, ADHD är medfödd neurobiologisk skillnad',
+            'Bara hos tonåringar',
+            'Endast vissa appar orsakar ADHD'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD är en medfödd neurobiologisk skillnad som inte orsakas av miljöfaktorer som teknik, även om teknik kan påverka symtom.',
+          category: 'diagnos'
+        },
+        {
+          id: '40',
+          question: 'Vad är viktigast vid ADHD-utredning hos barn?',
+          options: [
+            'Bara föräldrarnas berättelse',
+            'Enbart skolans observation',
+            'Information från flera miljöer och personer',
+            'Endast barnets egen berättelse'
+          ],
+          correctAnswer: 2,
+          explanation: 'För barn är det avgörande att få information från flera miljöer - hem, skola, fritids - för att se om symtomen finns överallt.',
+          category: 'diagnos'
+        },
+
+        // Behandling och hantering (20 frågor)
+        {
+          id: '41',
+          question: 'Vilken behandlingsmetod har starkast vetenskapligt stöd för ADHD?',
+          options: [
+            'Enbart samtalsterapi',
+            'Specialkost utan socker',
+            'Kombination av medicinering och beteendeterapi',
+            'Mindfulness-meditation'
+          ],
+          correctAnswer: 2,
+          explanation: 'Kombinerad behandling med medicinering och beteendeterapi/psykosocial intervention har starkast evidens för ADHD.',
+          category: 'behandling'
+        },
+        {
+          id: '42',
+          question: 'Vilken typ av medicin används främst för ADHD?',
+          options: [
+            'Antidepressiva',
+            'Stimulantia (metylfenidat, amfetamin)',
+            'Antibiotika',
+            'Sömnmedicin'
+          ],
+          correctAnswer: 1,
+          explanation: 'Stimulantia som metylfenidat (Concerta, Ritalin) och amfetaminpreparat är förstahandsval för ADHD-medicinering.',
+          category: 'behandling'
+        },
+        {
+          id: '43',
+          question: 'Hur snabbt verkar ADHD-medicin?',
+          options: [
+            'Efter flera månader',
+            'Ofta inom 30-60 minuter',
+            'Efter ett år',
+            'Bara på helger'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-stimulantia verkar snabbt, ofta inom 30-60 minuter, och effekten varar några timmar.',
+          category: 'behandling'
+        },
+        {
+          id: '44',
+          question: 'Vad är vanligaste biverkningar av ADHD-medicin?',
+          options: [
+            'Viktökning och trötthet',
+            'Aptitlöshet och sömnsvårigheter',
+            'Håravfall',
+            'Muskelsmärta'
+          ],
+          correctAnswer: 1,
+          explanation: 'De vanligaste biverkningarna är minskad aptit och svårigheter att somna, särskilt i början av behandlingen.',
+          category: 'behandling'
+        },
+        {
+          id: '45',
+          question: 'Kan barn få ADHD-medicin?',
+          options: [
+            'Nej, aldrig under 18 år',
+            'Ja, från 6 års ålder med noggrann övervakning',
+            'Bara pojkar',
+            'Endast vid svåra fall'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-medicin kan ges till barn från cirka 6 års ålder när fördelarna överväger riskerna och med noggrann uppföljning.',
+          category: 'behandling'
+        },
+        {
+          id: '46',
+          question: 'Vad är KBT vid ADHD?',
+          options: [
+            'En typ av medicin',
+            'Kognitiv beteendeterapi - psykologisk behandling',
+            'En hjärnskanning',
+            'En skola för ADHD'
+          ],
+          correctAnswer: 1,
+          explanation: 'KBT (Kognitiv Beteendeterapi) hjälper personer med ADHD att utveckla strategier för att hantera symtom och förbättra funktion.',
+          category: 'behandling'
+        },
+        {
+          id: '47',
+          question: 'Vilka livsstilsförändringar kan hjälpa vid ADHD?',
+          options: [
+            'Bara medicin hjälper',
+            'Regelbunden sömn, motion och struktur',
+            'Undvika all stimulans',
+            'Isolera sig från andra'
+          ],
+          correctAnswer: 1,
+          explanation: 'Regelbunden sömn, fysisk aktivitet, strukturerade rutiner och stresshantering kan betydligt förbättra ADHD-symtom.',
+          category: 'behandling'
+        },
+        {
+          id: '48',
+          question: 'Kan man bli beroende av ADHD-medicin?',
+          options: [
+            'Ja, alltid efter några veckor',
+            'Risken för missbruk är låg vid korrekt användning',
+            'Bara hos vuxna',
+            'Endast vissa märken'
+          ],
+          correctAnswer: 1,
+          explanation: 'Vid korrekt förskrivning och användning är risken för beroende låg. Medicinen hjälper hjärnan att fungera normalt.',
+          category: 'behandling'
+        },
+        {
+          id: '49',
+          question: 'Vad är coaching för ADHD?',
+          options: [
+            'Idrottsträning',
+            'Strukturerat stöd för att utveckla vardagsstrategier',
+            'En typ av medicin',
+            'Bara för barn'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-coaching fokuserar på att utveckla praktiska strategier för organisation, tidsplanering och målsättning.',
+          category: 'behandling'
+        },
+        {
+          id: '50',
+          question: 'Hur länge behöver man ta ADHD-medicin?',
+          options: [
+            'Exakt 1 år',
+            'Det varierar - individuell bedömning',
+            'Alltid livslångt',
+            'Bara under skoltid'
+          ],
+          correctAnswer: 1,
+          explanation: 'Behandlingstiden är individuell. Många har nytta av långvarig behandling, andra kan minska eller pausa under vissa perioder.',
+          category: 'behandling'
+        },
+        {
+          id: '51',
+          question: 'Kan man kombinera olika ADHD-behandlingar?',
+          options: [
+            'Nej, bara en åt gången',
+            'Ja, multimodal behandling är ofta bäst',
+            'Bara hos vuxna',
+            'Endast i sjukhus'
+          ],
+          correctAnswer: 1,
+          explanation: 'Kombination av medicin, terapi, coaching och livsstilsförändringar ger ofta bästa resultat.',
+          category: 'behandling'
+        },
+        {
+          id: '52',
+          question: 'Vad är viktigt vid dosering av ADHD-medicin?',
+          options: [
+            'Alla ska ha samma dos',
+            'Individuell dosering baserat på respons',
+            'Högsta möjliga dos alltid',
+            'Lägsta möjliga dos alltid'
+          ],
+          correctAnswer: 1,
+          explanation: 'Dosering ska individualiseras för optimal effekt med minimala biverkningar. "Start low, go slow" är vanligt.',
+          category: 'behandling'
+        },
+        {
+          id: '53',
+          question: 'Kan gravida kvinnor ta ADHD-medicin?',
+          options: [
+            'Ja, utan problem',
+            'Kräver noggrann risk-nytta bedömning',
+            'Aldrig under graviditet',
+            'Bara första trimestern'
+          ],
+          correctAnswer: 1,
+          explanation: 'Graviditet kräver individuell bedömning där fördelar och risker vägs mot varandra tillsammans med läkare.',
+          category: 'behandling'
+        },
+        {
+          id: '54',
+          question: 'Vad händer om man glömmer ta ADHD-medicin?',
+          options: [
+            'Ta dubbel dos nästa gång',
+            'Ta när du kommer ihåg, men inte sent på dagen',
+            'Hoppa över helt',
+            'Gå till akuten'
+          ],
+          correctAnswer: 1,
+          explanation: 'Ta medicinen när du kommer ihåg, men undvik sen dosering som kan påverka sömnen. Dubblera aldrig dosen.',
+          category: 'behandling'
+        },
+        {
+          id: '55',
+          question: 'Vilka kompletterande behandlingar kan hjälpa vid ADHD?',
+          options: [
+            'Bara traditionell medicin fungerar',
+            'Mindfulness, motion, strukturerade rutiner',
+            'Enbart vitamintillskott',
+            'Isolation från andra'
+          ],
+          correctAnswer: 1,
+          explanation: 'Mindfulness, regelbunden motion, strukturerade rutiner och stresshantering kan komplettera medicinsk behandling effektivt.',
+          category: 'behandling'
+        },
+        {
+          id: '56',
+          question: 'Hur följs ADHD-behandling upp?',
+          options: [
+            'Endast vid problem',
+            'Regelbundna kontroller för att justera behandling',
+            'Bara första månaden',
+            'Aldrig efter att behandling startats'
+          ],
+          correctAnswer: 1,
+          explanation: 'Regelbunden uppföljning är viktig för att optimera behandling, övervaka biverkningar och anpassa efter behov.',
+          category: 'behandling'
+        },
+        {
+          id: '57',
+          question: 'Kan ADHD-medicin påverka längdtillväxt hos barn?',
+          options: [
+            'Nej, aldrig någon påverkan',
+            'Kan temporärt påverka tillväxttakt',
+            'Gör alltid barn kortare',
+            'Bara flickor påverkas'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-medicin kan temporärt påverka tillväxthastigheten, därför övervakas längd och vikt regelbundet hos barn.',
+          category: 'behandling'
+        },
+        {
+          id: '58',
+          question: 'Vad är atomoxetin (Strattera)?',
+          options: [
+            'En stimulant',
+            'En icke-stimulerande ADHD-medicin',
+            'En vitamin',
+            'En operation'
+          ],
+          correctAnswer: 1,
+          explanation: 'Atomoxetin är en icke-stimulerande ADHD-medicin som kan användas när stimulantia inte passar eller fungerar.',
+          category: 'behandling'
+        },
+        {
+          id: '59',
+          question: 'Kan ADHD-medicin förbättra social funktion?',
+          options: [
+            'Nej, påverkar bara koncentration',
+            'Ja, indirekt genom bättre impulskontroll',
+            'Bara hos barn',
+            'Endast vid höga doser'
+          ],
+          correctAnswer: 1,
+          explanation: 'Bättre impulskontroll och uppmärksamhet kan förbättra sociala interaktioner och relationer indirekt.',
+          category: 'behandling'
+        },
+        {
+          id: '60',
+          question: 'Vad är viktigt vid skolstöd för ADHD?',
+          options: [
+            'Bara medicin räcker',
+            'Anpassningar av miljö och undervisning',
+            'Separera från andra elever',
+            'Sänka alla krav'
+          ],
+          correctAnswer: 1,
+          explanation: 'Strukturerade miljöer, tydliga instruktioner, pauser och individuella anpassningar hjälper elever med ADHD att lyckas.',
+          category: 'behandling'
+        },
+
+        // Neurobiologi och orsaker (20 frågor)
+        {
+          id: '61',
           question: 'Vilken neurotransmittor är primärt påverkad vid ADHD?',
           options: [
             'Serotonin',
@@ -133,7 +841,256 @@ export default function QuizPage() {
           category: 'neurobiologi'
         },
         {
-          id: '8',
+          id: '62',
+          question: 'Vad orsakar ADHD?',
+          options: [
+            'Dålig uppfostran',
+            'För mycket socker',
+            'Genetiska och neurobiologiska faktorer',
+            'TV-spel'
+          ],
+          correctAnswer: 2,
+          explanation: 'ADHD orsakas av komplexa genetiska och neurobiologiska faktorer, inte av uppfostran eller livsstil.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '63',
+          question: 'Hur ärftligt är ADHD?',
+          options: [
+            'Inte alls ärftligt',
+            'Cirka 25% ärftligt',
+            'Cirka 80% ärftligt',
+            '100% ärftligt'
+          ],
+          correctAnswer: 2,
+          explanation: 'ADHD är starkt ärftligt med en arvbarhetsgrad på cirka 80%, vilket gör det till en av de mest ärftliga neuropsykiatriska diagnoserna.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '64',
+          question: 'Vilka hjärnområden påverkas vid ADHD?',
+          options: [
+            'Endast synbarken',
+            'Prefrontala cortex och limbiska systemet',
+            'Bara lillhjärnan',
+            'Ingen skillnad från neurotypisk hjärna'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD påverkar främst prefrontala cortex (exekutiva funktioner) och limbiska systemet (motivation och belöning).',
+          category: 'neurobiologi'
+        },
+        {
+          id: '65',
+          question: 'Vad visar hjärnavbildning vid ADHD?',
+          options: [
+            'Ingen skillnad',
+            'Annorlunda aktivitet i vissa hjärnområden',
+            'Större hjärna',
+            'Skador i hjärnan'
+          ],
+          correctAnswer: 1,
+          explanation: 'Hjärnavbildning visar skillnader i aktivitet och struktur i områden som ansvarar för uppmärksamhet och exekutiva funktioner.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '66',
+          question: 'Påverkas dopaminsystemet vid ADHD?',
+          options: [
+            'Nej, dopamin är irrelevant',
+            'Ja, lägre dopaminaktivitet i belöningssystem',
+            'Bara hos pojkar',
+            'Endast vid svåra fall'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD kopplas till underaktivitet i dopaminsystemet, vilket påverkar motivation, belöning och exekutiva funktioner.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '67',
+          question: 'Kan miljöfaktorer påverka ADHD?',
+          options: [
+            'Nej, bara genetik spelar roll',
+            'Ja, kan förvärra eller lindra symtom',
+            'Bara hos barn',
+            'Endast negativa faktorer'
+          ],
+          correctAnswer: 1,
+          explanation: 'Medan ADHD är genetiskt, kan miljöfaktorer som stress, sömnbrist och struktur påverka hur symtomen uttrycks.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '68',
+          question: 'Vad är "executive dysfunction" vid ADHD?',
+          options: [
+            'Ledarskapsproblem',
+            'Svårigheter med planering och impulskontroll',
+            'Problem att bli VD',
+            'Bara ett påhitt'
+          ],
+          correctAnswer: 1,
+          explanation: 'Exekutiv dysfunktion innebär svårigheter med planering, impulskontroll, arbetsminne och flexibelt tänkande.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '69',
+          question: 'Utvecklas ADHD-hjärnan annorlunda?',
+          options: [
+            'Nej, identisk utveckling',
+            'Ja, något försenad mognad av vissa områden',
+            'Bara negativt',
+            'Endast hos flickor'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-hjärnan utvecklas på ett något annorlunda sätt, med försenad mognad av vissa områden som prefrontala cortex.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '70',
+          question: 'Kan hjärnskador orsaka ADHD-liknande symtom?',
+          options: [
+            'Nej, aldrig',
+            'Ja, men det är då inte "äkta" ADHD',
+            'Bara hos äldre personer',
+            'Endast vid allvarliga skador'
+          ],
+          correctAnswer: 1,
+          explanation: 'Hjärnskador kan ge ADHD-liknande symtom, men då kallas det "sekundär ADHD" och skiljer sig från utvecklings-ADHD.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '71',
+          question: 'Påverkar ADHD endast koncentration?',
+          options: [
+            'Ja, bara koncentrationsförmågan',
+            'Nej, påverkar många kognitiva funktioner',
+            'Bara hyperaktivitet',
+            'Endast impulsivitet'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD påverkar många kognitiva funktioner: uppmärksamhet, arbetsminne, impulskontroll, planering och tidsuppfattning.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '72',
+          question: 'Vad är "delayed reward discounting" vid ADHD?',
+          options: [
+            'Problem med matematiska rabatter',
+            'Preferens för omedelbara belöningar',
+            'Svårighet att handla online',
+            'Problem med kreditkort'
+          ],
+          correctAnswer: 1,
+          explanation: 'Personer med ADHD har ofta svårt att vänta på större belöningar och väljer istället mindre omedelbara belöningar.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '73',
+          question: 'Finns det strukturella skillnader i ADHD-hjärnan?',
+          options: [
+            'Nej, identisk struktur',
+            'Ja, subtila skillnader i vissa områden',
+            'Bara hos pojkar',
+            'Endast när medicin används'
+          ],
+          correctAnswer: 1,
+          explanation: 'Forskning visar subtila strukturella skillnader, som mindre volym i vissa områden och annorlunda kopplingar mellan regioner.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '74',
+          question: 'Påverkar ADHD hjärnans "standard mode network"?',
+          options: [
+            'Vad är det?',
+            'Ja, annorlunda aktivitet i vila-nätverket',
+            'Bara under sömn',
+            'Endast hos vuxna'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD påverkar hjärnans default mode network, vilket kan förklara tankespridning och svårighet att "stänga av" tankar.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '75',
+          question: 'Kan stress förvärra ADHD-symtom neurobiologiskt?',
+          options: [
+            'Nej, stress påverkar inte hjärnan',
+            'Ja, stress påverkar samma hjärnsystem',
+            'Bara hos barn',
+            'Endast kronisk stress'
+          ],
+          correctAnswer: 1,
+          explanation: 'Stress påverkar prefrontala cortex och dopaminsystem, samma områden som är påverkade vid ADHD, vilket kan förvärra symtom.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '76',
+          question: 'Vad är noradrenalinets roll vid ADHD?',
+          options: [
+            'Ingen roll alls',
+            'Viktigt för uppmärksamhet och arousal',
+            'Bara för hyperaktivitet',
+            'Endast hos flickor'
+          ],
+          correctAnswer: 1,
+          explanation: 'Noradrenalin är viktigt för uppmärksamhet, vakenhet och stresspåverkan. Obalans kan bidra till ADHD-symtom.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '77',
+          question: 'Kan ADHD-hjärnan kompensera för svårigheter?',
+          options: [
+            'Nej, alltid begränsad',
+            'Ja, genom neuroplasticitet och strategier',
+            'Bara hos barn',
+            'Endast med medicin'
+          ],
+          correctAnswer: 1,
+          explanation: 'Hjärnans plasticitet gör att den kan utveckla kompensatoriska strategier och nya neuronala kopplingar över tid.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '78',
+          question: 'Skiljer sig sömn neurobiologiskt vid ADHD?',
+          options: [
+            'Nej, identiska sömnmönster',
+            'Ja, ofta störd sömnarkitektur',
+            'Bara vid medicinering',
+            'Endast hos vuxna'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD är ofta associerat med störd sömn, förändrade sömnstadier och problem med circadiana rytmer.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '79',
+          question: 'Påverkar kön neurobiologin vid ADHD?',
+          options: [
+            'Nej, inga könsskillnader',
+            'Ja, vissa skillnader mellan könen',
+            'Bara hormonella skillnader',
+            'Endast efter puberteten'
+          ],
+          correctAnswer: 1,
+          explanation: 'Forskning visar vissa könsskillnader i ADHD-hjärnan, vilket kan bidra till olika symtompresentation mellan könen.',
+          category: 'neurobiologi'
+        },
+        {
+          id: '80',
+          question: 'Vad händer neurobiologiskt vid ADHD-medicin?',
+          options: [
+            'Gör hjärnan onormal',
+            'Hjälper hjärnan att fungera mer typiskt',
+            'Skadar dopaminsystemet',
+            'Ingen påverkan på hjärnan'
+          ],
+          correctAnswer: 1,
+          explanation: 'ADHD-stimulantia hjälper dopamin- och noradrenalinsystemen att fungera mer effektivt, vilket förbättrar exekutiva funktioner.',
+          category: 'neurobiologi'
+        },
+
+        // Vardagsliv och strategier (20 frågor)
+        {
+          id: '81',
           question: 'Vad kan förvärra ADHD-symtom?',
           options: [
             'Regelbunden sömn',
@@ -143,40 +1100,305 @@ export default function QuizPage() {
           ],
           correctAnswer: 2,
           explanation: 'Sömnbrist, höga stressnivåer, ostrukturerade miljöer och dåliga rutiner kan alla förvärra ADHD-symtom betydligt.',
-          category: 'påverkande faktorer'
+          category: 'vardagsliv'
         },
         {
-          id: '9',
-          question: 'ADHD är vanligare hos:',
+          id: '82',
+          question: 'Vilken strategi hjälper mest med tidsplanering vid ADHD?',
           options: [
-            'Flickor än pojkar',
-            'Pojkar än flickor',
-            'Lika vanligt hos båda könen',
-            'Endast hos pojkar'
+            'Att aldrig planera',
+            'Visuella scheman och påminnelser',
+            'Bara använda minnet',
+            'Planera allt i detalj'
           ],
           correctAnswer: 1,
-          explanation: 'ADHD diagnostiseras oftare hos pojkar (3:1 ratio), men det kan bero på att flickor ofta har inåtvända symtom som upptäcks senare.',
-          category: 'könskillnader'
+          explanation: 'Visuella hjälpmedel som kalendrar, timers och påminnelser kompenserar för svårigheter med tidsuppfattning och arbetsminne.',
+          category: 'vardagsliv'
         },
         {
-          id: '10',
-          question: 'Vilken är en vanlig positiv egenskap hos personer med ADHD?',
+          id: '83',
+          question: 'Hur kan man hantera prokrastinering vid ADHD?',
           options: [
-            'Alltid punktliga',
-            'Kreativitet och innovativ problemlösning',
-            'Perfekt tidsuppfattning',
-            'Aldrig glömska'
+            'Bara tvinga sig själv',
+            'Dela upp stora uppgifter i små steg',
+            'Vänta på motivation',
+            'Undvika alla deadlines'
           ],
           correctAnswer: 1,
-          explanation: 'Personer med ADHD har ofta stark kreativitet, "out-of-the-box" tänkande, energi och förmåga att se nya lösningar på problem.',
-          category: 'styrkor'
+          explanation: 'Att bryta ner stora uppgifter i små, hanterbara steg gör dem mindre överväldigande och lättare att påbörja.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '84',
+          question: 'Vilken miljö fungerar bäst för personer med ADHD?',
+          options: [
+            'Mycket ljud och aktivitet',
+            'Strukturerad och förutsägbar miljö',
+            'Konstant förändring',
+            'Totalt tystnad'
+          ],
+          correctAnswer: 1,
+          explanation: 'Strukturerade, förutsägbara miljöer med tydliga rutiner och minimala distraktioner fungerar ofta bäst.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '85',
+          question: 'Hur påverkar motion ADHD-symtom?',
+          options: [
+            'Förvärrar alltid symtomen',
+            'Kan förbättra fokus och humör',
+            'Har ingen effekt',
+            'Bara farligt'
+          ],
+          correctAnswer: 1,
+          explanation: 'Regelbunden fysisk aktivitet kan förbättra fokus, humör och minska hyperaktivitet genom att påverka hjärnkemi positivt.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '86',
+          question: 'Vad är "body doubling" vid ADHD?',
+          options: [
+            'En medicin',
+            'Att arbeta parallellt med någon annan',
+            'En typ av träning',
+            'En diagnos'
+          ],
+          correctAnswer: 1,
+          explanation: 'Body doubling innebär att arbeta i närheten av någon annan, vilket kan öka fokus och motivation genom social närvaro.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '87',
+          question: 'Hur kan man hantera glömska vid ADHD?',
+          options: [
+            'Bara träna minnet mer',
+            'Externa hjälpmedel som listor och påminnelser',
+            'Ta minnesmedicin',
+            'Acceptera att man glömmer'
+          ],
+          correctAnswer: 1,
+          explanation: 'Externa hjälpmedel som checklistor, appar och påminnelser kompenserar effektivt för arbetsminnessvårigheter.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '88',
+          question: 'Vilken sovhygien hjälper vid ADHD?',
+          options: [
+            'Varierande sängdags',
+            'Regelbundna rutiner och skärmfri tid',
+            'Sova så länge som möjligt',
+            'Ingen struktur behövs'
+          ],
+          correctAnswer: 1,
+          explanation: 'Regelbundna sömnrutiner, skärmfri tid före sänggåendet och en lugn sovmiljö förbättrar sömnkvaliteten.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '89',
+          question: 'Hur kan man organisera hemmet vid ADHD?',
+          options: [
+            'Gömma allt',
+            'Enkla system med visuell åtkomst',
+            'Aldrig städa',
+            'Perfectionism i allt'
+          ],
+          correctAnswer: 1,
+          explanation: 'Enkla organiseringssystem där saker är synliga och lätta att komma åt fungerar bättre än komplexa system.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '90',
+          question: 'Vad hjälper vid känsloreglering och ADHD?',
+          options: [
+            'Ignorera alla känslor',
+            'Mindfulness och paustekniker',
+            'Aldrig visa känslor',
+            'Bara medicin hjälper'
+          ],
+          correctAnswer: 1,
+          explanation: 'Mindfulness, andningstekniker och strategier för att pausa innan reaktion kan förbättra känsloreglering.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '91',
+          question: 'Hur kan man förbättra relationer med ADHD?',
+          options: [
+            'Undvika alla relationer',
+            'Kommunikation om ADHD och behov',
+            'Dölja sin diagnos',
+            'Bara umgås med andra som har ADHD'
+          ],
+          correctAnswer: 1,
+          explanation: 'Öppen kommunikation om ADHD, dess påverkan och behov hjälper andra att förstå och anpassa sig.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '92',
+          question: 'Vilka appar kan hjälpa vid ADHD?',
+          options: [
+            'Bara spel',
+            'Organiserings- och påminnelseappar',
+            'Social media appar',
+            'Appar hjälper inte'
+          ],
+          correctAnswer: 1,
+          explanation: 'Appar för schemaläggning, påminnelser, habit tracking och fokushjälp kan vara mycket användbara verktyg.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '93',
+          question: 'Hur hanterar man överstimulering vid ADHD?',
+          options: [
+            'Fortsätta tills det blir värre',
+            'Ta pauser och minska stimuli',
+            'Öka stimuleringen',
+            'Bara medicin hjälper'
+          ],
+          correctAnswer: 1,
+          explanation: 'Att känna igen tecken på överstimulering och ta pauser i lugna miljöer kan förhindra utbrändhet.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '94',
+          question: 'Vad är viktigt vid målidag och ADHD?',
+          options: [
+            'Perfekt planering',
+            'Realistiska mål och flexibilitet',
+            'Inga mål alls',
+            'Bara kortsiktiga mål'
+          ],
+          correctAnswer: 1,
+          explanation: 'Realistiska, specifika mål som kan delas upp i mindre steg, med utrymme för flexibilitet, fungerar bäst.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '95',
+          question: 'Hur kan man hantera impulsshopping vid ADHD?',
+          options: [
+            'Aldrig handla',
+            'Väntetider och shopping-listor',
+            'Handla för hur mycket man vill',
+            'Bara betala kontant'
+          ],
+          correctAnswer: 1,
+          explanation: 'Strategier som 24-timmars vänteregler, shopping-listor och budgetar kan hjälpa kontrollera impulsköp.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '96',
+          question: 'Vilken teknik hjälper vid arbetsfokus?',
+          options: [
+            'Multitasking',
+            'Pomodoro-tekniken och tidsblock',
+            'Aldrig ta pauser',
+            'Arbeta hela dagen'
+          ],
+          correctAnswer: 1,
+          explanation: 'Tekniker som Pomodoro (fokusblock med pauser) och tidsblockering hjälper hantera uppmärksamhet och energi.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '97',
+          question: 'Hur påverkar kost ADHD-symtom?',
+          options: [
+            'Kost påverkar inte alls',
+            'Vissa mat kan påverka energi och fokus',
+            'Bara socker är problemet',
+            'All mat är dålig'
+          ],
+          correctAnswer: 1,
+          explanation: 'Även om kost inte orsakar ADHD kan regelbundna måltider, protein och minimalt processad mat hjälpa stabilisera energi.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '98',
+          question: 'Vad är viktigt vid sociala situationer och ADHD?',
+          options: [
+            'Undvika alla sociala sammanhang',
+            'Förbereda sig och ha exit-strategier',
+            'Aldrig berätta om ADHD',
+            'Bara medicin hjälper'
+          ],
+          correctAnswer: 1,
+          explanation: 'Förberedelse, exit-strategier och förståelse för egna behov kan göra sociala situationer mer hanterbara.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '99',
+          question: 'Hur kan man använda ADHD-styrkor?',
+          options: [
+            'ADHD har inga styrkor',
+            'Fokusera på kreativitet, entusiasm och innovation',
+            'Bara medicinera bort allt',
+            'Ignorera styrkorna'
+          ],
+          correctAnswer: 1,
+          explanation: 'Många med ADHD har styrkor som kreativitet, out-of-the-box tänkande, entusiasm och förmåga att se nya möjligheter.',
+          category: 'vardagsliv'
+        },
+        {
+          id: '100',
+          question: 'Vad är viktigast för att lyckas med ADHD?',
+          options: [
+            'Perfekt kontroll över allt',
+            'Självacceptans och anpassade strategier',
+            'Dölja sin diagnos för alla',
+            'Bara förlita sig på medicin'
+          ],
+          correctAnswer: 1,
+          explanation: 'Självacceptans, förståelse för sina behov och utveckling av personliga strategier är grunden för att lyckas med ADHD.',
+          category: 'vardagsliv'
         }
       ];
 
-      setQuestions(allQuestions);
+      // Get recently used questions from localStorage to avoid repetition
+      const recentQuestions = JSON.parse(localStorage.getItem('quiz-recent-questions') || '[]');
+      
+      // Filter out recently used questions (last 20 questions used)
+      const availableQuestions = allQuestions.filter(q => !recentQuestions.includes(q.id));
+      
+      // If we don't have enough unused questions, reset the recent list
+      const questionsToSelectFrom = availableQuestions.length < 5 ? allQuestions : availableQuestions;
+      
+      // Randomly select 5 questions from different categories when possible
+      const categories = ['grundkunskap', 'diagnos', 'behandling', 'neurobiologi', 'vardagsliv'];
+      const selectedQuestions: QuizQuestion[] = [];
+      
+      // Try to get one question from each category first
+      categories.forEach(category => {
+        const categoryQuestions = questionsToSelectFrom.filter(q => q.category === category);
+        if (categoryQuestions.length > 0 && selectedQuestions.length < 5) {
+          const randomQuestion = categoryQuestions[Math.floor(Math.random() * categoryQuestions.length)];
+          selectedQuestions.push(randomQuestion);
+        }
+      });
+      
+      // If we still need more questions, fill up randomly
+      while (selectedQuestions.length < 5) {
+        const remaining = questionsToSelectFrom.filter(q => !selectedQuestions.find(sq => sq.id === q.id));
+        if (remaining.length === 0) break;
+        
+        const randomQuestion = remaining[Math.floor(Math.random() * remaining.length)];
+        selectedQuestions.push(randomQuestion);
+      }
+      
+      // Shuffle the selected questions and their options
+      const shuffledQuestions = selectedQuestions
+        .sort(() => Math.random() - 0.5)
+        .map(question => ({
+          ...question,
+          options: [...question.options].sort(() => Math.random() - 0.5)
+        }))
+        .map((question, index) => ({
+          ...question,
+          id: (index + 1).toString() // Renumber for display
+        }));
+
+      setQuestions(shuffledQuestions);
       setIsLoading(false);
     };
 
+  useEffect(() => {
     loadQuestions();
   }, []);
 
@@ -250,6 +1472,12 @@ export default function QuizPage() {
   const saveQuizResults = async (results: QuizResult[]) => {
     const totalTime = new Date().getTime() - quizStartTime.getTime();
     const score = results.filter(r => r.correct).length;
+
+    // Update recent questions list to avoid repetition
+    const usedQuestionIds = questions.map(q => q.id);
+    const recentQuestions = JSON.parse(localStorage.getItem('quiz-recent-questions') || '[]');
+    const updatedRecent = [...usedQuestionIds, ...recentQuestions].slice(0, 20); // Keep last 20 questions
+    localStorage.setItem('quiz-recent-questions', JSON.stringify(updatedRecent));
 
     try {
       const { data: { user } } = await supabase.auth.getUser();
@@ -405,6 +1633,12 @@ export default function QuizPage() {
                   setQuestionStartTime(new Date());
                   setCorrectCount(0);
                   setAnswerFeedback(null);
+                  setIsLoading(true);
+                  
+                  // Reload with new random questions
+                  setTimeout(() => {
+                    loadQuestions();
+                  }, 500);
                 }}
                 className="border-2 border-purple-300 hover:bg-purple-50 dark:border-gray-600 dark:hover:bg-gray-700 min-h-[48px] sm:min-h-[44px] font-semibold text-purple-600 hover:text-purple-700"
               >
