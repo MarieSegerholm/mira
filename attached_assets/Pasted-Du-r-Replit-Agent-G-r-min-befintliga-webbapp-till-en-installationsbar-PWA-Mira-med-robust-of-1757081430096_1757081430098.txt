@@ -1,0 +1,268 @@
+Du är Replit Agent. Gör min befintliga webbapp till en **installationsbar PWA** (Mira) med robust offline-stöd, snabb första render (Navigation Preload), säker caching och uppdateringsflöde. Gör minsta möjliga intrång men skapa/ändra nödvändiga filer. Följ exakt och rapportera i slutet.
+
+====================================================
+MÅL / ACCEPTANSKRITERIER
+====================================================
+- Lighthouse (PWA) → **Installable = Pass**.
+- Manifest + Service Worker laddas utan fel.
+- Appen kan **installeras** (desktop/mobil) och köras i **standalone**.
+- **Offline**: för navigeringar → fallback i ordning: cache(hit) → “/” (SPA shell) → `offline.html`.
+- **Navigation Preload** på för snabbare first load.
+- **Uppdateringsflöde**: banner “Uppdatera” som kör `skipWaiting` + reload.
+- **Säker cache**: endast GET, same-origin, `response.ok === true`, ej `no-store`.
+- iOS: meta-taggar + diskret “Lägg till på hemskärmen”-hint.
+- Filer nås på root paths:
+  /manifest.webmanifest
+  /sw.js
+  /offline.html
+  /pwa-install-hint.css
+  /pwa-install-hint.js
+  /icons/(filer)
+
+====================================================
+0) PLACERING
+====================================================
+- Om projektet har `public/`, lägg statiska filer där. Annars i webbrötterna.
+- Säkerställ att ovan filer verkligen nås via root ("/").
+
+====================================================
+1) manifest.webmanifest (skapa/uppdatera)
+====================================================
+Innehåll (använd exakt):
+{
+  "id": "/",
+  "name": "Mira – Fokus & Systerhood",
+  "short_name": "Mira",
+  "description": "Fokus, community och AI-coach för kvinnor med ADHD.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#FF69B4",
+  "categories": ["productivity", "health", "lifestyle"],
+  "shortcuts": [
+    { "name": "Dagens fokus", "url": "/focus", "description": "Hoppa till dagens fokus" },
+    { "name": "Community", "url": "/community", "description": "Öppna Systerhood" }
+  ],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable any" }
+  ]
+}
+
+(Valfritt bonus: lägg `screenshots` om du har mockups.)
+
+====================================================
+2) Service Worker /sw.js (skapa/ersätt)
+====================================================
+Krav:
+- Version: `self.__MIRA_BUILD__ || "mira-v1"`.
+- Precache: "/", "/offline.html", "/manifest.webmanifest", alla ikoner.
+- Aktivera **Navigation Preload**.
+- Navigations-fetch: använd `event.preloadResponse` → network-first; vid fel: cache(req) → cache("/") → offline.html.
+- Övriga GET same-origin: network-first; fallback cache; cachea endast `response.ok`, utan `no-store`.
+- Rensa gamla cacher på activate; `clients.claim()`.
+- Lyssna på `message: "SKIP_WAITING"` → `self.skipWaiting()`.
+
+Kod (ersätt hela filen):
+const VERSION = self.__MIRA_BUILD__ || "mira-v1";
+const ASSETS = [
+  "/", "/offline.html", "/manifest.webmanifest",
+  "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png"
+];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ASSETS)));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    // Enable Navigation Preload for faster first render
+    if ("navigationPreload" in self.registration) {
+      try { await self.registration.navigationPreload.enable(); } catch {}
+    }
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+
+  const sameOrigin = new URL(req.url).origin === self.location.origin;
+
+  // NAVIGATIONS
+  if (req.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        // Try preload (faster with SW)
+        const preload = await event.preloadResponse;
+        if (preload) {
+          if (sameOrigin && preload.ok && !/no-store/i.test(preload.headers.get("Cache-Control")||"")) {
+            const copy = preload.clone();
+            caches.open(VERSION).then(c => c.put(req, copy)).catch(()=>{});
+          }
+          return preload;
+        }
+        const net = await fetch(req);
+        if (sameOrigin && net.ok && !/no-store/i.test(net.headers.get("Cache-Control")||"")) {
+          const copy = net.clone();
+          caches.open(VERSION).then(c => c.put(req, copy)).catch(()=>{});
+        }
+        return net;
+      } catch {
+        // Fallback: route cache(req) → cache("/") → offline
+        const cached = await caches.match(req) || await caches.match("/");
+        return cached || caches.match("/offline.html");
+      }
+    })());
+    return;
+  }
+
+  // ÖVRIGA GET (JS/CSS/img) SAME-ORIGIN
+  if (sameOrigin) {
+    event.respondWith((async () => {
+      try {
+        const net = await fetch(req);
+        if (net.ok && !/no-store/i.test(net.headers.get("Cache-Control")||"")) {
+          const copy = net.clone();
+          caches.open(VERSION).then(c => c.put(req, copy)).catch(()=>{});
+        }
+        return net;
+      } catch {
+        const cached = await caches.match(req);
+        if (cached) return cached;
+        throw new Error("Network and cache miss");
+      }
+    })());
+  }
+});
+
+self.addEventListener("message", (e) => {
+  if (e.data === "SKIP_WAITING") self.skipWaiting();
+});
+
+====================================================
+3) HTML HEAD (index.html eller huvudlayout)
+====================================================
+Lägg till:
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#FF69B4">
+<!-- iOS -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mira">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+====================================================
+4) Registrera SW (main.js eller motsvarande)
+====================================================
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const reg = await navigator.serviceWorker.register("/sw.js", { scope: "/" });
+      const showUpdateToast = (reg) => {
+        if (document.getElementById("pwa-update")) return;
+        const b = document.createElement("div");
+        b.id = "pwa-update";
+        b.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:9999;background:#222;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.2);font-size:14px";
+        b.innerHTML = 'Ny version av Mira finns. <button id="pwa-update-btn" style="margin-left:8px;background:#FF69B4;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer">Uppdatera</button>';
+        document.body.appendChild(b);
+        document.getElementById("pwa-update-btn").onclick = () => reg.waiting?.postMessage("SKIP_WAITING");
+      };
+      if (reg.waiting) showUpdateToast(reg);
+      reg.addEventListener("updatefound", () => {
+        const sw = reg.installing;
+        sw?.addEventListener("statechange", () => {
+          if (sw.state === "installed" && navigator.serviceWorker.controller) showUpdateToast(reg);
+        });
+      });
+      navigator.serviceWorker.addEventListener("controllerchange", () => location.reload());
+    } catch (e) { console.error("SW register fail", e); }
+  });
+}
+
+// Dölj installknapp om redan installerad
+(function(){
+  const standalone = window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
+  if (standalone) document.getElementById("installBtn")?.style && (document.getElementById("installBtn").style.display = "none");
+})();
+
+====================================================
+5) offline.html (skapa)
+====================================================
+En enkel sida:
+- H1: “Du är offline”
+- P: “Mira funkar i begränsat läge. Försök igen när du har internet.”
+- Knapp “Försök igen” → `location.reload()`.
+
+====================================================
+6) Install-CTA + iOS-hint
+====================================================
+Skapa:
+- /pwa-install-hint.css
+- /pwa-install-hint.js
+
+I HTML (före </body>):
+<link rel="stylesheet" href="/pwa-install-hint.css">
+<button id="installBtn" style="display:none">Installera Mira</button>
+<script src="/pwa-install-hint.js" defer></script>
+
+pwa-install-hint.js:
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const btn = document.getElementById("installBtn");
+  if (!btn) return;
+  const standalone = window.matchMedia?.("(display-mode: standalone)")?.matches || window.navigator.standalone === true;
+  if (!standalone) btn.style.display = "inline-block";
+});
+document.getElementById("installBtn")?.addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById("installBtn").style.display = "none";
+});
+if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+  const hint = document.createElement("div");
+  hint.className = "ios-hint";
+  hint.innerHTML = "På iPhone: tryck <b>Dela</b> → <b>Lägg till på hemskärmen</b> för att installera Mira.";
+  document.body.appendChild(hint);
+  setTimeout(()=>hint.remove(), 8000);
+}
+
+pwa-install-hint.css:
+#installBtn{position:fixed;right:16px;bottom:16px;padding:10px 14px;border-radius:10px;background:#FF69B4;color:#fff;border:none;box-shadow:0 6px 16px rgba(0,0,0,.2);z-index:9999;cursor:pointer}
+.ios-hint{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;background:#222;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 16px rgba(0,0,0,.2);font-size:14px;z-index:9999}
+
+====================================================
+7) Ikoner (skapa placeholders om saknas)
+====================================================
+- /icons/icon-192.png
+- /icons/icon-512.png
+- /icons/maskable-512.png  (maskable med safe margins)
+
+====================================================
+8) Test & Lighthouse
+====================================================
+- DevTools → Application:
+  - Manifest laddat, display=standalone, ikoner OK.
+  - Service Worker aktiv, Navigation Preload “Enabled”.
+- Lighthouse (PWA): **Installable = Pass**.
+- Offline-test: stäng nät → ladda `/focus` (eller annan route) → fallback: cache(req) → “/” → `offline.html`.
+- Uppdatering: sätt `self.__MIRA_BUILD__="mira-v2"` högst upp i sw.js och deploya → banner “Uppdatera” visas → klick = reload.
+
+====================================================
+9) Rapportera (obligatoriskt)
+====================================================
+När du är klar, skriv en kort sammanfattning:
+- Vilka filer skapades/ändrades.
+- Exakta paths (manifest, SW, offline, ikoner).
+- Lighthouse-resultat (PWA/Installable).
+- Om Navigation Preload är aktiv.
+- Hur uppdateringsflödet verifierades.

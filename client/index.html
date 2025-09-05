@@ -6,11 +6,19 @@
     <title>Mira – din ADHD-coach</title>
     <meta name="description" content="Din personliga ADHD-coach som förstår dig. AI-driven coaching på svenska med verktyg för vardagen." />
     
+    <!-- PWA Manifest och ikoner -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#FF69B4">
+    
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Mira">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    
     <!-- Favicon och ikoner -->
-    <link rel="icon" type="image/png" sizes="512x512" href="/fokusnu-favicon.png?v=2" />
-    <link rel="apple-touch-icon" href="/fokusnu-favicon.png?v=2" />
-    <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#3b82f6" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png" />
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +41,12 @@
   </head>
   <body>
     <div id="root"></div>
+    
+    <!-- PWA Install Hint -->
+    <link rel="stylesheet" href="/pwa-install-hint.css">
+    <button id="installBtn" style="display:none">Installera Mira</button>
+    <script src="/pwa-install-hint.js" defer></script>
+    
     <script type="module" src="/src/main.tsx"></script>
     <!-- This is a replit script which adds a banner on the top of the page when opened in development mode outside the replit environment -->
     <script type="text/javascript" src="https://replit.com/public/js/replit-dev-banner.js"></script>
