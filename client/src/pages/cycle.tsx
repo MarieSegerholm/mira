@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { ArrowLeft, Calendar as CalendarIcon, Heart, AlertCircle, TrendingUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { saveCycleData, loadCycleData } from '@/lib/memory';
@@ -17,6 +19,12 @@ interface CycleData {
   energy: number; // 1-5 scale
   focus: number; // 1-5 scale
   notes?: string;
+  // Medication fields
+  adhdMedicine?: string;
+  dosage?: string;
+  birthControl?: string;
+  supplements?: string;
+  overTheCounter?: string;
 }
 
 const PHASES = {
@@ -117,7 +125,12 @@ export default function CyclePage() {
     adhdSymptoms: [],
     mood: 3,
     energy: 3,
-    focus: 3
+    focus: 3,
+    adhdMedicine: '',
+    dosage: '',
+    birthControl: '',
+    supplements: '',
+    overTheCounter: ''
   });
   const [isLoading, setIsLoading] = useState(false);
 
@@ -153,7 +166,12 @@ export default function CyclePage() {
         adhdSymptoms: [],
         mood: 3,
         energy: 3,
-        focus: 3
+        focus: 3,
+        adhdMedicine: '',
+        dosage: '',
+        birthControl: '',
+        supplements: '',
+        overTheCounter: ''
       });
     }
   }, [selectedDate, cycleData]);
@@ -634,16 +652,83 @@ export default function CyclePage() {
                   </div>
                 </div>
 
-                {/* Medicinlista */}
+                {/* Medicinlista - interaktiva inputfält */}
                 <div className="p-4 bg-[var(--card)] rounded-lg border border-yellow-200">
-                  <h4 className="font-semibold text-gray-800 mb-2">💊 Aktuella mediciner</h4>
-                  <div className="text-sm text-gray-700 space-y-1">
-                    <p>• <strong>ADHD-medicin:</strong> _______________</p>
-                    <p>• <strong>Dosering:</strong> _______________</p>
-                    <p>• <strong>Preventivmedel:</strong> _______________</p>
-                    <p>• <strong>Kosttillskott:</strong> _______________</p>
-                    <p>• <strong>Receptfria:</strong> _______________</p>
-                    <p className="text-xs text-gray-600 mt-2">📝 Fyll i innan besöket</p>
+                  <h4 className="font-semibold text-gray-800 mb-3">💊 Aktuella mediciner</h4>
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="adhd-medicine" className="text-sm font-medium text-gray-700">
+                        ADHD-medicin
+                      </Label>
+                      <Input
+                        id="adhd-medicine"
+                        value={currentEntry.adhdMedicine || ''}
+                        onChange={(e) => setCurrentEntry(prev => ({ ...prev, adhdMedicine: e.target.value }))}
+                        placeholder="t.ex. Concerta, Elvanse, Ritalin..."
+                        className="text-sm"
+                        data-testid="input-adhd-medicine"
+                      />
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <Label htmlFor="dosage" className="text-sm font-medium text-gray-700">
+                        Dosering
+                      </Label>
+                      <Input
+                        id="dosage"
+                        value={currentEntry.dosage || ''}
+                        onChange={(e) => setCurrentEntry(prev => ({ ...prev, dosage: e.target.value }))}
+                        placeholder="t.ex. 18mg 1 gång/dag på morgonen"
+                        className="text-sm"
+                        data-testid="input-dosage"
+                      />
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <Label htmlFor="birth-control" className="text-sm font-medium text-gray-700">
+                        Preventivmedel
+                      </Label>
+                      <Input
+                        id="birth-control"
+                        value={currentEntry.birthControl || ''}
+                        onChange={(e) => setCurrentEntry(prev => ({ ...prev, birthControl: e.target.value }))}
+                        placeholder="t.ex. P-piller, spiral, ingen..."
+                        className="text-sm"
+                        data-testid="input-birth-control"
+                      />
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <Label htmlFor="supplements" className="text-sm font-medium text-gray-700">
+                        Kosttillskott
+                      </Label>
+                      <Input
+                        id="supplements"
+                        value={currentEntry.supplements || ''}
+                        onChange={(e) => setCurrentEntry(prev => ({ ...prev, supplements: e.target.value }))}
+                        placeholder="t.ex. Järn, D-vitamin, Omega-3..."
+                        className="text-sm"
+                        data-testid="input-supplements"
+                      />
+                    </div>
+                    
+                    <div className="space-y-1">
+                      <Label htmlFor="over-counter" className="text-sm font-medium text-gray-700">
+                        Receptfria
+                      </Label>
+                      <Input
+                        id="over-counter"
+                        value={currentEntry.overTheCounter || ''}
+                        onChange={(e) => setCurrentEntry(prev => ({ ...prev, overTheCounter: e.target.value }))}
+                        placeholder="t.ex. Alvedon, Ipren..."
+                        className="text-sm"
+                        data-testid="input-over-counter"
+                      />
+                    </div>
+                    
+                    <p className="text-xs text-gray-600 mt-3 flex items-center gap-1">
+                      📝 Informationen sparas automatiskt och skrivs ut tillsammans med din cykeldata
+                    </p>
                   </div>
                 </div>
 
