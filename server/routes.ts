@@ -2052,53 +2052,93 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
 
   // ===== STRIPE SUBSCRIPTION ROUTES =====
   
-  // Create subscription endpoint
+  // Create subscription endpoint with welcome offer support
   app.post("/api/create-subscription", async (req, res) => {
     if (!stripe) {
       return res.status(500).json({ error: "Stripe not configured" });
     }
 
     try {
-      const { priceId, planName } = req.body;
+      const { offerType, campaignId } = req.body;
       const userId = getCurrentUserId(req);
       
-      // For now, create a simple subscription without user lookup
-      // TODO: Add user schema fields for Stripe integration
-      let customerId = `temp_customer_${userId}`;
+      // Define subscription plans
+      const plans = {
+        'welcome-premium': {
+          priceId: 'price_welcome_premium', // TODO: Replace with actual Stripe price ID
+          planName: 'Welcome Premium Offer',
+          trialDays: 30,
+          couponId: 'welcome50off' // 50% off coupon for months 2-4
+        },
+        'standard': {
+          priceId: 'price_standard_premium', // TODO: Replace with actual Stripe price ID  
+          planName: 'Standard Premium',
+          trialDays: 0
+        }
+      };
+
+      const plan = plans[offerType as keyof typeof plans] || plans.standard;
       
       const customer = await stripe.customers.create({
         email: `user-${userId}@mira.fokusnu.se`,
         metadata: {
           userId: userId,
-          planName: planName
+          planName: plan.planName,
+          campaignId: campaignId || '',
+          offerType: offerType
         }
       });
-      customerId = customer.id;
 
-      // Create subscription
-      const subscription = await stripe.subscriptions.create({
-        customer: customerId,
+      // Create subscription with trial and coupon for welcome offer
+      const subscriptionData: any = {
+        customer: customer.id,
         items: [{
-          price: priceId,
+          price: plan.priceId,
         }],
         payment_behavior: 'default_incomplete',
         expand: ['latest_invoice.payment_intent'],
         metadata: {
           userId: userId,
-          planName: planName
+          planName: plan.planName,
+          campaignId: campaignId || '',
+          offerType: offerType
         }
-      });
+      };
 
-      // TODO: Update user with subscription ID when schema is updated
-      console.log(`✅ Subscription created for user ${userId}: ${subscription.id}`);
+      // Add trial period for welcome offer
+      if (plan.trialDays > 0) {
+        subscriptionData.trial_period_days = plan.trialDays;
+      }
 
-      const latestInvoice = subscription.latest_invoice as any;
-      const paymentIntent = latestInvoice.payment_intent;
+      // Add coupon for welcome offer (for post-trial billing)
+      if (plan.couponId && offerType === 'welcome-premium') {
+        subscriptionData.coupon = plan.couponId;
+      }
+
+      const subscription = await stripe.subscriptions.create(subscriptionData);
+
+      console.log(`✅ ${plan.planName} subscription created for user ${userId}: ${subscription.id}`);
+
+      // For trials, no immediate payment required
+      let clientSecret = null;
+      if (subscription.latest_invoice) {
+        const latestInvoice = subscription.latest_invoice as any;
+        if (latestInvoice.payment_intent) {
+          clientSecret = latestInvoice.payment_intent.client_secret;
+        }
+      }
+
+      // Track conversion in analytics
+      if (campaignId) {
+        console.log(`📊 Tracking subscription start for campaign ${campaignId}`);
+      }
 
       res.json({
         subscriptionId: subscription.id,
-        clientSecret: paymentIntent.client_secret,
-        status: 'new'
+        clientSecret: clientSecret,
+        status: subscription.status,
+        trialEnd: subscription.trial_end,
+        offerType: offerType
       });
 
     } catch (error: any) {
@@ -2156,6 +2196,30 @@ Använd denna kunskap för att ge mer personlig coaching och fortsätt konversat
     }
 
     res.json({ received: true });
+  });
+
+  // Analytics tracking endpoint for conversions
+  app.post("/api/analytics/conversion", async (req, res) => {
+    try {
+      const { eventId, campaignId, userEmail, offerType, timestamp } = req.body;
+      
+      // Log conversion event
+      console.log(`📊 CONVERSION TRACKED:`, {
+        eventId,
+        campaignId,
+        userEmail: userEmail ? userEmail.substring(0, 3) + '***' : 'anonymous',
+        offerType,
+        timestamp: timestamp || new Date().toISOString()
+      });
+
+      // TODO: Save to analytics database when schema is ready
+      // For now, just log for tracking during development
+      
+      res.json({ success: true, tracked: eventId });
+    } catch (error: any) {
+      console.error('Analytics tracking error:', error);
+      res.status(400).json({ error: 'Failed to track conversion' });
+    }
   });
 
   const httpServer = createServer(app);

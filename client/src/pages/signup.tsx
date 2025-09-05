@@ -8,6 +8,7 @@ import { Eye, EyeOff, Mail, Lock, ArrowRight, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { COMPANY } from '@/config/company';
+import PremiumOfferModal from '@/components/PremiumOfferModal';
 
 interface SignupFormData {
   firstName: string;
@@ -36,6 +37,8 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [validationErrors, setValidationErrors] = useState<Partial<SignupFormData>>({});
+  const [showOfferModal, setShowOfferModal] = useState(false);
+  const [newUserEmail, setNewUserEmail] = useState<string>('');
 
   // Redirect if already logged in
   useEffect(() => {
@@ -189,13 +192,15 @@ export default function SignupPage() {
         // Continue with registration even if consent tracking fails
       }
       
-      // Rensa onboarding status och dirigera till onboarding
+      // Rensa onboarding status och spara användarinfo
       localStorage.removeItem('onboarding_completed');
       localStorage.setItem('temp_user_id', newUser.id);
+      setNewUserEmail(formData.email);
       
+      // Visa erbjudande-modal istället för omedelbar omdirigering
       setTimeout(() => {
-        window.location.href = '/onboarding';
-      }, 500);
+        setShowOfferModal(true);
+      }, 1000);
       
     } catch (error: any) {
       
@@ -252,6 +257,20 @@ export default function SignupPage() {
         </div>
       </div>
     );
+  };
+
+  const handleOfferAccept = () => {
+    setShowOfferModal(false);
+    // Redirect to Stripe checkout
+    window.location.href = '/checkout?offer=welcome-premium';
+  };
+
+  const handleOfferDecline = () => {
+    setShowOfferModal(false);
+    // Continue to onboarding
+    setTimeout(() => {
+      window.location.href = '/onboarding';
+    }, 500);
   };
 
   return (
@@ -510,6 +529,14 @@ export default function SignupPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Premium Offer Modal */}
+      <PremiumOfferModal
+        isOpen={showOfferModal}
+        onClose={handleOfferDecline}
+        onAccept={handleOfferAccept}
+        userEmail={newUserEmail}
+      />
     </div>
   );
 }

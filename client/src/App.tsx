@@ -56,6 +56,8 @@ const Settings = lazy(() => import("./pages/settings"));
 const DesignSystem = lazy(() => import("@/pages/design-system"));
 const MetricsPanel = lazy(() => import("@/metrics/panel").then(m => ({ default: m.MetricsPanel })));
 const Subscribe = lazy(() => import("@/pages/subscribe"));
+const Checkout = lazy(() => import("@/pages/checkout"));
+const SubscriptionSuccess = lazy(() => import("@/pages/subscription-success"));
 
 // Import accessibility check in development
 if (process.env.NODE_ENV === 'development') {
@@ -84,6 +86,8 @@ function Router() {
     '/login',
     '/onboarding',
     '/subscribe',
+    '/checkout',
+    '/subscription-success',
     '/privacy',
     '/terms',
     '/cookie-policy',
@@ -148,6 +152,8 @@ function Router() {
         <Route path="/verktyg/interaktiv-dagplanner" component={InteraktivDagplanner} />
         <Route path="/dev/metrics" component={MetricsPanel} />
         <Route path="/subscribe" component={Subscribe} />
+        <Route path="/checkout" component={Checkout} />
+        <Route path="/subscription-success" component={SubscriptionSuccess} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/terms" component={Terms} />
         <Route path="/cookie-policy" component={CookiePolicy} />
