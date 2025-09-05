@@ -12,6 +12,7 @@ import fokusNuLogo from "@/assets/fokusnu-logo.png";
 import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { useQuery } from '@tanstack/react-query';
 
 export default function Home() {
   const [activeTab, setActiveTab] = useState('idag');
@@ -892,140 +893,159 @@ export default function Home() {
   );
 };
 
-  const SysterhoodContent = () => (
-    <div className="space-y-8">
-      <section className="text-center py-8">
-        <h2 className="text-3xl font-bold mb-4">💕 Systerhood</h2>
-        <p className="text-xl opacity-80 mb-8 max-w-2xl mx-auto">
-          Vi kvinnor tillsammans - dela erfarenheter och hitta stöd från andra som förstår
-        </p>
-        <Link href="/community">
-          <Button className="bg-purple-500 hover:bg-purple-600 text-white px-8 py-3 text-lg">
-            Gå till Community
-          </Button>
-        </Link>
-      </section>
-      
-      {/* Post Categories */}
-      <div className="flex flex-wrap gap-3 justify-center">
-        {['Alla', 'Tips', 'Stöd', 'Fira framsteg', 'Frågor'].map((category) => (
-          <button
-            key={category}
-            className={`px-4 py-2 rounded-full transition-colors ${
-              category === 'Alla' 
-                ? 'bg-fokus-purple text-white' 
-                : 'glass-card hover:bg-white hover:bg-opacity-20'
-            }`}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+  const SysterhoodContent = () => {
+    const { data: communityPosts = [], isLoading } = useQuery<any[]>({
+      queryKey: ['/api/community/posts', 'Alla'],
+      enabled: true,
+    });
 
-      {/* Sample Posts */}
-      <div className="space-y-4">
-        {/* Post 1 */}
-        <div className="glass-card rounded-xl p-6">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 bg-fokus-purple rounded-full flex items-center justify-center text-white font-semibold">
-              A
+    // Visa endast topp 3 posts för preview
+    const topPosts = communityPosts.slice(0, 3);
+
+    return (
+      <div className="space-y-8">
+        <section className="text-center py-8">
+          <h2 className="text-3xl font-bold mb-4">💕 Systerhood</h2>
+          <p className="text-xl opacity-80 mb-6 max-w-2xl mx-auto">
+            Upptäck vårt levande community med ADHD-expert Mira och hundratals stöttande kvinnor
+          </p>
+          
+          {/* Community Stats */}
+          <div className="grid grid-cols-3 gap-4 max-w-md mx-auto mb-8">
+            <div className="glass-card p-4 rounded-lg">
+              <div className="text-2xl font-bold text-fokus-pink">24+</div>
+              <div className="text-sm opacity-70">Aktiva medlemmar</div>
             </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-semibold">Anna</span>
-                <span className="text-sm opacity-70">2 timmar sedan</span>
-                <span className="bg-fokus-green text-white text-xs px-2 py-1 rounded-full">Tips</span>
-              </div>
-              <h4 className="font-semibold mb-2">Min morgonrutin som räddat min produktivitet ✨</h4>
-              <p className="text-sm opacity-80 mb-3">
-                Hej alla! Jag har kämpat med morgnar i åratal, men efter mycket experimenterande har jag hittat en rutin som faktiskt fungerar...
-              </p>
-              <div className="flex items-center gap-4 text-sm opacity-70">
-                <button className="flex items-center gap-1 hover:text-fokus-pink transition-colors">
-                  <span>❤️</span> 23
-                </button>
-                <button className="hover:text-fokus-blue transition-colors">
-                  💬 12 svar
-                </button>
-                <button className="hover:text-fokus-yellow transition-colors">
-                  📤 Dela
-                </button>
-              </div>
+            <div className="glass-card p-4 rounded-lg">
+              <div className="text-2xl font-bold text-fokus-yellow">{communityPosts.length}</div>
+              <div className="text-sm opacity-70">Värdefulla inlägg</div>
+            </div>
+            <div className="glass-card p-4 rounded-lg">
+              <div className="text-2xl font-bold text-fokus-purple">∞</div>
+              <div className="text-sm opacity-70">Stöd & tips</div>
+            </div>
+          </div>
+
+          <Link href="/community">
+            <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-8 py-4 text-lg font-semibold">
+              Utforska Community 💕
+            </Button>
+          </Link>
+        </section>
+
+        {/* Featured Content from Mira */}
+        <div className="glass-card rounded-xl p-6 bg-gradient-to-r from-purple-50 to-pink-50 bg-opacity-20">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white">
+              ✨
+            </div>
+            <div>
+              <h3 className="text-xl font-semibold text-purple-700">Mira, din ADHD-coach</h3>
+              <p className="text-sm text-purple-600">Delar daglig värdefull insikt & stöd</p>
+            </div>
+          </div>
+          <p className="text-gray-700 mb-4">
+            "Jag delar strategier, svarar på frågor och stöttar er varje dag. Från praktiska tips till djup förståelse - 
+            allt för att hjälpa er blomstra med ADHD! 💜"
+          </p>
+          <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="flex items-center gap-2">
+              <span className="text-green-500">✓</span>
+              <span>Dagliga ADHD-tips</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-green-500">✓</span>
+              <span>Personliga svar</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-green-500">✓</span>
+              <span>Stöd & uppmuntran</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-green-500">✓</span>
+              <span>Evidensbaserat</span>
             </div>
           </div>
         </div>
-
-        {/* Post 2 */}
-        <div className="glass-card rounded-xl p-6">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 bg-fokus-pink rounded-full flex items-center justify-center text-white font-semibold">
-              M
+        
+        {/* Live Community Posts Preview */}
+        <div>
+          <h3 className="text-xl font-semibold mb-4 text-center">🌟 Senaste från communityn</h3>
+          
+          {isLoading ? (
+            <div className="text-center py-8">
+              <div className="w-8 h-8 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+              <p className="text-gray-500">Laddar community...</p>
             </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-semibold">Maria</span>
-                <span className="text-sm opacity-70">5 timmar sedan</span>
-                <span className="bg-fokus-yellow text-gray-900 text-xs px-2 py-1 rounded-full">Fira framsteg</span>
-              </div>
-              <h4 className="font-semibold mb-2">Första veckan med medicin - så tacksam! 🎉</h4>
-              <p className="text-sm opacity-80 mb-3">
-                Jag är så rörd av alla era stöttande meddelanden häromdagen. Idag är det exakt en vecka sedan jag började med medicin och...
-              </p>
-              <div className="flex items-center gap-4 text-sm opacity-70">
-                <button className="flex items-center gap-1 hover:text-fokus-pink transition-colors">
-                  <span>❤️</span> 47
-                </button>
-                <button className="hover:text-fokus-blue transition-colors">
-                  💬 28 svar
-                </button>
-                <button className="hover:text-fokus-yellow transition-colors">
-                  📤 Dela
-                </button>
+          ) : topPosts.length > 0 ? (
+            <div className="space-y-4">
+              {topPosts.map((post) => (
+                <div key={post.id} className={`glass-card rounded-xl p-6 cursor-pointer hover:shadow-lg transition-all ${
+                  post.userId === 'mira-ai' ? 'border-l-4 border-gradient-to-r from-purple-500 to-pink-500 bg-gradient-to-r from-purple-50 to-pink-50 bg-opacity-20' : ''
+                }`}>
+                  <div className="flex items-start gap-4">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold ${
+                      post.userId === 'mira-ai' ? 'bg-gradient-to-r from-purple-500 to-pink-500' : 'bg-fokus-purple'
+                    }`}>
+                      {post.userId === 'mira-ai' ? '✨' : (post.authorName || 'U').charAt(0).toUpperCase()}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <span className={`font-semibold ${post.userId === 'mira-ai' ? 'text-purple-700' : ''}`}>
+                          {post.userId === 'mira-ai' ? 'Mira' : (post.authorName || 'Användare')}
+                        </span>
+                        {post.userId === 'mira-ai' && (
+                          <span className="bg-gradient-to-r from-purple-500 to-pink-500 text-white text-xs px-2 py-1 rounded-full font-medium">
+                            ✨ ADHD-Coach
+                          </span>
+                        )}
+                        <span className="text-sm opacity-70">Nyligen</span>
+                        <span className="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">
+                          {post.category}
+                        </span>
+                      </div>
+                      <h4 className="font-semibold mb-2 hover:text-purple-600 transition-colors">
+                        {post.title}
+                      </h4>
+                      <p className="text-sm opacity-80 mb-3 line-clamp-2">
+                        {post.content.length > 120 ? `${post.content.substring(0, 120)}...` : post.content}
+                      </p>
+                      <div className="flex items-center gap-4 text-sm opacity-70">
+                        <span className="flex items-center gap-1">
+                          <span>❤️</span> {post.upvotes || 0}
+                        </span>
+                        <span>
+                          💬 {post.replyCount || 0} svar
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              {/* CTA to see more */}
+              <div className="text-center pt-4">
+                <Link href="/community">
+                  <Button variant="outline" className="border-purple-300 text-purple-700 hover:bg-purple-50">
+                    Se alla {communityPosts.length} inlägg →
+                  </Button>
+                </Link>
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Post 3 */}
-        <div className="glass-card rounded-xl p-6">
-          <div className="flex items-start gap-4">
-            <div className="w-10 h-10 bg-fokus-blue rounded-full flex items-center justify-center text-white font-semibold">
-              S
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-gray-500 mb-4">Community laddas...</p>
+              <Link href="/community">
+                <Button className="bg-purple-500 hover:bg-purple-600 text-white">
+                  Gå till Community
+                </Button>
+              </Link>
             </div>
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="font-semibold">Sofia</span>
-                <span className="text-sm opacity-70">1 dag sedan</span>
-                <span className="bg-fokus-purple text-white text-xs px-2 py-1 rounded-full">Frågor</span>
-              </div>
-              <h4 className="font-semibold mb-2">Hur hanterar ni PMS + ADHD-symptom? 😩</h4>
-              <p className="text-sm opacity-80 mb-3">
-                Jag märker att mina ADHD-symptom blir så mycket värre veckan innan mensen. Känner någon igen sig? Har ni några strategier som hjälper?
-              </p>
-              <div className="flex items-center gap-4 text-sm opacity-70">
-                <button className="flex items-center gap-1 hover:text-fokus-pink transition-colors">
-                  <span>❤️</span> 15
-                </button>
-                <button className="hover:text-fokus-blue transition-colors">
-                  💬 34 svar
-                </button>
-                <button className="hover:text-fokus-yellow transition-colors">
-                  📤 Dela
-                </button>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       </div>
-
-      {/* New Post Button */}
-      <div className="text-center">
-        <button className="bg-fokus-purple text-white px-8 py-3 rounded-xl font-semibold hover:bg-purple-600 transition-colors">
-          + Skapa nytt inlägg
-        </button>
-      </div>
-    </div>
-  );
+    );
+  };
 
   const MinaRutinerContent = () => (
     <div className="space-y-8">

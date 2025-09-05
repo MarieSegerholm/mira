@@ -252,7 +252,7 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
             { id: 'cykelkalender', label: 'Min cykel', icon: '🌸' },
             { id: 'verktyg', label: 'Alla verktyg', icon: '🛠️' },
             { id: 'rutiner', label: 'Mina rutiner', icon: '🌟' },
-            { id: 'systerhood', label: 'Community', icon: '💕' },
+            { id: 'systerhood', label: 'Systerhood', icon: '💕', url: '/community' },
             { id: 'mina-monster', label: 'Statistik', icon: '📊' },
             { id: 'upptack', label: 'Quiz & Test', icon: '🌈' }
           ].map((item: any) => (
