@@ -1181,13 +1181,13 @@ const MiraChat = memo(function MiraChat({
         )}
         
 
-        {/* SUPER SIMPLE: Choose how to chat */}
+        {/* SUPER SIMPLE: Choose how to chat - mobilanpassad */}
         {buttonState === 'idle' && !listening && !isSpeaking && (
-          <div className="mb-6 bg-[var(--card)] border border-gray-200 rounded-lg p-6 text-center">
-            <h3 className="text-lg text-gray-700 mb-4">Hur vill du chatta?</h3>
+          <div className="mb-4 sm:mb-6 bg-[var(--card)] border border-gray-200 rounded-lg p-4 sm:p-6 text-center">
+            <h3 className="text-base sm:text-lg text-gray-700 mb-3 sm:mb-4">Hur vill du chatta?</h3>
             
-            <div className="space-y-3">
-              {/* Text Chat Option */}
+            <div className="space-y-2 sm:space-y-3">
+              {/* Text Chat Option - mobilanpassad */}
               {!textMode && (
                 <button
                   type="button"
@@ -1196,32 +1196,32 @@ const MiraChat = memo(function MiraChat({
                     setHandsfreeMode(false);
                     stopListening();
                   }}
-                  className="w-full px-6 py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[44px] flex items-center gap-2"
+                  className="w-full px-4 sm:px-6 py-4 sm:py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[52px] sm:min-h-[44px] flex items-center gap-2 touch-manipulation"
                   data-testid="text-mode-button"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">📝</span>
+                    <span className="text-xl sm:text-xl flex-shrink-0">📝</span>
                     <div>
-                      <div className="font-medium">Skriva meddelanden</div>
-                      <div className="text-sm text-gray-800">Skriv och läs text</div>
+                      <div className="font-medium text-sm sm:text-base">Skriva meddelanden</div>
+                      <div className="text-xs sm:text-sm text-gray-800">Skriv och läs text</div>
                     </div>
                   </div>
                 </button>
               )}
 
-              {/* Voice Chat Option */}
+              {/* Voice Chat Option - mobilanpassad */}
               {!textMode && (
                 <button
                   type="button"
                   onClick={handleVoiceButtonClick}
-                  className="w-full px-6 py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[44px] flex items-center gap-2"
+                  className="w-full px-4 sm:px-6 py-4 sm:py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[52px] sm:min-h-[44px] flex items-center gap-2 touch-manipulation"
                   data-testid="voice-button"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">🎙️</span>
+                    <span className="text-xl sm:text-xl flex-shrink-0">🎙️</span>
                     <div>
-                      <div className="font-medium">Prata med rösten</div>
-                      <div className="text-sm text-gray-800">Säg vad du tänker</div>
+                      <div className="font-medium text-sm sm:text-base">Prata med rösten</div>
+                      <div className="text-xs sm:text-sm text-gray-800">Säg vad du tänker</div>
                     </div>
                   </div>
                 </button>
@@ -1230,16 +1230,16 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Always Available Text Input - ADHD Friendly */}
+        {/* Always Available Text Input - ADHD Friendly - mobilanpassad */}
         {!textMode && buttonState === 'idle' && !listening && !isSpeaking && (
-          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-4">
+          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-3 sm:p-4">
             <form onSubmit={(e) => { 
               e.preventDefault(); 
               if (input.trim() && !sendMessage.isPending) {
                 handleSendMessage(input, false);
               }
             }}>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
                 <input
                   type="text"
                   value={input}
@@ -1255,7 +1255,7 @@ const MiraChat = memo(function MiraChat({
                     }
                   }}
                   placeholder="Skriv snabbt här..."
-                  className="flex-1 px-3 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-lila-400 focus:ring-2 focus:ring-lila-200"
+                  className="flex-1 px-3 sm:px-3 py-3 sm:py-3 text-base rounded-lg border border-gray-300 focus:outline-none focus:border-lila-400 focus:ring-2 focus:ring-lila-200 min-h-[48px] sm:min-h-[44px]"
                   data-testid="quick-text-input"
                   autoComplete="off"
                   disabled={sendMessage.isPending}
@@ -1265,15 +1265,15 @@ const MiraChat = memo(function MiraChat({
                   disabled={!input.trim() || sendMessage.isPending}
                   onClick={() => {
                   }}
-                  className="px-6 py-3 btn-primary text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors min-h-[44px] flex items-center gap-2"
+                  className="px-4 sm:px-6 py-3 btn-primary text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors min-h-[48px] sm:min-h-[44px] flex items-center justify-center gap-2 touch-manipulation"
                   data-testid="quick-send-button"
                 >
                   <span>✅</span>
-                  {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
+                  <span className="text-sm sm:text-base">{sendMessage.isPending ? 'Skickar...' : 'Skicka'}</span>
                 </button>
               </div>
               {sendMessage.isPending && (
-                <div className="mt-2 text-xs text-gray-700 text-center">
+                <div className="mt-2 text-xs sm:text-xs text-gray-700 text-center">
                   💬 Mira tänker på ditt svar...
                 </div>
               )}
@@ -1302,15 +1302,15 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Simple Text Input */}
+        {/* Simple Text Input - mobilanpassad */}
         {textMode && (
-          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-4">
+          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-3 sm:p-4">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-gray-700">Skriver meddelande</span>
+              <span className="text-sm sm:text-base text-gray-700">Skriver meddelande</span>
               <button
                 type="button"
                 onClick={() => setTextMode(false)}
-                className="text-sm text-gray-700 hover:text-gray-700"
+                className="text-xs sm:text-sm text-gray-700 hover:text-gray-700 px-2 py-1 touch-manipulation"
               >
                 Byt till röst
               </button>
@@ -1334,7 +1334,7 @@ const MiraChat = memo(function MiraChat({
                     }
                   }}
                   placeholder="Skriv ditt meddelande här..."
-                  className="w-full px-3 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-gray-400 resize-none"
+                  className="w-full px-3 py-3 text-base rounded-lg border border-gray-300 focus:outline-none focus:border-gray-400 resize-none min-h-[80px]"
                   rows={3}
                   data-testid="text-input"
                   autoFocus
@@ -1342,7 +1342,7 @@ const MiraChat = memo(function MiraChat({
                 <button
                   type="submit"
                   disabled={!input.trim() || sendMessage.isPending}
-                  className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full sm:w-auto px-6 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] sm:min-h-[44px] touch-manipulation"
                   data-testid="text-send-button"
                 >
                   {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
@@ -1352,7 +1352,7 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Send button when listening */}
+        {/* Send button when listening - mobilanpassad */}
         {listening && transcript && (
           <div className="mb-4 text-center">
             <button
@@ -1364,7 +1364,7 @@ const MiraChat = memo(function MiraChat({
                 sendTranscript();
                 stopListening();
               }}
-              className="px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-900"
+              className="px-6 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900 min-h-[48px] touch-manipulation"
             >
               Skicka meddelande
             </button>

@@ -152,42 +152,44 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
     <div className="h-full text-white gradient-bg">
       {showHeader && (
         <header className="sticky top-0 z-50 glass-card">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-            <div className="flex items-center space-x-3">
+          <div className="container mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between">
+            <div className="flex items-center space-x-2 sm:space-x-3">
               <img 
                 src={fokusNuLogo} 
                 alt="FokusNu logotyp" 
-                className="h-6 w-auto"
+                className="h-5 sm:h-6 w-auto"
               />
             </div>
             
-            <div className="flex items-center gap-4">
-              {/* User Info */}
+            <div className="flex items-center gap-2 sm:gap-4">
+              {/* User Info - mobilanpassad */}
               {user && (
-                <div className="hidden sm:flex items-center gap-2 text-sm">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-fokus-pink to-fokus-purple flex items-center justify-center text-white font-semibold text-xs">
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-fokus-pink to-fokus-purple flex items-center justify-center text-white font-semibold text-xs">
                     {user.user_metadata?.name?.charAt(0)?.toUpperCase() || user.email?.charAt(0)?.toUpperCase() || 'U'}
                   </div>
-                  <span className="text-white/90">
+                  <span className="text-white/90 hidden sm:inline">
                     {user.user_metadata?.name || user.email?.split('@')[0]}
                   </span>
                 </div>
               )}
               
-              {/* Theme Toggle */}
-              <ThemeToggle />
+              {/* Theme Toggle - mindre på mobil */}
+              <div className="scale-90 sm:scale-100">
+                <ThemeToggle />
+              </div>
 
-              {/* Menu Button */}
+              {/* Menu Button - mobilanpassad */}
               <button 
                 type="button"
-                className="glass-card px-4 py-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+                className="glass-card px-3 py-2 sm:px-4 sm:py-2 rounded-lg hover:bg-white hover:bg-opacity-20 transition-colors focus:outline-none focus:ring-2 focus:ring-fokus-purple"
                 aria-label="Öppna meny"
                 aria-expanded={isDrawerOpen}
                 aria-controls="mira-drawer"
                 data-testid="button-menu"
                 onClick={() => setIsDrawerOpen(true)}
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
@@ -220,11 +222,11 @@ export default function Layout({ children, showHeader = true }: LayoutProps) {
               key={item.id}
               type="button"
               onClick={() => navigateToTab(item.id, item.url)}
-              className="w-full flex items-center gap-3 p-3 rounded-lg text-white hover:bg-gray-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple"
+              className="w-full flex items-center gap-3 p-3 sm:p-4 rounded-lg text-white hover:bg-gray-700 hover:bg-opacity-80 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-fokus-purple min-h-[48px] touch-manipulation"
               data-testid={`nav-${item.id}`}
             >
-              <span className="text-xl" role="img" aria-hidden="true">{item.icon}</span>
-              <span className="font-medium">{item.label}</span>
+              <span className="text-lg sm:text-xl flex-shrink-0" role="img" aria-hidden="true">{item.icon}</span>
+              <span className="font-medium text-sm sm:text-base leading-tight">{item.label}</span>
             </button>
           ))}
         </nav>

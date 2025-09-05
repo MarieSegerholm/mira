@@ -225,17 +225,17 @@ export default function DashboardPage() {
     <div className="min-h-screen mira-surface-gradient mira-text">
       {/* Header with logout */}
       <header className="bg-[var(--card)] backdrop-blur-sm shadow-sm border-b border-rosa-200 new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
-        <div className="max-w-4xl mx-auto px-4 py-4 flex items-center justify-between new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)]">
-          <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <div className="max-w-4xl mx-auto px-3 sm:px-4 py-3 sm:py-4 flex items-center justify-between new-theme-enabled:px-[var(--spacing)] new-theme-enabled:py-[calc(var(--spacing)/2)]">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition-opacity">
             <img 
               src={fokusNuLogo} 
               alt="FokusNu logotyp" 
-              className="h-8 w-auto"
+              className="h-6 sm:h-8 w-auto"
             />
           </Link>
           
-          <div className="flex items-center gap-4">
-            <div className="text-right hidden sm:block">
+          <div className="flex items-center gap-2 sm:gap-4">
+            <div className="text-right hidden md:block">
               <p className="text-sm font-medium text-gray-700">
                 Välkommen, {userProfile.name}!
               </p>
@@ -244,62 +244,67 @@ export default function DashboardPage() {
               </p>
             </div>
             
-            {/* Theme Toggle */}
+            {/* Theme Toggle - mobilanpassad */}
             <button
               type="button"
               onClick={handleThemeToggle}
-              className="theme-toggle-button text-sm px-4 py-2 rounded-lg bg-[var(--card)] hover:bg-[var(--bg)] transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-[var(--text)] new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-white new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:hover:bg-[var(--color-accent-2)] new-theme-enabled:rounded-[calc(var(--radius)/2)]"
+              className="theme-toggle-button text-xs sm:text-sm px-2 sm:px-4 py-2 rounded-lg bg-[var(--card)] hover:bg-[var(--bg)] transition-colors focus:outline-none focus:ring-2 focus:ring-lila-500 border-2 border-rosa-400 font-semibold shadow-lg text-[var(--text)] new-theme-enabled:min-h-[var(--touch-target)] new-theme-enabled:px-[calc(var(--spacing)/2)] new-theme-enabled:text-[var(--text-sm)] new-theme-enabled:bg-[var(--color-accent)] new-theme-enabled:text-white new-theme-enabled:border-[var(--color-accent)] new-theme-enabled:hover:bg-[var(--color-accent-2)] new-theme-enabled:rounded-[calc(var(--radius)/2)]"
               aria-label={theme === 'calm' ? 'Växla till normalt läge' : 'Växla till lugnt läge'}
               style={{ 
-                minWidth: '170px',
+                minWidth: window.innerWidth < 640 ? '120px' : '170px',
                 backdropFilter: 'blur(10px)'
               }}
             >
-{theme === 'calm' ? '⚪ Byt till Normal-läge' : '🌈 Byt till Calm-läge'}
+              <span className="hidden sm:inline">
+                {theme === 'calm' ? '⚪ Byt till Normal-läge' : '🌈 Byt till Calm-läge'}
+              </span>
+              <span className="sm:hidden">
+                {theme === 'calm' ? '⚪ Normal' : '🌈 Calm'}
+              </span>
             </button>
             
             <Button
               onClick={handleSignOut}
               variant="outline"
               size="sm"
-              className="border-rosa-200 text-rosa-600 hover:bg-rosa-50 hover:border-rosa-300 gap-2"
+              className="border-rosa-200 text-rosa-600 hover:bg-rosa-50 hover:border-rosa-300 gap-1 sm:gap-2 px-2 sm:px-3"
             >
-              <LogOut className="w-4 h-4" />
+              <LogOut className="w-3 h-3 sm:w-4 sm:h-4" />
               <span className="hidden sm:inline">Logga ut</span>
             </Button>
           </div>
         </div>
       </header>
-      <div className="p-4">
-        {/* Subtle decorative elements */}
-        <div className="absolute top-10 right-10 w-6 h-6 bg-rosa-200 rounded-full opacity-30"></div>
-        <div className="absolute top-32 left-16 w-4 h-4 bg-lila-200 rounded-full opacity-25"></div>
-        <div className="absolute bottom-32 right-32 w-5 h-5 bg-blå-200 rounded-full opacity-20"></div>
+      <div className="p-3 sm:p-4">
+        {/* Subtle decorative elements - anpassade för mobil */}
+        <div className="absolute top-6 right-6 sm:top-10 sm:right-10 w-4 h-4 sm:w-6 sm:h-6 bg-rosa-200 rounded-full opacity-30"></div>
+        <div className="absolute top-20 left-8 sm:top-32 sm:left-16 w-3 h-3 sm:w-4 sm:h-4 bg-lila-200 rounded-full opacity-25"></div>
+        <div className="absolute bottom-20 right-20 sm:bottom-32 sm:right-32 w-4 h-4 sm:w-5 sm:h-5 bg-blå-200 rounded-full opacity-20"></div>
         
-        <div className="max-w-4xl mx-auto space-y-8 relative z-10">
+        <div className="max-w-4xl mx-auto space-y-6 sm:space-y-8 relative z-10">
         
         {/* Section 1: Greeting + Dagens fokus */}
-        <div className="dashboard-section space-y-6">
-          {/* Welcome Header */}
+        <div className="dashboard-section space-y-4 sm:space-y-6">
+          {/* Welcome Header - mobilanpassad */}
           <ShadcnCard className="accent-card bg-[var(--card)] backdrop-blur-sm shadow-lg new-theme-enabled:bg-[var(--color-bg)] new-theme-enabled:shadow-[var(--shadow-card)] new-theme-enabled:border new-theme-enabled:border-[var(--color-muted)] new-theme-enabled:border-opacity-20">
-            <CardContent className="p-8 new-theme-enabled:p-[var(--spacing)]">
-              <div className="flex items-center gap-6">
-                <div className="w-16 h-16 rounded-full from-blå-500 to-lila-500 flex items-center justify-center shadow-lg text-[#ffffff] bg-[#f1d1ee]">
+            <CardContent className="p-4 sm:p-6 lg:p-8 new-theme-enabled:p-[var(--spacing)]">
+              <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full from-blå-500 to-lila-500 flex items-center justify-center shadow-lg text-[#ffffff] bg-[#f1d1ee] flex-shrink-0">
                   {goalInfo.icon}
                 </div>
-                <div className="flex-1">
-                  <h1 className="text-3xl font-bold hero-gradient bg-clip-text text-transparent mb-2">
+                <div className="flex-1 text-center sm:text-left">
+                  <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold hero-gradient bg-clip-text text-transparent mb-2">
                     Hej {userProfile.name}! 👋
                   </h1>
-                  <div className="flex items-center gap-3">
-                    <p className="text-gray-600 text-lg new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:text-[var(--color-muted)]">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                    <p className="text-gray-600 text-sm sm:text-base lg:text-lg new-theme-enabled:text-[var(--text-lg)] new-theme-enabled:text-[var(--color-muted)]">
                       Redo att jobba mot ditt mål: <span className="font-semibold text-gray-800">{goalInfo.title}</span>?
                     </p>
                     <Button
                       variant="outline"
                       size="sm"
                       onClick={() => setIsGoalDialogOpen(true)}
-                      className="text-xs border-rosa-200 text-rosa-600 hover:bg-rosa-50 hover:border-rosa-300 gap-1"
+                      className="text-xs border-rosa-200 text-rosa-600 hover:bg-rosa-50 hover:border-rosa-300 gap-1 self-center sm:self-auto"
                       data-testid="button-change-goal"
                     >
                       <Edit className="w-3 h-3" />
@@ -307,7 +312,7 @@ export default function DashboardPage() {
                     </Button>
                   </div>
                 </div>
-                <div className="hidden md:flex items-center gap-2 text-green-600 bg-green-50 px-3 py-2 rounded-full border border-green-200">
+                <div className="hidden lg:flex items-center gap-2 text-green-600 bg-green-50 px-3 py-2 rounded-full border border-green-200">
                   <CheckCircle className="w-5 h-5" />
                   <span className="text-sm font-medium">Onboarding klar!</span>
                 </div>
@@ -315,25 +320,25 @@ export default function DashboardPage() {
             </CardContent>
           </ShadcnCard>
 
-          {/* Today's Focus */}
+          {/* Today's Focus - mobilanpassad */}
           <ShadcnCard className="accent-card bg-[var(--card)] backdrop-blur-sm shadow-lg">
-            <CardHeader>
+            <CardHeader className="pb-3 sm:pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-fokus-yellow rounded-lg flex items-center justify-center text-white shadow-md">
-                  <Sparkles className="w-5 h-5" />
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-fokus-yellow rounded-lg flex items-center justify-center text-white shadow-md">
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-                <CardTitle className="text-xl text-gray-800">Dagens fokus</CardTitle>
+                <CardTitle className="text-lg sm:text-xl text-gray-800">Dagens fokus</CardTitle>
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="bg-[var(--card)] rounded-xl p-6 border border-rosa-200">
-                <div className="flex items-start gap-4">
-                  <div className="w-8 h-8 btn-primary rounded-lg flex items-center justify-center text-white flex-shrink-0 mt-1 shadow-md">
+              <div className="bg-[var(--card)] rounded-xl p-4 sm:p-6 border border-rosa-200">
+                <div className="flex items-start gap-3 sm:gap-4">
+                  <div className="w-6 h-6 sm:w-8 sm:h-8 btn-primary rounded-lg flex items-center justify-center text-white flex-shrink-0 mt-1 shadow-md">
                     {dailyFocus.icon}
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-800 mb-2">{dailyFocus.title}</h3>
-                    <p className="text-gray-600 text-sm">{dailyFocus.description}</p>
+                    <h3 className="font-semibold text-gray-800 mb-2 text-sm sm:text-base">{dailyFocus.title}</h3>
+                    <p className="text-gray-600 text-xs sm:text-sm leading-relaxed">{dailyFocus.description}</p>
                   </div>
                 </div>
               </div>
@@ -341,25 +346,25 @@ export default function DashboardPage() {
           </ShadcnCard>
         </div>
 
-        {/* MEGA Hero Chat Button - direkt efter välkomst */}
-        <div className="mb-8">
+        {/* MEGA Hero Chat Button - mobilanpassad */}
+        <div className="mb-6 sm:mb-8">
           <ShadcnCard className="hero-gradient text-white shadow-2xl border-0 transform hover:scale-105 transition-all duration-300">
-            <CardContent className="py-12 px-8 text-center">
-              <div className="flex flex-col items-center gap-6">
-                <div className="w-24 h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
-                  <MessageCircle className="w-12 h-12" />
+            <CardContent className="py-8 sm:py-12 px-4 sm:px-8 text-center">
+              <div className="flex flex-col items-center gap-4 sm:gap-6">
+                <div className="w-16 h-16 sm:w-24 sm:h-24 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <MessageCircle className="w-8 h-8 sm:w-12 sm:h-12" />
                 </div>
                 <div>
-                  <h2 className="text-4xl font-black mb-3 tracking-wide">💬 CHATTA MED MIRA 💬</h2>
-                  <p className="text-white/95 mb-6 text-xl font-medium">Din personliga ADHD-coach väntar på dig!</p>
+                  <h2 className="text-xl sm:text-3xl lg:text-4xl font-black mb-2 sm:mb-3 tracking-wide">💬 CHATTA MED MIRA 💬</h2>
+                  <p className="text-white/95 mb-4 sm:mb-6 text-sm sm:text-lg lg:text-xl font-medium">Din personliga ADHD-coach väntar på dig!</p>
                 </div>
                 <Link href="/chat">
                   <Button 
                     size="lg" 
-                    className="bg-[var(--card)] text-rosa-600 hover:bg-[var(--bg)] font-black px-12 py-6 text-2xl shadow-2xl rounded-2xl border-4 border-[var(--card)] transform hover:scale-110 transition-all duration-300"
+                    className="bg-[var(--card)] text-rosa-600 hover:bg-[var(--bg)] font-black px-6 sm:px-8 lg:px-12 py-3 sm:py-4 lg:py-6 text-lg sm:text-xl lg:text-2xl shadow-2xl rounded-xl sm:rounded-2xl border-4 border-[var(--card)] transform hover:scale-110 transition-all duration-300 w-full sm:w-auto"
                     data-testid="button-chat-mega"
                   >
-                    <MessageCircle className="w-8 h-8 mr-3" />
+                    <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6 lg:w-8 lg:h-8 mr-2 sm:mr-3" />
                     STARTA CHATT NU!
                   </Button>
                 </Link>
@@ -369,8 +374,8 @@ export default function DashboardPage() {
         </div>
 
         {/* Fokus & Cykelspegling - direkt tillgängligt */}
-        <div className="dashboard-section mb-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="dashboard-section mb-6 sm:mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             {/* Focus Sessions */}
             <Card 
               title="Fokussession"
@@ -395,8 +400,8 @@ export default function DashboardPage() {
 
         {/* Verktyg & Resurser - alla digitala verktyg samlade */}
         <div className="dashboard-section">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">Verktyg & Resurser</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">Verktyg & Resurser</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
 
           {/* ADHD Quiz */}
           <Card 
@@ -443,8 +448,8 @@ export default function DashboardPage() {
 
         {/* Community & Utveckling */}
         <div className="dashboard-section">
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">Community & Utveckling</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-4 sm:mb-6">Community & Utveckling</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
 
           {/* Community/Systerhood */}
           <Card 

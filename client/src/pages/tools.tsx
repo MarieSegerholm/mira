@@ -177,35 +177,35 @@ export default function Tools() {
 
   return (
     <div className="min-h-screen gradient-bg">
-      <div id="verktyg-page" className="container mx-auto px-4 py-6 max-w-6xl">
+      <div id="verktyg-page" className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 max-w-6xl">
         
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-6">
+        {/* Header - mobilanpassad */}
+        <div className="flex items-center gap-2 sm:gap-4 mb-4 sm:mb-6">
           <Link href="/dashboard">
             <Button 
               variant="outline" 
               size="sm"
-              className="glass-card hover:bg-white/20 dark:hover:bg-white/10 transition-all"
+              className="glass-card hover:bg-white/20 dark:hover:bg-white/10 transition-all px-2 sm:px-3"
               data-testid="button-back-dashboard"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Tillbaka
+              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Tillbaka</span>
             </Button>
           </Link>
-          <h1 className="text-2xl font-bold text-white dark:text-white">
+          <h1 className="text-lg sm:text-xl lg:text-2xl font-bold text-white dark:text-white">
             ADHD Verktygskit
           </h1>
         </div>
 
-        {/* Interaktiva Verktyg - Nytt! */}
-        <div className="mb-8 glass-card border-2 border-dashed border-white/30 dark:border-white/20 rounded-xl p-6 text-center">
-          <div className="text-4xl mb-3">🚀</div>
-          <h3 className="text-2xl font-bold text-white dark:text-white mb-2">Nya! Interaktiva Mira-verktyg</h3>
-          <p className="text-white/90 dark:text-white/80 mb-4 max-w-2xl mx-auto">
+        {/* Interaktiva Verktyg - Nytt! - mobilanpassad */}
+        <div className="mb-6 sm:mb-8 glass-card border-2 border-dashed border-white/30 dark:border-white/20 rounded-xl p-4 sm:p-6 text-center">
+          <div className="text-2xl sm:text-3xl lg:text-4xl mb-2 sm:mb-3">🚀</div>
+          <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-white dark:text-white mb-2">Nya! Interaktiva Mira-verktyg</h3>
+          <p className="text-sm sm:text-base text-white/90 dark:text-white/80 mb-3 sm:mb-4 max-w-2xl mx-auto leading-relaxed">
             Smarta verktyg med drag-&-släpp, sparade profiler, timers och mer! 
             Fungerar både digitalt och som utskriftsvänliga mallar.
           </p>
-          <Link href="/interaktiva-verktyg" className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-semibold rounded-lg hover:from-pink-600 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg">
+          <Link href="/interaktiva-verktyg" className="inline-flex items-center px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-pink-500 to-purple-600 text-white font-semibold rounded-lg hover:from-pink-600 hover:to-purple-700 transition-all transform hover:scale-105 shadow-lg text-sm sm:text-base">
             ✨ Prova interaktiva verktyg →
           </Link>
         </div>
@@ -213,26 +213,26 @@ export default function Tools() {
         {/* [MIRA-TOOLS] Stable Planning Templates Section */}
         <MiraPlanningTemplates />
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
           
-          {/* Sidebar - Categories */}
-          <div className="lg:col-span-1 space-y-6">
+          {/* Sidebar - Categories - mobilanpassad */}
+          <div className="lg:col-span-1 space-y-4 sm:space-y-6">
             
-            {/* Category Filter */}
+            {/* Category Filter - mobilanpassad */}
             <ShadcnCard className="glass-card rounded-2xl border-0">
-              <CardHeader>
-                <CardTitle className="text-lg text-white dark:text-white">Kategorier</CardTitle>
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg text-white dark:text-white">Kategorier</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 <Button
                   variant={selectedCategory === 'all' ? "secondary" : "outline"}
                   size="sm"
                   onClick={() => setSelectedCategory('all')}
-                  className="w-full justify-start"
+                  className="w-full justify-start text-xs sm:text-sm min-h-[40px] sm:min-h-[36px]"
                   data-testid="category-all"
                 >
-                  <BookOpen className="w-4 h-4 mr-2" />
-                  Alla verktyg ({tools.length})
+                  <BookOpen className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+                  <span className="truncate">Alla verktyg ({tools.length})</span>
                 </Button>
                 
                 {Object.entries(TOOL_CATEGORIES).map(([key, category]) => {
@@ -246,59 +246,59 @@ export default function Tools() {
                       variant={selectedCategory === key ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setSelectedCategory(key)}
-                      className="w-full justify-start"
+                      className="w-full justify-start text-xs sm:text-sm min-h-[40px] sm:min-h-[36px]"
                       data-testid={`category-${key}`}
                     >
-                      <IconComponent className="w-4 h-4 mr-2" />
-                      {category.name} ({count})
+                      <IconComponent className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+                      <span className="truncate">{category.name} ({count})</span>
                     </Button>
                   );
                 })}
               </CardContent>
             </ShadcnCard>
 
-            {/* Stats */}
-            <ShadcnCard className="glass-card rounded-2xl border-0">
-              <CardHeader>
-                <CardTitle className="text-lg text-white dark:text-white">Statistik</CardTitle>
+            {/* Stats - dold på små skärmar */}
+            <ShadcnCard className="glass-card rounded-2xl border-0 hidden sm:block">
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg text-white dark:text-white">Statistik</CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <Trophy className="w-5 h-5 text-yellow-500" />
-                  <span className="text-sm text-white/80 dark:text-white/70">{tools.length} verktyg tillgängliga</span>
+                  <Trophy className="w-4 h-4 sm:w-5 sm:h-5 text-yellow-500" />
+                  <span className="text-xs sm:text-sm text-white/80 dark:text-white/70">{tools.length} verktyg tillgängliga</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <Target className="w-5 h-5 text-purple-500" />
-                  <span className="text-sm text-white/80 dark:text-white/70">{filteredTools.length} verktyg just nu</span>
+                  <Target className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+                  <span className="text-xs sm:text-sm text-white/80 dark:text-white/70">{filteredTools.length} verktyg just nu</span>
                 </div>
               </CardContent>
             </ShadcnCard>
 
           </div>
 
-          {/* Main Content - Tools */}
+          {/* Main Content - Tools - mobilanpassad */}
           <div className="lg:col-span-3">
             <ShadcnCard className="glass-card rounded-2xl border-0">
-              <CardHeader>
-                <CardTitle className="text-xl text-white dark:text-white">
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-lg sm:text-xl text-white dark:text-white">
                   {selectedCategory === 'all' 
                     ? 'Alla ADHD-verktyg' 
                     : TOOL_CATEGORIES[selectedCategory as keyof typeof TOOL_CATEGORIES]?.name
                   }
                 </CardTitle>
-                <p className="text-white/80 dark:text-white/70">
+                <p className="text-sm sm:text-base text-white/80 dark:text-white/70">
                   Praktiska tekniker för att hantera ADHD-utmaningar i vardagen.
                 </p>
               </CardHeader>
               <CardContent>
 
                 {filteredTools.length === 0 ? (
-                  <div className="text-center py-8">
-                    <Brain className="w-12 h-12 text-white/40 dark:text-white/30 mx-auto mb-4" />
-                    <p className="text-white/60 dark:text-white/50">Inga verktyg hittades för denna kategori.</p>
+                  <div className="text-center py-6 sm:py-8">
+                    <Brain className="w-8 h-8 sm:w-12 sm:h-12 text-white/40 dark:text-white/30 mx-auto mb-3 sm:mb-4" />
+                    <p className="text-sm sm:text-base text-white/60 dark:text-white/50">Inga verktyg hittades för denna kategori.</p>
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3 sm:space-y-4">
                     {filteredTools.map((tool) => {
                       const isExpanded = expandedTool === tool.id;
                       const category = TOOL_CATEGORIES[tool.category as keyof typeof TOOL_CATEGORIES];
@@ -306,59 +306,59 @@ export default function Tools() {
                       return (
                         <div key={tool.id} className="glass-card rounded-xl overflow-hidden border border-white/20 dark:border-white/10">
                           
-                          {/* Header */}
+                          {/* Header - mobilanpassad */}
                           <div 
-                            className="p-4 cursor-pointer hover:bg-white/10 dark:hover:bg-white/5 transition-colors"
+                            className="p-3 sm:p-4 cursor-pointer hover:bg-white/10 dark:hover:bg-white/5 transition-colors touch-manipulation"
                             onClick={() => toggleTool(tool.id)}
                             data-testid={`tool-${tool.id}`}
                           >
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-3">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                              <div className="flex items-start sm:items-center gap-3">
                                 <div 
-                                  className="w-10 h-10 rounded-lg flex items-center justify-center text-white"
+                                  className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center text-white flex-shrink-0"
                                   style={{ backgroundColor: category.color }}
                                 >
-                                  <category.icon className="w-5 h-5" />
+                                  <category.icon className="w-4 h-4 sm:w-5 sm:h-5" />
                                 </div>
-                                <div>
-                                  <h3 className="font-semibold text-white dark:text-white">{tool.name}</h3>
-                                  <p className="text-sm text-white/80 dark:text-white/70">{tool.description}</p>
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="font-semibold text-sm sm:text-base text-white dark:text-white">{tool.name}</h3>
+                                  <p className="text-xs sm:text-sm text-white/80 dark:text-white/70 line-clamp-2">{tool.description}</p>
                                 </div>
                               </div>
-                              <div className="flex items-center gap-2">
-                                <Badge className={getDifficultyColor(tool.difficulty)}>
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <Badge className={`${getDifficultyColor(tool.difficulty)} text-xs`}>
                                   {tool.difficulty}
                                 </Badge>
-                                <Badge variant="outline">
+                                <Badge variant="outline" className="text-xs">
                                   {tool.timeRequired}
                                 </Badge>
                               </div>
                             </div>
                           </div>
 
-                          {/* Expanded Content */}
+                          {/* Expanded Content - mobilanpassad */}
                           {isExpanded && (
-                            <div className="border-t border-white/20 dark:border-white/10 p-4 bg-white/5 dark:bg-white/5">
+                            <div className="border-t border-white/20 dark:border-white/10 p-3 sm:p-4 bg-white/5 dark:bg-white/5">
                               
-                              {/* Instructions */}
+                              {/* Instructions - mobilanpassad */}
                               <div className="mb-4">
-                                <h4 className="font-medium text-white dark:text-white mb-2">Så här gör du:</h4>
-                                <ol className="space-y-1">
+                                <h4 className="font-medium text-sm sm:text-base text-white dark:text-white mb-2">Så här gör du:</h4>
+                                <ol className="space-y-2">
                                   {tool.instructions.map((instruction, index) => (
-                                    <li key={index} className="text-sm text-white/80 dark:text-white/70 flex items-start gap-2">
+                                    <li key={index} className="text-xs sm:text-sm text-white/80 dark:text-white/70 flex items-start gap-2">
                                       <span className="w-5 h-5 bg-fokus-purple/20 text-fokus-purple dark:bg-fokus-purple/10 dark:text-fokus-purple rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0 mt-0.5">
                                         {index + 1}
                                       </span>
-                                      {instruction}
+                                      <span className="leading-relaxed">{instruction}</span>
                                     </li>
                                   ))}
                                 </ol>
                               </div>
 
-                              {/* Benefits */}
+                              {/* Benefits - mobilanpassad */}
                               <div>
-                                <h4 className="font-medium text-white dark:text-white mb-2">Fördelar:</h4>
-                                <div className="flex flex-wrap gap-1">
+                                <h4 className="font-medium text-sm sm:text-base text-white dark:text-white mb-2">Fördelar:</h4>
+                                <div className="flex flex-wrap gap-1 sm:gap-2">
                                   {tool.benefits.map((benefit, index) => (
                                     <Badge key={index} variant="outline" className="text-xs bg-white/10 dark:bg-white/5 text-white/90 dark:text-white/80 border-white/20 dark:border-white/10">
                                       {benefit}

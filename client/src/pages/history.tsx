@@ -316,46 +316,46 @@ export default function HistoryPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blå-50 via-lila-50 to-rosa-50">
-      <div className="container mx-auto px-4 py-6 max-w-6xl">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-6 max-w-6xl">
         
-        {/* Header */}
-        <div className="flex items-center gap-4 mb-6">
+        {/* Header - mobilanpassad */}
+        <div className="flex items-center gap-2 sm:gap-4 mb-4 sm:mb-6">
           <Link href="/dashboard">
             <Button 
               variant="outline" 
               size="sm"
-              className="bg-white/80 border-blå-200 hover:bg-blå-50"
+              className="bg-white/80 border-blå-200 hover:bg-blå-50 px-2 sm:px-3"
               data-testid="button-back-dashboard"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Tillbaka
+              <ArrowLeft className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+              <span className="hidden sm:inline">Tillbaka</span>
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold bg-gradient-to-r from-blå-600 to-lila-600 bg-clip-text text-transparent">
               Din Framstegsresa 🌟
             </h1>
-            <p className="text-sm text-gray-600 mt-1">
+            <p className="text-xs sm:text-sm text-gray-600 mt-1">
               Varje steg du tar är ett framsteg värt att fira!
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-6">
           
-          {/* Sidebar - Stats & Filters */}
-          <div className="lg:col-span-1 space-y-6">
+          {/* Sidebar - Stats & Filters - mobilanpassad */}
+          <div className="lg:col-span-1 space-y-4 sm:space-y-6">
             
-            {/* Activity Stats */}
+            {/* Activity Stats - mobilanpassad */}
             <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-blå-200">
-              <CardHeader>
-                <CardTitle className="text-lg text-gray-800">Dina Prestationer ✨</CardTitle>
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg text-gray-800">Dina Prestationer ✨</CardTitle>
                 <p className="text-xs text-gray-600 mt-1">Se allt fantastiskt du har gjort!</p>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="text-center p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
-                  <div className="text-2xl font-bold text-blå-600">{historyItems.length}</div>
-                  <div className="text-sm text-gray-600">Fantastiska insatser! 🎯</div>
+                <div className="text-center p-3 sm:p-4 bg-gradient-to-r from-blå-50 to-lila-50 rounded-lg border border-blå-200">
+                  <div className="text-xl sm:text-2xl font-bold text-blå-600">{historyItems.length}</div>
+                  <div className="text-xs sm:text-sm text-gray-600">Fantastiska insatser! 🎯</div>
                 </div>
                 
                 {Object.entries(ACTION_TYPES).map(([key, actionType]) => {
@@ -366,30 +366,30 @@ export default function HistoryPage() {
                     <div key={key} className="flex items-center justify-between p-2 rounded-lg hover:bg-gray-50">
                       <div className="flex items-center gap-2">
                         <div className={`w-3 h-3 rounded-full ${actionType.color}`}></div>
-                        <span className="text-sm text-gray-700">{actionType.name}</span>
+                        <span className="text-xs sm:text-sm text-gray-700">{actionType.name}</span>
                       </div>
-                      <span className="text-sm font-medium text-gray-800">{count}</span>
+                      <span className="text-xs sm:text-sm font-medium text-gray-800">{count}</span>
                     </div>
                   );
                 })}
               </CardContent>
             </Card>
 
-            {/* Filter */}
+            {/* Filter - mobilanpassad */}
             <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-lila-200">
-              <CardHeader>
-                <CardTitle className="text-lg text-gray-800">Filter</CardTitle>
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg text-gray-800">Filter</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 <Button
                   variant={selectedFilter === 'all' ? "secondary" : "outline"}
                   size="sm"
                   onClick={() => setSelectedFilter('all')}
-                  className="w-full justify-start"
+                  className="w-full justify-start text-xs sm:text-sm min-h-[40px] sm:min-h-[36px]"
                   data-testid="filter-all"
                 >
-                  <Clock className="w-4 h-4 mr-2" />
-                  Alla aktiviteter
+                  <Clock className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+                  <span className="truncate">Alla aktiviteter</span>
                 </Button>
                 
                 {Object.entries(ACTION_TYPES).map(([key, actionType]) => {
@@ -403,11 +403,11 @@ export default function HistoryPage() {
                       variant={selectedFilter === key ? "secondary" : "outline"}
                       size="sm"
                       onClick={() => setSelectedFilter(key)}
-                      className="w-full justify-start"
+                      className="w-full justify-start text-xs sm:text-sm min-h-[40px] sm:min-h-[36px]"
                       data-testid={`filter-${key}`}
                     >
-                      <IconComponent className="w-4 h-4 mr-2" />
-                      {actionType.name} ({count})
+                      <IconComponent className="w-3 h-3 sm:w-4 sm:h-4 mr-2 flex-shrink-0" />
+                      <span className="truncate">{actionType.name} ({count})</span>
                     </Button>
                   );
                 })}
@@ -416,13 +416,13 @@ export default function HistoryPage() {
 
           </div>
 
-          {/* Main Content - History Timeline */}
+          {/* Main Content - History Timeline - mobilanpassad */}
           <div className="lg:col-span-3">
             <Card className="bg-white/95 backdrop-blur-sm shadow-lg border border-rosa-200">
-              <CardHeader>
-                <CardTitle className="text-lg text-gray-800">
+              <CardHeader className="pb-3 sm:pb-4">
+                <CardTitle className="text-base sm:text-lg text-gray-800">
                   Aktivitetstidslinje
-                  <span className="text-sm font-normal text-gray-600 ml-2">
+                  <span className="text-xs sm:text-sm font-normal text-gray-600 ml-2">
                     ({filteredItems.length} aktiviteter)
                   </span>
                 </CardTitle>
@@ -430,12 +430,12 @@ export default function HistoryPage() {
               <CardContent>
                 
                 {filteredItems.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Clock className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-800 mb-2">
+                  <div className="text-center py-8 sm:py-12">
+                    <Clock className="w-8 h-8 sm:w-12 sm:h-12 text-gray-400 mx-auto mb-3 sm:mb-4" />
+                    <h3 className="text-base sm:text-lg font-semibold text-gray-800 mb-2">
                       {selectedFilter === 'all' ? 'Ingen aktivitet än' : 'Inga aktiviteter för detta filter'}
                     </h3>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-sm sm:text-base text-gray-600 mb-4 px-4">
                       {selectedFilter === 'all' 
                         ? 'Börja använda appen för att se din aktivitetshistorik här!'
                         : 'Välj "Alla aktiviteter" för att se fler aktiviteter.'
@@ -443,13 +443,13 @@ export default function HistoryPage() {
                     </p>
                     <Button
                       asChild
-                      className="bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white"
+                      className="bg-gradient-to-r from-blå-500 to-lila-500 hover:from-blå-600 hover:to-lila-600 text-white min-h-[44px]"
                     >
                       <Link href="/dashboard">Tillbaka till dashboard</Link>
                     </Button>
                   </div>
                 ) : (
-                  <div className="space-y-4">
+                  <div className="space-y-3 sm:space-y-4">
                     {filteredItems.map((item, index) => {
                       const actionType = ACTION_TYPES[item.actionType as keyof typeof ACTION_TYPES];
                       const IconComponent = actionType?.icon || Clock;
@@ -457,30 +457,30 @@ export default function HistoryPage() {
                       return (
                         <div 
                           key={item.id}
-                          className="flex items-start gap-4 p-4 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
+                          className="flex items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors"
                           data-testid={`history-item-${item.id}`}
                         >
                           
-                          {/* Icon */}
-                          <div className={`w-10 h-10 rounded-full ${actionType?.color || 'bg-gray-500'} flex items-center justify-center text-white flex-shrink-0`}>
-                            <IconComponent className="w-5 h-5" />
+                          {/* Icon - mobilanpassad */}
+                          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full ${actionType?.color || 'bg-gray-500'} flex items-center justify-center text-white flex-shrink-0`}>
+                            <IconComponent className="w-4 h-4 sm:w-5 sm:h-5" />
                           </div>
 
-                          {/* Content */}
+                          {/* Content - mobilanpassad */}
                           <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between">
-                              <div className="flex-1">
-                                <h3 className="font-semibold text-gray-800 mb-1">
+                            <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+                              <div className="flex-1 min-w-0">
+                                <h3 className="font-semibold text-sm sm:text-base text-gray-800 mb-1">
                                   {actionType?.name || 'Okänd aktivitet'}
                                 </h3>
-                                <p className="text-sm text-gray-700 mb-2 font-medium">
+                                <p className="text-xs sm:text-sm text-gray-700 mb-2 font-medium leading-relaxed">
                                   {getActionDescription(item)}
                                 </p>
-                                <p className="text-sm text-rosa-600 dark:text-rosa-500 font-medium italic">
+                                <p className="text-xs sm:text-sm text-rosa-600 dark:text-rosa-500 font-medium italic leading-relaxed">
                                   {getEncouragementMessage(item)}
                                 </p>
                               </div>
-                              <div className="text-xs text-gray-500 flex-shrink-0 ml-4">
+                              <div className="text-xs text-gray-500 flex-shrink-0 sm:ml-4">
                                 {formatDate(item.createdAt)}
                               </div>
                             </div>
