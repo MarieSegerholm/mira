@@ -30,7 +30,7 @@ app.get('/', (req, res) => {
 // Create checkout session endpoint
 app.post('/create-checkout-session', async (req, res) => {
   try {
-    const { plan, interval } = req.body;
+    const { plan, interval, intro = false } = req.body;
 
     // Validate input
     if (!plan || !interval) {
@@ -67,9 +67,25 @@ app.post('/create-checkout-session', async (req, res) => {
     }
 
     const priceId = prices.data[0].id;
+    const priceAmount = prices.data[0].unit_amount;
 
-    // Create checkout session
-    const session = await stripe.checkout.sessions.create({
+    // Define intro coupons mapping
+    const introCoupons = {
+      'plus-month': 'MONTHLY_PLUS_INTRO',    // 30 kr rabatt, 3 månader
+      'pro-month': 'MONTHLY_PRO_INTRO',      // 50 kr rabatt, 3 månader
+      'plus-year': 'YEARLY_PLUS_INTRO',      // 300 kr rabatt, engångs
+      'pro-year': 'YEARLY_PRO_INTRO'         // 500 kr rabatt, engångs
+    };
+
+    // Determine coupon if intro pricing is requested
+    let couponId = null;
+    if (intro) {
+      const couponKey = `${plan}-${interval}`;
+      couponId = introCoupons[couponKey];
+    }
+
+    // Build session configuration
+    const sessionConfig = {
       mode: 'subscription',
       line_items: [
         {
@@ -79,6 +95,38 @@ app.post('/create-checkout-session', async (req, res) => {
       ],
       success_url: process.env.FRONTEND_SUCCESS_URL || 'http://localhost:3000/success',
       cancel_url: process.env.FRONTEND_CANCEL_URL || 'http://localhost:3000/cancel',
+      subscription_data: {
+        metadata: {
+          intro: intro ? "true" : "false",
+          plan: plan,
+          interval: interval
+        }
+      }
+    };
+
+    // Add coupon if intro pricing is enabled
+    if (couponId) {
+      sessionConfig.discounts = [
+        {
+          coupon: couponId
+        }
+      ];
+    }
+
+    // Create checkout session
+    const session = await stripe.checkout.sessions.create(sessionConfig);
+
+    // Log checkout session creation details
+    console.log('🛒 Checkout session created:', {
+      sessionId: session.id,
+      lookupKey: lookupKey,
+      priceId: priceId,
+      priceAmount: `${priceAmount/100} SEK`,
+      plan: plan,
+      interval: interval,
+      intro: intro,
+      couponId: couponId || 'none',
+      url: session.url
     });
 
     res.json({ url: session.url });
