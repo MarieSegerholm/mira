@@ -975,8 +975,8 @@ const MiraChat = memo(function MiraChat({
   return (
     <>
       <section className={`mira-chat ${chrome ? "chrome" : ""} flex flex-col h-screen max-h-screen overflow-hidden`}>
-        {/* Compact Header Controls - Mobile optimized */}
-        <div className="flex items-center justify-between px-2 sm:px-3 py-2 sm:py-3 border-b border-gray-200 bg-[var(--card)] flex-shrink-0 z-10">
+        {/* Compact Header Controls - ADHD-friendly colors */}
+        <div className="flex items-center justify-between px-2 sm:px-3 py-2 sm:py-3 border-b border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 flex-shrink-0 z-10">
           <div className="flex items-center gap-1 sm:gap-2">
             {/* Text/Voice Mode Toggle - Mobile optimized */}
             <button
@@ -988,8 +988,8 @@ const MiraChat = memo(function MiraChat({
               }}
               className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[36px] sm:min-h-[40px] ${
                 textMode
-                  ? 'bg-gray-200 text-gray-800'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'bg-blue-100 text-blue-800 shadow-sm'
+                  : 'text-slate-600 hover:bg-blue-50'
               }`}
               data-testid="mode-toggle-text"
             >
@@ -1006,10 +1006,10 @@ const MiraChat = memo(function MiraChat({
               }}
               className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[36px] sm:min-h-[40px] ${
                 !textMode && (listening || isSpeaking)
-                  ? 'bg-green-100 text-green-700'
+                  ? 'bg-emerald-100 text-emerald-700 shadow-sm'
                   : !textMode
-                  ? 'bg-gray-200 text-gray-800'
-                  : 'text-gray-600 hover:bg-gray-100'
+                  ? 'bg-blue-100 text-blue-800 shadow-sm'
+                  : 'text-slate-600 hover:bg-blue-50'
               }`}
               data-testid="mode-toggle-voice"
             >
@@ -1021,7 +1021,7 @@ const MiraChat = memo(function MiraChat({
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
-              className="p-1.5 sm:p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px]"
+              className="p-1.5 sm:p-2 text-slate-600 hover:bg-blue-50 rounded-lg transition-all min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px]"
               data-testid="settings-toggle"
             >
               ⚙️
