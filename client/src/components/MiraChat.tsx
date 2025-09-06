@@ -975,10 +975,10 @@ const MiraChat = memo(function MiraChat({
   return (
     <>
       <section className={`mira-chat ${chrome ? "chrome" : ""} flex flex-col h-screen max-h-screen overflow-hidden`}>
-        {/* Compact Header Controls - ChatGPT style */}
-        <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-[var(--card)] flex-shrink-0 z-10">
-          <div className="flex items-center gap-2">
-            {/* Text/Voice Mode Toggle */}
+        {/* Compact Header Controls - Mobile optimized */}
+        <div className="flex items-center justify-between px-2 sm:px-3 py-2 sm:py-3 border-b border-gray-200 bg-[var(--card)] flex-shrink-0 z-10">
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Text/Voice Mode Toggle - Mobile optimized */}
             <button
               type="button"
               onClick={() => {
@@ -986,14 +986,14 @@ const MiraChat = memo(function MiraChat({
                 setHandsfreeMode(false);
                 stopListening();
               }}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[36px] sm:min-h-[40px] ${
                 textMode
                   ? 'bg-gray-200 text-gray-800'
                   : 'text-gray-600 hover:bg-gray-100'
               }`}
               data-testid="mode-toggle-text"
             >
-              📝 Text
+              📝 <span className="hidden xs:inline">Text</span>
             </button>
             <button
               type="button"
@@ -1004,7 +1004,7 @@ const MiraChat = memo(function MiraChat({
                   handleVoiceButtonClick();
                 }
               }}
-              className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[36px] sm:min-h-[40px] ${
                 !textMode && (listening || isSpeaking)
                   ? 'bg-green-100 text-green-700'
                   : !textMode
@@ -1013,15 +1013,15 @@ const MiraChat = memo(function MiraChat({
               }`}
               data-testid="mode-toggle-voice"
             >
-              🎙️ Röst
+              🎙️ <span className="hidden xs:inline">Röst</span>
             </button>
           </div>
-          <div className="flex items-center gap-2">
-            {/* Settings Toggle */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Settings Toggle - Mobile optimized */}
             <button
               type="button"
               onClick={() => setShowSettings(!showSettings)}
-              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all"
+              className="p-1.5 sm:p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px]"
               data-testid="settings-toggle"
             >
               ⚙️
@@ -1051,14 +1051,15 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Chat Messages - Properly calculated height */}
+        {/* Chat Messages - Properly calculated height with mobile optimization */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4"
+          className="flex-1 overflow-y-auto px-3 sm:px-4 py-2 sm:py-4 space-y-3 sm:space-y-4"
           style={{ 
-            height: 'calc(100vh - 140px)', // Account for header (60px) and input area (80px)
-            maxHeight: 'calc(100vh - 140px)',
-            paddingBottom: '20px'
+            height: 'calc(100vh - 120px)', // Optimized for mobile: header + input
+            maxHeight: 'calc(100vh - 120px)',
+            paddingBottom: '10px',
+            WebkitOverflowScrolling: 'touch' // Smooth scrolling on iOS
           }}
           onScroll={() => {
             // Barge-in: stop audio when user scrolls
@@ -1298,8 +1299,8 @@ const MiraChat = memo(function MiraChat({
 
         
         
-        {/* Fixed Input Area - ChatGPT Style */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 shadow-lg z-20" style={{minHeight: '80px'}}>
+        {/* Fixed Input Area - Mobile optimized */}
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 sm:px-3 py-2 sm:py-3 shadow-lg z-20" style={{minHeight: '70px'}}>
           <div className="max-w-4xl mx-auto">
             {/* Voice Mode Status */}
             {!textMode && (listening || isSpeaking) && (
@@ -1342,8 +1343,8 @@ const MiraChat = memo(function MiraChat({
                 handleSendMessage(input, false);
               }
             }}>
-              <div className="flex items-end gap-3">
-                {/* Text Input */}
+              <div className="flex items-end gap-2 sm:gap-3">
+                {/* Text Input - Mobile optimized */}
                 {textMode ? (
                   <textarea
                     value={input}
@@ -1357,11 +1358,14 @@ const MiraChat = memo(function MiraChat({
                       }
                     }}
                     placeholder="Skriv ditt meddelande här..."
-                    className="flex-1 px-4 py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500 resize-none"
+                    className="flex-1 px-3 sm:px-4 py-2 sm:py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500 resize-none"
                     rows={1}
-                    style={{minHeight: '52px', maxHeight: '150px'}}
+                    style={{
+                      minHeight: '44px',
+                      maxHeight: '120px',
+                      fontSize: '16px' // Prevents zoom on iOS
+                    }}
                     data-testid="chat-input"
-                    autoFocus
                     disabled={sendMessage.isPending}
                   />
                 ) : (
@@ -1377,25 +1381,27 @@ const MiraChat = memo(function MiraChat({
                         }
                       }
                     }}
-                    placeholder="Skriv meddelande eller tryck på mikrofonen för att prata..."
-                    className="flex-1 px-4 py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500"
-                    style={{height: '52px'}}
+                    placeholder="Skriv meddelande..."
+                    className="flex-1 px-3 sm:px-4 py-2 sm:py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500"
+                    style={{
+                      height: '44px',
+                      fontSize: '16px' // Prevents zoom on iOS
+                    }}
                     data-testid="chat-input"
                     disabled={sendMessage.isPending}
                   />
                 )}
 
-                {/* Voice Button */}
+                {/* Voice Button - Mobile optimized */}
                 {!textMode && (
                   <button
                     type="button"
                     onClick={handleVoiceButtonClick}
-                    className={`p-3 rounded-xl transition-all ${
+                    className={`flex items-center justify-center rounded-xl transition-all min-h-[44px] min-w-[44px] ${
                       listening || isSpeaking
                         ? 'bg-green-500 text-white'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300'
                     }`}
-                    style={{height: '52px', width: '52px'}}
                     data-testid="voice-button"
                     disabled={sendMessage.isPending}
                   >
@@ -1403,12 +1409,11 @@ const MiraChat = memo(function MiraChat({
                   </button>
                 )}
 
-                {/* Send Button */}
+                {/* Send Button - Mobile optimized */}
                 <button
                   type="submit"
                   disabled={!input.trim() || sendMessage.isPending}
-                  className="p-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
-                  style={{height: '52px', width: '52px'}}
+                  className="flex items-center justify-center bg-blue-500 text-white rounded-xl hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all min-h-[44px] min-w-[44px]"
                   data-testid="send-button"
                 >
                   {sendMessage.isPending ? '⏳' : '↗️'}
