@@ -1106,20 +1106,20 @@ const MiraChat = memo(function MiraChat({
           )}
         </div>
 
-        {/* Error message */}
+        {/* Error message - ADHD-friendly */}
         {recognitionError && (
-          <div className="mb-3 text-center text-sm text-red-600">
+          <div className="mb-3 text-center text-sm bg-orange-50 text-orange-700 border border-orange-200 rounded-lg p-2 mx-4">
             ⚠️ {recognitionError}
           </div>
         )}
 
-        {/* Live transcript */}
+        {/* Live transcript - ADHD-friendly */}
         {listening && transcript && (
-          <div className="mb-3 p-3 bg-gray-50 rounded-lg">
-            <div className="text-sm text-gray-700">Du säger:</div>
-            <div className="text-sm text-gray-900 mt-1">"{transcript}"</div>
+          <div className="mb-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl mx-4 border border-blue-200 shadow-sm">
+            <div className="text-sm text-blue-700 font-medium">Du säger:</div>
+            <div className="text-sm text-blue-900 mt-1 font-medium">"{transcript}"</div>
             {silenceTimeout && (
-              <div className="text-xs text-gray-700 mt-2">
+              <div className="text-xs text-blue-600 mt-2">
                 Skickas automatiskt efter {silenceTimeout/1000}s tystnad
               </div>
             )}
@@ -1427,18 +1427,18 @@ const MiraChat = memo(function MiraChat({
                 </div>
               </div>
 
-              {/* Status Message */}
+              {/* Status Message - ADHD-friendly */}
               {sendMessage.isPending && (
-                <div className="mt-2 text-sm text-gray-600 text-center">
+                <div className="mt-2 text-sm text-amber-700 text-center bg-amber-50 rounded-lg py-1 px-2">
                   💭 Mira tänker på ditt svar...
                 </div>
               )}
             </form>
             
-            {/* GDPR Privacy Notice */}
+            {/* GDPR Privacy Notice - ADHD-friendly */}
             <div className="mt-2 text-center">
-              <p className="text-xs text-gray-600">
-                🔒 Din röst sparas aldrig. <a href="/privacy" className="underline hover:text-gray-800">Integritetspolicy</a>
+              <p className="text-xs text-slate-600">
+                🔒 Din röst sparas aldrig. <a href="/privacy" className="underline hover:text-blue-600 text-blue-600">Integritetspolicy</a>
               </p>
             </div>
           </div>
