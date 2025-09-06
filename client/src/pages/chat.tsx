@@ -26,7 +26,7 @@ export default function ChatPage() {
               <MessageCircle className="w-5 h-5" />
             </div>
             <h1 className="text-2xl font-bold text-gray-800">
-              Personlig Coach
+              Mira-FokusNu
             </h1>
           </div>
         </div>
