@@ -246,6 +246,20 @@ html.theme-calm *:focus{
   .hover\:bg-blå-600:hover { background-color: var(--blå-600) !important; color: white !important; }
   .hover\:bg-blå-50:hover { background-color: var(--blå-50) !important; }
   
+  .bg-gul-50 { background-color: #fffbeb; }
+  .bg-gul-100 { background-color: #fef3c7; }
+  .bg-gul-200 { background-color: #fed7aa; }
+  .bg-gul-300 { background-color: #fdba74; }
+  .bg-gul-400 { background-color: #fb923c; }
+  .bg-gul-500 { background-color: #f97316; color: white; }
+  .bg-gul-600 { background-color: #ea580c; color: white; }
+  .text-gul-500 { color: #f97316; }
+  .text-gul-600 { color: #ea580c; }
+  .border-gul-200 { border-color: #fed7aa; }
+  .border-gul-300 { border-color: #fdba74; }
+  .hover\:bg-gul-600:hover { background-color: #ea580c !important; color: white !important; }
+  .hover\:bg-gul-50:hover { background-color: #fffbeb !important; }
+  
   .bg-gray-800 { background-color: #1f2937 !important; color: white !important; }
   .bg-gray-900 { background-color: #111827 !important; color: white !important; }
   .hover\:bg-gray-900:hover { background-color: #111827 !important; color: white !important; }
