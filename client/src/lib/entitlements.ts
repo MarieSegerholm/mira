@@ -33,7 +33,7 @@ const PLAN_FEATURES: Record<Plan, Entitlements> = {
 export async function getCurrentEntitlements(): Promise<Entitlements> {
   
   const stored = await loadEntitlements();
-  return PLAN_FEATURES[stored.plan as Plan] || PLAN_FEATURES.premium; // Default to premium in demo
+  return PLAN_FEATURES[stored.plan as Plan] || PLAN_FEATURES.free; // Default to free for guest users
 }
 
 export function updateEntitlements(plan: Plan, user?: any): void {
