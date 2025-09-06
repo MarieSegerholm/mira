@@ -975,59 +975,6 @@ const MiraChat = memo(function MiraChat({
   return (
     <>
       <section className={`mira-chat ${chrome ? "chrome" : ""} flex flex-col h-screen max-h-screen overflow-hidden`}>
-        {/* Compact Header Controls - ADHD-friendly colors */}
-        <div className="flex items-center justify-between px-2 sm:px-3 py-2 sm:py-3 border-b border-blue-100 bg-gradient-to-r from-blue-50 to-indigo-50 flex-shrink-0 z-10">
-          <div className="flex items-center gap-1 sm:gap-2">
-            {/* Text/Voice Mode Toggle - Mobile optimized */}
-            <button
-              type="button"
-              onClick={() => {
-                setTextMode(!textMode);
-                setHandsfreeMode(false);
-                stopListening();
-              }}
-              className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[36px] sm:min-h-[40px] ${
-                textMode
-                  ? 'bg-blue-100 text-blue-800 shadow-sm'
-                  : 'text-slate-600 hover:bg-blue-50'
-              }`}
-              data-testid="mode-toggle-text"
-            >
-              📝 <span className="hidden xs:inline">Text</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                if (textMode) {
-                  setTextMode(false);
-                } else {
-                  handleVoiceButtonClick();
-                }
-              }}
-              className={`px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-medium transition-all min-h-[36px] sm:min-h-[40px] ${
-                !textMode && (listening || isSpeaking)
-                  ? 'bg-emerald-100 text-emerald-700 shadow-sm'
-                  : !textMode
-                  ? 'bg-blue-100 text-blue-800 shadow-sm'
-                  : 'text-slate-600 hover:bg-blue-50'
-              }`}
-              data-testid="mode-toggle-voice"
-            >
-              🎙️ <span className="hidden xs:inline">Röst</span>
-            </button>
-          </div>
-          <div className="flex items-center gap-1 sm:gap-2">
-            {/* Settings Toggle - Mobile optimized */}
-            <button
-              type="button"
-              onClick={() => setShowSettings(!showSettings)}
-              className="p-1.5 sm:p-2 text-slate-600 hover:bg-blue-50 rounded-lg transition-all min-h-[36px] min-w-[36px] sm:min-h-[40px] sm:min-w-[40px]"
-              data-testid="settings-toggle"
-            >
-              ⚙️
-            </button>
-          </div>
-        </div>
 
         {/* Simple Stop Button - calm design */}
         {(isSpeaking || listening) && (
@@ -1051,13 +998,13 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Chat Messages - Properly calculated height with mobile optimization */}
+        {/* Chat Messages - Full height without redundant header */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto px-3 sm:px-4 py-2 sm:py-4 space-y-3 sm:space-y-4"
+          className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 sm:space-y-4"
           style={{ 
-            height: 'calc(100vh - 120px)', // Optimized for mobile: header + input
-            maxHeight: 'calc(100vh - 120px)',
+            height: 'calc(100vh - 80px)', // Just input area at bottom
+            maxHeight: 'calc(100vh - 80px)',
             paddingBottom: '10px',
             WebkitOverflowScrolling: 'touch' // Smooth scrolling on iOS
           }}
@@ -1394,22 +1341,30 @@ const MiraChat = memo(function MiraChat({
 
                 {/* Action Buttons */}
                 <div className="flex items-center gap-1">
-                  {/* Voice Button - ChatGPT Style */}
-                  {!textMode && (
-                    <button
-                      type="button"
-                      onClick={handleVoiceButtonClick}
-                      className={`flex items-center justify-center rounded-full transition-all w-8 h-8 ${
-                        listening || isSpeaking
-                          ? 'bg-emerald-500 text-white shadow-sm'
-                          : 'text-slate-500 hover:text-slate-700 hover:bg-blue-100'
-                      }`}
-                      data-testid="voice-button"
-                      disabled={sendMessage.isPending}
-                    >
-                      🎙️
-                    </button>
-                  )}
+                  {/* Voice Button - Always available */}
+                  <button
+                    type="button"
+                    onClick={handleVoiceButtonClick}
+                    className={`flex items-center justify-center rounded-full transition-all w-8 h-8 ${
+                      listening || isSpeaking
+                        ? 'bg-emerald-500 text-white shadow-sm'
+                        : 'text-slate-500 hover:text-slate-700 hover:bg-blue-100'
+                    }`}
+                    data-testid="voice-button"
+                    disabled={sendMessage.isPending}
+                  >
+                    🎙️
+                  </button>
+
+                  {/* Settings Button */}
+                  <button
+                    type="button"
+                    onClick={() => setShowSettings(!showSettings)}
+                    className="flex items-center justify-center rounded-full transition-all w-8 h-8 text-slate-500 hover:text-slate-700 hover:bg-blue-100"
+                    data-testid="settings-toggle"
+                  >
+                    ⚙️
+                  </button>
 
                   {/* Send Button - ChatGPT Style */}
                   <button
