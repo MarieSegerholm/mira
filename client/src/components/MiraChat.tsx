@@ -953,6 +953,60 @@ const MiraChat = memo(function MiraChat({
   return (
     <>
       <section className={`mira-chat ${chrome ? "chrome" : ""}`}>
+        {/* Compact Header Controls - ChatGPT style */}
+        <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-[var(--card)]">
+          <div className="flex items-center gap-2">
+            {/* Text/Voice Mode Toggle */}
+            <button
+              type="button"
+              onClick={() => {
+                setTextMode(!textMode);
+                setHandsfreeMode(false);
+                stopListening();
+              }}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                textMode
+                  ? 'bg-gray-200 text-gray-800'
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+              data-testid="mode-toggle-text"
+            >
+              📝 Text
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (textMode) {
+                  setTextMode(false);
+                } else {
+                  handleVoiceButtonClick();
+                }
+              }}
+              className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                !textMode && (listening || isSpeaking)
+                  ? 'bg-green-100 text-green-700'
+                  : !textMode
+                  ? 'bg-gray-200 text-gray-800'
+                  : 'text-gray-600 hover:bg-gray-100'
+              }`}
+              data-testid="mode-toggle-voice"
+            >
+              🎙️ Röst
+            </button>
+          </div>
+          <div className="flex items-center gap-2">
+            {/* Settings Toggle */}
+            <button
+              type="button"
+              onClick={() => setShowSettings(!showSettings)}
+              className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-all"
+              data-testid="settings-toggle"
+            >
+              ⚙️
+            </button>
+          </div>
+        </div>
+
         {/* Simple Stop Button - calm design */}
         {(isSpeaking || listening) && (
           <div className="mb-4 text-center">
