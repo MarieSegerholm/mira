@@ -952,9 +952,9 @@ const MiraChat = memo(function MiraChat({
 
   return (
     <>
-      <section className={`mira-chat ${chrome ? "chrome" : ""}`}>
+      <section className={`mira-chat ${chrome ? "chrome" : ""} flex flex-col h-screen max-h-screen`}>
         {/* Compact Header Controls - ChatGPT style */}
-        <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-[var(--card)]">
+        <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-[var(--card)] flex-shrink-0">
           <div className="flex items-center gap-2">
             {/* Text/Voice Mode Toggle */}
             <button
@@ -1032,8 +1032,8 @@ const MiraChat = memo(function MiraChat({
         {/* Chat Messages - Expandable with fixed input */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4 mb-4"
-          style={{ maxHeight: 'calc(100vh - 200px)', minHeight: '300px' }}
+          className="flex-1 overflow-y-auto p-4 space-y-4"
+          style={{ paddingBottom: '120px' }}
           onScroll={() => {
             // Barge-in: stop audio when user scrolls
             stopCurrentAudio();
@@ -1259,24 +1259,6 @@ const MiraChat = memo(function MiraChat({
         )}
         
         
-        {/* Send button when listening - mobilanpassad */}
-        {listening && transcript && (
-          <div className="mb-4 text-center">
-            <button
-              type="button"
-              onClick={() => {
-                if (recRef.current) {
-                  recRef.current.stop();
-                }
-                sendTranscript();
-                stopListening();
-              }}
-              className="px-6 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900 min-h-[48px] touch-manipulation"
-            >
-              Skicka meddelande
-            </button>
-          </div>
-        )}
         
         {/* Security Notice - According to specification */}
         <div className="mt-2 mb-3 text-center">
@@ -1288,35 +1270,10 @@ const MiraChat = memo(function MiraChat({
           </p>
         </div>
 
-        {/* Voice Commands Help */}
-        {handsfreeMode && (
-          <div className="mt-2 mb-3 text-center">
-            <details className="text-xs text-gray-700">
-              <summary className="cursor-pointer hover:text-gray-700">Röstkommandon för handsfree</summary>
-              <div className="mt-2 space-y-1">
-                <p>• "stoppa" eller "tyst" - Stäng av handsfree</p>
-                <p>• "textläge" - Växla till tyst textchatt</p>
-                <p>• "läs upp" - Aktivera uppläsning</p>
-                <p>• "läs inte upp" - Stäng av uppläsning</p>
-              </div>
-            </details>
-          </div>
-        )}
         
-        {/* Settings Button - Moved to bottom for ADHD focus with AA contrast */}
-        <div className="mt-4 mb-2 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setShowSettings(!showSettings)}
-            className="text-xs text-gray-700 hover:text-gray-900 underline"
-            data-testid="settings-menu-button"
-          >
-            ⚙️ Inställningar
-          </button>
-        </div>
         
         {/* Fixed Input Area - ChatGPT Style */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg">
           <div className="max-w-4xl mx-auto">
             {/* Voice Mode Status */}
             {!textMode && (listening || isSpeaking) && (
