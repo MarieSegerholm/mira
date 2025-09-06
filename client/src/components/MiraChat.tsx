@@ -1029,11 +1029,11 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Chat Messages */}
+        {/* Chat Messages - Expandable with fixed input */}
         <div 
           ref={chatContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4"
-          style={{ maxHeight: '500px' }}
+          className="flex-1 overflow-y-auto p-4 space-y-4 mb-4"
+          style={{ maxHeight: 'calc(100vh - 200px)', minHeight: '300px' }}
           onScroll={() => {
             // Barge-in: stop audio when user scrolls
             stopCurrentAudio();
@@ -1236,56 +1236,6 @@ const MiraChat = memo(function MiraChat({
         
 
         
-        {/* Always Available Text Input - ADHD Friendly - mobilanpassad */}
-        {!textMode && buttonState === 'idle' && !listening && !isSpeaking && (
-          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-3 sm:p-4">
-            <form onSubmit={(e) => { 
-              e.preventDefault(); 
-              if (input.trim() && !sendMessage.isPending) {
-                handleSendMessage(input, false);
-              }
-            }}>
-              <div className="flex flex-col sm:flex-row gap-2 sm:gap-2">
-                <input
-                  type="text"
-                  value={input}
-                  onChange={(e) => {
-                    setInput(e.target.value);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && !sendMessage.isPending) {
-                      e.preventDefault();
-                      if (input.trim()) {
-                        handleSendMessage(input, false);
-                      }
-                    }
-                  }}
-                  placeholder="Skriv snabbt här..."
-                  className="flex-1 px-3 sm:px-3 py-3 sm:py-3 text-base rounded-lg border border-gray-300 focus:outline-none focus:border-lila-400 focus:ring-2 focus:ring-lila-200 min-h-[48px] sm:min-h-[44px]"
-                  data-testid="quick-text-input"
-                  autoComplete="off"
-                  disabled={sendMessage.isPending}
-                />
-                <button
-                  type="submit"
-                  disabled={!input.trim() || sendMessage.isPending}
-                  onClick={() => {
-                  }}
-                  className="px-4 sm:px-6 py-3 btn-primary text-white rounded-lg disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap transition-colors min-h-[48px] sm:min-h-[44px] flex items-center justify-center gap-2 touch-manipulation"
-                  data-testid="quick-send-button"
-                >
-                  <span>✅</span>
-                  <span className="text-sm sm:text-base">{sendMessage.isPending ? 'Skickar...' : 'Skicka'}</span>
-                </button>
-              </div>
-              {sendMessage.isPending && (
-                <div className="mt-2 text-xs sm:text-xs text-gray-700 text-center">
-                  💬 Mira tänker på ditt svar...
-                </div>
-              )}
-            </form>
-          </div>
-        )}
 
         {/* Simple status when active */}
         {(listening || isSpeaking) && (
@@ -1308,55 +1258,6 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Simple Text Input - mobilanpassad */}
-        {textMode && (
-          <div className="mb-4 bg-[var(--card)] border border-gray-200 rounded-lg p-3 sm:p-4">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm sm:text-base text-gray-700">Skriver meddelande</span>
-              <button
-                type="button"
-                onClick={() => setTextMode(false)}
-                className="text-xs sm:text-sm text-gray-700 hover:text-gray-700 px-2 py-1 touch-manipulation"
-              >
-                Byt till röst
-              </button>
-            </div>
-            <form onSubmit={(e) => { 
-              e.preventDefault(); 
-              if (input.trim()) {
-                handleSendMessage(input, false);
-              }
-            }}>
-              <div className="space-y-3">
-                <textarea
-                  value={input}
-                  onChange={(e) => setInput(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      if (input.trim()) {
-                        handleSendMessage(input, false);
-                      }
-                    }
-                  }}
-                  placeholder="Skriv ditt meddelande här..."
-                  className="w-full px-3 py-3 text-base rounded-lg border border-gray-300 focus:outline-none focus:border-gray-400 resize-none min-h-[80px]"
-                  rows={3}
-                  data-testid="text-input"
-                  autoFocus
-                />
-                <button
-                  type="submit"
-                  disabled={!input.trim() || sendMessage.isPending}
-                  className="w-full sm:w-auto px-6 py-3 bg-gray-800 text-white rounded-lg hover:bg-gray-900 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px] sm:min-h-[44px] touch-manipulation"
-                  data-testid="text-send-button"
-                >
-                  {sendMessage.isPending ? 'Skickar...' : 'Skicka'}
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
         
         {/* Send button when listening - mobilanpassad */}
         {listening && transcript && (
@@ -1414,6 +1315,136 @@ const MiraChat = memo(function MiraChat({
           </button>
         </div>
         
+        {/* Fixed Input Area - ChatGPT Style */}
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4">
+          <div className="max-w-4xl mx-auto">
+            {/* Voice Mode Status */}
+            {!textMode && (listening || isSpeaking) && (
+              <div className="mb-3 text-center">
+                <div className="inline-flex items-center gap-2 px-3 py-2 bg-green-50 text-green-700 rounded-lg border border-green-200">
+                  {listening ? (
+                    <>
+                      <span className="animate-pulse">🎤</span>
+                      <span>Lyssnar...</span>
+                      {transcript && <span className="font-medium">"{transcript}"</span>}
+                    </>
+                  ) : (
+                    <>
+                      <span>🔊</span>
+                      <span>Mira svarar...</span>
+                    </>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      stopCurrentAudio();
+                      if (recRef.current) {
+                        recRef.current.stop();
+                      }
+                      stopListening();
+                      stopTTS();
+                    }}
+                    className="ml-2 px-2 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200"
+                  >
+                    Stopp
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Main Input Form */}
+            <form onSubmit={(e) => { 
+              e.preventDefault(); 
+              if (input.trim() && !sendMessage.isPending) {
+                handleSendMessage(input, false);
+              }
+            }}>
+              <div className="flex items-end gap-3">
+                {/* Text Input */}
+                {textMode ? (
+                  <textarea
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        if (input.trim()) {
+                          handleSendMessage(input, false);
+                        }
+                      }
+                    }}
+                    placeholder="Skriv ditt meddelande här..."
+                    className="flex-1 px-4 py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500 resize-none"
+                    rows={1}
+                    style={{minHeight: '52px', maxHeight: '150px'}}
+                    data-testid="chat-input"
+                    autoFocus
+                    disabled={sendMessage.isPending}
+                  />
+                ) : (
+                  <input
+                    type="text"
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !sendMessage.isPending) {
+                        e.preventDefault();
+                        if (input.trim()) {
+                          handleSendMessage(input, false);
+                        }
+                      }
+                    }}
+                    placeholder="Skriv meddelande eller tryck på mikrofonen för att prata..."
+                    className="flex-1 px-4 py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500"
+                    style={{height: '52px'}}
+                    data-testid="chat-input"
+                    disabled={sendMessage.isPending}
+                  />
+                )}
+
+                {/* Voice Button */}
+                {!textMode && (
+                  <button
+                    type="button"
+                    onClick={handleVoiceButtonClick}
+                    className={`p-3 rounded-xl transition-all ${
+                      listening || isSpeaking
+                        ? 'bg-green-500 text-white'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    }`}
+                    style={{height: '52px', width: '52px'}}
+                    data-testid="voice-button"
+                    disabled={sendMessage.isPending}
+                  >
+                    🎙️
+                  </button>
+                )}
+
+                {/* Send Button */}
+                <button
+                  type="submit"
+                  disabled={!input.trim() || sendMessage.isPending}
+                  className="p-3 bg-blue-500 text-white rounded-xl hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+                  style={{height: '52px', width: '52px'}}
+                  data-testid="send-button"
+                >
+                  {sendMessage.isPending ? '⏳' : '↗️'}
+                </button>
+              </div>
+
+              {/* Status Message */}
+              {sendMessage.isPending && (
+                <div className="mt-2 text-sm text-gray-600 text-center">
+                  💭 Mira tänker på ditt svar...
+                </div>
+              )}
+            </form>
+          </div>
+        </div>
+
+        {/* Bottom Padding for Fixed Input */}
+        <div style={{height: '120px'}} />
+
         {/* GDPR Privacy Notice with AA contrast */}
         <div className="mt-2 px-3 py-2">
           <p className="text-xs text-gray-700 text-center leading-relaxed">
