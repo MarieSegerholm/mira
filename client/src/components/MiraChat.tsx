@@ -1074,9 +1074,9 @@ const MiraChat = memo(function MiraChat({
               <div
                 className={`max-w-[80%] ${
                   msg.role === "user"
-                    ? "bg-rosa-100 text-[var(--text)] border border-rosa-300"
-                    : "bg-[var(--card)] text-[var(--text)] border border-gray-200"
-                } p-3 rounded-lg`}
+                    ? "bg-gradient-to-r from-blue-100 to-blue-50 text-blue-900 border border-blue-200 shadow-sm"
+                    : "bg-gradient-to-r from-slate-50 to-gray-50 text-slate-800 border border-slate-200 shadow-sm"
+                } p-3 rounded-xl`}
               >
                 <p className="whitespace-pre-wrap">{msg.content}</p>
                 {/* Read Aloud button for assistant messages */}
@@ -1087,7 +1087,7 @@ const MiraChat = memo(function MiraChat({
                       onClick={async () => {
                         await playMiraVoice(msg.content);
                       }}
-                      className="text-xs px-2 py-1 bg-[var(--bg)] text-[var(--text)] rounded border border-gray-300 hover:bg-gray-100 transition-colors min-h-[32px] flex items-center gap-1"
+                      className="text-xs px-2 py-1 bg-slate-100 text-slate-700 rounded-lg border border-slate-200 hover:bg-slate-200 transition-colors min-h-[32px] flex items-center gap-1"
                       data-testid={`read-aloud-${i}`}
                     >
                       🔊 Läs upp
@@ -1099,7 +1099,7 @@ const MiraChat = memo(function MiraChat({
           ))}
           {sendMessage.isPending && (
             <div className="flex justify-start">
-              <div className="max-w-[80%] p-3 rounded-lg bg-gray-100 text-gray-900">
+              <div className="max-w-[80%] p-3 rounded-xl bg-gradient-to-r from-amber-50 to-yellow-50 text-amber-800 border border-amber-200 shadow-sm">
                 <p className="animate-pulse">Mira tänker...</p>
               </div>
             </div>
