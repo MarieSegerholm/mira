@@ -943,12 +943,34 @@ const MiraChat = memo(function MiraChat({
     sendMessage.mutate({ content: trimmedInput, isVoice });
   };
 
-  // Auto-scroll to bottom
-  useEffect(() => {
+  // Enhanced auto-scroll to bottom - ChatGPT style
+  const scrollToBottom = (smooth = true) => {
     if (chatContainerRef.current) {
-      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+      const container = chatContainerRef.current;
+      const scrollOptions: ScrollToOptions = {
+        top: container.scrollHeight,
+        behavior: smooth ? 'smooth' : 'auto'
+      };
+      container.scrollTo(scrollOptions);
     }
+  };
+
+  // Auto-scroll when messages change
+  useEffect(() => {
+    // Use requestAnimationFrame to ensure DOM is updated
+    requestAnimationFrame(() => {
+      scrollToBottom(true);
+    });
   }, [messages]);
+
+  // Auto-scroll when pending state changes (typing indicator)
+  useEffect(() => {
+    if (sendMessage.isPending) {
+      requestAnimationFrame(() => {
+        scrollToBottom(true);
+      });
+    }
+  }, [sendMessage.isPending]);
 
   return (
     <>
