@@ -1299,13 +1299,13 @@ const MiraChat = memo(function MiraChat({
 
         
         
-        {/* Fixed Input Area - ChatGPT Perfect Style */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-3 sm:px-4 py-3 shadow-[0_-2px_10px_rgba(0,0,0,0.1)] z-20">
+        {/* Fixed Input Area - ADHD-friendly colors */}
+        <div className="fixed bottom-0 left-0 right-0 bg-gradient-to-t from-blue-50 via-slate-50 to-white border-t border-blue-200 px-3 sm:px-4 py-3 shadow-[0_-2px_20px_rgba(59,130,246,0.15)] z-20">
           <div className="max-w-3xl mx-auto">
             {/* Voice Mode Status - ChatGPT style */}
             {!textMode && (listening || isSpeaking) && (
               <div className="mb-2 flex justify-center">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-full border border-green-200 text-sm">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-200 text-sm shadow-sm">
                   {listening ? (
                     <>
                       <span className="animate-pulse">🎤</span>
@@ -1328,7 +1328,7 @@ const MiraChat = memo(function MiraChat({
                       stopListening();
                       stopTTS();
                     }}
-                    className="ml-1 px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-xs hover:bg-red-200 transition-colors"
+                    className="ml-1 px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs hover:bg-orange-200 transition-colors"
                   >
                     Stop
                   </button>
@@ -1343,8 +1343,8 @@ const MiraChat = memo(function MiraChat({
                 handleSendMessage(input, false);
               }
             }}>
-              {/* Input Container - ChatGPT Perfect Style */}
-              <div className="flex items-end gap-2 p-2 rounded-2xl border border-gray-200 bg-white shadow-sm focus-within:shadow-md transition-shadow">
+              {/* Input Container - ADHD-friendly styling */}
+              <div className="flex items-end gap-2 p-2 rounded-2xl border border-blue-200 bg-gradient-to-r from-white to-blue-50 shadow-sm focus-within:shadow-lg focus-within:border-blue-300 transition-all">
                 {/* Text Input - ChatGPT Style */}
                 {textMode ? (
                   <textarea
@@ -1401,8 +1401,8 @@ const MiraChat = memo(function MiraChat({
                       onClick={handleVoiceButtonClick}
                       className={`flex items-center justify-center rounded-full transition-all w-8 h-8 ${
                         listening || isSpeaking
-                          ? 'bg-green-500 text-white'
-                          : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
+                          ? 'bg-emerald-500 text-white shadow-sm'
+                          : 'text-slate-500 hover:text-slate-700 hover:bg-blue-100'
                       }`}
                       data-testid="voice-button"
                       disabled={sendMessage.isPending}
@@ -1417,8 +1417,8 @@ const MiraChat = memo(function MiraChat({
                     disabled={!input.trim() || sendMessage.isPending}
                     className={`flex items-center justify-center rounded-full w-8 h-8 transition-all ${
                       input.trim() && !sendMessage.isPending
-                        ? 'bg-black text-white hover:bg-gray-800'
-                        : 'text-gray-400 cursor-not-allowed'
+                        ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm'
+                        : 'text-slate-400 cursor-not-allowed'
                     }`}
                     data-testid="send-button"
                   >
