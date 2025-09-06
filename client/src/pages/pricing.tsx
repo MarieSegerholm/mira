@@ -110,8 +110,8 @@ export default function PricingPage() {
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold text-white">Välj din plan</h1>
-            <p className="text-white mt-2">Hitta den plan som passar dina behov bäst</p>
+            <h1 className="text-3xl font-bold text-gray-900">Välj din plan</h1>
+            <p className="text-gray-800 mt-2">Hitta den plan som passar dina behov bäst</p>
           </div>
         </div>
 
@@ -129,19 +129,19 @@ export default function PricingPage() {
               )}
               
               <CardHeader className="text-center pb-2">
-                <CardTitle className="text-white text-xl">{plan.name}</CardTitle>
+                <CardTitle className="text-gray-900 text-xl">{plan.name}</CardTitle>
                 <div className="py-4">
-                  <div className="text-3xl font-bold text-white">{plan.price}</div>
-                  <div className="text-white/90 text-sm">{plan.period}</div>
+                  <div className="text-3xl font-bold text-gray-900">{plan.price}</div>
+                  <div className="text-gray-700 text-sm">{plan.period}</div>
                 </div>
-                <CardDescription className="text-white">{plan.description}</CardDescription>
+                <CardDescription className="text-gray-800">{plan.description}</CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
                 {/* Features */}
                 <div className="space-y-2">
                   {plan.features.map((feature, index) => (
-                    <div key={index} className="flex items-center gap-2 text-white/90">
+                    <div key={index} className="flex items-center gap-2 text-gray-800">
                       <Check className="w-4 h-4 text-green-400 flex-shrink-0" />
                       <span className="text-sm">{feature}</span>
                     </div>
@@ -151,9 +151,9 @@ export default function PricingPage() {
                 {/* Limitations */}
                 {plan.limitations.length > 0 && (
                   <div className="border-t border-white/20 pt-4 space-y-2">
-                    <p className="text-white/90 text-xs font-medium">Begränsningar:</p>
+                    <p className="text-gray-700 text-xs font-medium">Begränsningar:</p>
                     {plan.limitations.map((limitation, index) => (
-                      <div key={index} className="flex items-center gap-2 text-white/90">
+                      <div key={index} className="flex items-center gap-2 text-gray-800">
                         <span className="text-xs">•</span>
                         <span className="text-xs">{limitation}</span>
                       </div>
@@ -179,22 +179,22 @@ export default function PricingPage() {
         {/* FAQ Section */}
         <Card className="glass-card">
           <CardHeader>
-            <CardTitle className="text-white">Vanliga frågor</CardTitle>
+            <CardTitle className="text-gray-900">Vanliga frågor</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <h3 className="text-white font-medium">Kan jag byta plan när som helst?</h3>
-              <p className="text-white text-sm">Ja, du kan uppgradera eller nedgradera din plan när som helst. Ändringar träder i kraft nästa faktureringsperiod.</p>
+              <h3 className="text-gray-900 font-medium">Kan jag byta plan när som helst?</h3>
+              <p className="text-gray-800 text-sm">Ja, du kan uppgradera eller nedgradera din plan när som helst. Ändringar träder i kraft nästa faktureringsperiod.</p>
             </div>
             
             <div className="space-y-2">
-              <h3 className="text-white font-medium">Vad händer med min data om jag avbryter?</h3>
-              <p className="text-white text-sm">Din data sparas i 30 dagar efter avbokning. Du kan exportera all din data innan du avslutar prenumerationen.</p>
+              <h3 className="text-gray-900 font-medium">Vad händer med min data om jag avbryter?</h3>
+              <p className="text-gray-800 text-sm">Din data sparas i 30 dagar efter avbokning. Du kan exportera all din data innan du avslutar prenumerationen.</p>
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-white font-medium">Finns det support på svenska?</h3>
-              <p className="text-white text-sm">Ja, all vår support är på svenska och anpassad för svenska förhållanden och ADHD-stöd.</p>
+              <h3 className="text-gray-900 font-medium">Finns det support på svenska?</h3>
+              <p className="text-gray-800 text-sm">Ja, all vår support är på svenska och anpassad för svenska förhållanden och ADHD-stöd.</p>
             </div>
           </CardContent>
         </Card>

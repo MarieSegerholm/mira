@@ -13,10 +13,10 @@ export default function CancelledPage() {
           </div>
           
           <div>
-            <CardTitle className="text-3xl font-bold text-white mb-2">
+            <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
               Betalning avbruten
             </CardTitle>
-            <p className="text-white">
+            <p className="text-gray-800">
               Ingen betalning har genomförts. Ditt konto är oförändrat.
             </p>
           </div>
@@ -25,8 +25,8 @@ export default function CancelledPage() {
         <CardContent className="space-y-8">
           {/* Information */}
           <div className="bg-white/10 rounded-lg p-4 text-center">
-            <h3 className="text-white font-medium mb-2">Vad som hände</h3>
-            <p className="text-white text-sm">
+            <h3 className="text-gray-900 font-medium mb-2">Vad som hände</h3>
+            <p className="text-gray-800 text-sm">
               Du avbröt betalningsprocessen innan den slutfördes. 
               Inga pengar har dragits från ditt konto.
             </p>
@@ -34,16 +34,16 @@ export default function CancelledPage() {
 
           {/* Current Status */}
           <div className="space-y-4">
-            <h3 className="text-white font-medium text-center">Din nuvarande plan:</h3>
+            <h3 className="text-gray-900 font-medium text-center">Din nuvarande plan:</h3>
             <div className="bg-white/5 rounded-lg p-4 text-center">
-              <div className="text-xl font-bold text-white">Gratis</div>
-              <div className="text-white/90 text-sm">3 chattar per dag • Grundfunktioner</div>
+              <div className="text-xl font-bold text-gray-900">Gratis</div>
+              <div className="text-gray-700 text-sm">3 chattar per dag • Grundfunktioner</div>
             </div>
           </div>
 
           {/* Actions */}
           <div className="space-y-4">
-            <h3 className="text-white font-medium text-center">Vad vill du göra nu?</h3>
+            <h3 className="text-gray-900 font-medium text-center">Vad vill du göra nu?</h3>
             <div className="grid gap-3">
               <Link href="/priser">
                 <Button 
@@ -81,16 +81,16 @@ export default function CancelledPage() {
 
           {/* Help Section */}
           <div className="space-y-4">
-            <h3 className="text-white font-medium text-center">Behöver du hjälp?</h3>
+            <h3 className="text-gray-900 font-medium text-center">Behöver du hjälp?</h3>
             <div className="bg-white/5 rounded-lg p-4 space-y-3">
-              <div className="text-white text-sm">
+              <div className="text-gray-900 text-sm">
                 Om du hade tekniska problem under betalningen eller har frågor om våra planer:
               </div>
               <div className="space-y-2">
-                <div className="text-white text-sm">
+                <div className="text-gray-900 text-sm">
                   📧 Email: support@fokusnu.se
                 </div>
-                <div className="text-white text-sm">
+                <div className="text-gray-900 text-sm">
                   💬 Live chat: Tillgänglig vardagar 9-17
                 </div>
               </div>
@@ -99,7 +99,7 @@ export default function CancelledPage() {
 
           {/* Alternative Options */}
           <div className="text-center border-t border-white/20 pt-4">
-            <p className="text-white/90 text-sm mb-3">
+            <p className="text-gray-700 text-sm mb-3">
               Vill du testa premium-funktioner först?
             </p>
             <Link href="/dashboard">

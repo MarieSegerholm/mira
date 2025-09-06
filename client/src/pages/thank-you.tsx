@@ -70,10 +70,10 @@ export default function ThankYouPage() {
           </div>
           
           <div>
-            <CardTitle className="text-3xl font-bold text-white mb-2">
+            <CardTitle className="text-3xl font-bold text-gray-900 mb-2">
               Tack för ditt förtroende! 🎉
             </CardTitle>
-            <p className="text-white">
+            <p className="text-gray-800">
               Din {planName}-prenumeration är nu aktiv och redo att användas
             </p>
           </div>
@@ -82,23 +82,23 @@ export default function ThankYouPage() {
         <CardContent className="space-y-8">
           {/* Confirmation Details */}
           <div className="bg-white/10 rounded-lg p-4 text-center">
-            <h3 className="text-white font-medium mb-2">Prenumeration bekräftad</h3>
-            <div className="text-2xl font-bold text-white">{planName}</div>
-            <p className="text-white/90 text-sm mt-1">
+            <h3 className="text-gray-900 font-medium mb-2">Prenumeration bekräftad</h3>
+            <div className="text-2xl font-bold text-gray-900">{planName}</div>
+            <p className="text-gray-700 text-sm mt-1">
               Fakturering sker månadsvis • Avsluta när som helst
             </p>
           </div>
 
           {/* Benefits */}
           <div className="space-y-4">
-            <h3 className="text-white font-medium text-center">Vad du nu har tillgång till:</h3>
+            <h3 className="text-gray-900 font-medium text-center">Vad du nu har tillgång till:</h3>
             <div className="grid gap-4">
               {benefits.map((benefit, index) => (
                 <div key={index} className="flex items-start gap-3 bg-white/5 rounded-lg p-3">
                   {benefit.icon}
                   <div>
-                    <div className="text-white font-medium">{benefit.title}</div>
-                    <div className="text-white text-sm">{benefit.description}</div>
+                    <div className="text-gray-900 font-medium">{benefit.title}</div>
+                    <div className="text-gray-800 text-sm">{benefit.description}</div>
                   </div>
                 </div>
               ))}
@@ -107,7 +107,7 @@ export default function ThankYouPage() {
 
           {/* Next Steps */}
           <div className="space-y-4">
-            <h3 className="text-white font-medium text-center">Nästa steg:</h3>
+            <h3 className="text-gray-900 font-medium text-center">Nästa steg:</h3>
             <div className="grid gap-3">
               <Link href="/dashboard">
                 <Button 
@@ -134,7 +134,7 @@ export default function ThankYouPage() {
 
           {/* Support Info */}
           <div className="text-center text-white/90 text-sm border-t border-white/20 pt-4">
-            <p className="text-white">Behöver du hjälp? Kontakta oss på support@fokusnu.se</p>
+            <p className="text-gray-800">Behöver du hjälp? Kontakta oss på support@fokusnu.se</p>
           </div>
         </CardContent>
       </Card>
