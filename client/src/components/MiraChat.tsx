@@ -1299,18 +1299,18 @@ const MiraChat = memo(function MiraChat({
 
         
         
-        {/* Fixed Input Area - Mobile optimized */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-2 sm:px-3 py-2 sm:py-3 shadow-lg z-20" style={{minHeight: '70px'}}>
-          <div className="max-w-4xl mx-auto">
-            {/* Voice Mode Status */}
+        {/* Fixed Input Area - ChatGPT Perfect Style */}
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-3 sm:px-4 py-3 shadow-[0_-2px_10px_rgba(0,0,0,0.1)] z-20">
+          <div className="max-w-3xl mx-auto">
+            {/* Voice Mode Status - ChatGPT style */}
             {!textMode && (listening || isSpeaking) && (
-              <div className="mb-3 text-center">
-                <div className="inline-flex items-center gap-2 px-3 py-2 bg-green-50 text-green-700 rounded-lg border border-green-200">
+              <div className="mb-2 flex justify-center">
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-green-50 text-green-700 rounded-full border border-green-200 text-sm">
                   {listening ? (
                     <>
                       <span className="animate-pulse">🎤</span>
                       <span>Lyssnar...</span>
-                      {transcript && <span className="font-medium">"{transcript}"</span>}
+                      {transcript && <span className="font-medium max-w-xs truncate">"{transcript}"</span>}
                     </>
                   ) : (
                     <>
@@ -1328,9 +1328,9 @@ const MiraChat = memo(function MiraChat({
                       stopListening();
                       stopTTS();
                     }}
-                    className="ml-2 px-2 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200"
+                    className="ml-1 px-2 py-0.5 bg-red-100 text-red-700 rounded-full text-xs hover:bg-red-200 transition-colors"
                   >
-                    Stopp
+                    Stop
                   </button>
                 </div>
               </div>
@@ -1343,8 +1343,9 @@ const MiraChat = memo(function MiraChat({
                 handleSendMessage(input, false);
               }
             }}>
-              <div className="flex items-end gap-2 sm:gap-3">
-                {/* Text Input - Mobile optimized */}
+              {/* Input Container - ChatGPT Perfect Style */}
+              <div className="flex items-end gap-2 p-2 rounded-2xl border border-gray-200 bg-white shadow-sm focus-within:shadow-md transition-shadow">
+                {/* Text Input - ChatGPT Style */}
                 {textMode ? (
                   <textarea
                     value={input}
@@ -1357,11 +1358,11 @@ const MiraChat = memo(function MiraChat({
                         }
                       }
                     }}
-                    placeholder="Skriv ditt meddelande här..."
-                    className="flex-1 px-3 sm:px-4 py-2 sm:py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500 resize-none"
+                    placeholder="Meddelande till Mira"
+                    className="flex-1 px-2 py-2 text-base bg-transparent resize-none focus:outline-none"
                     rows={1}
                     style={{
-                      minHeight: '44px',
+                      minHeight: '24px',
                       maxHeight: '120px',
                       fontSize: '16px' // Prevents zoom on iOS
                     }}
@@ -1381,10 +1382,9 @@ const MiraChat = memo(function MiraChat({
                         }
                       }
                     }}
-                    placeholder="Skriv meddelande..."
-                    className="flex-1 px-3 sm:px-4 py-2 sm:py-3 text-base rounded-xl border border-gray-300 focus:outline-none focus:border-blue-500"
+                    placeholder="Meddelande till Mira"
+                    className="flex-1 px-2 py-2 text-base bg-transparent focus:outline-none"
                     style={{
-                      height: '44px',
                       fontSize: '16px' // Prevents zoom on iOS
                     }}
                     data-testid="chat-input"
@@ -1392,32 +1392,39 @@ const MiraChat = memo(function MiraChat({
                   />
                 )}
 
-                {/* Voice Button - Mobile optimized */}
-                {!textMode && (
-                  <button
-                    type="button"
-                    onClick={handleVoiceButtonClick}
-                    className={`flex items-center justify-center rounded-xl transition-all min-h-[44px] min-w-[44px] ${
-                      listening || isSpeaking
-                        ? 'bg-green-500 text-white'
-                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200 active:bg-gray-300'
-                    }`}
-                    data-testid="voice-button"
-                    disabled={sendMessage.isPending}
-                  >
-                    🎙️
-                  </button>
-                )}
+                {/* Action Buttons */}
+                <div className="flex items-center gap-1">
+                  {/* Voice Button - ChatGPT Style */}
+                  {!textMode && (
+                    <button
+                      type="button"
+                      onClick={handleVoiceButtonClick}
+                      className={`flex items-center justify-center rounded-full transition-all w-8 h-8 ${
+                        listening || isSpeaking
+                          ? 'bg-green-500 text-white'
+                          : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'
+                      }`}
+                      data-testid="voice-button"
+                      disabled={sendMessage.isPending}
+                    >
+                      🎙️
+                    </button>
+                  )}
 
-                {/* Send Button - Mobile optimized */}
-                <button
-                  type="submit"
-                  disabled={!input.trim() || sendMessage.isPending}
-                  className="flex items-center justify-center bg-blue-500 text-white rounded-xl hover:bg-blue-600 active:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all min-h-[44px] min-w-[44px]"
-                  data-testid="send-button"
-                >
-                  {sendMessage.isPending ? '⏳' : '↗️'}
-                </button>
+                  {/* Send Button - ChatGPT Style */}
+                  <button
+                    type="submit"
+                    disabled={!input.trim() || sendMessage.isPending}
+                    className={`flex items-center justify-center rounded-full w-8 h-8 transition-all ${
+                      input.trim() && !sendMessage.isPending
+                        ? 'bg-black text-white hover:bg-gray-800'
+                        : 'text-gray-400 cursor-not-allowed'
+                    }`}
+                    data-testid="send-button"
+                  >
+                    {sendMessage.isPending ? '⏳' : '↗️'}
+                  </button>
+                </div>
               </div>
 
               {/* Status Message */}
