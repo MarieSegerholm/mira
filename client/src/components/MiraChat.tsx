@@ -952,9 +952,9 @@ const MiraChat = memo(function MiraChat({
 
   return (
     <>
-      <section className={`mira-chat ${chrome ? "chrome" : ""} flex flex-col h-screen max-h-screen`}>
+      <section className={`mira-chat ${chrome ? "chrome" : ""} flex flex-col h-screen max-h-screen overflow-hidden`}>
         {/* Compact Header Controls - ChatGPT style */}
-        <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-[var(--card)] flex-shrink-0">
+        <div className="flex items-center justify-between p-3 border-b border-gray-200 bg-[var(--card)] flex-shrink-0 z-10">
           <div className="flex items-center gap-2">
             {/* Text/Voice Mode Toggle */}
             <button
@@ -1029,11 +1029,15 @@ const MiraChat = memo(function MiraChat({
           </div>
         )}
         
-        {/* Chat Messages - Expandable with fixed input */}
+        {/* Chat Messages - Properly calculated height */}
         <div 
           ref={chatContainerRef}
           className="flex-1 overflow-y-auto p-4 space-y-4"
-          style={{ paddingBottom: '120px' }}
+          style={{ 
+            height: 'calc(100vh - 140px)', // Account for header (60px) and input area (80px)
+            maxHeight: 'calc(100vh - 140px)',
+            paddingBottom: '20px'
+          }}
           onScroll={() => {
             // Barge-in: stop audio when user scrolls
             stopCurrentAudio();
@@ -1273,7 +1277,7 @@ const MiraChat = memo(function MiraChat({
         
         
         {/* Fixed Input Area - ChatGPT Style */}
-        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 shadow-lg">
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 shadow-lg z-20" style={{minHeight: '80px'}}>
           <div className="max-w-4xl mx-auto">
             {/* Voice Mode Status */}
             {!textMode && (listening || isSpeaking) && (
@@ -1396,18 +1400,17 @@ const MiraChat = memo(function MiraChat({
                 </div>
               )}
             </form>
+            
+            {/* GDPR Privacy Notice */}
+            <div className="mt-2 text-center">
+              <p className="text-xs text-gray-600">
+                🔒 Din röst sparas aldrig. <a href="/privacy" className="underline hover:text-gray-800">Integritetspolicy</a>
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Padding for Fixed Input */}
-        <div style={{height: '120px'}} />
-
-        {/* GDPR Privacy Notice with AA contrast */}
-        <div className="mt-2 px-3 py-2">
-          <p className="text-xs text-gray-700 text-center leading-relaxed">
-            🔒 Din röst sparas aldrig. All bearbetning sker i realtid. Vi följer GDPR. <a href="/privacy" className="underline hover:text-gray-900 text-gray-800">Integritetspolicy</a>
-          </p>
-        </div>
+        {/* GDPR Privacy Notice - moved to input area */}
       </section>
 
       {showPaywall && <PaywallModal onClose={() => setShowPaywall(false)} />}
