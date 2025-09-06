@@ -379,6 +379,56 @@ html.theme-calm *:focus {
   box-shadow: 0 0 0 6px rgba(94, 90, 230, 0.2) !important;
 }
 
+/* === ADHD-OPTIMIZED PRICING PAGES === */
+/* Förbättrade fokusindikatorer för nya WordPress-integrationssidor */
+[data-testid^="button-select-"],
+[data-testid^="button-back-"],
+[data-testid^="button-go-"],
+[data-testid^="button-start-"],
+[data-testid^="button-try-"],
+[data-testid^="button-continue-"],
+[data-testid^="button-chat-"],
+[data-testid^="button-explore-"] {
+  transition: all 0.2s ease !important;
+}
+
+[data-testid^="button-select-"]:focus,
+[data-testid^="button-back-"]:focus,
+[data-testid^="button-go-"]:focus,
+[data-testid^="button-start-"]:focus,
+[data-testid^="button-try-"]:focus,
+[data-testid^="button-continue-"]:focus,
+[data-testid^="button-chat-"]:focus,
+[data-testid^="button-explore-"]:focus {
+  outline: 3px solid #3b82f6 !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.2) !important;
+  transform: scale(1.02) !important;
+}
+
+/* Förbättrad glass-card för prissidor */
+.glass-card {
+  backdrop-filter: blur(12px) !important;
+  background: rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Starkare kortavgränsning */
+.glass-card.border-2 {
+  border: 2px solid rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Förbättrade infoboxar på nya sidor */
+.bg-white\/10 {
+  background: rgba(255, 255, 255, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+}
+
+.bg-white\/5 {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+}
+
 /* Ensure reduced motion is respected */
 @media (prefers-reduced-motion: reduce) {
   html.theme-calm * {

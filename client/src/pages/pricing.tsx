@@ -25,7 +25,7 @@ const PRICING_PLANS = [
     ],
     cta: "Kom igång gratis",
     popular: false,
-    color: "from-gray-500 to-gray-600"
+    color: "from-gray-400 to-gray-500"
   },
   {
     id: "premium",
@@ -45,7 +45,7 @@ const PRICING_PLANS = [
     limitations: [],
     cta: "Börja Premium",
     popular: true,
-    color: "from-rosa-500 to-lila-500"
+    color: "from-rosa-400 to-lila-400"
   },
   {
     id: "pro",
@@ -65,7 +65,7 @@ const PRICING_PLANS = [
     limitations: [],
     cta: "Välj Pro",
     popular: false,
-    color: "from-gul-500 to-rosa-500"
+    color: "from-gul-400 to-rosa-400"
   }
 ];
 
@@ -111,17 +111,17 @@ export default function PricingPage() {
           </Link>
           <div>
             <h1 className="text-3xl font-bold text-white">Välj din plan</h1>
-            <p className="text-white/80 mt-2">Hitta den plan som passar dina behov bäst</p>
+            <p className="text-white mt-2">Hitta den plan som passar dina behov bäst</p>
           </div>
         </div>
 
         {/* Pricing Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           {PRICING_PLANS.map((plan) => (
-            <Card key={plan.id} className={`glass-card relative ${plan.popular ? 'ring-2 ring-rosa-400' : ''}`}>
+            <Card key={plan.id} className={`glass-card border-2 border-white/30 relative ${plan.popular ? 'ring-2 ring-rosa-300 border-rosa-300/50' : ''}`}>
               {plan.popular && (
                 <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                  <div className="bg-gradient-to-r from-rosa-400 to-lila-400 text-white px-4 py-1 rounded-full text-sm font-medium flex items-center gap-1">
+                  <div className="bg-gradient-to-r from-rosa-300 to-lila-300 text-gray-800 px-4 py-1 rounded-full text-sm font-medium flex items-center gap-1">
                     <Crown className="w-4 h-4" />
                     Mest populär
                   </div>
@@ -132,9 +132,9 @@ export default function PricingPage() {
                 <CardTitle className="text-white text-xl">{plan.name}</CardTitle>
                 <div className="py-4">
                   <div className="text-3xl font-bold text-white">{plan.price}</div>
-                  <div className="text-white/60 text-sm">{plan.period}</div>
+                  <div className="text-white/90 text-sm">{plan.period}</div>
                 </div>
-                <CardDescription className="text-white/80">{plan.description}</CardDescription>
+                <CardDescription className="text-white">{plan.description}</CardDescription>
               </CardHeader>
 
               <CardContent className="space-y-4">
@@ -151,9 +151,9 @@ export default function PricingPage() {
                 {/* Limitations */}
                 {plan.limitations.length > 0 && (
                   <div className="border-t border-white/20 pt-4 space-y-2">
-                    <p className="text-white/60 text-xs font-medium">Begränsningar:</p>
+                    <p className="text-white/90 text-xs font-medium">Begränsningar:</p>
                     {plan.limitations.map((limitation, index) => (
-                      <div key={index} className="flex items-center gap-2 text-white/60">
+                      <div key={index} className="flex items-center gap-2 text-white/90">
                         <span className="text-xs">•</span>
                         <span className="text-xs">{limitation}</span>
                       </div>
@@ -165,7 +165,7 @@ export default function PricingPage() {
                 <Button
                   onClick={() => handleUpgrade(plan.id)}
                   disabled={isLoading}
-                  className={`w-full mt-6 bg-gradient-to-r ${plan.color} hover:opacity-90 transition-opacity`}
+                  className={`w-full mt-6 bg-gradient-to-r ${plan.color} hover:opacity-90 transition-all duration-200 hover:scale-105 focus:scale-105`}
                   data-testid={`button-select-${plan.id}`}
                 >
                   {plan.popular && <Sparkles className="w-4 h-4 mr-2" />}
@@ -184,17 +184,17 @@ export default function PricingPage() {
           <CardContent className="space-y-4">
             <div className="space-y-2">
               <h3 className="text-white font-medium">Kan jag byta plan när som helst?</h3>
-              <p className="text-white/80 text-sm">Ja, du kan uppgradera eller nedgradera din plan när som helst. Ändringar träder i kraft nästa faktureringsperiod.</p>
+              <p className="text-white text-sm">Ja, du kan uppgradera eller nedgradera din plan när som helst. Ändringar träder i kraft nästa faktureringsperiod.</p>
             </div>
             
             <div className="space-y-2">
               <h3 className="text-white font-medium">Vad händer med min data om jag avbryter?</h3>
-              <p className="text-white/80 text-sm">Din data sparas i 30 dagar efter avbokning. Du kan exportera all din data innan du avslutar prenumerationen.</p>
+              <p className="text-white text-sm">Din data sparas i 30 dagar efter avbokning. Du kan exportera all din data innan du avslutar prenumerationen.</p>
             </div>
 
             <div className="space-y-2">
               <h3 className="text-white font-medium">Finns det support på svenska?</h3>
-              <p className="text-white/80 text-sm">Ja, all vår support är på svenska och anpassad för svenska förhållanden och ADHD-stöd.</p>
+              <p className="text-white text-sm">Ja, all vår support är på svenska och anpassad för svenska förhållanden och ADHD-stöd.</p>
             </div>
           </CardContent>
         </Card>

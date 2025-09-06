@@ -6,9 +6,9 @@ import { XCircle, ArrowLeft, RefreshCw, MessageCircle } from "lucide-react";
 export default function CancelledPage() {
   return (
     <div className="min-h-screen gradient-bg flex items-center justify-center p-4">
-      <Card className="glass-card max-w-2xl w-full">
+      <Card className="glass-card border-2 border-white/30 max-w-2xl w-full">
         <CardHeader className="text-center space-y-4">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-r from-orange-400 to-red-400 rounded-full flex items-center justify-center">
+          <div className="mx-auto w-16 h-16 bg-gradient-to-r from-orange-300 to-orange-400 rounded-full flex items-center justify-center border-2 border-orange-200">
             <XCircle className="w-8 h-8 text-white" />
           </div>
           
@@ -16,7 +16,7 @@ export default function CancelledPage() {
             <CardTitle className="text-3xl font-bold text-white mb-2">
               Betalning avbruten
             </CardTitle>
-            <p className="text-white/80">
+            <p className="text-white">
               Ingen betalning har genomförts. Ditt konto är oförändrat.
             </p>
           </div>
@@ -26,7 +26,7 @@ export default function CancelledPage() {
           {/* Information */}
           <div className="bg-white/10 rounded-lg p-4 text-center">
             <h3 className="text-white font-medium mb-2">Vad som hände</h3>
-            <p className="text-white/70 text-sm">
+            <p className="text-white text-sm">
               Du avbröt betalningsprocessen innan den slutfördes. 
               Inga pengar har dragits från ditt konto.
             </p>
@@ -37,7 +37,7 @@ export default function CancelledPage() {
             <h3 className="text-white font-medium text-center">Din nuvarande plan:</h3>
             <div className="bg-white/5 rounded-lg p-4 text-center">
               <div className="text-xl font-bold text-white">Gratis</div>
-              <div className="text-white/60 text-sm">3 chattar per dag • Grundfunktioner</div>
+              <div className="text-white/90 text-sm">3 chattar per dag • Grundfunktioner</div>
             </div>
           </div>
 
@@ -47,7 +47,7 @@ export default function CancelledPage() {
             <div className="grid gap-3">
               <Link href="/priser">
                 <Button 
-                  className="w-full bg-gradient-to-r from-rosa-500 to-lila-500 hover:opacity-90"
+                  className="w-full bg-gradient-to-r from-rosa-400 to-lila-400 hover:opacity-90 transition-all duration-200 hover:scale-105 focus:scale-105"
                   data-testid="button-try-again"
                 >
                   <RefreshCw className="w-4 h-4 mr-2" />
@@ -58,7 +58,7 @@ export default function CancelledPage() {
               <Link href="/dashboard">
                 <Button 
                   variant="outline" 
-                  className="w-full glass-card hover:bg-white/20"
+                  className="w-full glass-card hover:bg-white/20 transition-all duration-200 hover:scale-105 focus:scale-105"
                   data-testid="button-continue-free"
                 >
                   <ArrowLeft className="w-4 h-4 mr-2" />
@@ -69,7 +69,7 @@ export default function CancelledPage() {
               <Link href="/chat">
                 <Button 
                   variant="outline" 
-                  className="w-full glass-card hover:bg-white/20"
+                  className="w-full glass-card hover:bg-white/20 transition-all duration-200 hover:scale-105 focus:scale-105"
                   data-testid="button-chat-free"
                 >
                   <MessageCircle className="w-4 h-4 mr-2" />
@@ -83,7 +83,7 @@ export default function CancelledPage() {
           <div className="space-y-4">
             <h3 className="text-white font-medium text-center">Behöver du hjälp?</h3>
             <div className="bg-white/5 rounded-lg p-4 space-y-3">
-              <div className="text-white/80 text-sm">
+              <div className="text-white text-sm">
                 Om du hade tekniska problem under betalningen eller har frågor om våra planer:
               </div>
               <div className="space-y-2">
@@ -99,7 +99,7 @@ export default function CancelledPage() {
 
           {/* Alternative Options */}
           <div className="text-center border-t border-white/20 pt-4">
-            <p className="text-white/60 text-sm mb-3">
+            <p className="text-white/90 text-sm mb-3">
               Vill du testa premium-funktioner först?
             </p>
             <Link href="/dashboard">
