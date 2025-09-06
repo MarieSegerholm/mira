@@ -1181,54 +1181,6 @@ const MiraChat = memo(function MiraChat({
         )}
         
 
-        {/* SUPER SIMPLE: Choose how to chat - mobilanpassad */}
-        {buttonState === 'idle' && !listening && !isSpeaking && (
-          <div className="mb-4 sm:mb-6 bg-[var(--card)] border border-gray-200 rounded-lg p-4 sm:p-6 text-center">
-            <h3 className="text-base sm:text-lg text-gray-700 mb-3 sm:mb-4">Hur vill du chatta?</h3>
-            
-            <div className="space-y-2 sm:space-y-3">
-              {/* Text Chat Option - mobilanpassad */}
-              {!textMode && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTextMode(true);
-                    setHandsfreeMode(false);
-                    stopListening();
-                  }}
-                  className="w-full px-4 sm:px-6 py-4 sm:py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[52px] sm:min-h-[44px] flex items-center gap-2 touch-manipulation"
-                  data-testid="text-mode-button"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xl sm:text-xl flex-shrink-0">📝</span>
-                    <div>
-                      <div className="font-medium text-sm sm:text-base">Skriva meddelanden</div>
-                      <div className="text-xs sm:text-sm text-gray-800">Skriv och läs text</div>
-                    </div>
-                  </div>
-                </button>
-              )}
-
-              {/* Voice Chat Option - mobilanpassad */}
-              {!textMode && (
-                <button
-                  type="button"
-                  onClick={handleVoiceButtonClick}
-                  className="w-full px-4 sm:px-6 py-4 sm:py-4 bg-[var(--card)] text-[var(--text)] rounded-lg border border-gray-300 hover:bg-[var(--bg)] text-left min-h-[52px] sm:min-h-[44px] flex items-center gap-2 touch-manipulation"
-                  data-testid="voice-button"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-xl sm:text-xl flex-shrink-0">🎙️</span>
-                    <div>
-                      <div className="font-medium text-sm sm:text-base">Prata med rösten</div>
-                      <div className="text-xs sm:text-sm text-gray-800">Säg vad du tänker</div>
-                    </div>
-                  </div>
-                </button>
-              )}
-            </div>
-          </div>
-        )}
         
         {/* Always Available Text Input - ADHD Friendly - mobilanpassad */}
         {!textMode && buttonState === 'idle' && !listening && !isSpeaking && (
